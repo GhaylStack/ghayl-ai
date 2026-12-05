@@ -9,6 +9,9 @@ namespace GhaylAI.Modules.Knowledge.Services;
 /// <summary>Uses the institution's explicitly configured model server through the standard .NET chat abstraction.</summary>
 public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOptions> options, GenerationAdmission admission) : IChatClient
 {
+    // Independent of provider token limits: never buffer an unbounded HTTP body.
+    internal const int MaxProviderResponseBytes = 1024 * 1024;
+
     private static readonly object AnswerSchema = new
     {
         type = "object",
@@ -66,16 +69,20 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
         if (!string.IsNullOrWhiteSpace(settings.ApiKey)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
         try
         {
-            using var response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) throw KnowledgeValidation.Unavailable("The local model could not complete this request.");
-            using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false));
-            if (!IsCompleteResponse(payload.RootElement, settings.Provider))
+            using var payload = await ReadBoundedJsonAsync(response.Content, timeout.Token).ConfigureAwait(false);
+            if (payload is null || !IsCompleteResponse(payload.RootElement, settings.Provider))
                 throw KnowledgeValidation.Unavailable("The local model returned an invalid response.");
             string? text = ReadContent(payload.RootElement, settings.Provider);
             if (string.IsNullOrWhiteSpace(text)) throw KnowledgeValidation.Unavailable("The local model returned an empty response.");
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, text)) { ModelId = settings.Model };
         }
         catch (HttpRequestException)
+        {
+            throw KnowledgeValidation.Unavailable("The local model is unavailable. Start the configured model service; document search remains available.");
+        }
+        catch (IOException)
         {
             throw KnowledgeValidation.Unavailable("The local model is unavailable. Start the configured model service; document search remains available.");
         }
@@ -98,17 +105,18 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
         if (!string.IsNullOrWhiteSpace(settings.ApiKey)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ApiKey);
         try
         {
-            using var response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return false;
-            using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false));
+            using var payload = await ReadBoundedJsonAsync(response.Content, timeout.Token).ConfigureAwait(false);
             string key = settings.Provider == "Ollama" ? "models" : "data";
             string name = settings.Provider == "Ollama" ? "name" : "id";
-            return payload.RootElement.ValueKind == JsonValueKind.Object &&
+            return payload is not null && payload.RootElement.ValueKind == JsonValueKind.Object &&
                 payload.RootElement.TryGetProperty(key, out var models) && models.ValueKind == JsonValueKind.Array && models.EnumerateArray().Any(m =>
                     m.ValueKind == JsonValueKind.Object && m.TryGetProperty(name, out var id) && id.ValueKind == JsonValueKind.String &&
                     string.Equals(id.GetString(), settings.Model, StringComparison.Ordinal));
         }
         catch (HttpRequestException) { return false; }
+        catch (IOException) { return false; }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
         catch (JsonException) { return false; }
     }
@@ -133,6 +141,29 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
             !string.IsNullOrEmpty(settings.Endpoint.UserInfo) || (!settings.AllowRemoteEndpoint && !settings.Endpoint.IsLoopback))
             throw KnowledgeValidation.Unavailable("The local model configuration is invalid. Remote endpoints require explicit administrator configuration.");
         return settings;
+    }
+
+    private static async Task<JsonDocument?> ReadBoundedJsonAsync(HttpContent content, CancellationToken ct)
+    {
+        // Content-Length is only an early rejection hint. The actual stream is
+        // still bounded, including responses without a length header.
+        if (content.Headers.ContentLength is > MaxProviderResponseBytes) return null;
+        await using var stream = await content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+        using var body = new MemoryStream();
+        byte[] buffer = new byte[8192];
+        while (true)
+        {
+            int remaining = MaxProviderResponseBytes - (int)body.Length;
+            int read = await stream.ReadAsync(buffer.AsMemory(0, Math.Min(buffer.Length, remaining + 1)), ct)
+                .ConfigureAwait(false);
+            if (read == 0) break;
+            if (read > remaining) return null;
+            body.Write(buffer, 0, read);
+        }
+
+        // The standard local provider protocol uses UTF-8 JSON. Keep the
+        // complete bounded body for parsing and existing completion validation.
+        return JsonDocument.Parse(body.ToArray());
     }
 
     private static bool IsCompleteResponse(JsonElement root, string provider)
