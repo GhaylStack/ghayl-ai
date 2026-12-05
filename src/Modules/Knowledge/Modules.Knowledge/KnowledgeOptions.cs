@@ -32,6 +32,7 @@ public sealed class RetrievalOptions
 {
     public string Mode { get; set; } = "lexical";
     public int MaxSemanticCandidates { get; set; } = 2000;
+    public int SemanticTimeoutSeconds { get; set; } = 180;
     public double MinimumSemanticScore { get; set; } = 0.72;
 }
 

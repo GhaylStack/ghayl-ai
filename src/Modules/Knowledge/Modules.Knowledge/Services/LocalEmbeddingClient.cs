@@ -17,7 +17,7 @@ public interface IKnowledgeEmbeddingClient
 /// <summary>Local E5 and Qwen3 embedding profiles for llama.cpp, with bounded overlapping token windows.</summary>
 public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOptions> options) : IKnowledgeEmbeddingClient
 {
-    private const int MaximumResponseBytes = 1024 * 1024;
+    internal const int MaximumResponseBytes = 1024 * 1024;
     private const int MaximumPassageWindows = 16;
     private const int QwenEndOfTextToken = 151643;
     private int[]? _passagePrefix;
@@ -90,13 +90,14 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return false;
             using var payload = await ReadJsonAsync(response, timeout.Token).ConfigureAwait(false);
-            return payload.RootElement.ValueKind == JsonValueKind.Object &&
+            return payload is not null && payload.RootElement.ValueKind == JsonValueKind.Object &&
                 payload.RootElement.TryGetProperty("data", out var models) && models.ValueKind == JsonValueKind.Array &&
                 models.EnumerateArray().Any(model => model.ValueKind == JsonValueKind.Object &&
                     model.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&
                     string.Equals(id.GetString(), options.Value.Embedding.Model, StringComparison.Ordinal));
         }
         catch (HttpRequestException) { return false; }
+        catch (IOException) { return false; }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
         catch (JsonException) { return false; }
     }
@@ -207,9 +208,14 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
                 throw KnowledgeValidation.Unavailable("The local embedding service could not complete this request. Select lexical search or restore the embedding service.");
-            return await ReadJsonAsync(response, timeout.Token).ConfigureAwait(false);
+            return await ReadJsonAsync(response, timeout.Token).ConfigureAwait(false)
+                ?? throw KnowledgeValidation.Unavailable("The local embedding service returned an oversized response.");
         }
         catch (HttpRequestException)
+        {
+            throw KnowledgeValidation.Unavailable("The local embedding service is unavailable. Select lexical search or start the configured embedding service.");
+        }
+        catch (IOException)
         {
             throw KnowledgeValidation.Unavailable("The local embedding service is unavailable. Select lexical search or start the configured embedding service.");
         }
@@ -252,18 +258,24 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         return settings;
     }
 
-    private static async Task<JsonDocument> ReadJsonAsync(HttpResponseMessage response, CancellationToken ct)
+    private static async Task<JsonDocument?> ReadJsonAsync(HttpResponseMessage response, CancellationToken ct)
     {
+        // An oversized model listing is unavailable, not an exception from /status.
+        // Reject advertised oversized bodies early and still enforce actual bytes.
+        if (response.Content.Headers.ContentLength is > MaximumResponseBytes) return null;
         await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
         using var buffer = new MemoryStream();
         byte[] bytes = new byte[8192];
-        int read;
-        while ((read = await stream.ReadAsync(bytes, ct).ConfigureAwait(false)) > 0)
+        while (true)
         {
-            if (buffer.Length + read > MaximumResponseBytes)
-                throw KnowledgeValidation.Unavailable("The local embedding service returned an oversized response.");
-            await buffer.WriteAsync(bytes.AsMemory(0, read), ct).ConfigureAwait(false);
+            int remaining = MaximumResponseBytes - (int)buffer.Length;
+            int read = await stream.ReadAsync(bytes.AsMemory(0, Math.Min(bytes.Length, remaining + 1)), ct)
+                .ConfigureAwait(false);
+            if (read == 0) break;
+            if (read > remaining) return null;
+            buffer.Write(bytes, 0, read);
         }
+        ct.ThrowIfCancellationRequested();
         return JsonDocument.Parse(buffer.ToArray());
     }
 }

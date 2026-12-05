@@ -22,13 +22,34 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
             return await new LexicalKnowledgeRetriever(db, access).RetrieveAsync(request, cancellationToken).ConfigureAwait(false);
         string query = KnowledgeValidation.RequiredText(request.Query, 2000, "Query");
         if (request.Limit is < 1 or > 10) throw KnowledgeValidation.Invalid("Limit must be between 1 and 10.");
+        var settings = options.Value.Retrieval;
+        if (settings.MaxSemanticCandidates is < 1 or > 20_000 || !double.IsFinite(settings.MinimumSemanticScore) ||
+            settings.MinimumSemanticScore is < 0 or > 1 || settings.SemanticTimeoutSeconds is < 1 or > 600)
+            throw KnowledgeValidation.Unavailable("The semantic retrieval configuration is invalid.");
+
+        // One deadline covers the whole semantic/hybrid retrieval, rather than
+        // restarting the timeout for every candidate and tokenizer/embedding call.
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(settings.SemanticTimeoutSeconds));
+        try
+        {
+            var result = await RetrieveSemanticAsync(request, query, mode, settings, deadline.Token).ConfigureAwait(false);
+            deadline.Token.ThrowIfCancellationRequested();
+            return result;
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested)
+        {
+            throw KnowledgeValidation.Unavailable("The semantic search timed out. Select a smaller collection, use lexical search, or retry.");
+        }
+    }
+
+    private async Task<IReadOnlyList<CitationDto>> RetrieveSemanticAsync(SearchRequest request, string query,
+        string mode, RetrievalOptions settings, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         string tenant = access.RequireTenant();
         if (request.CollectionId is { } collectionId)
             await access.RequireCollectionAsync(collectionId, false, cancellationToken).ConfigureAwait(false);
-        var settings = options.Value.Retrieval;
-        if (settings.MaxSemanticCandidates is < 1 or > 20_000 || !double.IsFinite(settings.MinimumSemanticScore) ||
-            settings.MinimumSemanticScore is < 0 or > 1)
-            throw KnowledgeValidation.Unavailable("The semantic retrieval configuration is invalid.");
         var candidates = await ReadCandidatesAsync(request, settings.MaxSemanticCandidates, cancellationToken).ConfigureAwait(false);
         if (candidates.Length == 0) return [];
         // A provider failure is explicit. We never silently label lexical results as semantic or hybrid.
@@ -39,6 +60,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         {
             cancellationToken.ThrowIfCancellationRequested();
             var vectors = await GetVectorsAsync(tenant, candidate, cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
             double semantic = vectors.Max(vector => Cosine(queryVector, vector));
             double lexical = mode == "hybrid" ? LexicalKnowledgeRetriever.Score(terms, candidate.Text, candidate.Title) : 0;
             if (semantic >= settings.MinimumSemanticScore || lexical > 0)
@@ -86,6 +108,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
             $"{tenant}:{candidate.DocumentId}:{candidate.Version}:{candidate.Id}:{digest}:{embeddings.CacheIdentity}");
         if (cache.TryGet(key, out var cached) && cached is not null) return cached;
         var vectors = await embeddings.EmbedPassageAsync(passage, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
         if (vectors.Count == 0) throw KnowledgeValidation.Unavailable("The embedding service returned no passage vectors.");
         cache.Set(key, vectors);
         return vectors;
