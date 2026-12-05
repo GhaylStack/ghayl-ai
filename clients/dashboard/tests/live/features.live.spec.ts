@@ -9,6 +9,18 @@ async function capture(page: Page, info: TestInfo, name: string) {
   await info.attach(name, { path, contentType: "image/png" });
 }
 
+async function selectLanguage(page: Page, label: string) {
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^(Open profile menu|فتح قائمة الملف الشخصي)$/ }).click();
+  const [saved] = await Promise.all([
+    page.waitForResponse((response) => new URL(response.url()).pathname === "/api/v1/identity/profile"
+      && response.request().method() === "PUT"),
+    page.getByRole("menuitem", { name: label, exact: true }).click(),
+  ]);
+  expect(saved.ok()).toBe(true);
+  await page.keyboard.press("Escape");
+}
+
 test("feature: real OCR correction and local recording transcription through the dashboard", async ({ page, request }, info) => {
   test.skip(process.env.GHAYL_AI_E2E_FEATURES !== "true", "Enable the isolated local feature services before running this journey.");
   const email = process.env.GHAYL_AI_E2E_EMAIL;
@@ -22,6 +34,7 @@ test("feature: real OCR correction and local recording transcription through the
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   let cleanup: { url: string; headers: Record<string, string> } | undefined;
+  let restoreEnglish = false;
 
   try {
     await page.goto("/login");
@@ -100,21 +113,29 @@ test("feature: real OCR correction and local recording transcription through the
       await expect(page.getByRole("button", { name: "Summarize meeting", exact: true })).toBeDisabled();
     }
     await capture(page, info, "feature-02-actual-saved-transcript");
-    await page.evaluate(() => {
-      localStorage.setItem("fsh.dashboard.lng", "ar-OM");
-      localStorage.setItem("fsh.theme", "dark");
-    });
+    // Use the real controls without reloading: the saved transcript stays open.
+    await page.getByRole("button", { name: "Open profile menu", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Dark", exact: true }).click();
+    restoreEnglish = true;
+    await selectLanguage(page, "العربية (عُمان)");
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("html")).toHaveClass(/dark/);
     await expect(page.getByRole("heading", { name: "من الحوار إلى المعرفة", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pinned English speech fixture", exact: true })).toBeVisible();
+    await expect(page.getByTestId("meeting-transcript")).toContainText("country");
     expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-    await capture(page, info, "feature-03-live-arabic-meetings-mobile");
+    await capture(page, info, "feature-03-live-arabic-mobile-saved-transcript");
     expect(errors).toEqual([]);
   } finally {
-    if (cleanup) {
-      const removed = await request.delete(cleanup.url, { headers: cleanup.headers, maxRedirects: 0 });
-      expect([204, 404]).toContain(removed.status());
+    try {
+      // The language control persists to the demo profile; leave later journeys in English.
+      if (restoreEnglish) await selectLanguage(page, "English (US)");
+    } finally {
+      if (cleanup) {
+        const removed = await request.delete(cleanup.url, { headers: cleanup.headers, maxRedirects: 0 });
+        expect([204, 404]).toContain(removed.status());
+      }
     }
   }
 });

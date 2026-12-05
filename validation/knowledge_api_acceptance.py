@@ -8,6 +8,7 @@ for a disposable local test database with outbound mail disabled or a local sink
 from __future__ import annotations
 import argparse
 import base64
+import binascii
 from datetime import datetime, timezone
 import io
 import json
@@ -42,18 +43,40 @@ class RejectRedirects(HTTPRedirectHandler):
 
 
 class Client:
+    REFRESH_LEEWAY_SECONDS = 60
+
     def __init__(self, base, tenant, token=None, timeout=180):
         self.base, self.tenant, self.token, self.timeout = base.rstrip('/'), tenant, token, timeout
+        origin = urlparse(self.base)
+        self._origin = (origin.scheme, origin.hostname, origin.port)
         self.opener = build_opener(RejectRedirects())
+        # Only login-owned sessions can refresh. A token-only clone deliberately
+        # has no refresh credential, even if it carries another tenant's JWT.
+        self._refresh_token = self._auth_context = self._expires_at = self._subject = None
 
-    def request(self, method, path, body=None, *, expected=(200,), raw=None, content_type=None, headers=None):
+    def _target(self, path):
         target = path if path.startswith('http') else self.base + path
         # A model-provided source URL must not cause an external request or token leak.
-        parsed, base = urlparse(target), urlparse(self.base)
-        if (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port):
+        parsed = urlparse(target)
+        if (parsed.scheme, parsed.hostname, parsed.port) != self._origin:
             raise ValueError('Source URL points outside the configured API origin')
+        return target
+
+    def request(self, method, path, body=None, *, expected=(200,), raw=None, content_type=None, headers=None):
+        # Check the destination before any renewal request or other side effect.
+        target = self._target(path)
+        if urlparse(target).path not in (IDENTITY+'/token/issue', IDENTITY+'/token/refresh'):
+            self._refresh_if_due(headers)
+        # Never retry an actual 401/403: those responses are evidence in the
+        # authorization/isolation checks, not a signal to acquire new privileges.
+        return self._request(method, path, body, expected=expected, raw=raw,
+                             content_type=content_type, headers=headers)
+
+    def _request(self, method, path, body=None, *, expected=(200,), raw=None, content_type=None,
+                 headers=None, use_token=True, sensitive=False):
+        target = self._target(path)
         request_headers = {'Accept':'application/json', 'tenant':self.tenant, 'X-FSH-App':'admin'}
-        if self.token:
+        if use_token and self.token:
             request_headers['Authorization'] = 'Bearer ' + self.token
         data = raw
         if body is not None:
@@ -75,12 +98,51 @@ class Client:
             except (json.JSONDecodeError, UnicodeDecodeError):
                 value = {'non_json_response':payload[:200].decode('utf-8', errors='replace')}
         if status not in expected:
-            raise ApiError(method, path, status, value)
+            # Auth responses must not leak even if a failing server echoes input.
+            raise ApiError(method, path, status, None if sensitive else value)
         return status, value
 
+    def _install_tokens(self, response, access_key):
+        token = response.get(access_key) if isinstance(response, dict) else None
+        refresh = response.get('refreshToken') if isinstance(response, dict) else None
+        if not isinstance(token, str) or not token or not isinstance(refresh, str) or not refresh:
+            raise ValueError('Token endpoint returned an invalid token pair')
+        try:
+            parts = token.split('.')
+            if len(parts) != 3:
+                raise ValueError
+            payload = parts[1] + '=' * (-len(parts[1]) % 4)
+            claims = json.loads(base64.b64decode(payload, altchars=b'-_', validate=True))
+            expiry, subject = claims.get('exp'), claims.get('sub')
+            if (type(expiry) is not int or expiry <= time.time()
+                    or not isinstance(subject, str) or not subject
+                    or claims.get('tenant') != self.tenant
+                    or (self._subject is not None and subject != self._subject)):
+                raise ValueError
+        except (ValueError, TypeError, AttributeError, UnicodeError, binascii.Error):
+            raise ValueError('Token endpoint returned invalid expiry or session metadata') from None
+        # Decoded claims only schedule renewal and bind this local session. The
+        # API still verifies the JWT signature and permissions on every request.
+        self.token, self._refresh_token = token, refresh
+        self._expires_at, self._subject = expiry, subject
+        self._auth_context = (self.base, self.tenant, token)
+
+    def _refresh_if_due(self, headers):
+        if (not self._refresh_token or self._auth_context != (self.base, self.tenant, self.token)
+                or any(key.lower() in ('authorization', 'tenant') for key in (headers or {}))
+                or self._expires_at > time.time() + self.REFRESH_LEEWAY_SECONDS):
+            return
+        _, response = self._request('POST', IDENTITY+'/token/refresh',
+            {'token': self.token, 'refreshToken': self._refresh_token}, use_token=False, sensitive=True)
+        # Replace both credentials only after validating the complete envelope.
+        # Failure propagates; the original request is not sent with an old token.
+        self._install_tokens(response, 'token')
+
     def login(self, email, password):
-        _, response = self.request('POST', IDENTITY+'/token/issue', {'email':email,'password':password})
-        self.token = response['accessToken']
+        self.token = self._refresh_token = self._auth_context = self._expires_at = self._subject = None
+        _, response = self._request('POST', IDENTITY+'/token/issue', {'email':email,'password':password},
+                                   use_token=False, sensitive=True)
+        self._install_tokens(response, 'accessToken')
         return self
 
     def upload(self, collection_id, title, filename, data, document_id=None, expected=(200,), expected_version=None):

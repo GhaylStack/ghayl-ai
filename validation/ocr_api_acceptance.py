@@ -94,6 +94,7 @@ def main():
         check('anonymous_access_denied', code in (401, 403))
         _, status = admin.request('GET', KNOWLEDGE + '/status')
         capability = status.get('ocr', {})
+        report['reported_ocr_capability'] = capability
         check('local_ocr_and_pdf_renderer_available', capability.get('imagesAvailable') and capability.get('scannedPdfAvailable'))
         check('arabic_and_english_language_data_available', {'ara', 'eng'} <= set(capability.get('languages', [])))
         check('image_formats_advertised', {'png', 'jpg', 'jpeg'} <= set(status.get('supportedFormats', [])))

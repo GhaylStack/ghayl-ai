@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -27,7 +28,16 @@ public sealed class KnowledgeModule : IModule
     {
         ArgumentNullException.ThrowIfNull(builder);
         PermissionConstants.Register(KnowledgePermissions.All);
-        builder.Services.AddOptions<KnowledgeOptions>().BindConfiguration("Knowledge");
+        builder.Services.AddOptions<KnowledgeOptions>()
+            .Configure<IConfiguration>((options, configuration) =>
+            {
+                // The binder appends array entries to property initializers. An explicit
+                // language list replaces the defaults, including invalid empty/null lists.
+                if (configuration.GetSection("Knowledge:Ocr").GetChildren()
+                    .Any(section => section.Key.Equals(nameof(OcrOptions.Languages), StringComparison.OrdinalIgnoreCase)))
+                    options.Ocr.Languages = [];
+            })
+            .BindConfiguration("Knowledge");
         builder.Services.AddHeroDbContext<KnowledgeDbContext>();
         builder.Services.AddScoped<IDbInitializer, KnowledgeDbInitializer>();
         builder.Services.AddScoped<KnowledgeAccess>();

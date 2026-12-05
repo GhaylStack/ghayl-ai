@@ -1,0 +1,68 @@
+{
+  "started_at_utc": "2026-12-05T10:46:33.909029+00:00",
+  "run_directory_name": "20261205T104633",
+  "installation_path": "native",
+  "scope": "Disposable local PostgreSQL, actual API and selected local services; no Docker or production deployment.",
+  "generation_mode": "off",
+  "generation_service_requested": false,
+  "feature_apis_requested": true,
+  "feature_generation_requested": false,
+  "live_ui_requested": false,
+  "evaluation_requested": false,
+  "steps": [
+    {
+      "name": "initdb",
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_seconds": 0.92,
+      "log_sha256": "1461dc063d78dda96935d18a4fdbea06590b2f3a052a61676cec7798cfdec1d9"
+    },
+    {
+      "name": "create-database",
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_seconds": 0.168,
+      "log_sha256": "691e4b64d448c6cffd680247056c2f445e4fbf2dcbc9be821934064e906d1ce7"
+    },
+    {
+      "name": "migrate-and-seed",
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_seconds": 10.416,
+      "log_sha256": "d6b9870151626c78913f308c8ddd7ae87e539d664a7b0c922eb07baffa802a2c"
+    },
+    {
+      "name": "migrate-repeat",
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_seconds": 4.774,
+      "log_sha256": "27b87744b51c950aa35d5fe2ba9a2d1b54122e540c7fe659adc34cf793bff492"
+    },
+    {
+      "name": "ocr-api",
+      "status": "FAIL",
+      "exit_code": 1,
+      "elapsed_seconds": 2.224,
+      "log_sha256": "fb8245ac59df6ee8b5289422802241428bc87b2ecf8686b814cbd5dab48188fb"
+    }
+  ],
+  "services_ready": [
+    "postgres",
+    "embedding",
+    "api"
+  ],
+  "source_local_commit": "01f086afec8c0d9fce7e531e752f884ffe333731",
+  "fresh_database": true,
+  "service_exit_codes_before_shutdown": {
+    "postgres": null,
+    "embedding": null,
+    "api": null
+  },
+  "finished_at_utc": "2026-12-05T10:47:06.219571+00:00",
+  "status": "FAIL",
+  "exit_code": 1,
+  "limitations": [
+    "A passed retrieval-only run does not validate generation or factual accuracy.",
+    "Native startup does not validate Compose, production capacity or all platforms."
+  ]
+}
