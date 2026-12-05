@@ -1,45 +1,46 @@
 {
   "status": "PASS",
   "scope": "Merged Knowledge and Automation tests plus API and DbMigrator builds; not all repository test projects, HTTP, Docker, browser or full answer-quality acceptance.",
-  "source_local_commit": "921ea95e9dc771d4a7cb4bc789213c47a882b545",
-  "backend_source_tree_sha": "3fedf708d76da3e4fda8c393019b19df5c713b16",
-  "started_at_utc": "2026-12-05T10:29:29.596085+00:00",
-  "finished_at_utc": "2026-12-05T10:42:43.254608+00:00",
+  "source_local_commit": "af559eff13b504835fa388e261a5305848fcd321",
+  "backend_source_tree_sha": "88d7dd92fd05540e09cd2651b8251dfbe8a0c10f",
+  "started_at_utc": "2026-12-05T10:55:30.472605+00:00",
+  "finished_at_utc": "2026-12-05T11:02:19.282030+00:00",
   "tests": {
     "knowledge": {
-      "total": 200,
-      "executed": 200,
-      "passed": 200,
+      "total": 211,
+      "executed": 211,
+      "passed": 211,
       "failed": 0,
       "not_executed": 0,
-      "trx_sha256": "23da626a3fb7cba79e1a3c281abde80c5b74345bb7ac5297f9cbbace82a9fef0",
+      "trx_sha256": "7181d7a35e4dbf12967ecc17dd93ca0073468ac9b6f9c131b671368d00ee8cac",
       "native_fixtures": [
-        {
-          "name": "Knowledge.Tests.OcrNativeTests.Actual_Arabic_PNG_and_English_JPEG_are_recognized(fileName: \"arabic.png\", expected: \"مدة الاحتفاظ بالسجلات سبع سنوات\", maximumEdits: 3)",
-          "outcome": "Passed",
-          "duration": "00:00:00.2140000"
-        },
         {
           "name": "Knowledge.Tests.MeetingRuntimeTests.Real_native_process_timeout_and_cancellation_terminate_within_a_bounded_grace_period",
           "outcome": "Passed",
-          "duration": "00:00:01.2780000"
+          "duration": "00:00:01.2730000"
+        },
+        {
+          "name": "Knowledge.Tests.OcrNativeTests.Actual_Arabic_PNG_and_English_JPEG_are_recognized(fileName: \"arabic.png\", expected: \"مدة الاحتفاظ بالسجلات سبع سنوات\", maximumEdits: 3)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2490000"
         },
         {
           "name": "Knowledge.Tests.OcrNativeTests.Actual_scanned_PDF_page_is_rendered_and_keeps_its_original_page_number",
           "outcome": "Passed",
-          "duration": "00:00:00.8000000"
+          "duration": "00:00:00.7020000"
         },
         {
           "name": "Knowledge.Tests.OcrNativeTests.Actual_Arabic_PNG_and_English_JPEG_are_recognized(fileName: \"english.jpg\", expected: \"Records retention is seven years.\", maximumEdits: 0)",
           "outcome": "Passed",
-          "duration": "00:00:00.3240000"
+          "duration": "00:00:00.6040000"
         },
         {
           "name": "Knowledge.Tests.MeetingRuntimeTests.Real_whisper_model_transcribes_the_pinned_English_fixture_and_stores_searchable_evidence",
           "outcome": "Passed",
-          "duration": "00:00:05.4810000"
+          "duration": "00:00:05.8830000"
         }
-      ]
+      ],
+      "configuration_binding_regressions_passed": 11
     },
     "automation": {
       "total": 18,
@@ -47,7 +48,7 @@
       "passed": 18,
       "failed": 0,
       "not_executed": 0,
-      "trx_sha256": "4bdba7bf8d7678d074ed358eda11b15986996dfd73aa37390394ac3282e49055",
+      "trx_sha256": "6c50259b59e20dda76ad9a9d455cad0eab807cd4b316c1505cde9ac99d88ab15",
       "native_fixtures": []
     }
   },
@@ -56,13 +57,13 @@
       "status": "PASS",
       "warnings": 0,
       "errors": 0,
-      "assembly_sha256": "d2db301da09f016c76d99b358bd3260d04135d2bdee1dc9e277b74474a06a734"
+      "assembly_sha256": "63abbee4196f6733a4080dd8927387fc6e2f45ef343b37bb456ab675698094a8"
     },
     "migrator": {
       "status": "PASS",
       "warnings": 0,
       "errors": 0,
-      "assembly_sha256": "90ac9d5aae03931d18b3d9eb1fd569b6d6e5618ca72e7b9fafa8656caedd5572"
+      "assembly_sha256": "1bfcb373aeaa00c26f5abc3310e33cc1de116c751d1f2ba0ae790211455d96cb"
     }
   },
   "steps": [
@@ -81,7 +82,7 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 2.577,
+      "elapsed_seconds": 2.481,
       "log_sha256": "40d104602671164ab3958225da3e1c8cabd55f0251d6df6bc911d9d5a24f44ce"
     },
     {
@@ -100,8 +101,8 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 113.065,
-      "log_sha256": "ecde298311c0aaea5737f18a65c7653671f52d0a90ad8f4c93368909058635ad"
+      "elapsed_seconds": 108.928,
+      "log_sha256": "56ee27d138cbfb375d5def9e29c993fd062d620b25a968d1c16582289102e58f"
     },
     {
       "name": "automation-restore",
@@ -118,8 +119,8 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 2.681,
-      "log_sha256": "3e3901ff1d179de7e6f003cceca03c33514c0f8583ecc40a90c1b50557ecdcf1"
+      "elapsed_seconds": 2.233,
+      "log_sha256": "40d104602671164ab3958225da3e1c8cabd55f0251d6df6bc911d9d5a24f44ce"
     },
     {
       "name": "automation-tests",
@@ -137,8 +138,8 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 104.816,
-      "log_sha256": "22141acf12ba339e079a99cc5715ad3be54f288b91e14fa6464e66e2a322206c"
+      "elapsed_seconds": 24.115,
+      "log_sha256": "6fcd44a103f7c18001e4bec22d1ff897473e13bb90065bbd1f1f8adcd88bcaa5"
     },
     {
       "name": "api-restore",
@@ -155,8 +156,8 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 5.41,
-      "log_sha256": "e327f8cf81f4c992964aa7c2f639b723460e7c2a7955a05e8d3fb93cf99cf2fa"
+      "elapsed_seconds": 6.386,
+      "log_sha256": "40d104602671164ab3958225da3e1c8cabd55f0251d6df6bc911d9d5a24f44ce"
     },
     {
       "name": "api-build",
@@ -170,8 +171,8 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 229.773,
-      "log_sha256": "137caf938d8800b104fd1cfe59a43808b573c36fd42c0b4ea94d808fe9159e15"
+      "elapsed_seconds": 231.333,
+      "log_sha256": "f3d508757a44c2a298f20deeec8e19293c986c108194e88035af930ca6cafa33"
     },
     {
       "name": "migrator-restore",
@@ -188,8 +189,8 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 4.988,
-      "log_sha256": "059725cf2b1c27c43b88cc01878cba164ec8f05627f361bf2d2b8544b38d57a3"
+      "elapsed_seconds": 5.64,
+      "log_sha256": "40d104602671164ab3958225da3e1c8cabd55f0251d6df6bc911d9d5a24f44ce"
     },
     {
       "name": "migrator-build",
@@ -203,12 +204,13 @@
         "-p:UseSharedCompilation=false"
       ],
       "exit_code": 0,
-      "elapsed_seconds": 330.341,
-      "log_sha256": "2f2e2199e956efc687a4c52c6eced6042dfd3d9014b427b33412336a56051e7e"
+      "elapsed_seconds": 27.684,
+      "log_sha256": "a83992fa8a985e39ca8d306cc5e53bfcd19713d9cbf063af43eae1a545e5fbe9"
     }
   ],
   "limitations": [
     "Selected unit/service tests and native fixtures do not establish full API integration or generated-answer correctness.",
     "Finbuckle10.2.0 informational notice is not an MSBuild warning; resolved license evidence is separate."
-  ]
+  ],
+  "ocr_configuration_fix": "Explicit language arrays replace defaults before binding. All 11 host/JSON binding regression cases passed; subsequent HTTP acceptance is reported separately."
 }

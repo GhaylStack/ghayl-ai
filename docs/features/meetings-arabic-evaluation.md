@@ -1,6 +1,6 @@
 # Arabic speech fixture evaluation
 
-**Current state: both Whisper base and small completed the same three Arabic recordings; normalized word error rates were 42.03% and 28.99% respectively.** Both results have material transcription errors. The application still defaults to base. The existing English runtime test is documented separately in [meetings.md](meetings.md).
+**Current state: Whisper base, small and large-v3-turbo Q5_0 completed the same three Arabic recordings; normalized word error rates were 42.03%, 28.99% and 13.04% respectively.** All three differ from the pinned reference's numerical time expressions; no independent listening audit has been performed. The application still defaults to base. The existing English runtime test is documented separately in [meetings.md](meetings.md).
 
 ## Measured base result
 
@@ -12,26 +12,28 @@ The actual run used the unchanged multilingual Whisper base model, one CPU threa
 | Normalized CER | 43 / 396 characters | 10.86% |
 | Normalized WER | 29 / 69 words | 42.03% |
 
-The three recordings completed in 6.70, 7.26 and 6.77 seconds respectively, including each local conversion and inference, for 38.34 seconds of input audio. These are measurements on this execution environment, not latency guarantees. Every returned transcript contained differences from its reference. In particular, the second changed place names and collapsed a departure-time range into a different numeric expression. Valid JSON and in-range segment offsets did not establish semantic accuracy or timestamp alignment quality. No general Arabic meeting-quality acceptance is claimed.
+The three recordings completed in 6.70, 7.26 and 6.77 seconds respectively, including each local conversion and inference, for 38.34 seconds of input audio. These are measurements on this execution environment, not latency guarantees. Every returned transcript contained differences from its reference. The second differs in place names and numerical expressions: the TSV has departure times 06:30 and 07:30, while base returned 6.37. This compares text with the pinned reference; it does not establish what was actually spoken. Valid JSON and in-range segment offsets do not establish semantic accuracy or timestamp alignment quality. No general Arabic meeting-quality acceptance is claimed.
 
-## Measured small comparison
+## Measured model comparison
 
-The pinned multilingual small candidate completed the identical three recordings at 14:27:15 in Asia/Muscat (10:27:15 UTC) on 5 December 2026. The [small runtime report](../../validation/meeting-arabic-small-runtime-validation.json) and [comparison report](../../validation/meeting-arabic-model-comparison.json) preserve the measurements. Twelve checks confirm matching audio order/hashes, references, normalization, language, CLI, FFmpeg, thread/processor counts, timeout, decoding options and metric denominators. Neither run passed the references to inference.
+The pinned small candidate completed the identical recordings at 14:27:15 in Asia/Muscat (10:27:15 UTC), followed by turbo Q5 at 14:54:17 (10:54:17 UTC), on 5 December 2026. The [small runtime report](../../validation/meeting-arabic-small-runtime-validation.json), [turbo Q5 runtime report](../../validation/meeting-arabic-turbo-q5-runtime-validation.json) and [comparison report](../../validation/meeting-arabic-model-comparison.json) preserve the measurements. Twelve checks for each candidate confirm matching audio order/hashes, references, normalization, language, CLI, FFmpeg, thread/processor counts, timeout, decoding options and metric denominators. No run passed the references to inference.
 
-| Measurement | Base | Small |
-|---|---:|---:|
-| Completed recordings / execution errors | 3 / 0 | 3 / 0 |
-| Raw CER | 58/411 = 14.11% | 47/411 = 11.44% |
-| Normalized CER | 43/396 = 10.86% | 32/396 = 8.08% |
-| Normalized WER | 29/69 = 42.03% | 20/69 = 28.99% |
-| Recorded evaluation elapsed time | 20.75 s | 68.35 s |
-| Sampled peak RSS of evaluator and descendants | Not measured | 760.76 MiB |
+| Measurement | Base | Small | Turbo Q5_0 |
+|---|---:|---:|---:|
+| Completed recordings / execution errors | 3 / 0 | 3 / 0 | 3 / 0 |
+| Raw CER | 58/411 = 14.11% | 47/411 = 11.44% | 32/411 = 7.79% |
+| Normalized CER | 43/396 = 10.86% | 32/396 = 8.08% | 15/396 = 3.79% |
+| Normalized WER | 29/69 = 42.03% | 20/69 = 28.99% | 9/69 = 13.04% |
+| Recorded evaluation elapsed time | 20.75 s | 68.35 s | 344.73 s |
+| Sampled peak RSS of evaluator and descendants | Not measured | 760.76 MiB | 816.38 MiB |
 
-Small reduced the word-edit count by 9 on these 69 reference words, a 13.04 percentage-point change in WER. It still made word, proper-name and numeric errors: the second recording rendered the reference departure times 06:30 and 07:30 as 36 and 37. This is a material error even though its aggregate edit rate improved. There is no general accuracy acceptance or default-model change.
+Small reduced the word-edit count by 9 on these 69 reference words, a 13.04 percentage-point change in WER. Its output still differs from the reference in words, proper names and numerical expressions: the second recording's reference has departure times 06:30 and 07:30, while small returned 36 and 37. This mismatch remains even though its aggregate edit rate improved. There is no general accuracy acceptance or default-model change.
 
-Small's per-recording times were 20.93, 24.17 and 23.24 seconds. Each model ran once, base before small, with no randomized ordering or repeated timing trials. The small run additionally used a lightweight process-tree sampler approximately every 100 ms. These timings therefore describe the observed executions, including conversion and model initialization; they are not a controlled hardware benchmark or a latency guarantee.
+Turbo Q5 reduced the word-edit count to 9, distributed as 1/15, 8/30 and 0/24 across the three recordings. The third matched after the declared normalization, while punctuation/diacritic differences remained in raw CER. Turbo returned the same numerical expression as small, 36 and 37, differing from the reference's 06:30 and 07:30. These are measured reference-text differences. Without listening to the source recordings, this evaluation cannot distinguish model error from the speaker's reading, reference annotation or number-format differences. The shared mismatch is not proof that the speech itself was misheard. Lower edit rates do not establish spoken-number fidelity or general Arabic meeting accuracy.
 
-The sampler collected 693 observations and measured a peak process-tree RSS of 797,716,480 bytes (760.76 MiB), with 780,996,608 bytes (744.82 MiB) for the largest observed Whisper process. This is a sampled peak; brief unobserved allocations are possible. The per-process kernel high-water marks observed during execution are recorded separately. The three sequential Whisper peaks are not added together. Base had no corresponding memory sampler, so no memory comparison is claimed. All owned processes were reaped, and no temporary directories remained.
+Small's per-recording times were 20.93, 24.17 and 23.24 seconds; turbo Q5's were 105.63, 109.26 and 129.80 seconds, all below the unchanged 180-second per-sample inference timeout. Each model ran once, in the order base, small, turbo Q5, with no randomized ordering or repeated timing trials. Small and turbo used the same lightweight process-tree sampler approximately every 100 ms; base had no sampler. The times describe these executions, including conversion and model initialization; they are not a controlled hardware benchmark or a latency guarantee. Turbo's recorded elapsed time was about 5.04 times small's in this limited comparison.
+
+For small, the sampler collected 693 observations and measured a peak process-tree RSS of 797,716,480 bytes (760.76 MiB), with 780,996,608 bytes (744.82 MiB) for the largest observed Whisper process. For turbo Q5, 3,418 observations measured a tree peak of 856,031,232 bytes (816.38 MiB) and a Whisper-process peak of 839,360,512 bytes (800.48 MiB). These are sampled peaks; brief unobserved allocations are possible. The per-process kernel high-water marks observed during execution are recorded separately. Sequential Whisper peaks are not added together. Base had no corresponding memory sampler, so no memory comparison with base is claimed. All owned processes were reaped, and no temporary directories remained.
 
 ## Source and fixed selection
 
@@ -125,21 +127,21 @@ Each metric is unit-cost Levenshtein edit distance divided by the number of refe
 
 Three short read-speech recordings establish only a narrow local Arabic speech-path measurement. They do not represent multi-speaker meetings, background noise, names and numbers, all dialects, diarization, long recordings, or general Arabic transcription quality. CLI execution does not exercise HTTP authentication, tenant isolation, Knowledge document persistence, summarization or extraction. Those require the separate meeting API tests. The transcript is still subject to the application's existing document limits, including the 24,000-character source limit for full-document summary and extraction.
 
-## Turbo Q5 candidate: prepared, not evaluated
+## Turbo Q5 candidate: pinned and measured
 
 The same converted-model repository revision, `5359861c739e955e79d9a303bcbc70fb988958b1`, also provides these multilingual large-v3-turbo artifacts. Sizes and expected hashes come from the publisher's pinned [LFS metadata](https://huggingface.co/api/models/ggerganov/whisper.cpp/revision/5359861c739e955e79d9a303bcbc70fb988958b1?blobs=true):
 
 | Artifact | Published bytes | Local state |
 |---|---:|---|
-| `ggml-large-v3-turbo-q5_0.bin` | 574,041,195 | Downloaded; size and SHA-256 verified; inference not run |
+| `ggml-large-v3-turbo-q5_0.bin` | 574,041,195 | Download and SHA-256 verified; three-recording measurement completed |
 | `ggml-large-v3-turbo-q8_0.bin` | 874,188,075 | Metadata inspected only |
 | `ggml-large-v3-turbo.bin` | 1,624,555,275 | Metadata inspected only |
 
-Q5_0's SHA-256 is `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2`. The [candidate metadata](../../validation/meeting-turbo-q5-candidate-metadata.json) records the actual download verification, disk headroom and `NOT_RUN` evaluation status. Q5_0 was selected for this next experiment because its file requires the least additional disk among these three published turbo variants. File size does not establish runtime memory or recognition quality.
+Q5_0's SHA-256 is `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2`. The [candidate metadata](../../validation/meeting-turbo-q5-candidate-metadata.json) records download verification, disk headroom and the completed measurement's report. Q5_0 was selected because its file requires the least additional disk among these three published turbo variants. File size does not establish runtime memory or recognition quality.
 
-The [upstream Whisper repository](https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/README.md) releases code and model weights under MIT, and the pinned [converted-model card](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md) also declares MIT. The preserved upstream license text and both source references are identified in the candidate metadata. The [pinned whisper.cpp README](https://github.com/ggml-org/whisper.cpp/blob/96ec4d9823e9d0211944172da35f9f29134af990/README.md) supports turbo and integer quantization, but its memory table does not provide a turbo-Q5 CPU figure. Local RAM, speed and Arabic-quality measurements remain unknown for this candidate; no vendor GPU table is used to predict them.
+The [upstream Whisper repository](https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/README.md) releases code and model weights under MIT, and the pinned [converted-model card](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md) also declares MIT. The preserved upstream license text and both source references are identified in the candidate metadata. The [pinned whisper.cpp README](https://github.com/ggml-org/whisper.cpp/blob/96ec4d9823e9d0211944172da35f9f29134af990/README.md) supports turbo and integer quantization, but its memory table does not provide a turbo-Q5 CPU figure. The local measurements above come from the actual run; no vendor GPU table is used to predict or generalize them.
 
-When an exclusive CPU slot is available, the fixed comparison command is:
+The completed run used this fixed comparison command. Any repeat needs a free CPU slot and a fresh output filename:
 
 ```sh
 python3 validation/evaluate_fleurs_ar.py \
@@ -153,4 +155,4 @@ python3 validation/evaluate_fleurs_ar.py \
   --output .data/diagnostics/fleurs-ar/whisper-turbo-q5-ar-report.json
 ```
 
-The audio, reference text, language, conversion, decoding options and scoring remain fixed. This is an opt-in evaluator variant; it does not alter the application's base-model default or authorize a quality claim before the run.
+The audio, reference text, language, conversion, decoding options and scoring remain fixed. This is an opt-in evaluator variant; its measured three-recording result does not alter the application's base-model default or establish general meeting quality.

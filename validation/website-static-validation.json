@@ -4,15 +4,17 @@
   "errors": [],
   "counts": {
     "htmlPages": 28,
-    "localReferences": 774,
+    "localReferences": 778,
     "localizedTopics": 14,
     "searchEntries": 14,
-    "sourceReferences": 19
+    "sourceReferences": 34
   },
   "externalUrls": [
-    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
-    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE",
-    "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF"
+    "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/tree/370f27d7550e0def9b39c1f16d3fbaa13aa67728",
+    "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/blob/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md",
+    "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+    "https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/e87f176479d0855a907a41277aca2f8ee7a09523"
   ],
   "sourceVerification": "PASS_PINNED_COMMIT",
   "publicationGate": "BLOCKED",
@@ -23,52 +25,87 @@
   ],
   "requireRelease": false,
   "scope": "Static HTML/content/language/link/search/release-record checks only. No browser, network, application test or factual-review execution.",
-  "localProjectBaseHttp": {
-    "result": "PASS",
-    "routes": [
-      {
-        "path": "/ghayl-ai-site/ar/",
-        "httpStatus": 200,
-        "bytes": 12370
-      },
-      {
-        "path": "/ghayl-ai-site/en/",
-        "httpStatus": 200,
-        "bytes": 10551
-      },
-      {
-        "path": "/ghayl-ai-site/docs/ar/knowledge/",
-        "httpStatus": 200,
-        "bytes": 8802
-      },
-      {
-        "path": "/ghayl-ai-site/docs/en/processing/",
-        "httpStatus": 200,
-        "bytes": 9739
-      },
-      {
-        "path": "/ghayl-ai-site/docs/search-ar.json",
-        "httpStatus": 200,
-        "bytes": 29476
-      },
-      {
-        "path": "/ghayl-ai-site/docs/search-en.json",
-        "httpStatus": 200,
-        "bytes": 21205
-      },
-      {
-        "path": "/ghayl-ai-site/assets/site.css",
-        "httpStatus": 200,
-        "bytes": 14726
-      },
-      {
-        "path": "/ghayl-ai-site/404.html",
-        "httpStatus": 200,
-        "bytes": 3631
-      }
-    ],
-    "scope": "Temporary localhost copy of site files only; static HTML/index/assets responses. No JavaScript browser execution or public Pages deployment."
-  },
+  "reviewDate": "2026-12-05",
+  "reviewTimezone": "Asia/Muscat",
+  "reviewedApplicationSourceCommit": "127bb4627a81bc8fff76602ecceb509837fd45f7",
+  "steps": [
+    {
+      "name": "generate",
+      "command": [
+        "python3",
+        "website/scripts/generate.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.15,
+      "log_sha256": "f2c91e35590d349bfdd9690af2e38823a887901d277f2ba831b2963d8469f176"
+    },
+    {
+      "name": "static",
+      "command": [
+        "python3",
+        "website/scripts/validate.py",
+        "--source-root",
+        ".",
+        "--report",
+        "validation/website-static-validation.json"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.586,
+      "log_sha256": "9cf0bf21a11fe1562f3ebc81ca7c7333eb5ae68cff7f47ec6306398291bdf57b"
+    },
+    {
+      "name": "publication-contracts",
+      "command": [
+        "python3",
+        "website/scripts/test_validate.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.362,
+      "log_sha256": "5c1ecdc877491c57ecc2e8540df01c572c1df30716797ca3f9fb578cd39d16dc"
+    },
+    {
+      "name": "javascript-syntax",
+      "command": [
+        "node",
+        "--check",
+        "website/assets/site.js"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.13,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "search-behavior",
+      "command": [
+        "node",
+        "website/scripts/test-search.cjs"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.154,
+      "log_sha256": "6703f5b34c513c79de2dab9de97f2b8b71d89830ea12086f3bd19b822d7fd32f"
+    },
+    {
+      "name": "publication-blocked",
+      "command": [
+        "python3",
+        "website/scripts/validate.py",
+        "--source-root",
+        ".",
+        "--require-release",
+        "--report",
+        "<private-report>"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "elapsed_seconds": 0.644,
+      "log_sha256": "4dae9b766fe8f4c8910a5ccfe0c5cf30ee22d68b884a93695c78943707fc1062"
+    }
+  ],
   "publicationGuardContractTests": {
     "passed": 9,
     "failed": 0,
@@ -77,32 +114,62 @@
   "searchLogicTests": {
     "passed": 10,
     "failed": 0,
-    "scope": "The shipped JavaScript search script executed with a small DOM substitute. No real browser or layout check."
+    "scope": "The shipped search script with a DOM substitute and generated search data. No real browser or layout check."
   },
-  "reviewDate": "2026-12-05",
-  "reviewTimezone": "Asia/Muscat",
-  "reviewedApplicationSourceCommit": "7daa243d6079611e611bf1ffe0aebbb403bf706f",
-  "referenceRepositories": [
-    {
-      "repository": "GhaylStack/GhaylStack.github.io",
-      "commit": "e55711131bbcabaee5fb4bda784e2fba8b094c2e",
-      "scope": "Read-only source review; no public deployment verification."
+  "javascriptSyntax": "PASS",
+  "notExecutedByThisWebsiteTask": {
+    "browserVisualReview": "NOT_RUN",
+    "currentGeneratedSiteHttp": "NOT_RUN",
+    "publicDeployment": "NOT_RUN",
+    "applicationOrModel": "NOT_RUN",
+    "npm": "NOT_RUN"
+  },
+  "historicalCheckpoint": {
+    "report_sha256": "3a9269b75de3761eb0a003d10fcbc232b8f9697384d1c788820bae41f2bb6cf7",
+    "reviewedApplicationSourceCommit": "7daa243d6079611e611bf1ffe0aebbb403bf706f",
+    "localProjectBaseHttp": {
+      "result": "PASS_AT_PREVIOUS_GENERATION_ONLY",
+      "routes_checked": 8,
+      "scope": "Historical localhost static-file observations; not rerun for these generated files."
     },
-    {
-      "repository": "GhaylStack/ghaylstack",
-      "commit": "0c3f240225453a945dd9dab3c43df26d3a7fab2f",
-      "scope": "Read-only README/workflow review; referenced application CI was not rerun."
-    }
-  ],
-  "implementationFingerprints": {
-    "website/scripts/generate.py": "757d372607a9b6aa0df0bdea27d5f131981e48397e58840ce2140c9a366188f7",
-    "website/scripts/validate.py": "5f9ea54a808d708dff15e0a62ef7ee1cd323656c2f028b72462081f38e447b08",
-    "website/assets/site.js": "4d91413449fafd0fc9f6b31eb50f3b3dc716bb61b923deac71e7596e4ec87bf2",
-    "website/assets/site.css": "95fd5ad2f2b5d4ef959117415e956b8a959a7032ce0eed921106346634e848f5"
+    "referenceRepositories": [
+      {
+        "repository": "GhaylStack/GhaylStack.github.io",
+        "commit": "e55711131bbcabaee5fb4bda784e2fba8b094c2e",
+        "scope": "Read-only source review; no public deployment verification."
+      },
+      {
+        "repository": "GhaylStack/ghaylstack",
+        "commit": "0c3f240225453a945dd9dab3c43df26d3a7fab2f",
+        "scope": "Read-only README/workflow review; referenced application CI was not rerun."
+      }
+    ]
   },
+  "implementationFingerprints": {
+    "website/scripts/generate.py": "427c87cefa6a0936c76df447a147c081d7e8ffbc5224a08b61427b2d80208762",
+    "website/scripts/validate.py": "5f9ea54a808d708dff15e0a62ef7ee1cd323656c2f028b72462081f38e447b08",
+    "website/scripts/test_validate.py": "323c6f08567c19e46bd325000e89e3e2e011565cd068d1f6f5f6212ec4da6888",
+    "website/scripts/test-search.cjs": "ef73a6f83c31ee0e70d4acd253685cee26a99207809f2ff8ffe0746151680456",
+    "website/assets/site.js": "4d91413449fafd0fc9f6b31eb50f3b3dc716bb61b923deac71e7596e4ec87bf2",
+    "website/assets/site.css": "95fd5ad2f2b5d4ef959117415e956b8a959a7032ce0eed921106346634e848f5",
+    "website/content/source-map.json": "3ca5708402505e1022b0acdbe64d7412799fb3f4f3c68f13b6160a5ec02e67ae"
+  },
+  "reviewScope": "Current bilingual model/test content and private source-map update; acceptance and publication remain blocked. Later operational test reports are not implicitly certified by the pinned source references.",
   "independentReview": {
-    "scope": "Read-only review of release_errors by a separate project agent.",
-    "findings": "No bypass of the agreed quality/source/native-only gates found. Non-object JSON roots were changed from an unhandled fail-closed exception to an explicit validation failure.",
-    "externalCertification": false
+    "scope": "Read-only content/source-map/publication-boundary review by another project agent; no browser, static-script rerun or external certification by that reviewer.",
+    "result": "No blocking scope conflation found; bounded speech-reference wording was corrected.",
+    "externalCertification": false,
+    "draft_source_map_commit": "b029847a2c836431b43614b54673fa09f7247763",
+    "subsequent_checks": "The final 127bb source pin and all 34 file references passed the static Git-object check. Updated 211-test and turbo numerical observations were checked against their actual reports."
+  },
+  "applicationCheckpointEvidence": {
+    "report": "validation/merged-backend-validation.json",
+    "report_sha256": "dcf061e4eed4f79564cc8653a8f2f70b2b041fd0b0aedfb8b2201753d0e753f6",
+    "backend_source_tree_sha": "88d7dd92fd05540e09cd2651b8251dfbe8a0c10f",
+    "knowledge_passed": 211,
+    "automation_passed": 18,
+    "api_build": "PASS",
+    "migrator_build": "PASS",
+    "scope": "Component/build facts checked against the root report after the OCR binding correction. Fresh feature HTTP, combined-model generation and live UI acceptance remain pending; this is not release acceptance."
   }
 }

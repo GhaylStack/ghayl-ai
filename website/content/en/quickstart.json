@@ -37,6 +37,14 @@
       "text": "The native API listens at http://127.0.0.1:5080 and the dashboard at http://localhost:5174. Read START-HERE.md in the application checkout for the generated demo password, ports and operator settings. The public site contains no credentials. Keep deploy/local/.env private."
     },
     {
+      "type": "paragraph",
+      "text": "Preparation currently selects Qwen3.5-4B Q4_K_M with thinking128 and official Qwen3-Embedding-0.6B Q8_0 with 1,024 dimensions, LAST pooling and a 2,048-token cap. They are development candidates pending combined acceptance. Existing recognized bundled models require the explicit --upgrade-bundled-models option; preparation preserves them under backup names and does not silently replace custom weights."
+    },
+    {
+      "type": "callout",
+      "text": "At the 5 December checkpoint, both host builds and fresh PostgreSQL migration, seed and repeat application passed. The initial feature HTTP acceptance stopped at an OCR invalid_configuration status. Its binding fix now passes 11 host-configuration tests; the fresh HTTP check and the full new-model/live UI journey remain pending. Treat these commands as development instructions, not proof of acceptance."
+    },
+    {
       "type": "heading",
       "text": "3. Confirm the complete user journey"
     },

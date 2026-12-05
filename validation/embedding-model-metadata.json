@@ -22,6 +22,13 @@
   "minimum_semantic_score": 0,
   "score_interpretation": "Ranking similarity only. No calibrated answer confidence or separation of answerable and unanswerable queries is claimed.",
   "license_url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/blob/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md",
-  "acceptance_state": "DEVELOPMENT_CANDIDATE_INTEGRATED_VALIDATION_PENDING",
-  "verification": "Published LFS size and SHA-256 matched the local artifact. EOS, 1024 dimensions, token usage and L2 normalization passed for 129 inputs in the independent replay. Actual merged API acceptance remains separate."
+  "acceptance_state": "INTEGRATED_RETRIEVAL_PASSED_GENERATED_ANSWER_ACCEPTANCE_PENDING",
+  "verification": "Published LFS size and SHA-256 matched the local artifact. EOS, 1024 dimensions, token usage and L2 normalization passed for 129 inputs in the independent replay. The real API retrieval-only run 20261205T110424-9235da then passed 52 functional/access checks and retrieved required evidence for 40/40 answerable questions in semantic and hybrid modes, including 4/4 Arabic questions over English evidence. It observed no request, access, citation-integrity or cleanup errors. No generation or abstention was exercised in that run.",
+  "integrated_retrieval_evidence": {
+    "report": "validation/retrieval-qwen3-integrated.json",
+    "sha256": "33b489ad4114f859a9d112621a3efadd646bd7d699a4136115dc1c613b0aedc0",
+    "run_id": "20261205T110424-9235da",
+    "generation_executed": 0,
+    "factual_accuracy": "NOT_ASSESSED"
+  }
 }

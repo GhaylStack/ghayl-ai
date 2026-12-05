@@ -184,9 +184,10 @@ function matchesApi(response: Response, path: string, method: string) {
   return new URL(response.url()).pathname === path && response.request().method() === method;
 }
 
+test.use({ trace: "off", video: "off" });
+
 test.describe("feature live automation", () => {
   test.skip(process.env.GHAYL_AI_E2E_FEATURES !== "true", "Set GHAYL_AI_E2E_FEATURES=true for isolated real feature checks.");
-  test.use({ trace: "off", video: "off" });
 
   test("feature retrieves an actual source, reloads run history, and hides a deleted source", async ({ live }, info) => {
     test.setTimeout(180_000);
@@ -276,6 +277,7 @@ test.describe("feature live automation", () => {
     const arabicResults = page.getByRole("region", { name: "نتائج التشغيل", exact: true });
     await expect(arabicResults).toContainText(marker);
     expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await arabicResults.scrollIntoViewIfNeeded();
     await capture(page, info, "automation-03-live-arabic-mobile-dark-history");
 
     await api(live, "DELETE", `/api/v1/knowledge/documents/${document.id}`, undefined, [200, 204]);
@@ -283,6 +285,7 @@ test.describe("feature live automation", () => {
     await expect(arabicResults).toContainText("حُجبت هذه النتيجة لأن أحد المصادر أو صلاحية الوصول إليه تغيّرت.");
     await expect(arabicResults.locator(".automation-citations")).toHaveCount(0);
     await expect(arabicResults).not.toContainText(marker);
+    await arabicResults.scrollIntoViewIfNeeded();
     await capture(page, info, "automation-04-live-history-source-removed");
     expect(askRequests).toBe(0);
     await info.attach("automation-feature-scope", {

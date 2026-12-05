@@ -74,7 +74,7 @@ test("feature: real OCR correction and local recording transcription through the
     await page.getByRole("button", { name: documentTitle, exact: true }).click();
     await expect(page.getByRole("dialog")).toContainText("الاحتفاظ");
     await expect(page.getByRole("dialog")).toContainText("سبع");
-    await expect(page.getByRole("dialog")).toContainText("OCR");
+    await expect(page.getByRole("dialog")).toContainText("This source contains text read from an image.");
     await capture(page, info, "feature-01-actual-arabic-ocr");
     await page.keyboard.press("Escape");
 
@@ -125,6 +125,7 @@ test("feature: real OCR correction and local recording transcription through the
     await expect(page.getByRole("heading", { name: "Pinned English speech fixture", exact: true })).toBeVisible();
     await expect(page.getByTestId("meeting-transcript")).toContainText("country");
     expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await page.getByTestId("meeting-transcript").scrollIntoViewIfNeeded();
     await capture(page, info, "feature-03-live-arabic-mobile-saved-transcript");
     expect(errors).toEqual([]);
   } finally {

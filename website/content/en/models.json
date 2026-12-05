@@ -1,44 +1,69 @@
 {
   "title": "Local models",
-  "description": "Ghayl AI uses separately configured local generation and embedding endpoints. Model weights and their licenses remain distinct from application code.",
+  "description": "Generation and embeddings use separate local services. The currently configured models are development candidates; their combined application acceptance is still pending.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Ghayl AI uses separately configured local generation and embedding endpoints. Model weights and their licenses remain distinct from application code.",
+      "text": "Generation and embeddings use separate local services. The currently configured models are development candidates; their combined application acceptance is still pending.",
       "lead": true
     },
     {
       "type": "heading",
-      "text": "Generation model"
+      "text": "Generation candidate"
     },
     {
       "type": "paragraph",
-      "text": "The current candidate is Qwen3-4B-Instruct-2507 in Q4_K_M GGUF format, published by Unsloth as a quantization of the official Qwen model. It is a non-thinking instruction model. The source model uses Apache 2.0; the exact artifact and SHA-256 are recorded by the application's preparation manifest."
+      "text": "The configured candidate is Qwen3.5-4B in the pinned Unsloth Q4_K_M GGUF format. It uses an 8,192-token context, a 128-token thinking budget and general instructions to preserve the conditions and time units of cited rules. The official source model is Apache 2.0; the preparation manifest records the exact artifact revision and SHA-256."
     },
     {
       "type": "links",
       "items": [
         {
-          "text": "Official upstream model",
-          "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+          "text": "Official source model",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
         },
         {
-          "text": "Upstream license",
-          "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE"
+          "text": "Pinned upstream license",
+          "url": "https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE"
         },
         {
-          "text": "GGUF publisher",
-          "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF"
+          "text": "Pinned GGUF publisher revision",
+          "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/e87f176479d0855a907a41277aca2f8ee7a09523"
         }
       ]
     },
     {
+      "type": "callout",
+      "text": "The thinking128 profile corrected one selected diagnostic case in about 58 seconds. That isolated observation does not establish 50-question accuracy, a response-time guarantee or full-stack stability. Earlier Qwen3-4B and 1.7B failures remain in the validation record."
+    },
+    {
       "type": "heading",
-      "text": "Embedding model"
+      "text": "Embedding candidate"
     },
     {
       "type": "paragraph",
-      "text": "The current local configuration uses multilingual E5-base with 768-dimensional embeddings. Query and passage formatting belongs to the embedding client; switching the file to another family without adapting the client can invalidate retrieval behavior."
+      "text": "The configured embedding profile is official Qwen3-Embedding-0.6B Q8_0: 1,024 dimensions, LAST pooling, a 2,048-token input limit and a minimum similarity score of 0. Queries use the model instruction below; passages have no E5 prefix. The client preserves the terminal EOS token, normalizes vectors and bounds overlapping passage windows. E5 remains a separate supported profile; its formatting and score threshold must not be copied to Qwen3."
+    },
+    {
+      "type": "code",
+      "text": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery: {query}"
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "text": "Official embedding GGUF revision",
+          "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/tree/370f27d7550e0def9b39c1f16d3fbaa13aa67728"
+        },
+        {
+          "text": "Inspected upstream model card and Apache 2.0 declaration",
+          "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/blob/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "An isolated corpus replay retrieved all required evidence for 40/40 answerable questions, including 4/4 Arabic questions about English sources. This Python replay used a real embedding service but did not exercise the application API, SQL authorization or generated answers. Its longest input was 101 tokens; it is not a long-context runtime test. The earlier integrated E5-base result was 37/40 and 1/4 cross-language."
     },
     {
       "type": "heading",
@@ -46,11 +71,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The tested runtime baseline is llama.cpp b12977. The application configures an 8,192-token generation context and disables the extra RAM prompt cache in its bounded profile. Thread count, CPU placement, competing services and available memory all affect latency. No throughput or hardware guarantee is published here while the complete system run is under validation."
-    },
-    {
-      "type": "callout",
-      "text": "A faster standalone model test does not prove that the full API, embedding service, database and browser will perform at the same speed. Measure the complete deployment."
+      "text": "The pinned local runtime is llama.cpp b12977. The generation profile uses one slot, Q8_0 KV cache and no extra RAM prompt cache. CPU threads, competing services and available memory affect latency. A full run with the API, database and both model services remains necessary; no throughput or hardware guarantee is published."
     },
     {
       "type": "heading",
@@ -59,9 +80,9 @@
     {
       "type": "list",
       "items": [
-        "Generation and embedding availability are exposed separately. A model error should not appear as a successful answer.",
-        "Choose lexical retrieval deliberately when embeddings are unavailable; generation still needs its local model.",
-        "Review license notices when replacing weights, and keep pinned artifact hashes with the deployment record."
+        "Generation and embedding availability are separate. Invalid model output or service failure must not appear as a successful answer.",
+        "Select lexical retrieval explicitly when embeddings are unavailable; generating an answer still requires its local model.",
+        "Review licenses and keep pinned artifact hashes when replacing weights. A valid JSON response or citation identifier does not prove factual support."
       ]
     }
   ]

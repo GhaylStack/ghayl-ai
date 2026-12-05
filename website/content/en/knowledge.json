@@ -65,6 +65,10 @@
       "text": "Replacing a document creates a new current version. Old or revoked evidence causes affected historical answers to be hidden. Source previews are fetched again and checked at the cited version, rather than trusting a cached preview URL."
     },
     {
+      "type": "paragraph",
+      "text": "Text or file corrections can include expectedVersion. If the document has changed, the service returns 409 before replacing chunks or clearing dependent history. A matching correction creates a new version. Older callers may omit this optional field; its integrated HTTP verification remains part of the current feature gate."
+    },
+    {
       "type": "heading",
       "text": "Failure is a visible result"
     },

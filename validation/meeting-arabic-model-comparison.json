@@ -22,10 +22,10 @@
     "no_reference_in_inference_input": true,
     "same_metric_denominators": true
   },
-  "difference_in_native_inference": "Only the pinned multilingual model artifact changes from base to small; model-variant is an evaluator validation/report option, not a new native decoding argument.",
+  "difference_in_native_inference": "Only the pinned model artifact changes between base, small and large-v3-turbo Q5_0; the evaluator variant selects fingerprint/label and adds no decoding or prompt arguments.",
   "instrumentation_and_timing_limits": [
-    "The small run additionally sampled its process tree approximately every 100 ms; base did not have this sampler.",
-    "The models ran sequentially in the same installation, base first and small second, once each. There were no repetitions, randomized ordering, or controlled host-load benchmark.",
+    "Small and turbo Q5 additionally sampled their process trees approximately every 100 ms with the same sampler logic; base did not have this sampler.",
+    "The models ran sequentially in the same installation: base, then small, then turbo Q5, once each. There were no repetitions, randomized ordering or controlled host-load benchmark.",
     "Reported elapsed times include conversion, process/model initialization, inference, parsing and scoring; they are observations rather than service latency guarantees."
   ],
   "results": [
@@ -90,11 +90,42 @@
         24.16657,
         23.242383
       ]
+    },
+    {
+      "model_variant": "large-v3-turbo-q5_0",
+      "report": "validation/meeting-arabic-turbo-q5-runtime-validation.json",
+      "report_sha256": "8db6ac4db8e451f04af688194dc8aac4cb03260e7a5da94ccea076e8217d10f0",
+      "model_sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "completed": 3,
+      "errors": 0,
+      "metrics": {
+        "raw_cer": {
+          "edits": 32,
+          "reference_units": 411,
+          "rate": 0.07785888077858881
+        },
+        "normalized_cer": {
+          "edits": 15,
+          "reference_units": 396,
+          "rate": 0.03787878787878788
+        },
+        "normalized_wer": {
+          "edits": 9,
+          "reference_units": 69,
+          "rate": 0.13043478260869565
+        }
+      },
+      "wall_elapsed_seconds": 344.730237,
+      "per_recording_elapsed_seconds": [
+        105.631996,
+        109.259802,
+        129.802863
+      ]
     }
   ],
   "remaining_limitations": [
     "Three short read-speech clips are not a representative Arabic meeting, dialect, multi-speaker or noisy-recording benchmark.",
-    "Both models still make word, proper-name and numeric errors; smaller edit rates do not establish semantic correctness.",
+    "All three outputs differ from the pinned reference in the departure-time expression. The source audio has not been independently listened to, so the discrepancy cannot be attributed conclusively to the model, speaker, annotation or number formatting.",
     "No HTTP/tenant/Knowledge-ingestion/summary/extraction behavior is exercised by this CLI comparison."
   ],
   "application_default_model": "Whisper base multilingual",
@@ -127,6 +158,46 @@
     },
     "elapsed_time_ratio_small_over_base": 3.294591293711667,
     "small_peak_sampled_process_tree_rss_bytes": 797716480,
-    "base_memory": "NOT_MEASURED"
+    "base_memory": "NOT_MEASURED",
+    "turbo_q5": {
+      "normalized_word_edits": 9,
+      "reference_words": 69,
+      "normalized_character_edits": 15,
+      "reference_characters": 396,
+      "word_edits_difference_from_base": -20,
+      "word_edits_difference_from_small": -11,
+      "normalized_wer_percentage_points_vs_base": -28.985507246376805,
+      "normalized_wer_percentage_points_vs_small": -15.942028985507248,
+      "elapsed_time_ratio_vs_base": 16.616474741606837,
+      "elapsed_time_ratio_vs_small": 5.0435617836186335,
+      "peak_sampled_process_tree_rss_bytes": 856031232,
+      "reference_numeric_mismatch_resolved": false
+    }
+  },
+  "turbo_controlled_inputs_verified": {
+    "same_manifest": true,
+    "same_selection": true,
+    "same_audio_order_and_hashes": true,
+    "same_reference_texts": true,
+    "same_normalization": true,
+    "same_language": true,
+    "same_cli": true,
+    "same_ffmpeg": true,
+    "same_threads_processors_timeout_and_decoding_arguments": true,
+    "both_complete_three": true,
+    "no_reference_in_inference_input": true,
+    "same_metric_denominators": true
+  },
+  "reference_numeric_comparison": {
+    "file": "audio/10035416633083120372.wav",
+    "reference_times": [
+      "06:30",
+      "07:30"
+    ],
+    "base_output_numeric_expression": "6.37",
+    "small_output_numeric_expression": "36 و37",
+    "turbo_q5_output_numeric_expression": "36 و37",
+    "independent_listening_audit": false,
+    "interpretation": "WER/CER count edits against the pinned TSV. They do not independently verify the spoken words. Repeated numeric discrepancies could reflect model behavior, speaker reading, reference annotation or number-format differences. Earlier report language about errors is scoped to reference-text comparison."
   }
 }

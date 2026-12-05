@@ -103,6 +103,16 @@ def main() -> int:
     }
     execution['source_local_commit'] = subprocess.run(
         ['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    execution['backend_source_tree_sha'] = subprocess.run(
+        ['git', 'rev-parse', 'HEAD:src'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    execution['runtime_assemblies_sha256'] = {}
+    for relative in [
+        'src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll',
+        'src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Modules.Knowledge.dll',
+        'src/Host/GhaylAI.DbMigrator/bin/Debug/net11.0/GhaylAI.DbMigrator.dll',
+    ]:
+        with (ROOT / relative).open('rb') as stream:
+            execution['runtime_assemblies_sha256'][relative] = hashlib.file_digest(stream, 'sha256').hexdigest()
     exit_code = 1
     env = os.environ.copy()
     env.update({

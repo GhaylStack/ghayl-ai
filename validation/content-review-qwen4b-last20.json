@@ -6,7 +6,7 @@
   "reviewer": "frontend agent",
   "not_human_or_external_certification": true,
   "review_scope": "Q021–Q040 of the named final API report; all twenty cases are answerable. Only two delivered answers are content-evaluable.",
-  "source_report": "validation/native-acceptance.json",
+  "source_report": "validation/generation-runtime-qwen4b-q8-failure.json",
   "source_report_sha256": "422ffee9a0be66bf0a1abca152efda5d5f33b7351a0b6b18c40a52f1f0e9ef44",
   "source_completed_cases_at_capture": 50,
   "reviewed_at_utc": "2026-12-05T09:13:03.734755+00:00",

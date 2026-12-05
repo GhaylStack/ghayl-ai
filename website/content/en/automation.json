@@ -80,6 +80,14 @@
     {
       "type": "paragraph",
       "text": "There are no arbitrary scripts, tools, outbound messages, automatic schedules or remote SaaS connectors in this feature. Those should not be implied by the word automation."
+    },
+    {
+      "type": "heading",
+      "text": "Current integration checkpoint"
+    },
+    {
+      "type": "paragraph",
+      "text": "All 18 Automation unit/SQLite tests passed, and the fresh PostgreSQL migration, demo seed and repeat application succeeded. This establishes those scopes only. Real workflow/folder-import HTTP and the live provider/UI journey remain pending; the combined feature run encountered an OCR configuration blocker."
     }
   ]
 }

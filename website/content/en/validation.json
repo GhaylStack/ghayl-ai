@@ -1,48 +1,131 @@
 {
   "title": "Validation and limits",
-  "description": "A feature is ready only when its actual behavior has been checked. This public scaffold intentionally keeps implementation, mocked UI checks and real service validation separate.",
+  "description": "Checkpoint: 5 December 2026. Component tests, model replays and real HTTP runs have different scopes. The current combined-model acceptance has not passed, and the site remains unpublished.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "A feature is ready only when its actual behavior has been checked. This public scaffold intentionally keeps implementation, mocked UI checks and real service validation separate.",
+      "text": "Checkpoint: 5 December 2026. Component tests, model replays and real HTTP runs have different scopes. The current combined-model acceptance has not passed, and the site remains unpublished.",
       "lead": true
     },
     {
       "type": "heading",
-      "text": "What the evaluation asks"
-    },
-    {
-      "type": "paragraph",
-      "text": "The synthetic knowledge fixture contains 50 questions: 40 answerable and 10 intended abstentions, across two tenants and multiple access scopes. Its size is not a pass count. Retrieval recall, factual correctness, citation support, access isolation and refusal behavior are separate measurements."
+      "text": "Completed checks and remaining gates"
     },
     {
       "type": "table",
       "headers": [
-        "Evidence",
-        "What it establishes"
+        "Scope",
+        "Observed result",
+        "Limit"
       ],
       "rows": [
         [
-          "Unit/integration tests",
-          "Specified code behavior under the tested conditions."
+          "Knowledge tests",
+          "211/211 passed; zero skipped",
+          "Unit/service coverage, including three real OCR fixtures and two native Meetings checks. Not 200 HTTP requests."
         ],
         [
-          "Mocked Playwright journey",
-          "UI contracts and rendering, not real model accuracy."
+          "Automation tests",
+          "18/18 passed",
+          "Unit/SQLite integration; generated answers use controlled substitutes."
         ],
         [
-          "Native service journey",
-          "The actual local API, database and model path used in that run."
+          "Dashboard",
+          "21/21 in one complete mocked API run",
+          "TypeScript/Vite passed. Full ESLint: 0 errors, 12 existing warnings. No live model or media journey in these cases."
         ],
         [
-          "Content review",
-          "Whether required facts are complete and supported by actual cited text."
+          "API and migrator builds",
+          "Both passed; 0 warnings and 0 errors",
+          "Selected host builds, not all backend repository tests or a CI execution."
         ],
         [
-          "Container deployment",
-          "Requires its own executed validation; a native run is not a substitute."
+          "Fresh PostgreSQL setup",
+          "Migration, demo seed and repeat application passed",
+          "Schema lifecycle only; it does not prove feature HTTP or generated-answer behavior."
+        ],
+        [
+          "New feature HTTP acceptance",
+          "Initial HTTP run blocked; rerun pending",
+          "The initial status reported invalid_configuration. The binding fix now passes 11 actual-host configuration tests, but its fresh HTTP check is pending; no overall feature pass is claimed."
+        ],
+        [
+          "Current Qwen3.5/Qwen3 full run",
+          "Pending",
+          "The new generation profile has not completed the full integrated acceptance gate."
+        ],
+        [
+          "Website",
+          "Static checks only; unpublished",
+          "No live visual review or public deployment. Publication stays blocked."
         ]
       ]
+    },
+    {
+      "type": "heading",
+      "text": "Retrieval is separate from answer quality"
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Measurement",
+        "Evidence in top five",
+        "Arabic question / English evidence"
+      ],
+      "rows": [
+        [
+          "Qwen3 embeddings, independent replay",
+          "40/40 semantic and hybrid",
+          "4/4"
+        ],
+        [
+          "E5-base, earlier integrated API retrieval",
+          "37/40 semantic and hybrid",
+          "1/4"
+        ],
+        [
+          "Earlier lexical API baseline",
+          "26/40",
+          "0/4"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The Qwen3 replay does not execute the API authorization boundary, and no answer-quality score can be inferred from retrieval. It used the same synthetic corpus and a real local embedding service; the application adapter and its permission/version checks still need their integrated measurement."
+    },
+    {
+      "type": "heading",
+      "text": "Preserved generation failures"
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Historical configuration",
+        "Completion",
+        "Interpretation"
+      ],
+      "rows": [
+        [
+          "Qwen3-4B with Q8 KV cache",
+          "21 API responses; 29 request errors /50",
+          "Agent-assisted strict review passed 16/40 answerable cases. Runtime errors remain in the denominator and are not correct refusals."
+        ],
+        [
+          "Earlier Qwen3-4B attempt",
+          "5 API responses; 45 request errors /50",
+          "Operational failure; response count is not factual accuracy."
+        ],
+        [
+          "Qwen3-1.7B baseline",
+          "36/50 cases completed before stopping",
+          "Stopped after observed quality failures. Strict review passed 6/20 of the first twenty cases."
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The later 4B model process exited with SIGKILL. Resource pressure was observed, but the exact cause and sender were not established; an out-of-memory diagnosis is not confirmed. The live browser check also failed when the model was unavailable. These historical failures are not results for the newer candidate."
     },
     {
       "type": "heading",
@@ -50,28 +133,19 @@
     },
     {
       "type": "paragraph",
-      "text": "A valid citation ID alone never passes a factual answer. Reviewers compare the actual answer with required facts and the actual quoted source. Missing material conditions are partial; contradictory rules or invented facts fail. A transport timeout is a runtime error, not an evidence-based refusal."
+      "text": "A strict pass requires every material required fact to be correct and supported by the actual cited text, without unsupported extra claims. Direct-question correctness and citation support are recorded separately. A valid citation ID alone never proves entailment. Project-agent reviews are not independent human or external certification."
     },
     {
       "type": "heading",
-      "text": "Current public checkpoint"
+      "text": "Acceptance targets remain targets"
+    },
+    {
+      "type": "paragraph",
+      "text": "The development set has 40 answerable questions and 10 intended abstentions across two tenants and multiple access scopes. The release gate requires all 50 cases completed with no request, cleanup or access errors; at least 36/40 retrieval hits, 36/40 strict grounded answers and 9/10 correct abstentions; plus the real feature and UI gates. Gold answers never enter the index or model context."
     },
     {
       "type": "callout",
-      "text": "Full application acceptance has not passed at this checkpoint. Recorded local generation attempts include runtime failures; successful component tests do not close that gap. New feature integration and the live user journey need their own completed results. No general success rate or production-readiness percentage is claimed. Publication remains blocked in the release record."
-    },
-    {
-      "type": "heading",
-      "text": "Limits to preserve in the release notes"
-    },
-    {
-      "type": "list",
-      "items": [
-        "Small synthetic fixtures do not establish accuracy across an institution's full corpus.",
-        "Semantic indices are bounded, process-local and rebuilt from authorized current data after a cold start.",
-        "OCR and meeting processing require their own language, document-format, runtime and source-integrity checks.",
-        "Automated and agent-assisted reviews are not independent human or external certification."
-      ]
+      "text": "No Docker, CI, full-repository backend test, production-readiness percentage or published website is claimed. Arabic OCR and speech measurements cover small fixtures; they cannot certify an institution’s complete documents or meetings."
     }
   ]
 }

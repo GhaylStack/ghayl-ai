@@ -20,6 +20,10 @@
       "text": "The default OCR limit is 20 scanned pages per operation, inside the overall document size, page and extracted-text limits. Image dimensions, pixels, output bytes and process time are bounded. Handwriting, complex forms and table geometry are not guaranteed. A document with no usable recognized text is rejected."
     },
     {
+      "type": "callout",
+      "text": "Three real native OCR fixtures passed inside the 211-case Knowledge suite. The initial real HTTP probe reported invalid_configuration before image/scanned-PDF availability. The binding fix now passes 11 host-configuration cases, but fresh HTTP verification remains pending; native fixtures alone do not establish a passing integrated upload journey."
+    },
+    {
       "type": "heading",
       "text": "Uploaded recordings with Whisper"
     },
@@ -103,11 +107,36 @@
     },
     {
       "type": "paragraph",
-      "text": "Isolated OCR tests exercised Arabic PNG, English JPEG and a scanned PDF with real local tools. The Meetings runtime test transcribed one 11-second English fixture, saved its two segments and retrieved the persisted source; a separate native-process test checked timeout and cancellation. These are component observations, not a complete HTTP/browser acceptance result."
+      "text": "The merged Knowledge suite executed all 211 cases, including three actual OCR fixtures and two native Meetings checks. The English speech fixture lasted 11 seconds and its saved source was retrieved; the second runtime check covered timeout/cancellation. These are service/native observations, not completed HTTP or browser acceptance."
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Arabic speech measurement",
+        "Normalized WER",
+        "Elapsed time"
+      ],
+      "rows": [
+        [
+          "Whisper base",
+          "29/69 = 42.03%",
+          "20.75 seconds"
+        ],
+        [
+          "Whisper small",
+          "20/69 = 28.99%",
+          "68.35 seconds"
+        ],
+        [
+          "Whisper large-v3-turbo Q5_0",
+          "9/69 = 13.04%",
+          "344.73 seconds"
+        ]
+      ]
     },
     {
       "type": "paragraph",
-      "text": "No real Arabic audio accuracy, long-meeting performance, noisy-room accuracy or multiple-speaker quality is established by that English fixture. The release evidence must identify the exact model, application revision, scope and completed results before a broader claim is published."
+      "text": "Each model completed the same three short FLEURS Arabic read-speech clips with no runtime errors and no reference text supplied to inference. Small took about 3.3 times the base elapsed time; turbo Q5 took about 16.6 times. These are limited CLI measurements, not a long-meeting performance guarantee. WER measures differences from 69 reference words, not product accuracy. Numeric strings still differ from the reference TSV; no listening review established whether those differences came from recognition, the speaker’s reading, annotation or number formatting. Base remains the default; the comparison does not accept turbo for deployment or establish noise, dialect or speaker-separation quality."
     }
   ]
 }

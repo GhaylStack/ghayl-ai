@@ -23,10 +23,10 @@
   "converted_repository_card_url": "https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
   "converted_repository_card_sha256": "21fd967098804f33fc84e803fb0e5ab7666d71801f4027cf28a65e7af09c1758",
   "converted_repository_card_license": "MIT",
-  "inference_executed": false,
-  "evaluation_status": "NOT_RUN",
+  "inference_executed": true,
+  "evaluation_status": "COMPLETED_MEASUREMENT",
   "application_default_changed": false,
-  "scope": "Artifact download and license/size/hash verification only. No local memory, speed or Arabic-quality result exists for this candidate yet.",
+  "scope": "Pinned artifact verified and measured on three short Arabic read-speech clips. General meeting accuracy remains unestablished; application default stays base.",
   "alternatives_inspected_only": [
     {
       "file": "ggml-large-v3-turbo-q8_0.bin",
@@ -48,10 +48,12 @@
   "prior_comparison": "validation/meeting-arabic-model-comparison.json",
   "comparison_settings": "Same three original WAVs, references, language ar, FFmpeg conversion, pinned CLI, threads=1, processors=1, timeout=180 and decoding/scoring options. No reference prompt.",
   "resource_expectations": {
-    "local_peak_memory": "NOT_MEASURED",
-    "local_speed": "NOT_MEASURED",
-    "local_arabic_quality": "NOT_MEASURED",
+    "local_peak_memory": "MEASURED_ON_THREE_SHORT_CLIPS",
+    "local_speed": "MEASURED_ON_THREE_SHORT_CLIPS",
+    "local_arabic_quality": "MEASURED_ON_THREE_SHORT_CLIPS",
     "pinned_runtime_readme": "https://github.com/ggml-org/whisper.cpp/blob/96ec4d9823e9d0211944172da35f9f29134af990/README.md",
-    "assessment": "The runtime supports turbo and integer quantization. Its memory table does not give a turbo-Q5 CPU figure. Disk size and vendor GPU tables are not used to predict local RAM, speed or Arabic quality."
-  }
+    "assessment": "Actual sample-specific results are in the runtime/comparison reports. No vendor GPU table is used to predict or generalize local CPU memory, speed or Arabic quality."
+  },
+  "runtime_report": "validation/meeting-arabic-turbo-q5-runtime-validation.json",
+  "comparison_report": "validation/meeting-arabic-model-comparison.json"
 }

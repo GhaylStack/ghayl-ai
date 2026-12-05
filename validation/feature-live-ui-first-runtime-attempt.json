@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "scope": "Actual local browser feature journeys after successful OCR, meeting and automation API checks; generation was off.",
+  "browser_report_sha256": "ca06e8a755be66cb16291f8c08c678b68e64d5c421bae926dad4491eb356bfe4",
+  "stats": {
+    "startTime": "2026-12-05T11:08:44.042Z",
+    "duration": 38887.909,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "finding": "Both automation journeys passed. The OCR journey reached the real extracted Arabic source but expected the literal technical acronym OCR instead of the existing image-text provenance message. Later correction/transcription/mobile assertions were not reached.",
+  "production_change_required": false,
+  "fix": "Assert the actual image-text provenance message while retaining content, version and later task checks.",
+  "trace": "off",
+  "video": "off"
+}
