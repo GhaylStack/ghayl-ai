@@ -318,4 +318,7 @@
   <data name="The local audio process did not stop within its termination limit. Contact the administrator." xml:space="preserve">
     <value>لم تتوقف عملية الصوت المحلية ضمن مهلة الإنهاء. تواصل مع مسؤول النظام.</value>
   </data>
+  <data name="The local model is busy. Try again shortly; document search remains available." xml:space="preserve">
+    <value>النموذج المحلي مشغول حاليًا. أعد المحاولة بعد قليل؛ يظل البحث في المستندات متاحًا.</value>
+  </data>
 </root>

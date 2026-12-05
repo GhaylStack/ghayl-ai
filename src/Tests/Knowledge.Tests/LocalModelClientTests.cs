@@ -20,7 +20,7 @@ public sealed class LocalModelClientTests
     {
         using var handler = new FakeModelHandler();
         using var http = new HttpClient(handler);
-        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions
+        using var client = CreateClient(http, Options.Create(new KnowledgeOptions
         {
             Generation = new GenerationOptions { Endpoint = new Uri("https://example.invalid/v1") },
         }));
@@ -39,7 +39,7 @@ public sealed class LocalModelClientTests
             : OpenAiPayload();
         using var handler = new FakeModelHandler(payload);
         using var http = new HttpClient(handler);
-        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions
+        using var client = CreateClient(http, Options.Create(new KnowledgeOptions
         {
             Generation = new GenerationOptions { Provider = provider, Endpoint = new Uri(endpoint), MaxOutputTokens = 321 },
         }));
@@ -96,7 +96,7 @@ public sealed class LocalModelClientTests
     {
         using var handler = new FakeModelHandler(payload);
         using var http = new HttpClient(handler);
-        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions()));
+        using var client = CreateClient(http, Options.Create(new KnowledgeOptions()));
         var exception = await Should.ThrowAsync<CustomException>(() => client.GetResponseAsync([new(ChatRole.User, "test")]));
         exception.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
@@ -110,7 +110,7 @@ public sealed class LocalModelClientTests
         ArgumentNullException.ThrowIfNull(metadata);
         using var handler = new FakeModelHandler(PayloadWithCompletionMetadata(provider, metadata));
         using var http = new HttpClient(handler);
-        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions
+        using var client = CreateClient(http, Options.Create(new KnowledgeOptions
         {
             Generation = new GenerationOptions { Provider = provider },
         }));
@@ -155,7 +155,7 @@ public sealed class LocalModelClientTests
         // transport must not be accepted merely because that JSON can be parsed.
         using var handler = new FakeModelHandler(PayloadWithCompletionMetadata(provider, metadata));
         using var http = new HttpClient(handler);
-        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions
+        using var client = CreateClient(http, Options.Create(new KnowledgeOptions
         {
             Generation = new GenerationOptions { Provider = provider },
         }));
@@ -165,6 +165,9 @@ public sealed class LocalModelClientTests
         exception.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         exception.MessageKey.ShouldBe("The local model returned an invalid response.");
     }
+
+    private static LocalModelChatClient CreateClient(HttpClient http, IOptions<KnowledgeOptions> options) =>
+        new(http, options, new GenerationAdmission(options));
 
     private static string PayloadWithCompletionMetadata(string provider, string metadata)
     {

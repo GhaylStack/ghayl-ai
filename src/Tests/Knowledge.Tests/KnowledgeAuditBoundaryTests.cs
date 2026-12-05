@@ -36,6 +36,7 @@ public sealed class KnowledgeAuditBoundaryTests
         builder.Services.AddScoped<KnowledgeDocuments>();
         builder.Services.AddScoped<KnowledgeAssistant>();
         builder.Services.AddScoped<KnowledgeMeetings>();
+        builder.Services.AddSingleton<GenerationAdmission>();
         builder.Services.AddScoped<LocalModelChatClient>();
         builder.Services.AddScoped<IKnowledgeEmbeddingClient, LocalEmbeddingClient>();
         builder.Services.AddScoped<IKnowledgeRetriever, LexicalKnowledgeRetriever>();

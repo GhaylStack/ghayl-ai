@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace GhaylAI.Modules.Knowledge.Services;
 
 /// <summary>Uses the institution's explicitly configured model server through the standard .NET chat abstraction.</summary>
-public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOptions> options) : IChatClient
+public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOptions> options, GenerationAdmission admission) : IChatClient
 {
     private static readonly object AnswerSchema = new
     {
@@ -27,6 +27,20 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
     {
         ArgumentNullException.ThrowIfNull(messages);
         var settings = GetSettings();
+        admission.Enter(cancellationToken);
+        try
+        {
+            return await CompleteAsync(messages, settings, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            admission.Exit();
+        }
+    }
+
+    private async Task<ChatResponse> CompleteAsync(IEnumerable<ChatMessage> messages, GenerationOptions settings,
+        CancellationToken cancellationToken)
+    {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(settings.TimeoutSeconds, 5, 600)));
         object body = settings.Provider == "Ollama"
