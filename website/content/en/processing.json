@@ -1,0 +1,113 @@
+{
+  "title": "Scans and meetings",
+  "description": "Turn scanned documents and uploaded recordings into current Knowledge sources using bounded local tools.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "lead": true,
+      "text": "Two local ingestion paths make existing material searchable: OCR for printed scans, and speech transcription for uploaded recordings. Both store text as Knowledge documents and retain the collection access and document-version rules."
+    },
+    {
+      "type": "heading",
+      "text": "Printed scans with OCR"
+    },
+    {
+      "type": "paragraph",
+      "text": "PNG and JPEG uploads use Tesseract. PDF pages with embedded text keep that text; image-only pages are rendered by Poppler and recognized individually, retaining physical page order. Blank PDF pages are handled without inventing text. Arabic and English language data must be installed before enabling the feature."
+    },
+    {
+      "type": "paragraph",
+      "text": "The default OCR limit is 20 scanned pages per operation, inside the overall document size, page and extracted-text limits. Image dimensions, pixels, output bytes and process time are bounded. Handwriting, complex forms and table geometry are not guaranteed. A document with no usable recognized text is rejected."
+    },
+    {
+      "type": "heading",
+      "text": "Uploaded recordings with Whisper"
+    },
+    {
+      "type": "paragraph",
+      "text": "whisper.cpp and the multilingual Whisper base model transcribe an uploaded file with Arabic, English or automatic language selection. FFmpeg converts supported compressed audio when installed. Without it, use mono 16 kHz PCM16 WAV. There is no meeting-platform join, live recording or speaker identification."
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Meeting limit",
+        "Default"
+      ],
+      "rows": [
+        [
+          "Audio upload",
+          "64 MiB"
+        ],
+        [
+          "Audio duration",
+          "30 minutes"
+        ],
+        [
+          "Concurrent jobs",
+          "One transcription per API process"
+        ],
+        [
+          "Conversion and transcription timeout",
+          "120 + 600 seconds"
+        ],
+        [
+          "Transcript",
+          "6,000 segments; 200,000 characters; bounded JSON output"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Prepare and check availability"
+    },
+    {
+      "type": "code",
+      "text": "python3 scripts/prepare-meetings.py --build-whisper --jobs 1\n# Configure the printed local CLI/model paths in the API environment.\n# Knowledge__Meetings__Enabled=true only after the tools and model exist."
+    },
+    {
+      "type": "paragraph",
+      "text": "Knowledge:Ocr and Knowledge:Meetings default to disabled in code. Prepared deployment profiles can enable them after installing the tools, language data and model. The Meetings status endpoint reports available formats, languages, limits and actionable missing-tool reasons; it does not expose private server paths. A file-presence check does not prove that a model will load successfully."
+    },
+    {
+      "type": "code",
+      "text": "GET /api/v1/knowledge/meetings/status\nPOST /api/v1/knowledge/collections/{collectionId}/meetings/transcribe\n# multipart fields: file, title, language=ar|en|auto, optional documentId"
+    },
+    {
+      "type": "heading",
+      "text": "Review the saved source"
+    },
+    {
+      "type": "paragraph",
+      "text": "The meeting transcript is saved as meeting-transcript.md with timestamp headings. Open the fresh saved document before reading it, then ask a focused question or select summarize/extract. Full-document summary and extraction have a 24,000-character context limit. A long transcript may be searchable while its full summary is rejected."
+    },
+    {
+      "type": "callout",
+      "text": "Review names, numbers, dates and decisions against the original material. OCR and speech recognition can make errors; an accurate citation to an incorrectly recognized source does not repair the source text."
+    },
+    {
+      "type": "heading",
+      "text": "Access and retention"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Collection ownership is checked before processing and again before persistence. Replacing a document creates a new version and invalidates old evidence.",
+        "Native processes receive fixed, validated arguments without a shell. File sizes, durations, output sizes and cancellation are bounded.",
+        "Meeting audio is temporary and removed after success, failure or cancellation; the stored transcript remains governed by collection access. Keep your own recording if later review is needed.",
+        "No remote OCR or transcription API key is required. Installed tool builds and model artifacts have their own licenses."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "What has been measured"
+    },
+    {
+      "type": "paragraph",
+      "text": "Isolated OCR tests exercised Arabic PNG, English JPEG and a scanned PDF with real local tools. The Meetings runtime test transcribed one 11-second English fixture, saved its two segments and retrieved the persisted source; a separate native-process test checked timeout and cancellation. These are component observations, not a complete HTTP/browser acceptance result."
+    },
+    {
+      "type": "paragraph",
+      "text": "No real Arabic audio accuracy, long-meeting performance, noisy-room accuracy or multiple-speaker quality is established by that English fixture. The release evidence must identify the exact model, application revision, scope and completed results before a broader claim is published."
+    }
+  ]
+}

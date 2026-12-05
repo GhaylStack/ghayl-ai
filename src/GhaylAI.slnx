@@ -17,6 +17,9 @@
     <Project Path="BuildingBlocks/Web/Web.csproj" />
   </Folder>
   <Folder Name="/Modules/" />
+  <Folder Name="/Modules/Automation/">
+    <Project Path="Modules/Automation/Modules.Automation/Modules.Automation.csproj" />
+  </Folder>
   <Folder Name="/Modules/Knowledge/">
     <Project Path="Modules/Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
   </Folder>
@@ -84,6 +87,7 @@
     <Project Path="Host/GhaylAI.Migrations.PostgreSQL/GhaylAI.Migrations.PostgreSQL.csproj" Id="2c21903e-5dfa-47e0-82d9-1a0bd627fcbd" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/Automation.Tests/Automation.Tests.csproj" />
     <Project Path="Tests/Knowledge.Tests/Knowledge.Tests.csproj" />
     <Project Path="Tests/Architecture.Tests/Architecture.Tests.csproj" />
     <Project Path="Tests/Auditing.Tests/Auditing.Tests.csproj" />

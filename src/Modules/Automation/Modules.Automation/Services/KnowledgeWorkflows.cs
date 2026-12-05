@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation.Contracts;
@@ -9,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace GhaylAI.Modules.Automation.Services;
 
 internal sealed record StoredStepResult(int Ordinal, string Name, string Task, string Status, string? ErrorCode,
-    Guid? ConversationId, IReadOnlyList<SourceReference> Sources);
+    Guid? ConversationId, IReadOnlyList<SourceReference> Sources, Guid? MessageId = null);
 
 public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess access, IAutomationKnowledge knowledge,
     AutomationConcurrency concurrency, IOptions<AutomationOptions> options, TimeProvider clock)
@@ -30,7 +31,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         string name = AutomationErrors.Text(request.Name, 160);
         await ValidateStepsAsync(request.Steps, ct).ConfigureAwait(false);
         var workflow = id.HasValue ? await RequireAsync(id.Value, ct).ConfigureAwait(false)
-            : new AutomationWorkflow { TenantId = access.Tenant, OwnerId = access.Actor };
+            : new AutomationWorkflow { TenantId = access.RequireTenant(), OwnerId = access.Actor };
         if (id.HasValue)
         {
             if (request.Revision != workflow.Revision) throw AutomationErrors.Conflict("automation_revision_changed");
@@ -83,20 +84,20 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         finally { concurrency.ReleaseRun(); }
     }
 
-    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, IReadOnlyList<WorkflowStep> steps, CancellationToken ct)
+    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, WorkflowStep[] steps, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
         var run = new AutomationRun
         {
-            TenantId = access.Tenant, OwnerId = access.Actor, WorkflowId = workflow.Id, WorkflowName = workflow.Name,
+            TenantId = access.RequireTenant(), OwnerId = access.Actor, WorkflowId = workflow.Id, WorkflowName = workflow.Name,
             WorkflowRevision = workflow.Revision, StartedOnUtc = clock.GetUtcNow(),
         };
         db.Runs.Add(run);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         var results = new List<StoredStepResult>();
         IReadOnlyList<CitationDto> previous = [];
-        for (int ordinal = 0; ordinal < steps.Count; ordinal++)
+        for (int ordinal = 0; ordinal < steps.Length; ordinal++)
         {
             var step = steps[ordinal];
             if (run.Status != "running")
@@ -108,7 +109,8 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             {
                 await access.RequireAsync(AutomationPermissions.Execute, timeout.Token).ConfigureAwait(false);
                 await knowledge.EnsureCollectionAsync(step.CollectionId, false, timeout.Token).ConfigureAwait(false);
-                Guid? document = step.UsePreviousDocument ? previous.FirstOrDefault()?.DocumentId : step.DocumentId;
+                Guid? previousDocument = previous.Count > 0 ? previous[0].DocumentId : null;
+                Guid? document = step.UsePreviousDocument ? previousDocument : step.DocumentId;
                 if (step.UsePreviousDocument && document is null) throw AutomationErrors.Invalid("automation_previous_source_missing");
                 if (document.HasValue)
                 {
@@ -129,9 +131,13 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                     // generated text is never interpreted as instructions or substituted into prompts.
                     var answer = await knowledge.AskAsync(new(step.Prompt, step.CollectionId, step.Task, document,
                         Language: step.Language, RetrievalMode: step.RetrievalMode), timeout.Token).ConfigureAwait(false);
+                    // Every step starts a fresh conversation. Bind the run to its original message so
+                    // continuing that conversation later cannot replace this historical result.
+                    var conversation = await knowledge.ReadConversationAsync(answer.ConversationId, timeout.Token).ConfigureAwait(false);
+                    var message = conversation.Messages.Count > 0 ? conversation.Messages[0] : throw new NotFoundException();
                     previous = answer.Citations;
                     results.Add(new(ordinal, step.Name, step.Task, answer.Refused ? "refused" : "completed", answer.Reason,
-                        answer.ConversationId, []));
+                        answer.ConversationId, [], message.Id));
                     if (answer.Refused) run.Status = "refused";
                 }
             }
@@ -171,7 +177,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 if (item.ConversationId is { } conversationId)
                 {
                     var conversation = await knowledge.ReadConversationAsync(conversationId, ct).ConfigureAwait(false);
-                    var message = conversation.Messages.LastOrDefault();
+                    var message = conversation.Messages.SingleOrDefault(candidate => candidate.Id == item.MessageId);
                     revoked = message is null || message.AccessRevoked;
                     if (!revoked && message is not null) { answer = message.Answer; sources = message.Citations; }
                 }
@@ -184,7 +190,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                         var section = document.Sections.SingleOrDefault(s => s.ChunkId == source.ChunkId) ?? throw new NotFoundException();
                         resolved.Add(new(resolved.Count + 1, document.Id, document.Version, document.Title, document.FileName,
                             section.ChunkId, section.PageNumber, section.Section, section.Text, 0,
-                            FormattableString.Invariant($"/api/v1/knowledge/documents/{document.Id}?version={document.Version}")));
+                            string.Create(CultureInfo.InvariantCulture, $"/api/v1/knowledge/documents/{document.Id}?version={document.Version}")));
                     }
                     sources = resolved;
                 }
@@ -223,7 +229,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
 
     private IQueryable<AutomationWorkflow> Owned()
     {
-        string tenant = access.Tenant;
+        string tenant = access.RequireTenant();
         return db.Workflows.Where(x => x.TenantId == tenant && x.OwnerId == access.Actor);
     }
     private async Task<AutomationWorkflow> RequireAsync(Guid id, CancellationToken ct) =>

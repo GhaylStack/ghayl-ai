@@ -1,0 +1,41 @@
+{
+  "reviewedCommit": "7daa243d6079611e611bf1ffe0aebbb403bf706f",
+  "visibility": "private",
+  "repository": "GhaylStack/ghayl-ai",
+  "references": {
+    "quickstart": [
+      "START-HERE.md",
+      "scripts/prepare-local.py",
+      "deploy/local/compose.yml"
+    ],
+    "knowledge": [
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeDocuments.cs",
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs"
+    ],
+    "processing": [
+      "docs/features/ocr.md",
+      "docs/features/meetings.md",
+      "validation/meeting-runtime-validation.json"
+    ],
+    "security": [
+      "docs/security-review.md",
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAccess.cs"
+    ],
+    "automation": [
+      "docs/features/automation.md",
+      "src/Modules/Automation/Modules.Automation/Services/KnowledgeWorkflows.cs",
+      "src/Modules/Automation/Modules.Automation/Services/LocalConnectors.cs"
+    ],
+    "models": [
+      "validation/generation-model-metadata.json",
+      "validation/embedding-model-metadata.json",
+      "validation/meeting-model-metadata.json"
+    ],
+    "validation": [
+      "docs/validation.md",
+      "validation/retrieval-e5-base-comparison.json",
+      "validation/generation-runtime-qwen4b-q8-failure.json"
+    ]
+  },
+  "note": "Source paths identify the reviewed private implementation. They are not public download links and do not transfer acceptance results to later revisions."
+}

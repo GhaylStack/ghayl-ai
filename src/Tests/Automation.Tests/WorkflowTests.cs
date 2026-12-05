@@ -126,6 +126,27 @@ public sealed class WorkflowTests
     }
 
     [Fact]
+    public async Task History_remains_bound_to_the_original_message_when_its_conversation_continues()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        var knowledge = Knowledge();
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, Guid.NewGuid()), knowledge, gates, Options.Create(new AutomationOptions()), TimeProvider.System);
+        var workflow = await service.SaveAsync(null, new("Original answer", [Step()]), CancellationToken.None);
+        var run = await service.RunAsync(workflow.Id, CancellationToken.None);
+        var original = await knowledge.ReadConversationAsync(Conversation, CancellationToken.None);
+        var later = new ConversationMessageDto(Guid.NewGuid(), "An unrelated question", "An unrelated answer", "answer", DateTimeOffset.UtcNow.AddSeconds(1), [], false);
+        knowledge.ReadConversationAsync(Conversation, Arg.Any<CancellationToken>()).Returns(original with { Messages = [.. original.Messages, later] });
+
+        var history = await service.ReadRunAsync(run.Id, CancellationToken.None);
+
+        history.Steps[0].Answer.ShouldBe(Answer);
+        history.Steps[0].Citations.ShouldBe([Citation()]);
+        (await db.Runs.SingleAsync()).ResultsJson.ShouldNotContain(Answer);
+    }
+
+    [Fact]
     public async Task Permission_is_rechecked_after_each_step_before_the_next_operation()
     {
         using var store = new AutomationTestDatabase();

@@ -55,6 +55,8 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
             using var response = await http.SendAsync(request, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) throw KnowledgeValidation.Unavailable("The local model could not complete this request.");
             using var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false));
+            if (!IsCompleteResponse(payload.RootElement, settings.Provider))
+                throw KnowledgeValidation.Unavailable("The local model returned an invalid response.");
             string? text = ReadContent(payload.RootElement, settings.Provider);
             if (string.IsNullOrWhiteSpace(text)) throw KnowledgeValidation.Unavailable("The local model returned an empty response.");
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, text)) { ModelId = settings.Model };
@@ -117,6 +119,34 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
             !string.IsNullOrEmpty(settings.Endpoint.UserInfo) || (!settings.AllowRemoteEndpoint && !settings.Endpoint.IsLoopback))
             throw KnowledgeValidation.Unavailable("The local model configuration is invalid. Remote endpoints require explicit administrator configuration.");
         return settings;
+    }
+
+    private static bool IsCompleteResponse(JsonElement root, string provider)
+    {
+        if (root.ValueKind != JsonValueKind.Object) return false;
+        if (provider == "Ollama")
+        {
+            if (!root.TryGetProperty("done", out var done) || done.ValueKind != JsonValueKind.True ||
+                root.EnumerateObject().Count(property => property.NameEquals("done")) != 1) return false;
+            // Ollama's documented older non-streaming envelope has done=true without done_reason:
+            // https://github.com/ollama/ollama/blob/main/docs/api.md#chat-request-no-streaming
+            return HasStopReason(root, "done_reason", required: false);
+        }
+        if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0)
+            return false;
+        return choices[0].ValueKind == JsonValueKind.Object && HasStopReason(choices[0], "finish_reason", required: true);
+    }
+
+    private static bool HasStopReason(JsonElement response, string propertyName, bool required)
+    {
+        int count = 0;
+        foreach (var property in response.EnumerateObject())
+        {
+            if (!property.NameEquals(propertyName)) continue;
+            count++;
+            if (count > 1 || property.Value.ValueKind != JsonValueKind.String || !property.Value.ValueEquals("stop")) return false;
+        }
+        return !required || count == 1;
     }
 
     private static string? ReadContent(JsonElement root, string provider)

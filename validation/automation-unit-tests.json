@@ -1,0 +1,113 @@
+{
+  "component": "Automation",
+  "scope": "Unit and SQLite integration; no PostgreSQL server or model was started.",
+  "outcome": "Completed",
+  "counters": {
+    "total": 18,
+    "executed": 18,
+    "passed": 18,
+    "failed": 0,
+    "error": 0,
+    "timeout": 0,
+    "aborted": 0,
+    "inconclusive": 0,
+    "passedButRunAborted": 0,
+    "notRunnable": 0,
+    "notExecuted": 0,
+    "disconnected": 0,
+    "warning": 0,
+    "completed": 0,
+    "inProgress": 0,
+    "pending": 0
+  },
+  "command": "DOTNET_PROCESSOR_COUNT=2 dotnet test src/Tests/Automation.Tests/Automation.Tests.csproj --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false --logger 'trx;LogFileName=automation.trx'",
+  "dotnet_sdk": "11.0.100",
+  "target_framework": "net11.0",
+  "test_times": {
+    "creation": "2026-12-05T13:38:08.7078640+04:00",
+    "queuing": "2026-12-05T13:38:08.7078641+04:00",
+    "start": "2026-12-05T13:38:05.0364387+04:00",
+    "finish": "2026-12-05T13:38:09.5316048+04:00"
+  },
+  "result_trx_sha256": "6afeaad25bc6de58c8dcff4d7660744f106af54985dec3f3d2f79e98248a9778",
+  "source_snapshot_sha256": "430c6d117d45798ef050a9bef04734df98252878e397b880918c3c1cbb342ef4",
+  "checks": [
+    {
+      "name": "Automation.Tests.ConnectorTests.Tenant_binding_and_sibling_paths_are_rejected",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.Symbolic_links_are_rejected_before_opening_source_content",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.Duplicate_case_paths_are_rejected_consistently_across_filesystems",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.Changed_file_during_scan_is_not_imported_from_a_stale_snapshot",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Permission_is_rechecked_after_each_step_before_the_next_operation",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Definitions_are_isolated_by_tenant_and_owner_and_use_revisions",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Refusal_stops_remaining_steps_and_persists_history",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Rejects_unbounded_tools_and_invalid_document_dependencies(task: \"shell\", previous: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.File_count_and_total_size_are_checked_before_import",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.Failed_import_rolls_back_document_and_mapping_then_can_be_retried",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.History_remains_bound_to_the_original_message_when_its_conversation_continues",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.History_does_not_copy_answers_and_redacts_after_source_revocation",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Rejects_null_step_items_without_creating_a_definition",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.Scanner_ignores_hidden_configuration_and_unrecognized_files",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.ConnectorTests.Real_sync_is_idempotent_versions_changes_preserves_missing_documents_and_enforces_ownership",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Ordered_steps_pass_document_identity_without_interpreting_source_instructions",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Rejects_unbounded_tools_and_invalid_document_dependencies(task: \"summarize\", previous: False)",
+      "outcome": "Passed"
+    },
+    {
+      "name": "Automation.Tests.WorkflowTests.Rejects_unbounded_tools_and_invalid_document_dependencies(task: \"answer\", previous: True)",
+      "outcome": "Passed"
+    }
+  ],
+  "limitations": [
+    "Native PostgreSQL migration and real API acceptance remain separate gates.",
+    "Generated answers are mocked in service tests; this report does not evaluate model factual accuracy."
+  ],
+  "result": "PASS"
+}

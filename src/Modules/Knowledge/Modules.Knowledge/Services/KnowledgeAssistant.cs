@@ -69,7 +69,13 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
                 "summarize" => "Summarize the provided document completely within the supplied evidence, retaining its material conditions and exceptions.",
                 "extract" => "Extract the requested fields only. For a missing field, explicitly state that it is not present in the evidence.",
                 _ => "Answer the user's question precisely and concisely. If documents conflict, explain the conflict with both citations.",
-            });
+            }) +
+            " You may apply an explicit rule in the evidence to amounts, dates, or circumstances " +
+            "stated in the question as hypothetical case inputs, using only simple comparisons or " +
+            "arithmetic that require no unstated facts. Those inputs are not evidence for a policy " +
+            "or for any other fact. State the resulting answer directly and cite the rule. " +
+            "When stating a rule or deadline, retain all material mandatory conditions, exceptions, " +
+            "units (including business or calendar days), and start, end, or pause events from the source.";
         string context = JsonSerializer.Serialize(new
         {
             question,

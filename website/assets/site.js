@@ -1,30 +1,158 @@
 (() => {
+  'use strict';
   const html = document.documentElement;
-  const storage = { get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } }, set(key, value) { try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ } } };
-  let language = storage.get('ghayl.site.language', 'ar');
-  if (!['ar', 'en'].includes(language)) language = 'ar';
+  html.classList.add('js');
+  const language = html.lang === 'en' ? 'en' : 'ar';
+  const words = language === 'ar' ? {
+    initial: 'ابحث في العناوين ونصوص الموضوعات السبعة.', loading: 'جارٍ تحميل فهرس البحث…',
+    unavailable: 'تعذر تحميل البحث. استخدم قائمة الموضوعات أدناه.', empty: 'لا توجد نتائج. جرّب كلمات أخرى.',
+    count: number => `${number} من الموضوعات تطابق البحث.`, copy: 'نسخ الأمر', copied: 'تم النسخ',
+    copyFailed: 'تعذر النسخ؛ حدّد الأمر يدويًا', open: 'فتح التنقل', close: 'إغلاق التنقل',
+  } : {
+    initial: 'Search titles and the full text of all seven topics.', loading: 'Loading the search index…',
+    unavailable: 'Search could not load. Browse the topics below.', empty: 'No results. Try different words.',
+    count: number => `${number} matching topics.`, copy: 'Copy code', copied: 'Copied',
+    copyFailed: 'Copy unavailable; select the code manually', open: 'Open navigation', close: 'Close navigation',
+  };
+  const storage = {
+    get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch { /* Optional preference. */ } },
+  };
+  // Generic and old addresses keep a static bilingual fallback. Only fixed local targets are used.
+  if (html.dataset.redirectAr && html.dataset.redirectEn) {
+    const query = new URLSearchParams(location.search);
+    const requested = query.get('lang');
+    const remembered = storage.get('ghayl.site.language', '');
+    const selected = ['ar', 'en'].includes(requested) ? requested :
+      ['ar', 'en'].includes(remembered) ? remembered : navigator.language?.startsWith('ar') ? 'ar' : 'en';
+    const destination = new URL(selected === 'ar' ? html.dataset.redirectAr : html.dataset.redirectEn, location.href);
+    if (destination.origin === location.origin) {
+      if (query.has('q')) destination.searchParams.set('q', query.get('q').slice(0, 160));
+      if (location.hash) destination.hash = location.hash;
+      location.replace(destination.href);
+      return;
+    }
+  }
+  storage.set('ghayl.site.language', language);
+  const themeButton = document.querySelector('[data-theme-toggle]');
   let theme = storage.get('ghayl.site.theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   if (!['light', 'dark'].includes(theme)) theme = 'light';
-  const applyLanguage = () => {
-    html.lang = language;
-    html.dir = language === 'ar' ? 'rtl' : 'ltr';
-    document.querySelectorAll('[data-ar][data-en]').forEach(element => { element.textContent = element.dataset[language]; });
-    document.querySelectorAll('[data-label-ar][data-label-en]').forEach(element => { element.setAttribute('aria-label', element.dataset[language === 'ar' ? 'labelAr' : 'labelEn']); });
-    const toggle = document.querySelector('[data-language-toggle]');
-    if (toggle) toggle.textContent = language === 'ar' ? 'EN' : 'العربية';
-    const title = document.querySelector('h1');
-    if (title) document.title = `${title.textContent.trim()} · ${language === 'ar' ? 'غيل AI' : 'Ghayl AI'}`;
-  };
   const applyTheme = () => {
     html.dataset.theme = theme;
-    document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(theme === 'dark'));
+    themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
   };
-  document.querySelector('[data-language-toggle]')?.addEventListener('click', () => { language = language === 'ar' ? 'en' : 'ar'; storage.set('ghayl.site.language', language); applyLanguage(); });
-  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; storage.set('ghayl.site.theme', theme); applyTheme(); });
+  if (themeButton) {
+    themeButton.hidden = false;
+    themeButton.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark'; storage.set('ghayl.site.theme', theme); applyTheme();
+    });
+  }
+  applyTheme();
+  const languageLink = document.querySelector('[data-language-link]');
+  if (languageLink) {
+    const target = new URL(languageLink.href);
+    const query = new URLSearchParams(location.search).get('q');
+    if (query) target.searchParams.set('q', query.slice(0, 160));
+    if (location.hash) target.hash = location.hash;
+    languageLink.href = target.href;
+  }
   const menu = document.querySelector('[data-menu-toggle]');
   const nav = document.querySelector('.site-nav');
-  menu?.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') !== 'true'; menu.setAttribute('aria-expanded', String(open)); if (nav) nav.dataset.open = String(open); });
-  nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu?.setAttribute('aria-expanded', 'false'); nav.dataset.open = 'false'; }));
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') { menu?.setAttribute('aria-expanded', 'false'); if (nav) nav.dataset.open = 'false'; } });
-  applyTheme(); applyLanguage();
+  const closeMenu = (focus = false) => {
+    const wasOpen = menu?.getAttribute('aria-expanded') === 'true';
+    menu?.setAttribute('aria-expanded', 'false');
+    menu?.setAttribute('aria-label', words.open);
+    if (nav) nav.dataset.open = 'false';
+    if (focus && wasOpen) menu.focus();
+  };
+  if (menu) {
+    menu.hidden = false;
+    menu.addEventListener('click', () => {
+      const open = menu.getAttribute('aria-expanded') !== 'true';
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? words.close : words.open);
+      if (nav) nav.dataset.open = String(open);
+    });
+  }
+  nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !nav?.contains(event.target) && !menu?.contains(event.target)) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu(true);
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      const input = document.querySelector('#search-query');
+      if (input) input.focus(); else document.querySelector('[data-search-link]')?.click();
+    }
+  });
+  document.querySelectorAll('.code-block').forEach(block => {
+    const button = block.querySelector('.copy-code');
+    const code = block.querySelector('code');
+    if (!button || !code) return;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = words.copied;
+      } catch {
+        button.textContent = words.copyFailed;
+      }
+      setTimeout(() => { button.textContent = words.copy; }, 2500);
+    });
+  });
+  const form = document.querySelector('[data-search-index]');
+  if (!form) return;
+  const input = form.querySelector('input');
+  const status = document.querySelector('.search-status');
+  const results = document.querySelector('.search-results');
+  if (!input || !status || !results) return;
+  const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').replace(/ـ/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLocaleLowerCase();
+  let entries = null;
+  let indexPromise;
+  const load = () => {
+    if (!indexPromise) indexPromise = fetch(form.dataset.searchIndex, { credentials: 'omit' })
+      .then(response => { if (!response.ok) throw new Error('Index unavailable'); return response.json(); })
+      .then(data => {
+        if (!Array.isArray(data) || data.length !== 7) throw new Error('Unexpected topic index');
+        entries = data.map(item => {
+          if (typeof item.id !== 'string' || !/^[a-z][a-z0-9-]*$/.test(item.id) || item.url !== `${item.id}/` ||
+              !['title', 'description', 'text'].every(key => typeof item[key] === 'string')) throw new Error('Invalid topic');
+          return { ...item, normalized: normalize(item.text), normalizedTitle: normalize(item.title), normalizedDescription: normalize(item.description) };
+        });
+      });
+    return indexPromise;
+  };
+  let requestNumber = 0;
+  const search = async () => {
+    const request = ++requestNumber;
+    const query = input.value.trim().slice(0, 160);
+    results.replaceChildren();
+    try {
+      const url = new URL(location.href);
+      if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    } catch { /* Search works even when history is restricted. */ }
+    if (!query) { status.textContent = words.initial; return; }
+    status.textContent = words.loading;
+    try { await load(); } catch { if (request === requestNumber) status.textContent = words.unavailable; return; }
+    if (request !== requestNumber) return;
+    const terms = normalize(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const matches = terms.length ? entries.filter(item => terms.every(term => item.normalized.includes(term)))
+      .map(item => ({ ...item, score: terms.reduce((total, term) => total + (item.normalizedTitle.includes(term) ? 9 : 0) + (item.normalizedDescription.includes(term) ? 4 : 0) + 1, 0) }))
+      .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)) : [];
+    status.textContent = matches.length ? words.count(matches.length) : words.empty;
+    matches.forEach(item => {
+      const listItem = document.createElement('li');
+      const link = document.createElement('a'); link.href = item.url; link.textContent = item.title;
+      const description = document.createElement('p'); description.textContent = item.description;
+      listItem.append(link, description); results.append(listItem);
+    });
+  };
+  let timer;
+  form.addEventListener('submit', event => { event.preventDefault(); clearTimeout(timer); search(); });
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 150); });
+  input.value = (new URLSearchParams(location.search).get('q') || '').slice(0, 160);
+  search();
 })();

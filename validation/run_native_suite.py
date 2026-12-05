@@ -30,10 +30,15 @@ def main() -> int:
     parser.add_argument('--llama-server', required=True)
     parser.add_argument('--chat-model', required=True)
     parser.add_argument('--embedding-model', required=True)
-    parser.add_argument('--embedding-dimensions', type=int, default=768)
+    parser.add_argument('--embedding-profile', choices=['E5', 'Qwen3'], default='Qwen3')
+    parser.add_argument('--embedding-dimensions', type=int)
+    parser.add_argument('--embedding-tokens', type=int)
+    parser.add_argument('--minimum-semantic-score', type=float)
+    parser.add_argument('--reasoning-budget', type=int, default=128)
     parser.add_argument('--generation', choices=['off', 'smoke', 'full'], default='full')
     parser.add_argument('--retrieval-mode', choices=['lexical', 'semantic', 'hybrid'], default='semantic')
     parser.add_argument('--with-ui', action='store_true')
+    parser.add_argument('--with-feature-ui', action='store_true', help='Exercise the real OCR/meeting/automation dashboard without requiring generation.')
     parser.add_argument('--fresh-database', action='store_true',
                         help='Initialize an isolated database inside this run directory; useful after an interrupted run.')
     parser.add_argument('--skip-evaluation', action='store_true')
@@ -47,13 +52,20 @@ def main() -> int:
     parser.add_argument('--tessdata-directory', default=str(ROOT / '.data/ocr/tessdata'))
     parser.add_argument('--output', default=str(ROOT / 'validation/native-acceptance.json'))
     args = parser.parse_args()
+    if not 0 <= args.reasoning_budget <= 512:
+        parser.error('--reasoning-budget must be between 0 and 512.')
+    embedding_tokens = args.embedding_tokens or (2048 if args.embedding_profile == 'Qwen3' else 512)
+    embedding_dimensions = args.embedding_dimensions or (1024 if args.embedding_profile == 'Qwen3' else 768)
+    semantic_floor = args.minimum_semantic_score if args.minimum_semantic_score is not None else (0 if args.embedding_profile == 'Qwen3' else 0.72)
     if args.feature_generation and not args.with_features:
         parser.error('--feature-generation requires --with-features.')
+    if args.with_feature_ui and not args.with_features:
+        parser.error('--with-feature-ui requires --with-features.')
     needs_generation = args.with_ui or args.feature_generation or (not args.skip_evaluation and args.generation != 'off')
     if os.environ.get('GHAYL_AI_TEST_ALLOW_MUTATIONS') != '1':
         parser.error('Set GHAYL_AI_TEST_ALLOW_MUTATIONS=1 to create local synthetic acceptance data.')
     dotnet, npm = shutil.which('dotnet'), shutil.which('npm')
-    if not dotnet or (args.with_ui and not npm):
+    if not dotnet or ((args.with_ui or args.with_feature_ui) and not npm):
         parser.error('The configured .NET SDK and (for UI tests) npm must be on PATH.')
     pg = Path(args.postgres_bin).resolve()
     for item in [pg/'initdb', pg/'postgres', pg/'psql', pg/'pg_isready',
@@ -78,6 +90,20 @@ def main() -> int:
     credentials = json.loads(private.read_text())
     logs = state / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')
     logs.mkdir(parents=True, exist_ok=True)
+    execution = {
+        'started_at_utc': datetime.now(timezone.utc).isoformat(),
+        'run_directory_name': logs.name, 'installation_path': 'native',
+        'scope': 'Disposable local PostgreSQL, actual API and selected local services; no Docker or production deployment.',
+        'generation_mode': args.generation, 'generation_service_requested': needs_generation,
+        'feature_apis_requested': args.with_features,
+        'feature_generation_requested': args.feature_generation,
+        'live_ui_requested': args.with_ui or args.with_feature_ui,
+        'evaluation_requested': not args.skip_evaluation,
+        'steps': [], 'services_ready': [],
+    }
+    execution['source_local_commit'] = subprocess.run(
+        ['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    exit_code = 1
     env = os.environ.copy()
     env.update({
         'DOTNET_ENVIRONMENT':'Development', 'ASPNETCORE_ENVIRONMENT':'Development',
@@ -93,8 +119,15 @@ def main() -> int:
         'CachingOptions__Redis':'', 'TenantLifecycle__EnforceExpiration':'false',
         'Knowledge__Generation__Endpoint':'http://127.0.0.1:8099/v1', 'Knowledge__Generation__Model':'ghayl-local',
         'Knowledge__Retrieval__Mode':args.retrieval_mode,
+        'Knowledge__Retrieval__MinimumSemanticScore':str(semantic_floor),
         'Knowledge__Embedding__Endpoint':'http://127.0.0.1:8100/v1', 'Knowledge__Embedding__Model':'ghayl-embed',
-        'Knowledge__Embedding__Dimensions':str(args.embedding_dimensions),
+        'Knowledge__Embedding__Profile':args.embedding_profile,
+        'Knowledge__Embedding__Dimensions':str(embedding_dimensions),
+        'Knowledge__Embedding__MaxInputTokens':str(embedding_tokens),
+        'GHAYL_AI_TEST_EMBEDDING_PROFILE':args.embedding_profile,
+        'GHAYL_AI_TEST_EMBEDDING_MAX_TOKENS':str(embedding_tokens),
+        'GHAYL_AI_TEST_MINIMUM_SEMANTIC_SCORE':str(semantic_floor),
+        'GHAYL_AI_TEST_REASONING_BUDGET':str(args.reasoning_budget),
         'GHAYL_AI_TEST_CHAT_CONTEXT_TOKENS':'8192', 'GHAYL_AI_TEST_KV_CACHE_TYPE':'q8_0',
         'GHAYL_AI_TEST_FLASH_ATTENTION':'on', 'GHAYL_AI_TEST_PROMPT_CACHE_RAM_MIB':'0',
         'FrontendOptions__DefaultOrigin':'http://localhost:5174',
@@ -124,6 +157,9 @@ def main() -> int:
             'Automation__LocalSources__0__Path':str(source_directory.resolve()),
             'Automation__LocalSources__0__TenantIds__0':env.get('GHAYL_AI_TEST_TENANT_A', 'acme'),
             'GHAYL_AUTOMATION_TEST_SOURCE_DIRECTORY':str(source_directory.resolve()),
+            'GHAYL_AI_E2E_FEATURES':'true',
+            'GHAYL_AI_E2E_MEETING_FIXTURE':str(Path(args.meeting_fixture).resolve()),
+            'GHAYL_AI_E2E_EXPECT_GENERATION':'on' if needs_generation else 'off',
         })
     for name, supplied_path in [('CHAT', args.chat_model), ('EMBEDDING', args.embedding_model)]:
         artifact = Path(supplied_path)
@@ -139,8 +175,17 @@ def main() -> int:
 
     def execute(name, command, cwd=ROOT, timeout=300):
         print('STEP: '+name, flush=True)
+        started = time.monotonic()
         with (logs/(name+'.log')).open('w') as stream:
-            result = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+            try:
+                result = subprocess.run(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
+            except (OSError, subprocess.SubprocessError) as error:
+                execution['steps'].append({'name': name, 'status': 'FAIL', 'error_type': type(error).__name__,
+                                           'elapsed_seconds': round(time.monotonic() - started, 3)})
+                raise
+        execution['steps'].append({'name': name, 'status': 'PASS' if result.returncode == 0 else 'FAIL',
+                                   'exit_code': result.returncode, 'elapsed_seconds': round(time.monotonic() - started, 3),
+                                   'log_sha256': hashlib.sha256((logs/(name+'.log')).read_bytes()).hexdigest()})
         if result.returncode:
             print(redact((logs/(name+'.log')).read_text(errors='replace')[-10000:]), flush=True)
             raise RuntimeError(f'{name} failed with exit code {result.returncode}')
@@ -191,6 +236,7 @@ def main() -> int:
         exists = subprocess.run(psql+['-tAc', "SELECT 1 FROM pg_database WHERE datname='ghaylai'"], env=env,
                                 check=True, capture_output=True, text=True)
         fresh_database = exists.stdout.strip() != '1'
+        execution['fresh_database'] = fresh_database
         if fresh_database:
             execute('create-database', psql+['-c', 'CREATE DATABASE ghaylai'])
 
@@ -205,17 +251,21 @@ def main() -> int:
             model = launch('model', [args.llama_server, '-m', args.chat_model, '--host', '127.0.0.1', '--port', '8099',
                 '--alias', 'ghayl-local', '-c', '8192', '-t', '4', '-np', '1', '--cache-ram', '0',
                 '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--flash-attn', 'on', '--no-webui',
-                '--chat-template-kwargs', '{"enable_thinking":false}'])
+                '--chat-template-kwargs', '{"enable_thinking":true}' if args.reasoning_budget else '{"enable_thinking":false}',
+                '--reasoning', 'on' if args.reasoning_budget else 'off', '--reasoning-budget', str(args.reasoning_budget),
+                '--reasoning-format', 'deepseek'])
             ready('http://127.0.0.1:8099/health', model)
         embedding = launch('embedding', [args.llama_server, '-m', args.embedding_model, '--host', '127.0.0.1',
-            '--port', '8100', '--alias', 'ghayl-embed', '--embedding', '--pooling', 'mean', '-c', '512',
-            '-b', '512', '-ub', '512', '-t', '2', '-np', '1', '--no-webui'])
+            '--port', '8100', '--alias', 'ghayl-embed', '--embedding', '--pooling',
+            'last' if args.embedding_profile == 'Qwen3' else 'mean', '-c', str(embedding_tokens),
+            '-b', str(embedding_tokens), '-ub', str(embedding_tokens), '-t', '2', '-np', '1', '--cache-ram', '0', '--no-webui'])
         ready('http://127.0.0.1:8100/health', embedding)
         api = launch('api', [dotnet, str(ROOT/'src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll')],
                      ROOT/'src/Host/GhaylAI.Api')
         ready('http://127.0.0.1:5080/health/live', api)
         print('PASS: PostgreSQL, local embeddings and API are ready; chat service ' +
               ('ready' if needs_generation else 'not started because no selected check requires generation'), flush=True)
+        execution['services_ready'] = ['postgres', 'embedding', 'api'] + (['model'] if needs_generation else [])
 
         codes = []
         if args.with_features:
@@ -239,15 +289,25 @@ def main() -> int:
                 automation_command.append('--with-generation')
             execute('automation-api', automation_command, timeout=900)
         if not args.skip_evaluation:
+            started = time.monotonic()
             result = subprocess.run([sys.executable, str(ROOT/'validation/knowledge_api_acceptance.py'),
                 '--generation', args.generation, '--retrieval-mode', args.retrieval_mode,
                 '--compare-retrieval', '--output', args.output], env=env, cwd=ROOT)
             codes.append(result.returncode)
-        if args.with_ui:
+            execution['steps'].append({'name': 'knowledge-api-evaluation', 'status': 'PASS' if result.returncode == 0 else 'FAIL',
+                                       'exit_code': result.returncode, 'elapsed_seconds': round(time.monotonic() - started, 3)})
+        if args.with_ui or args.with_feature_ui:
             print('STEP: real browser integration test', flush=True)
-            result = subprocess.run([npm, 'run', 'test:live'], env=env, cwd=ROOT/'clients/dashboard', timeout=900)
+            browser_command = [npm, 'run', 'test:live']
+            if args.with_feature_ui and not args.with_ui:
+                browser_command.extend(['--', '--grep', 'feature'])
+            started = time.monotonic()
+            result = subprocess.run(browser_command, env=env, cwd=ROOT/'clients/dashboard', timeout=900)
             codes.append(result.returncode)
-        return max(codes, default=0)
+            execution['steps'].append({'name': 'live-ui', 'status': 'PASS' if result.returncode == 0 else 'FAIL',
+                                       'exit_code': result.returncode, 'elapsed_seconds': round(time.monotonic() - started, 3)})
+        exit_code = max(codes, default=0)
+        return exit_code
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print('FAILED: '+redact(str(error)), file=sys.stderr, flush=True)
         for name, process in processes:
@@ -255,6 +315,7 @@ def main() -> int:
                 print(name+': '+redact((logs/(name+'.log')).read_text(errors='replace')[-7000:]), file=sys.stderr)
         return 1
     finally:
+        execution['service_exit_codes_before_shutdown'] = {name: process.poll() for name, process in processes}
         for _, process in reversed(processes):
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGTERM)
@@ -265,6 +326,14 @@ def main() -> int:
                     process.wait()
         for stream in streams:
             stream.close()
+        execution.update({'finished_at_utc': datetime.now(timezone.utc).isoformat(),
+                          'status': 'PASS_SELECTED_EXECUTED_SCOPE' if exit_code == 0 else 'FAIL',
+                          'exit_code': exit_code,
+                          'limitations': ['A passed retrieval-only run does not validate generation or factual accuracy.',
+                                          'Native startup does not validate Compose, production capacity or all platforms.']})
+        manifest = Path(args.output).with_name(Path(args.output).stem + '-execution.json')
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text(json.dumps(execution, ensure_ascii=False, indent=2) + '\n')
         print('Stopped local test services. Private logs: '+str(logs), flush=True)
 
 

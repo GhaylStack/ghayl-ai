@@ -1,0 +1,47 @@
+{
+  "component": "Automation",
+  "validated_at_utc": "2026-12-05T09:47:15.058529+00:00",
+  "migration_id": "20261205094415_InitialAutomation",
+  "ef_version": "11.0.0",
+  "api_build": {
+    "result": "PASS",
+    "warnings": 0,
+    "errors": 0,
+    "initial_cold_build_elapsed": "00:04:46.58",
+    "incremental_build_after_migration_elapsed": "00:00:37.24",
+    "command": "DOTNET_PROCESSOR_COUNT=2 dotnet build src/Host/GhaylAI.Api/GhaylAI.Api.csproj --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false"
+  },
+  "model_check": {
+    "result": "PASS",
+    "output": "No changes have been made to the model since the last migration.",
+    "command": "dotnet-ef migrations has-pending-model-changes --project src/Host/GhaylAI.Migrations.PostgreSQL/GhaylAI.Migrations.PostgreSQL.csproj --startup-project src/Host/GhaylAI.Api/GhaylAI.Api.csproj --context AutomationDbContext --no-build"
+  },
+  "migration_generation_command": "dotnet-ef migrations add InitialAutomation --project src/Host/GhaylAI.Migrations.PostgreSQL/GhaylAI.Migrations.PostgreSQL.csproj --startup-project src/Host/GhaylAI.Api/GhaylAI.Api.csproj --context AutomationDbContext --output-dir Automation --no-build",
+  "schema": "automation",
+  "tables": [
+    "Connectors",
+    "Workflows",
+    "ConnectorFiles",
+    "Syncs",
+    "Runs"
+  ],
+  "tenant_scoped_foreign_keys": 3,
+  "manual_generation_adjustment": "Renamed the generated timestamp-prefixed CLR migration class to InitialAutomation in both partial files to satisfy existing naming analyzers; migration ID and generated schema are unchanged.",
+  "artifacts": [
+    {
+      "path": "src/Host/GhaylAI.Migrations.PostgreSQL/Automation/20261205094415_InitialAutomation.Designer.cs",
+      "sha256": "ce31375d1cfd3741b7d752048a4235c4b9720ddb53dd260400e3bcd44c3fd07d"
+    },
+    {
+      "path": "src/Host/GhaylAI.Migrations.PostgreSQL/Automation/20261205094415_InitialAutomation.cs",
+      "sha256": "11f311164e6b92200175ac17dfbf11265ce6dd4445785000a972aba4ccfcb572"
+    },
+    {
+      "path": "src/Host/GhaylAI.Migrations.PostgreSQL/Automation/AutomationDbContextModelSnapshot.cs",
+      "sha256": "8ebc162be868396d8af4d14d721a566350ae66cd001ba22c6f67645d7b04af64"
+    }
+  ],
+  "postgresql_application": "NOT_RUN_BY_THIS_AGENT",
+  "real_api_acceptance": "NOT_RUN_BY_THIS_AGENT",
+  "model_or_api_services_started": false
+}

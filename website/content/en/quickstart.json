@@ -1,0 +1,77 @@
+{
+  "title": "Local quickstart",
+  "description": "Run an authorized checkout of the application on your own Linux host. The public documentation does not grant access to the private source repository. Instructions below are not an acceptance result; the release record identifies which installation path was actually verified.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Run an authorized checkout of the application on your own Linux host. The public documentation does not grant access to the private source repository. Instructions below are not an acceptance result; the release record identifies which installation path was actually verified.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "1. Prepare the native host"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Use Linux x86_64, .NET 11 SDK compatible with global.json, Node/npm matching the client manifests, Python 3 and PostgreSQL 18.7.",
+        "Prepare a dedicated local database and a role allowed to apply its migrations. Keep DatabaseOptions__ConnectionString in your private environment.",
+        "Install local Tesseract, Poppler, FFmpeg, CMake and a C++ compiler if OCR and meetings are required. Read the application and artifact licenses.",
+        "Obtain the pinned llama-server runtime identified by the application preparation manifest. No minimum-memory guarantee has been established for the complete stack."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "2. Prepare and start the native preview"
+    },
+    {
+      "type": "code",
+      "text": "python3 scripts/prepare-local.py --build-whisper\npython3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --seed-demo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Run these commands from the authorized application checkout after setting the private database connection. Preparation downloads checksum-pinned models and language data and creates local secrets. The runner builds the API and migrator, applies migrations, installs dashboard dependencies when needed, and starts the configured local services. --seed-demo explicitly creates synthetic demo tenants and accounts; use only a disposable local database."
+    },
+    {
+      "type": "paragraph",
+      "text": "The native API listens at http://127.0.0.1:5080 and the dashboard at http://localhost:5174. Read START-HERE.md in the application checkout for the generated demo password, ports and operator settings. The public site contains no credentials. Keep deploy/local/.env private."
+    },
+    {
+      "type": "heading",
+      "text": "3. Confirm the complete user journey"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Confirm API and database health, then inspect the separate generation, embedding, OCR and meeting statuses.",
+        "Create a private collection, upload a known text document, search it and ask a question with a known answer.",
+        "Open the cited current source and compare its actual text with the answer. Test a second account before sharing institutional material.",
+        "Exercise OCR, meeting transcription and a saved workflow separately. A status light or successful model load is not a completed feature test."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Stop and restart"
+    },
+    {
+      "type": "paragraph",
+      "text": "Press Ctrl+C in the native runner and wait for the supervised processes to stop. Existing database contents remain. After the first successful build, --no-build can reuse the compiled API and migrator. An explicit --retrieval-mode lexical starts word search without the embedding service; generation still requires its own model."
+    },
+    {
+      "type": "heading",
+      "text": "Optional container configuration — separately unverified"
+    },
+    {
+      "type": "callout",
+      "text": "A Docker Compose configuration is provided, but this checkpoint has no executed container acceptance result. A verified native release may still mark Compose NOT_RUN. Do not interpret the following commands as proof that the container images or deployment passed."
+    },
+    {
+      "type": "code",
+      "text": "python3 scripts/prepare-local.py\ndocker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d\ndocker compose --env-file deploy/local/.env -f deploy/local/compose.yml ps"
+    },
+    {
+      "type": "paragraph",
+      "text": "The container route publishes the dashboard on localhost:5174 and the API on localhost:8080. To stop it while preserving data, run docker compose --env-file deploy/local/.env -f deploy/local/compose.yml down without volume-deletion flags. Validate this installation path independently before representing it as supported."
+    }
+  ]
+}

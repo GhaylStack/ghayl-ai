@@ -1,0 +1,77 @@
+{
+  "title": "Validation and limits",
+  "description": "A feature is ready only when its actual behavior has been checked. This public scaffold intentionally keeps implementation, mocked UI checks and real service validation separate.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "A feature is ready only when its actual behavior has been checked. This public scaffold intentionally keeps implementation, mocked UI checks and real service validation separate.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "What the evaluation asks"
+    },
+    {
+      "type": "paragraph",
+      "text": "The synthetic knowledge fixture contains 50 questions: 40 answerable and 10 intended abstentions, across two tenants and multiple access scopes. Its size is not a pass count. Retrieval recall, factual correctness, citation support, access isolation and refusal behavior are separate measurements."
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Evidence",
+        "What it establishes"
+      ],
+      "rows": [
+        [
+          "Unit/integration tests",
+          "Specified code behavior under the tested conditions."
+        ],
+        [
+          "Mocked Playwright journey",
+          "UI contracts and rendering, not real model accuracy."
+        ],
+        [
+          "Native service journey",
+          "The actual local API, database and model path used in that run."
+        ],
+        [
+          "Content review",
+          "Whether required facts are complete and supported by actual cited text."
+        ],
+        [
+          "Container deployment",
+          "Requires its own executed validation; a native run is not a substitute."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Strict answer review"
+    },
+    {
+      "type": "paragraph",
+      "text": "A valid citation ID alone never passes a factual answer. Reviewers compare the actual answer with required facts and the actual quoted source. Missing material conditions are partial; contradictory rules or invented facts fail. A transport timeout is a runtime error, not an evidence-based refusal."
+    },
+    {
+      "type": "heading",
+      "text": "Current public checkpoint"
+    },
+    {
+      "type": "callout",
+      "text": "Full application acceptance has not passed at this checkpoint. Recorded local generation attempts include runtime failures; successful component tests do not close that gap. New feature integration and the live user journey need their own completed results. No general success rate or production-readiness percentage is claimed. Publication remains blocked in the release record."
+    },
+    {
+      "type": "heading",
+      "text": "Limits to preserve in the release notes"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Small synthetic fixtures do not establish accuracy across an institution's full corpus.",
+        "Semantic indices are bounded, process-local and rebuilt from authorized current data after a cold start.",
+        "OCR and meeting processing require their own language, document-format, runtime and source-integrity checks.",
+        "Automated and agent-assisted reviews are not independent human or external certification."
+      ]
+    }
+  ]
+}

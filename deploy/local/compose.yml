@@ -38,7 +38,7 @@ services:
       dockerfile: deploy/local/llama.Dockerfile
     volumes:
       - ../../.data/models:/models:ro
-    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--flash-attn", "on", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":false}"]
+    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--flash-attn", "on", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":true}", "--reasoning", "on", "--reasoning-budget", "128", "--reasoning-format", "deepseek"]
     restart: unless-stopped
 
   embedding:
@@ -47,7 +47,7 @@ services:
       dockerfile: deploy/local/llama.Dockerfile
     volumes:
       - ../../.data/models:/models:ro
-    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "mean", "-c", "512", "-b", "512", "-ub", "512", "-t", "2", "-np", "1", "--no-webui"]
+    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "last", "-c", "2048", "-b", "2048", "-ub", "2048", "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"]
     restart: unless-stopped
 
   migrator:
@@ -79,7 +79,10 @@ services:
       Knowledge__Retrieval__Mode: semantic
       Knowledge__Embedding__Endpoint: http://embedding:8100/v1
       Knowledge__Embedding__Model: ghayl-embed
-      Knowledge__Embedding__Dimensions: "768"
+      Knowledge__Embedding__Profile: Qwen3
+      Knowledge__Embedding__Dimensions: "1024"
+      Knowledge__Embedding__MaxInputTokens: "2048"
+      Knowledge__Retrieval__MinimumSemanticScore: "0"
       Knowledge__Embedding__AllowRemoteEndpoint: "true"
       Knowledge__Ocr__Enabled: "true"
       Knowledge__Ocr__TessdataDirectory: /models/tessdata

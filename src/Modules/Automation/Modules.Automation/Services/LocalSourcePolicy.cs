@@ -49,7 +49,7 @@ public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOpti
                 ct.ThrowIfCancellationRequested();
                 if (++entries > 2000) throw AutomationErrors.Invalid("automation_source_entry_limit");
                 string name = Path.GetFileName(path);
-                if (name.StartsWith('.') || SensitiveNames.Any(s => name.StartsWith(s, StringComparison.OrdinalIgnoreCase))) continue;
+                if (name.StartsWith('.', StringComparison.Ordinal) || SensitiveNames.Any(s => name.StartsWith(s, StringComparison.OrdinalIgnoreCase))) continue;
                 if (!IsWithin(root, path)) throw AutomationErrors.Invalid("automation_source_path_rejected");
                 CheckNoLinks(path);
                 var attributes = File.GetAttributes(path);

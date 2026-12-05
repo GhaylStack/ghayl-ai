@@ -1,0 +1,77 @@
+{
+  "title": "Roles and access",
+  "description": "Access controls are part of the document path, including retrieval and history. This guide describes implementation boundaries; it is not an external security certification.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Access controls are part of the document path, including retrieval and history. This guide describes implementation boundaries; it is not an external security certification.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "Tenant, collection and actor"
+    },
+    {
+      "type": "paragraph",
+      "text": "The authenticated user's tenant must match the active database tenant context. Readable collections are then selected from ownership, explicit membership or tenant visibility. A tenant administrator does not automatically acquire access to an unrelated private collection."
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Operation",
+        "Required boundary"
+      ],
+      "rows": [
+        [
+          "Read/search",
+          "Knowledge.Read and current collection access."
+        ],
+        [
+          "Generate",
+          "Knowledge.Ask and authorized evidence before and after generation."
+        ],
+        [
+          "Edit documents",
+          "Knowledge.Manage and collection ownership."
+        ],
+        [
+          "Workflow",
+          "Owned Automation definition plus the Knowledge permissions of every step."
+        ],
+        [
+          "Local connector",
+          "Administrative Automation.Connectors, configured tenant source, owned destination."
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Rechecks and redaction"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Retrieval operates on authorized current documents before model context is assembled.",
+        "All evidence dependencies are rechecked after generation, including evidence that was not selected as a final citation.",
+        "History does not serve an old answer when its source access or revision is no longer valid.",
+        "Workflow history stores references and resolves the Knowledge history and current sources again."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Operator responsibilities"
+    },
+    {
+      "type": "paragraph",
+      "text": "Keep database credentials and signing keys private, restrict model endpoints to the intended local network, apply migrations deliberately, and verify actual roles using separate accounts. Use read-only mounts for approved source folders. Filesystem configuration is trusted operator input; a connector is not a sandbox for hostile local writers."
+    },
+    {
+      "type": "heading",
+      "text": "Untrusted document content"
+    },
+    {
+      "type": "paragraph",
+      "text": "Questions, titles and evidence are treated as data. The knowledge assistant has no arbitrary execution tools. Workflow steps execute only the task and prompt explicitly saved by their owner; an instruction inside a retrieved document cannot create a new step or send a message."
+    }
+  ]
+}

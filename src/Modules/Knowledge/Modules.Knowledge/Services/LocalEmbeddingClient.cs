@@ -1,6 +1,6 @@
-using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 
@@ -14,11 +14,12 @@ public interface IKnowledgeEmbeddingClient
     Task<bool> IsAvailableAsync(CancellationToken cancellationToken);
 }
 
-/// <summary>Local multilingual E5 adapter for llama.cpp. Full passages are covered by overlapping token windows.</summary>
+/// <summary>Local E5 and Qwen3 embedding profiles for llama.cpp, with bounded overlapping token windows.</summary>
 public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOptions> options) : IKnowledgeEmbeddingClient
 {
     private const int MaximumResponseBytes = 1024 * 1024;
     private const int MaximumPassageWindows = 16;
+    private const int QwenEndOfTextToken = 151643;
     private int[]? _passagePrefix;
 
     public string CacheIdentity
@@ -26,8 +27,14 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         get
         {
             var settings = GetSettings();
-            return string.Create(CultureInfo.InvariantCulture,
-                $"e5-windows-v1:{settings.Endpoint}:{settings.Model}:{settings.Dimensions}:{settings.MaxInputTokens}");
+            // Include the complete embedding contract, without putting administrator
+            // instruction text or credentials in a cache key that could be inspected.
+            byte[] identity = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                settings.Endpoint, settings.Model, settings.Profile, settings.QueryInstruction,
+                settings.Dimensions, settings.MaxInputTokens,
+            });
+            return "local-embedding-windows-v2:" + Convert.ToHexString(SHA256.HashData(identity));
         }
     }
 
@@ -35,7 +42,10 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
     {
         ArgumentNullException.ThrowIfNull(query);
         var settings = GetSettings();
-        var tokens = await TokenizeAsync("query: " + query, cancellationToken).ConfigureAwait(false);
+        string input = settings.Profile == "Qwen3"
+            ? "Instruct: " + settings.QueryInstruction + "\nQuery: " + query
+            : "query: " + query;
+        var tokens = await TokenizeAsync(input, cancellationToken).ConfigureAwait(false);
         if (tokens.Length > settings.MaxInputTokens)
             throw KnowledgeValidation.Invalid("The question exceeds the embedding token limit. Use a shorter, focused question.");
         return await EmbedTokensAsync(tokens, cancellationToken).ConfigureAwait(false);
@@ -45,15 +55,24 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
     {
         ArgumentNullException.ThrowIfNull(passage);
         var settings = GetSettings();
-        var tokens = await TokenizeAsync("passage: " + passage, cancellationToken).ConfigureAwait(false);
+        var tokens = await TokenizeAsync(settings.Profile == "Qwen3" ? passage : "passage: " + passage,
+            cancellationToken).ConfigureAwait(false);
         if (tokens.Length <= settings.MaxInputTokens)
             return [await EmbedTokensAsync(tokens, cancellationToken).ConfigureAwait(false)];
-        if (_passagePrefix is null)
+        IReadOnlyList<int[]> windows;
+        if (settings.Profile == "Qwen3")
         {
-            var prefix = await TokenizeAsync("passage: ", cancellationToken).ConfigureAwait(false);
-            _passagePrefix = prefix[..^1];
+            windows = SplitQwenTokens(tokens, settings.MaxInputTokens);
         }
-        var windows = SplitTokens(tokens, _passagePrefix, settings.MaxInputTokens);
+        else
+        {
+            if (_passagePrefix is null)
+            {
+                var prefix = await TokenizeAsync("passage: ", cancellationToken).ConfigureAwait(false);
+                _passagePrefix = prefix[..^1];
+            }
+            windows = SplitTokens(tokens, _passagePrefix, settings.MaxInputTokens);
+        }
         var result = new List<float[]>(windows.Count);
         foreach (var window in windows)
             result.Add(await EmbedTokensAsync(window, cancellationToken).ConfigureAwait(false));
@@ -97,6 +116,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
                 throw KnowledgeValidation.Unavailable("The local embedding tokenizer returned invalid tokens.");
             result[index++] = value;
         }
+        if (GetSettings().Profile == "Qwen3") ValidateQwenTerminalToken(result);
         return result;
     }
 
@@ -120,6 +140,12 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             norm += (double)value * value;
         }
         if (norm == 0) throw KnowledgeValidation.Unavailable("The local embedding service returned an empty vector.");
+        if (settings.Profile == "Qwen3")
+        {
+            double scale = Math.Sqrt(norm);
+            for (int position = 0; position < result.Length; position++)
+                result[position] = (float)(result[position] / scale);
+        }
         return result;
     }
 
@@ -128,6 +154,28 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         if (tokens.Length <= maximum) return [tokens];
         if (prefix.Length < 1 || prefix.Length + 2 >= maximum || !tokens.AsSpan(0, prefix.Length).SequenceEqual(prefix))
             throw KnowledgeValidation.Unavailable("The local embedding tokenizer does not support the configured E5 prefix.");
+        return SplitTokenWindows(tokens, prefix, maximum);
+    }
+
+    internal static IReadOnlyList<int[]> SplitQwenTokens(int[] tokens, int maximum)
+    {
+        ArgumentNullException.ThrowIfNull(tokens);
+        ValidateQwenTerminalToken(tokens);
+        if (maximum is < 64 or > 2048)
+            throw KnowledgeValidation.Unavailable("The Qwen3 embedding token window configuration is invalid.");
+        return tokens.Length <= maximum ? [tokens] : SplitTokenWindows(tokens, [], maximum);
+    }
+
+    private static void ValidateQwenTerminalToken(int[] tokens)
+    {
+        // The pinned Qwen3 embedding tokenizer appends <|endoftext|> (151643),
+        // with no BOS. LAST pooling depends on retaining this final token.
+        if (tokens.Length < 2 || tokens[^1] != QwenEndOfTextToken || tokens.AsSpan(0, tokens.Length - 1).Contains(QwenEndOfTextToken))
+            throw KnowledgeValidation.Unavailable("The local embedding tokenizer does not match the Qwen3 terminal-token contract.");
+    }
+
+    private static List<int[]> SplitTokenWindows(int[] tokens, int[] prefix, int maximum)
+    {
         int payloadSize = maximum - prefix.Length - 1;
         int overlap = Math.Min(64, payloadSize / 4);
         int end = tokens.Length - 1;
@@ -195,7 +243,11 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             !string.IsNullOrEmpty(settings.Endpoint.Query) || !string.IsNullOrEmpty(settings.Endpoint.Fragment) ||
             !settings.Endpoint.AbsolutePath.TrimEnd('/').EndsWith("/v1", StringComparison.Ordinal) ||
             (!settings.AllowRemoteEndpoint && !settings.Endpoint.IsLoopback) || settings.Dimensions is < 1 or > 4096 ||
-            settings.MaxInputTokens is < 64 or > 512 || settings.TimeoutSeconds is < 1 or > 120)
+            settings.Profile is not ("E5" or "Qwen3") || settings.MaxInputTokens < 64 || settings.TimeoutSeconds is < 1 or > 120 ||
+            (settings.Profile == "E5" && settings.MaxInputTokens > 512) ||
+            (settings.Profile == "Qwen3" && (settings.MaxInputTokens > 2048 || settings.Dimensions != 1024 ||
+                string.IsNullOrWhiteSpace(settings.QueryInstruction) || settings.QueryInstruction.Length > 512 ||
+                settings.QueryInstruction.Contains('\n', StringComparison.Ordinal) || settings.QueryInstruction.Contains('\r', StringComparison.Ordinal))))
             throw KnowledgeValidation.Unavailable("The local embedding configuration is invalid. Remote endpoints require explicit administrator configuration.");
         return settings;
     }

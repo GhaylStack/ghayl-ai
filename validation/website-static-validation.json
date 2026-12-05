@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "result": "PASS",
+  "errors": [],
+  "counts": {
+    "htmlPages": 28,
+    "localReferences": 774,
+    "localizedTopics": 14,
+    "searchEntries": 14,
+    "sourceReferences": 19
+  },
+  "externalUrls": [
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE",
+    "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF"
+  ],
+  "sourceVerification": "PASS_PINNED_COMMIT",
+  "publicationGate": "BLOCKED",
+  "publicationBlockers": [
+    "publicationAllowed is not true; publication remains blocked.",
+    "The release stage has not been set to release.",
+    "applicationRelease is missing."
+  ],
+  "requireRelease": false,
+  "scope": "Static HTML/content/language/link/search/release-record checks only. No browser, network, application test or factual-review execution.",
+  "localProjectBaseHttp": {
+    "result": "PASS",
+    "routes": [
+      {
+        "path": "/ghayl-ai-site/ar/",
+        "httpStatus": 200,
+        "bytes": 12370
+      },
+      {
+        "path": "/ghayl-ai-site/en/",
+        "httpStatus": 200,
+        "bytes": 10551
+      },
+      {
+        "path": "/ghayl-ai-site/docs/ar/knowledge/",
+        "httpStatus": 200,
+        "bytes": 8802
+      },
+      {
+        "path": "/ghayl-ai-site/docs/en/processing/",
+        "httpStatus": 200,
+        "bytes": 9739
+      },
+      {
+        "path": "/ghayl-ai-site/docs/search-ar.json",
+        "httpStatus": 200,
+        "bytes": 29476
+      },
+      {
+        "path": "/ghayl-ai-site/docs/search-en.json",
+        "httpStatus": 200,
+        "bytes": 21205
+      },
+      {
+        "path": "/ghayl-ai-site/assets/site.css",
+        "httpStatus": 200,
+        "bytes": 14726
+      },
+      {
+        "path": "/ghayl-ai-site/404.html",
+        "httpStatus": 200,
+        "bytes": 3631
+      }
+    ],
+    "scope": "Temporary localhost copy of site files only; static HTML/index/assets responses. No JavaScript browser execution or public Pages deployment."
+  },
+  "publicationGuardContractTests": {
+    "passed": 9,
+    "failed": 0,
+    "fixtureScope": "Synthetic validator records, not application acceptance evidence."
+  },
+  "searchLogicTests": {
+    "passed": 10,
+    "failed": 0,
+    "scope": "The shipped JavaScript search script executed with a small DOM substitute. No real browser or layout check."
+  },
+  "reviewDate": "2026-12-05",
+  "reviewTimezone": "Asia/Muscat",
+  "reviewedApplicationSourceCommit": "7daa243d6079611e611bf1ffe0aebbb403bf706f",
+  "referenceRepositories": [
+    {
+      "repository": "GhaylStack/GhaylStack.github.io",
+      "commit": "e55711131bbcabaee5fb4bda784e2fba8b094c2e",
+      "scope": "Read-only source review; no public deployment verification."
+    },
+    {
+      "repository": "GhaylStack/ghaylstack",
+      "commit": "0c3f240225453a945dd9dab3c43df26d3a7fab2f",
+      "scope": "Read-only README/workflow review; referenced application CI was not rerun."
+    }
+  ],
+  "implementationFingerprints": {
+    "website/scripts/generate.py": "757d372607a9b6aa0df0bdea27d5f131981e48397e58840ce2140c9a366188f7",
+    "website/scripts/validate.py": "5f9ea54a808d708dff15e0a62ef7ee1cd323656c2f028b72462081f38e447b08",
+    "website/assets/site.js": "4d91413449fafd0fc9f6b31eb50f3b3dc716bb61b923deac71e7596e4ec87bf2",
+    "website/assets/site.css": "95fd5ad2f2b5d4ef959117415e956b8a959a7032ce0eed921106346634e848f5"
+  },
+  "independentReview": {
+    "scope": "Read-only review of release_errors by a separate project agent.",
+    "findings": "No bypass of the agreed quality/source/native-only gates found. Non-object JSON roots were changed from an unhandled fail-closed exception to an explicit validation failure.",
+    "externalCertification": false
+  }
+}

@@ -1,38 +1,23 @@
-"""Generate public, dependency-free bilingual HTML. No application data is read."""
+#!/usr/bin/env python3
+"""Generate the standalone site from public-only content, using the Python standard library."""
+from __future__ import annotations
+
 from html import escape
+import json
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def bi(en, ar, tag="span", attrs=""):
-    return f'<{tag} data-en="{escape(en, quote=True)}" data-ar="{escape(ar, quote=True)}" {attrs}>{escape(ar)}</{tag}>'
-
-
-def p(en, ar, cls=""):
-    return bi(en, ar, "p", f'class="{cls}"' if cls else "")
-
-
-def h(en, ar, level=2):
-    return bi(en, ar, f"h{level}")
-
-
-def code(text):
-    return f'<pre><code>{escape(text)}</code></pre>'
-
-
-def callout(en, ar):
-    return '<div class="callout">' + p(en, ar) + '</div>'
-
-
-def table(headers, rows):
-    return '<div class="table-wrap"><table class="release-table"><thead><tr>' + ''.join('<th>' + bi(*item) + '</th>' for item in headers) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join('<td>' + bi(*item) + '</td>' for item in row) + '</tr>' for row in rows) + '</tbody></table></div>'
-
-
-def bullets(items):
-    return '<ul>' + ''.join(bi(*item, tag="li") for item in items) + '</ul>'
-
-
+LANG = "ar"
+PAGES = [
+    ("quickstart", "Local quickstart", "التشغيل المحلي"),
+    ("knowledge", "Knowledge and sources", "المعرفة والمصادر"),
+    ("processing", "Scans and meetings", "المسح والاجتماعات"),
+    ("security", "Roles and access", "الأدوار والصلاحيات"),
+    ("automation", "Workflows and connectors", "المسارات والموصلات"),
+    ("models", "Local models", "النماذج المحلية"),
+    ("validation", "Validation and limits", "التحقق والحدود"),
+]
 ICONS = {
     "library": '<path d="M4 4h6v16H4zM14 4h6v16h-6zM7 7v2m10-2v2M7 16v1m10-1v1"/>',
     "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -43,36 +28,190 @@ ICONS = {
 }
 
 
+def t(en, ar):
+    return ar if LANG == "ar" else en
+
+
+def bi(en, ar, tag="span", attrs=""):
+    return f'<{tag}{(" " + attrs) if attrs else ""}>{escape(t(en, ar))}</{tag}>'
+
+
+def p(en, ar, cls=""):
+    return bi(en, ar, "p", f'class="{cls}"' if cls else "")
+
+
+def h(en, ar, level=2):
+    return bi(en, ar, f"h{level}")
+
+
+def callout(en, ar):
+    return '<div class="callout">' + p(en, ar) + '</div>'
+
+
+def table(headers, rows):
+    return '<div class="table-wrap"><table class="release-table"><thead><tr>' + ''.join('<th scope="col">' + bi(*item) + '</th>' for item in headers) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join('<td>' + bi(*item) + '</td>' for item in row) + '</tr>' for row in rows) + '</tbody></table></div>'
+
+
 def icon(name):
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>'
 
 
-PAGES = [
-    ("quickstart", "Local quickstart", "التشغيل المحلي"),
-    ("knowledge", "Knowledge and sources", "المعرفة والمصادر"),
-    ("security", "Roles and access", "الأدوار والصلاحيات"),
-    ("automation", "Workflows and connectors", "المسارات والموصلات"),
-    ("models", "Local models", "النماذج المحلية"),
-    ("validation", "Validation and limits", "التحقق والحدود"),
-]
+def write(path, content):
+    target = ROOT / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
 
 
-def header(prefix):
+def json_file(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def header(prefix, other):
+    other_lang = "en" if LANG == "ar" else "ar"
     return f'''<a class="skip" href="#main">{bi("Skip to content", "الانتقال إلى المحتوى")}</a>
 <header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="{prefix}index.html"><img src="{prefix}assets/ghayl-ai.svg" width="34" height="38" alt=""/>{bi("Ghayl AI", "غيل AI")}</a>
-<nav class="site-nav" id="site-nav" aria-label="Primary navigation"><a href="{prefix}index.html#features">{bi("Product", "المنتج")}</a><a href="{prefix}docs/quickstart.html">{bi("Documentation", "التوثيق")}</a><a href="{prefix}index.html#status">{bi("Project status", "حالة المشروع")}</a></nav>
-<div class="header-controls"><button class="control" data-language-toggle data-label-en="Switch language" data-label-ar="تغيير اللغة">EN</button><button class="control" data-theme-toggle aria-pressed="false" data-label-en="Toggle dark mode" data-label-ar="تبديل الوضع الداكن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></button><button class="control menu-toggle" data-menu-toggle aria-controls="site-nav" aria-expanded="false" data-label-en="Open navigation" data-label-ar="فتح التنقل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header>'''
+<a class="brand" href="{prefix}{LANG}/"><img src="{prefix}assets/ghayl-ai.svg" width="34" height="38" alt=""/>{bi("Ghayl AI", "غيل AI")}</a>
+<nav class="site-nav" id="site-nav" aria-label="{t('Primary navigation','التنقل الرئيسي')}"><a href="{prefix}{LANG}/#features">{bi("Product", "المنتج")}</a><a href="{prefix}docs/{LANG}/">{bi("Documentation", "التوثيق")}</a><a href="{prefix}{LANG}/#status">{bi("Project status", "حالة المشروع")}</a><a data-search-link href="{prefix}docs/{LANG}/#search">{bi("Search", "البحث")}</a></nav>
+<div class="header-controls"><a class="control" data-language-link href="{other}" lang="{other_lang}" hreflang="{other_lang}" aria-label="{t('Read this page in Arabic','اقرأ هذه الصفحة بالإنجليزية')}">{t('العربية','EN')}</a><button type="button" class="control" data-theme-toggle aria-pressed="false" aria-label="{t('Toggle dark mode','تبديل الوضع الداكن')}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></button><button type="button" class="control menu-toggle" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="{t('Open navigation','فتح التنقل')}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header>'''
 
 
 def footer(prefix):
-    return f'''<footer class="footer"><div class="wrap footer-row"><div>{bi("Ghayl AI · Local knowledge, with its sources.", "غيل AI · معرفة محلية، بمصادرها.")}</div><div class="footer-links"><a href="{prefix}docs/security.html">{bi("Access boundaries", "حدود الوصول")}</a><a href="{prefix}docs/validation.html">{bi("Validation notes", "ملاحظات التحقق")}</a><a href="{prefix}assets/fonts/OFL.txt">{bi("Font license", "ترخيص الخط")}</a></div></div></footer>'''
+    return f'''<footer class="footer"><div class="wrap footer-row"><div>{bi("Ghayl AI · Local knowledge, with its sources.", "غيل AI · معرفة محلية، بمصادرها.")}</div><div class="footer-links"><a href="{prefix}docs/{LANG}/security/">{bi("Access boundaries", "حدود الوصول")}</a><a href="{prefix}docs/{LANG}/validation/">{bi("Validation notes", "ملاحظات التحقق")}</a><a href="{prefix}assets/release.json">{bi("Release record", "سجل الإصدار")}</a><a href="{prefix}assets/fonts/OFL.txt">{bi("Font license", "ترخيص الخط")}</a></div></div></footer>'''
 
 
-def layout(title, content, prefix=""):
+def layout(title, content, prefix, other, description="", redirect=None):
+    release = json_file("assets/release.json")
+    other_lang = "en" if LANG == "ar" else "ar"
+    robots = "index,follow" if release.get("publicationAllowed") is True else "noindex,nofollow"
+    redirect_data = ""
+    if redirect:
+        redirect_data = f' data-redirect-ar="{escape(redirect["ar"],quote=True)}" data-redirect-en="{escape(redirect["en"],quote=True)}"'
     return f'''<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="description" content="Ghayl AI — Arabic and English, self-hosted document knowledge with local models and source access controls. Preview under validation."/><title>{escape(title)} · غيل AI</title><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js"></script></head><body>{header(prefix)}{content}{footer(prefix)}</body></html>'''
+<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Local document knowledge in Arabic and English. Preview under validation.','معرفة مستندات محلية بالعربية والإنجليزية. نسخة تجريبية قيد التحقق.'),quote=True)}"/><title>{escape(title)} · {t('Ghayl AI','غيل AI')}</title><link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}</body></html>'''
 
+
+def render_blocks(blocks):
+    rendered, toc = [], []
+    section = 0
+    for block in blocks:
+        kind = block["type"]
+        text = escape(block.get("text", ""))
+        if kind == "heading":
+            section += 1
+            ident = f"section-{section}"
+            rendered.append(f'<h2 id="{ident}">{text}</h2>')
+            toc.append((ident, block["text"]))
+        elif kind == "paragraph":
+            rendered.append(f'<p class="{"lead" if block.get("lead") else ""}">{text}</p>')
+        elif kind == "callout":
+            rendered.append(f'<div class="callout"><p>{text}</p></div>')
+        elif kind == "code":
+            rendered.append(f'<div class="code-block"><pre dir="ltr"><code>{text}</code></pre><button type="button" class="copy-code" hidden>{t("Copy code","نسخ الأمر")}</button></div>')
+        elif kind == "list":
+            rendered.append('<ul>' + ''.join(f'<li>{escape(item)}</li>' for item in block["items"]) + '</ul>')
+        elif kind == "table":
+            heads = ''.join(f'<th scope="col">{escape(item)}</th>' for item in block["headers"])
+            rows = ''.join('<tr>' + ''.join(f'<td>{escape(item)}</td>' for item in row) + '</tr>' for row in block["rows"])
+            rendered.append(f'<div class="table-wrap"><table class="release-table"><thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table></div>')
+        elif kind == "links":
+            rendered.append('<p>' + ' · '.join(f'<a href="{escape(item["url"],quote=True)}">{escape(item["text"])}</a>' for item in block["items"]) + '</p>')
+        else:
+            raise ValueError(f"Unknown public content block: {kind}")
+    return ''.join(rendered), toc
+
+
+def plain_text(page):
+    parts = [page["title"], page["description"]]
+    for block in page["blocks"]:
+        parts.append(block.get("text", ""))
+        parts.extend(item if isinstance(item, str) else item["text"] for item in block.get("items", []))
+        parts.extend(block.get("headers", []))
+        parts.extend(cell for row in block.get("rows", []) for cell in row)
+    return re.sub(r"\s+", " ", " ".join(parts)).strip()
+
+
+def source_note(slug, prefix):
+    source = json_file("content/source-map.json")
+    paths = source["references"][slug]
+    source_base = source.get("publicPinnedBase") if source.get("visibility") == "public" else None
+    lines = ''.join('<li>' + (f'<a href="{escape(source_base+path,quote=True)}"><code>{escape(path)}</code></a>' if source_base else f'<code dir="ltr">{escape(path)}</code>') + '</li>' for path in paths)
+    return f'''<section class="source-note"><h2>{t('Source and evidence references','مراجع المصدر والدليل')}</h2>{p("This page was checked against the private application source identified below. File names help authorized maintainers trace the behavior; they are not public downloads. A source reference does not establish a passed acceptance run.","رُوجعت هذه الصفحة مقابل مصدر التطبيق الخاص المحدد أدناه. تساعد أسماء الملفات أصحاب الوصول المصرح به على تتبع السلوك، وليست تنزيلات عامة. لا تثبت إحالة المصدر نجاح اختبار القبول.")}<p><code dir="ltr">{escape(source['reviewedCommit'])}</code></p><ul>{lines}</ul><p><a href="{prefix}content/source-map.json">{t('Reviewed source map','خريطة المصدر المراجع')}</a> · <a href="{prefix}assets/release.json">{t('Release and acceptance record','سجل الإصدار والقبول')}</a></p></section>'''
+
+
+def release_evidence(prefix):
+    record = json_file("assets/release.json")
+    links = f'<p><a href="{prefix}assets/release.json">{t("Machine-readable release record","سجل إصدار قابل للقراءة آليًا")}</a></p>'
+    acceptance = record.get("acceptanceReport")
+    if isinstance(acceptance, dict) and isinstance(acceptance.get("path"), str):
+        links += f'<p><a href="{prefix}{escape(acceptance["path"],quote=True)}">{t("Pinned public acceptance evidence","دليل القبول العام المثبت")}</a></p>'
+    return '<section id="release-evidence">' + h("Release evidence", "دليل الإصدار") + p("Publication stays blocked until the release record points to a sanitized acceptance report for the same application commit, the required gates have passed, and the real UI captures have matching provenance. The site validator checks these records and hashes; it does not execute or certify the application tests.","يبقى النشر محجوبًا حتى يشير سجل الإصدار إلى تقرير قبول منقح للمراجعة نفسها، وتنجح البوابات المطلوبة، وتطابق اللقطات الفعلية مصدرها. تفحص أداة تحقق الموقع هذه السجلات والبصمات؛ ولا تشغّل اختبارات التطبيق أو تمنحها اعتمادًا.") + links + '</section>'
+
+
+def document(slug, page):
+    prefix = "../../../"
+    body, toc = render_blocks(page["blocks"])
+    nav = '<aside class="docs-nav" aria-label="' + t("Documentation topics", "موضوعات التوثيق") + '"><strong>' + t("DOCUMENTATION", "التوثيق") + '</strong><a href="../">' + t("All topics and search", "جميع الموضوعات والبحث") + '</a>' + ''.join(f'<a href="../{name}/"' + (' aria-current="page"' if name == slug else '') + '>' + escape(t(en, ar)) + '</a>' for name, en, ar in PAGES) + '</aside>'
+    table_contents = '<nav class="page-toc" aria-label="' + t("On this page", "في هذه الصفحة") + '"><strong>' + t("On this page", "في هذه الصفحة") + '</strong><ul>' + ''.join(f'<li><a href="#{ident}">{escape(text)}</a></li>' for ident, text in toc) + '</ul></nav>'
+    index = next(i for i, item in enumerate(PAGES) if item[0] == slug)
+    neighbours = []
+    for target, label in [(index-1,t("Previous", "السابق")), (index+1,t("Next", "التالي"))]:
+        if 0 <= target < len(PAGES):
+            name,en,ar=PAGES[target];neighbours.append(f'<a href="../{name}/">{label}: {escape(t(en,ar))}</a>')
+    content = f'<main id="main" class="wrap docs-layout">{nav}<article class="doc-content"><div class="eyebrow">{t("PREVIEW DOCUMENTATION", "توثيق النسخة التجريبية")}</div><h1>{escape(page["title"])}</h1>{table_contents}{body}'
+    if slug == "validation":content += release_evidence(prefix)
+    content += source_note(slug,prefix) + '<p class="doc-meta">' + t("Content snapshot: 5 December 2026. Full application acceptance has not passed.","لقطة المحتوى: 5 ديسمبر 2026. لم يجتز التطبيق اختبار القبول الكامل.") + '</p><div class="doc-next">' + ''.join(neighbours) + '</div></article></main>'
+    other = f'../../{"en" if LANG=="ar" else "ar"}/{slug}/'
+    return layout(page["title"],content,prefix,other,page["description"])
+
+
+def docs_index(pages):
+    title=t("Documentation", "التوثيق")
+    search=f'''<section id="search" class="search-panel"><h2>{t('Search the documentation','ابحث في التوثيق')}</h2><form class="docs-search" role="search" action="./" method="get" data-search-index="../search-{LANG}.json"><label for="search-query">{t('Search words','كلمات البحث')}</label><div class="search-row"><input id="search-query" name="q" type="search" maxlength="160" autocomplete="off" placeholder="{t('Try: permissions, OCR, model','جرّب: صلاحيات، تفريغ، نموذج')}"/><button class="btn" type="submit">{t('Search','ابحث')}</button></div></form><p class="search-status" role="status" aria-live="polite"></p><ul class="search-results"></ul><noscript><p>{t('Search needs JavaScript. All seven topics remain available below.','يحتاج البحث إلى JavaScript. تبقى الموضوعات السبعة كاملة متاحة أدناه.')}</p></noscript></section>'''
+    cards=''.join(f'<article class="card"><h2><a href="{slug}/">{escape(page["title"])}</a></h2><p>{escape(page["description"])}</p></article>'for slug,page in pages.items())
+    content=f'<main id="main" class="wrap docs-index"><div class="eyebrow">Ghayl AI</div><h1>{title}</h1>' + p("Seven practical topics. Every article has a complete Arabic and English page; code and commands stay in their technical reading direction.","سبعة موضوعات عملية. لكل مقالة صفحة عربية وإنجليزية كاملة، وتبقى الأكواد والأوامر باتجاه قراءتها التقني.","lead") +search+'<section class="topic-grid" aria-label="'+t("All topics","جميع الموضوعات")+'">'+cards+'</section></main>'
+    return layout(title,content,"../../",f'../{"en"if LANG=="ar"else"ar"}/')
+
+
+def entry(ar,en,prefix,title_en="Choose your language",title_ar="اختر لغتك"):
+    content='<main id="main" class="wrap entry-page"><h1>'+escape(title_ar)+'</h1><p lang="en" dir="ltr">'+escape(title_en)+'</p><div class="actions"><a class="btn btn-primary" lang="ar" href="'+ar+'">العربية</a><a class="btn" lang="en" href="'+en+'">English</a></div><p>'+t("Both pages work without JavaScript.","تعمل الصفحتان دون JavaScript.")+'</p></main>'
+    return layout(title_ar,content,prefix,en,redirect={"ar":ar,"en":en})
+
+
+def not_found():
+    base=json_file("assets/release.json")["projectBase"]
+    content=f'<main id="main" class="wrap entry-page"><div class="eyebrow">404</div><h1>تعذر العثور على الصفحة</h1><p>قد يكون العنوان تغير. اختر صفحة المنتج أو ابحث في التوثيق.</p><h2 lang="en" dir="ltr">Page not found</h2><p lang="en" dir="ltr">The address may have changed. Open the product or search the documentation.</p><div class="actions"><a class="btn" href="{base}ar/">الرئيسية العربية</a><a class="btn" lang="en" href="{base}en/">English home</a><a class="btn" href="{base}docs/ar/#search">البحث</a><a class="btn" lang="en" href="{base}docs/en/#search">Search</a></div></main>'
+    return layout("الصفحة غير موجودة / Page not found",content,base,base+"en/")
+
+
+def main():
+    global LANG
+    for lang in ("ar","en"):
+        LANG=lang
+        pages={slug:json_file(f"content/{lang}/{slug}.json")for slug,_,_ in PAGES}
+        for slug,page in pages.items():write(f"docs/{lang}/{slug}/index.html",document(slug,page))
+        write(f"docs/{lang}/index.html",docs_index(pages))
+        write(f"docs/search-{lang}.json",json.dumps([{"id":slug,"title":page["title"],"description":page["description"],"text":plain_text(page),"url":f"{slug}/"}for slug,page in pages.items()],ensure_ascii=False,indent=2)+"\n")
+        homepage=home()
+        # A real locale-matched capture may replace the labelled placeholder. Its provenance
+        # and hash are separately enforced by the publication guard.
+        captures=json_file("assets/release.json").get("verifiedUiCaptures",[])
+        capture=next((item for item in captures if isinstance(item,dict) and item.get("language")==lang and item.get("reviewed") is True),None)
+        if capture and isinstance(capture.get("path"),str) and capture["path"].startswith("assets/captures/"):
+            picture='<div class="product-capture"><img src="'+escape(capture["path"],quote=True)+'" alt="'+escape(capture.get("description",""),quote=True)+'"/></div><figcaption class="frame-caption">'+escape(capture.get("description",""))+'</figcaption>'
+            homepage=re.sub(r'<div class="capture-placeholder">.*?</figcaption>',lambda _:picture,homepage,flags=re.S)
+        for slug,_,_ in PAGES:homepage=homepage.replace(f'href="docs/{slug}.html"',f'href="../docs/{lang}/{slug}/"')
+        homepage=homepage.replace('src="assets/', 'src="../assets/')
+        write(f"{lang}/index.html",layout(t("Your knowledge within your workspace","معرفتك داخل مساحة عملك"),homepage,"../",f'../{"en"if lang=="ar"else"ar"}/'))
+    LANG="ar"
+    write("index.html",entry("ar/","en/",""))
+    write("docs/index.html",entry("ar/","en/","../","Choose documentation language","اختر لغة التوثيق"))
+    for slug,en,ar in PAGES:write(f"docs/{slug}.html",entry(f"ar/{slug}/",f"en/{slug}/","../",en,ar))
+    write("404.html",not_found())
+    write(".nojekyll","")
+    print(f"Generated {len(PAGES)} topics in two independent languages, search indexes, and recovery/legacy entries.")
+
+
+# The homepage has its own compact product composition below; article content is in content/{ar,en}.
 
 def home():
     cards = [
@@ -85,44 +224,16 @@ def home():
     ]
     card_html = ''.join(f'<article class="card"><div class="card-icon">{icon(key)}</div>{h(en,ar,3)}{p(desc_en,desc_ar)}<a href="docs/{doc}.html">{bi("Read the documentation →", "اقرأ التوثيق ←")}</a></article>' for key,en,ar,desc_en,desc_ar,doc in cards)
     states = [
-        (("Document knowledge", "معرفة المستندات"), ("Implemented; full acceptance in progress", "منفّذة؛ اختبار القبول الكامل جارٍ"), ("Source boundaries, retrieval and real local generation are tested separately.", "تُختبر حدود المصادر والاسترجاع والتوليد المحلي الفعلي كلٌّ على حدة.")),
-        (("Automation", "المسارات والموصلات"), ("Implementation checkpoint", "مرحلة تنفيذ"), ("New module build, migrations and integration tests must pass before release.", "يجب اجتياز بناء الوحدة وترحيل قاعدة البيانات واختبارات التكامل قبل الإصدار.")),
-        (("Scans and meetings", "المسح والاجتماعات"), ("Under implementation", "قيد التنفيذ"), ("These capabilities are not presented as released or validated here.", "لا تُعرض هذه القدرات هنا على أنها صادرة أو متحقق منها.")),
-        (("Public release", "الإصدار العام"), ("Not published", "غير منشور"), ("Publication follows the application's completed gates and an approved public review.", "يأتي النشر بعد اكتمال بوابات التطبيق ومراجعة المحتوى العام.")),
+        (("Document knowledge", "معرفة المستندات"), ("Implemented; full acceptance not passed", "منفّذة؛ لم يجتز القبول الكامل"), ("Source boundaries, retrieval and real local generation are tested separately.", "تُختبر حدود المصادر والاسترجاع والتوليد المحلي الفعلي كلٌّ على حدة.")),
+        (("Automation", "المسارات والموصلات"), ("Integration checkpoint", "مرحلة تكامل"), ("Database, access and real-provider journeys must pass on the integrated revision.", "يجب أن تنجح رحلات قاعدة البيانات والصلاحيات والخدمات الفعلية على النسخة المجمعة.")),
+        (("Scans and meetings", "المسح والاجتماعات"), ("Implemented; integration under validation", "منفّذة؛ تكاملها قيد التحقق"), ("Isolated OCR and English speech fixtures passed; full integration remains a separate gate.", "نجحت عينات OCR وتفريغ إنجليزية معزولة؛ ويبقى التكامل الكامل بوابة مستقلة.")),
+        (("Public release", "الإصدار العام"), ("Not published", "غير منشور"), ("Publication follows the application's completed gates and a verified public content review.", "يأتي النشر بعد اكتمال بوابات التطبيق والتحقق من المحتوى العام.")),
     ]
     return f'''<main id="main"><section class="hero"><div class="wrap"><div class="hero-grid"><div>{bi("SELF-HOSTED · ARABIC & ENGLISH", "استضافة ذاتية · العربية والإنجليزية", "div", 'class="eyebrow"')}<h1>{bi("Your knowledge.", "معرفتك.")}<br/><em>{bi("Within your workspace.", "داخل مساحة عملك.")}</em></h1>{p("Bring institutional documents into a local AI workspace. Find the right source, ask a precise question, and inspect the evidence behind the answer.", "اجمع مستندات مؤسستك في مساحة ذكاء اصطناعي محلية. اعثر على المصدر المناسب، واسأل بدقة، وافحص الدليل الذي تستند إليه الإجابة.", "hero-copy")}<div class="actions"><a class="btn btn-primary" href="docs/quickstart.html">{bi("Explore local setup", "استكشف التشغيل المحلي")}</a><a class="btn" href="#features">{bi("See the product", "تعرّف على المنتج")}</a></div>{p("Preview under validation. No production-readiness claim.", "نسخة تجريبية قيد التحقق؛ لا تتضمن ادعاء الجاهزية للإنتاج.", "small-note")}</div><figure class="preview-frame"><div class="frame-bar"><span>ghayl / knowledge</span><span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="capture-placeholder"><img src="assets/ghayl-ai.svg" alt="" width="95" height="100"/>{bi("A real product capture belongs here", "هنا تُضاف لقطة فعلية للمنتج", "strong")}{p("The capture will be added after the live application journey passes. This is a labelled placeholder.", "ستُضاف اللقطة بعد نجاح رحلة التطبيق الفعلية. هذا موضع مخصص للقطة، وليس محاكاة لواجهة ناجحة.")}</div><figcaption class="frame-caption">{bi("Real screenshots pending · No fabricated product UI", "لقطات فعلية بانتظار التحقق · دون واجهة مختلقة")}</figcaption></figure></div><div class="facts"><div class="fact">{bi("Local model endpoints", "نماذج تعمل محليًا", "strong")}{bi("No hosted AI API key required", "دون مفتاح لخدمة ذكاء اصطناعي مدفوعة")}</div><div class="fact">{bi("Sources you can inspect", "مصادر قابلة للفحص", "strong")}{bi("Current document and access checks", "فحص الإصدار الحالي وصلاحية الوصول")}</div><div class="fact">{bi("Arabic + English", "العربية + الإنجليزية", "strong")}{bi("RTL/LTR · light and dark", "اتجاهان · وضع فاتح وداكن")}</div></div></div></section>
 <section id="features" class="section"><div class="wrap"><div class="section-heading">{bi("DOCUMENTS FIRST", "المستندات أولًا", "div", 'class="eyebrow"')}{h("A practical workspace for institutional knowledge", "مساحة عملية لمعرفة المؤسسة")}{p("The document, its owner and its current permissions remain part of every answer.", "يبقى المستند ومالكه وصلاحياته الحالية جزءًا من مسار كل إجابة.")}</div><div class="cards">{card_html}</div></div></section>
 <section class="section tinted"><div class="wrap split"><div>{bi("A CLEAR PATH TO AN ANSWER", "مسار واضح إلى الإجابة", "div", 'class="eyebrow"')}{h("From document to evidence-backed work", "من المستند إلى عمل يستند إلى الدليل")}{p("Keep the deployment local while making the reasoning traceable to the material each user can access.", "أبقِ التشغيل محليًا، واجعل الإجابة قابلة للتتبع إلى المواد التي يحق لكل مستخدم الوصول إليها.")}{callout("Initial setup downloads dependencies and model weights. Document extraction, embedding and generation then use your configured local services.", "يحتاج الإعداد الأول إلى تنزيل الاعتمادات وأوزان النماذج. بعد ذلك تستخدم معالجة المستندات والتضمين والتوليد خدماتك المحلية المهيّأة.")}</div><div class="flow-list">{''.join(f'<div class="flow-row"><span class="flow-number">{n}</span><div>{h(en,ar,3)}{p(de,da)}</div></div>' for n,en,ar,de,da in [(1,"Collect","اجمع","Create a collection and add supported documents.","أنشئ مجموعة وأضف المستندات المدعومة."),(2,"Authorize","حدّد الصلاحيات","Keep it private or share through explicit collection access.","احتفظ بخصوصيتها أو شاركها بصلاحيات وصول صريحة."),(3,"Ask and inspect","اسأل وافحص","Retrieve evidence, generate an answer, then open its current source.","استرجع الدليل، وولّد الإجابة، ثم افتح مصدرها الحالي."),(4,"Repeat deliberately","كرّر بوضوح","Save explicit knowledge steps in a bounded workflow.","احفظ خطوات معرفة صريحة في مسار محدود المهام.")])}</div></div></section>
 <section id="status" class="section"><div class="wrap"><div class="section-heading">{bi("TRANSPARENT BY DESIGN", "وضوح في الحالة", "div", 'class="eyebrow"')}{h("Implementation is not the acceptance result", "التنفيذ ليس نتيجة اختبار القبول")}{p("This scaffold reports the current checkpoint honestly. Final metrics and real UI captures are added only from completed validation.", "يعرض هذا الهيكل مرحلة العمل الحالية بوضوح. لا تُضاف الأرقام النهائية ولقطات الواجهة الفعلية إلا من تحقق مكتمل.")}</div>{table([("Area","المجال"),("Current state","الحالة الحالية"),("What it means","ما الذي تعنيه")],states)}{p("Status snapshot: 5 December 2026. This site has not been published.", "لقطة الحالة: 5 ديسمبر 2026. لم يُنشر هذا الموقع بعد.", "small-note")}</div></section>
 <section class="section"><div class="wrap closing">{h("Start with the operating boundaries", "ابدأ بفهم حدود التشغيل")}{p("The documentation covers local setup, library access, model dependencies and the evidence required before a release can be called ready.", "يغطي التوثيق الإعداد المحلي وصلاحيات المكتبة واعتمادات النماذج والأدلة المطلوبة قبل إعلان جاهزية إصدار.")}<div class="actions"><a class="btn btn-primary" href="docs/quickstart.html">{bi("Open the documentation", "افتح التوثيق")}</a><a class="btn" href="docs/validation.html">{bi("Read validation limits", "اقرأ حدود التحقق")}</a></div></div></section></main>'''
-
-
-def doc_body(slug):
-    if slug == "quickstart":
-        return p("A local preview for an authorized checkout of the application. The public site does not grant access to the private source repository.", "معاينة محلية لنسخة مصرح بها من التطبيق. لا يمنح الموقع العام صلاحية الوصول إلى مستودع المصدر الخاص.", "lead") + callout("The container configuration exists, but a successful native test is not proof that the container deployment has passed. Check the release validation report before installation.", "إعداد الحاويات موجود، لكن نجاح اختبار أصلي لا يثبت اجتياز نشر الحاويات. راجع تقرير تحقق الإصدار قبل التثبيت.") + h("1. Prepare the host", "١. جهّز المضيف") + bullets([("Use a Linux x86_64 host, Python 3 and a local container engine with Compose for the supplied container path.", "استخدم مضيف Linux x86_64 وPython 3 ومحرك حاويات محليًا يدعم Compose لمسار الحاويات المرفق."),("Allow enough disk and memory for both models, the API and PostgreSQL. No minimum memory guarantee has been established by this scaffold.", "وفّر مساحة وذاكرة للنموذجين وواجهة API وPostgreSQL. لا يثبت هذا الهيكل حدًا أدنى مضمونًا للذاكرة."),("Obtain an authorized application checkout and review its pinned dependency and model licenses.", "احصل على نسخة مصرح بها من التطبيق وراجع تراخيص الاعتمادات والنماذج المثبتة.")]) + h("2. Prepare and start", "٢. حضّر وشغّل") + code("python3 scripts/prepare-local.py\ndocker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d\ndocker compose --env-file deploy/local/.env -f deploy/local/compose.yml ps") + p("The preparation script creates local secrets and downloads checksum-pinned model artifacts. Keep deploy/local/.env private. It must not be committed or copied into a public site.", "ينشئ سكربت التحضير أسرارًا محلية وينزّل ملفات نماذج مثبتة البصمة. أبقِ deploy/local/.env خاصًا، ولا تودعه أو تنسخه إلى موقع عام.") + h("3. Open the workspace", "٣. افتح مساحة العمل") + p("The supplied preview dashboard is at http://localhost:5174. The synthetic demo tenant is acme. Read the local application guide for the seeded account and generated password; this public site includes no credentials.", "تتوفر واجهة المعاينة المرفقة على http://localhost:5174، والمستأجر التجريبي الاصطناعي هو acme. راجع دليل التطبيق المحلي للحساب التجريبي وكلمة المرور المولدة؛ لا يتضمن هذا الموقع بيانات دخول.") + h("4. Confirm the complete path", "٤. تحقّق من المسار كاملًا") + bullets([("Confirm the API and database are healthy, then check model and embedding availability in Model & services.", "تحقق من سلامة API وقاعدة البيانات، ثم راجع توافر نموذج الإجابة والتضمين في صفحة النموذج والخدمات."),("Create a private collection, upload a known text document, search it and ask a question with a known answer.", "أنشئ مجموعة خاصة وارفع مستندًا نصيًا معلومًا، ثم ابحث فيه واسأل سؤالًا تعرف إجابته."),("Open the cited source and verify its actual text. Test the permissions of a second account before sharing institutional material.", "افتح المصدر المستشهد به وتحقق من نصه الفعلي. اختبر صلاحيات حساب ثانٍ قبل مشاركة مواد المؤسسة.")]) + h("Stop the preview", "أوقف المعاينة") + code("docker compose --env-file deploy/local/.env -f deploy/local/compose.yml down") + p("Do not add volume-deletion flags unless you intend to remove persisted local data. Native installation, ports and operator settings are maintained in the application's START-HERE.md.", "لا تضف خيارات حذف وحدات التخزين إلا إذا كنت تقصد إزالة البيانات المحلية المحفوظة. يُوثّق التثبيت الأصلي والمنافذ وإعدادات المشغّل في START-HERE.md داخل التطبيق.")
-    if slug == "knowledge":
-        return p("Knowledge starts with an authorized current document. Search and generated answers use the same collection boundaries.", "تبدأ المعرفة بمستند حالي مصرح بقراءته. يستخدم البحث والإجابات المولدة حدود المجموعات نفسها.", "lead") + h("Collections and ingestion", "المجموعات والإدخال") + p("A collection can be private, shared with selected users, or tenant-visible. Its owner manages documents and sharing. Text, Markdown, DOCX and text PDFs are the established ingestion formats. Image and scanned-PDF availability depends on the separately configured OCR capability and must not be inferred from the PDF extension alone.", "يمكن أن تكون المجموعة خاصة أو مشتركة مع مستخدمين محددين أو مرئية للمستأجر. يدير المالك المستندات والمشاركة. تشمل صيغ الإدخال الأساسية النص وMarkdown وDOCX وPDF النصي. يعتمد دعم الصور وPDF الممسوح على قدرة OCR المهيّأة، ولا يُستنتج من امتداد PDF وحده.") + h("Three retrieval choices", "ثلاثة خيارات للاسترجاع") + table([("Method","الطريقة"),("Behavior","السلوك")],[(("Text / lexical","نصي"),("Matches document terms without an embedding model.","يطابق كلمات المستند دون نموذج تضمين.")),(("Semantic","دلالي"),("Uses a local embedding service and an in-memory current-document index.","يستخدم خدمة تضمين محلية وفهرسًا في الذاكرة للمستندات الحالية.")),(("Hybrid","هجين"),("Combines text and semantic retrieval under the same access checks.","يجمع الاسترجاع النصي والدلالي ضمن فحوص الوصول نفسها."))]) + p("The UI reports the actual selected mode. An unavailable semantic service produces an explicit error; users can separately select text search. It is not a hidden automatic fallback.", "تعرض الواجهة الطريقة المختارة فعليًا. يؤدي تعطل الخدمة الدلالية إلى خطأ صريح، ويمكن للمستخدم اختيار البحث النصي بصورة مستقلة؛ لا يوجد انتقال تلقائي خفي.") + h("Ask, summarize and extract", "اسأل ولخّص واستخرج") + p("Questions are limited to 2,000 characters. Focused answers retrieve current evidence. Summarization and extraction require a selected document and fit within a bounded full-document context. Each question is grounded independently; previous answers are not reused as evidence.", "تُحد الأسئلة بـ٢٠٠٠ محرف. تسترجع الإجابات الموجّهة دليلًا حاليًا، ويتطلب التلخيص والاستخراج مستندًا محددًا ضمن سياق كامل محدود. يُسند كل سؤال بصورة مستقلة، ولا تُعاد الإجابات السابقة بوصفها دليلًا.") + callout("A citation marker proves neither semantic correctness nor completeness. Inspect the quoted text and the conditions, amounts, dates and exceptions in the answer.", "لا يثبت رقم الاستشهاد صحة المعنى أو اكتماله. افحص النص المقتبس والشروط والمبالغ والتواريخ والاستثناءات في الإجابة.") + h("Versions and source previews", "الإصدارات وعرض المصادر") + p("Replacing a document creates a new current version. Old or revoked evidence causes affected historical answers to be hidden. Source previews are fetched again and checked at the cited version, rather than trusting a cached preview URL.", "يُنشئ استبدال المستند إصدارًا حاليًا جديدًا. يؤدي تقادم الدليل أو سحب الوصول إليه إلى حجب الإجابات السابقة المتأثرة. يُجلب عرض المصدر مجددًا ويُفحص بالإصدار المستشهد به، بدل الاعتماد على رابط عرض مخزن.") + h("Failure is a visible result", "الفشل نتيجة ظاهرة") + bullets([("No evidence: the assistant should refuse instead of inventing a policy.", "غياب الدليل: ينبغي أن يمتنع المساعد عن الإجابة بدل اختراع سياسة."),("Model unavailable: generation fails explicitly while independently available document search remains usable.", "تعطل النموذج: يفشل التوليد بوضوح، ويظل البحث في المستندات قابلًا للاستخدام إذا كانت خدمته المستقلة متاحة."),("Access changed: retry with current sources; stale content is not used to complete the answer.", "تغيّر الوصول: أعد المحاولة بالمصادر الحالية، ولا يُستخدم محتوى متقادم لإكمال الإجابة.")])
-    if slug == "security":
-        return p("Access controls are part of the document path, including retrieval and history. This guide describes implementation boundaries; it is not an external security certification.", "تدخل ضوابط الوصول في مسار المستند، بما فيه الاسترجاع والسجل. يصف هذا الدليل حدود التنفيذ، ولا يمثل شهادة أمنية خارجية.", "lead") + h("Tenant, collection and actor", "المستأجر والمجموعة والمستخدم") + p("The authenticated user's tenant must match the active database tenant context. Readable collections are then selected from ownership, explicit membership or tenant visibility. A tenant administrator does not automatically acquire access to an unrelated private collection.", "يجب أن يطابق مستأجر المستخدم المصادق عليه سياق مستأجر قاعدة البيانات الفعّال. تُحدد المجموعات المقروءة بعد ذلك بالملكية أو العضوية الصريحة أو الإتاحة للمستأجر. لا يكتسب مسؤول المستأجر تلقائيًا حق قراءة مجموعة خاصة لا تخصه.") + table([("Operation","العملية"),("Required boundary","الحد المطلوب")],[(("Read/search","القراءة والبحث"),("Knowledge.Read and current collection access.","Knowledge.Read وصلاحية المجموعة الحالية.")),(("Generate","التوليد"),("Knowledge.Ask and authorized evidence before and after generation.","Knowledge.Ask ودليل مصرح به قبل التوليد وبعده.")),(("Edit documents","تعديل المستندات"),("Knowledge.Manage and collection ownership.","Knowledge.Manage وملكية المجموعة.")),(("Workflow","مسار المعرفة"),("Owned Automation definition plus the Knowledge permissions of every step.","تعريف Automation مملوك للمستخدم، وصلاحيات المعرفة المطلوبة لكل خطوة.")),(("Local connector","الموصل المحلي"),("Administrative Automation.Connectors, configured tenant source, owned destination.","صلاحية Automation.Connectors الإدارية ومصدر مهيّأ للمستأجر ووجهة مملوكة للمستخدم."))]) + h("Rechecks and redaction", "إعادة الفحص والحجب") + bullets([("Retrieval operates on authorized current documents before model context is assembled.", "يعمل الاسترجاع على مستندات حالية مصرح بها قبل تجميع سياق النموذج."),("All evidence dependencies are rechecked after generation, including evidence that was not selected as a final citation.", "تُفحص جميع مصادر الدليل بعد التوليد، بما فيها الدليل الذي لم يُختر للاستشهاد النهائي."),("History does not serve an old answer when its source access or revision is no longer valid.", "لا يعرض السجل إجابة قديمة إذا لم تعد صلاحية مصدرها أو إصداره معتبرة."),("Workflow history stores references and resolves the Knowledge history and current sources again.", "يحفظ سجل المسارات مراجع ويعيد قراءة سجل المعرفة والمصادر الحالية.")]) + h("Operator responsibilities", "مسؤوليات المشغّل") + p("Keep database credentials and signing keys private, restrict model endpoints to the intended local network, apply migrations deliberately, and verify actual roles using separate accounts. Use read-only mounts for approved source folders. Filesystem configuration is trusted operator input; a connector is not a sandbox for hostile local writers.", "أبقِ بيانات قاعدة البيانات ومفاتيح التوقيع خاصة، واقصر منافذ النماذج على الشبكة المحلية المقصودة، وطبّق الترحيلات بعناية، وتحقق من الأدوار بحسابات منفصلة. استخدم مجلدات مصادر مركبة للقراءة فقط. إعداد الملفات مدخل موثوق من المشغّل، والموصل ليس بيئة عزل لمستخدم محلي عدائي.") + h("Untrusted document content", "محتوى المستند غير الموثوق") + p("Questions, titles and evidence are treated as data. The knowledge assistant has no arbitrary execution tools. Workflow steps execute only the task and prompt explicitly saved by their owner; an instruction inside a retrieved document cannot create a new step or send a message.", "تُعامل الأسئلة والعناوين والأدلة بوصفها بيانات. لا يملك مساعد المعرفة أدوات تنفيذ عشوائية. تنفّذ خطوات المسار المهمة والتعليمات التي حفظها المالك صراحة، ولا تستطيع تعليمات داخل مستند مسترجع إنشاء خطوة أو إرسال رسالة.")
-    if slug == "automation":
-        return p("Saved document tasks and approved local folder imports. The implementation is at a validation checkpoint; its new module build and migration gates are still pending in this site snapshot.", "مهام مستندات محفوظة واستيراد من مجلدات محلية معتمدة. التنفيذ في مرحلة تحقق؛ وما زالت بوابات بناء الوحدة وترحيلها معلقة في لقطة الموقع هذه.", "lead") + h("Build an explicit sequence", "ابنِ تسلسلًا صريحًا") + p("A workflow contains one to eight ordered retrieve, answer, summarize or extract steps. Each step names its collection, instructions, response language and optional retrieval method. Summarization and extraction select a document directly or use the first source document from the preceding step.", "يحتوي المسار على خطوة إلى ثماني خطوات مرتبة للاسترجاع أو الإجابة أو التلخيص أو الاستخراج. تحدد كل خطوة المجموعة والتعليمات ولغة الإجابة وطريقة البحث الاختيارية. يحدد التلخيص والاستخراج مستندًا مباشرة أو يستخدمان أول مستند مصدر من الخطوة السابقة.") + callout("Only document identity passes between steps. Generated prose is never parsed as workflow instructions. A refusal or error stops later steps and is recorded honestly in the run history.", "تنتقل هوية المستند فقط بين الخطوات. لا يُفسر النص المولد بوصفه تعليمات لمسار. يوقف الامتناع أو الخطأ الخطوات اللاحقة ويُسجّل بوضوح في سجل التشغيل.") + h("Manual folder sync", "مزامنة المجلد يدويًا") + p("An administrator configures allowed filesystem roots and named sources bound to explicit tenants. The UI receives source IDs and labels; users never submit paths or URLs. A connector writes only to a collection owned by its caller.", "يهيئ المسؤول جذور ملفات مسموحة ومصادر مسماة مرتبطة بمستأجرين محددين. تتلقى الواجهة معرفات المصادر وتسمياتها، ولا يرسل المستخدم مسارات أو روابط. يكتب الموصل في مجموعة يملكها المستخدم فقط.") + code('{\n  "Automation": {\n    "AllowedRoots": ["/srv/ghayl-sources"],\n    "LocalSources": [{\n      "Id": "policies",\n      "Label": "Approved policies",\n      "Path": "/srv/ghayl-sources/policies",\n      "TenantIds": ["your-tenant"]\n    }]\n  }\n}') + h("What sync changes", "ما الذي تغيّره المزامنة") + bullets([("New files are imported; changed files create a new Knowledge document version. An unchanged hash does not create a duplicate version.", "تُستورد الملفات الجديدة، وتنشئ الملفات المتغيرة إصدارًا جديدًا لمستند المعرفة. لا تُنشئ البصمة غير المتغيرة إصدارًا مكررًا."),("File mapping and document writes commit together. Completed file imports survive a later per-sync failure and appear in the counts.", "تُعتمد خريطة الملف وكتابة المستند معًا. تبقى الملفات التي اكتمل استيرادها إذا فشلت المزامنة لاحقًا، وتظهر في العدادات."),("A missing source file does not automatically delete imported knowledge. Removing a connector also leaves its imported documents in place.", "لا يؤدي اختفاء ملف المصدر إلى حذف المعرفة المستوردة تلقائيًا. كما يترك حذف الموصل مستنداته المستوردة في مكانها."),("Source folders are read-only from the connector's perspective. Hidden files and recognized configuration-secret names are excluded; symlinks and root escapes are rejected.", "تُقرأ مجلدات المصدر فقط من منظور الموصل. تُستبعد الملفات المخفية والأسماء المعروفة لإعدادات سرية، وتُرفض الروابط الرمزية والخروج من الجذر.")]) + h("Bounded by design", "حدود واضحة") + table([("Limit","الحد"),("Value","القيمة")],[(("Workflow steps","خطوات المسار"),("1–8","١–٨")),(("Execution timeout","مهلة التنفيذ"),("Up to 600 seconds","حتى ٦٠٠ ثانية")),(("Recognized connector formats","صيغ الموصل"),("TXT, MD, text PDF, DOCX","TXT وMD وPDF النصي وDOCX")),(("Files per sync","ملفات المزامنة"),("Up to 100; 32MiB total by default","حتى ١٠٠؛ الحجم الإجمالي الافتراضي ٣٢MiB")),(("Scheduling","الجدولة"),("Manual sync and manual execution in this version","مزامنة وتشغيل يدويان في هذا الإصدار"))]) + p("There are no arbitrary scripts, tools, outbound messages, automatic schedules or remote SaaS connectors in this feature. Those should not be implied by the word automation.", "لا تشمل هذه الميزة نصوصًا تنفيذية أو أدوات عشوائية أو رسائل صادرة أو جداول تلقائية أو موصلات SaaS بعيدة. لا ينبغي استنتاج ذلك من كلمة الأتمتة.")
-    if slug == "models":
-        return p("Ghayl AI uses separately configured local generation and embedding endpoints. Model weights and their licenses remain distinct from application code.", "يستخدم غيل AI منفذين محليين منفصلين للتوليد والتضمين. تبقى أوزان النماذج وتراخيصها مستقلة عن كود التطبيق.", "lead") + h("Generation model", "نموذج التوليد") + p("The current candidate is Qwen3-4B-Instruct-2507 in Q4_K_M GGUF format, published by Unsloth as a quantization of the official Qwen model. It is a non-thinking instruction model. The source model uses Apache 2.0; the exact artifact and SHA-256 are recorded by the application's preparation manifest.", "المرشح الحالي هو Qwen3-4B-Instruct-2507 بصيغة GGUF وتكميم Q4_K_M، منشور من Unsloth كتكميم لنموذج Qwen الرسمي. هو نموذج تعليمات دون طور تفكير. يستخدم النموذج الأصلي Apache 2.0، ويُسجل ملفه وبصمة SHA-256 في بيان التحضير داخل التطبيق.") + '<p><a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507">' + bi("Official upstream model", "النموذج الأصلي الرسمي") + '</a> · <a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE">' + bi("Upstream license", "ترخيص النموذج الأصلي") + '</a> · <a href="https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF">' + bi("GGUF publisher", "ناشر GGUF") + '</a></p>' + h("Embedding model", "نموذج التضمين") + p("The current local configuration uses multilingual E5-base with 768-dimensional embeddings. Query and passage formatting belongs to the embedding client; switching the file to another family without adapting the client can invalidate retrieval behavior.", "يستخدم الإعداد المحلي الحالي multilingual E5-base بتضمين من ٧٦٨ بعدًا. يتولى عميل التضمين تنسيق الاستعلام والمقاطع؛ وقد يفسد استبدال الملف بعائلة أخرى دون تكييف العميل سلوك الاسترجاع.") + h("Runtime and resource limits", "التشغيل والموارد") + p("The tested runtime baseline is llama.cpp b12977. The application configures an 8,192-token generation context and disables the extra RAM prompt cache in its bounded profile. Thread count, CPU placement, competing services and available memory all affect latency. No throughput or hardware guarantee is published here while the complete system run is under validation.", "خط التشغيل المثبت للاختبار هو llama.cpp b12977. يهيئ التطبيق سياق توليد من ٨١٩٢ رمزًا ويعطل مخزن prompts الإضافي في RAM ضمن الإعداد المحدود. يؤثر عدد الخيوط وتوزيع CPU والخدمات المتزامنة والذاكرة المتاحة في زمن الاستجابة. لا ينشر هذا الموقع ضمان سرعة أو عتاد ما دام التشغيل الكامل قيد التحقق.") + callout("A faster standalone model test does not prove that the full API, embedding service, database and browser will perform at the same speed. Measure the complete deployment.", "لا يثبت اختبار نموذج مستقل سريع أن API وخدمة التضمين وقاعدة البيانات والمتصفح ستعمل معًا بالسرعة نفسها. قِس النشر كاملًا.") + h("Availability and recovery", "التوافر والاستعادة") + bullets([("Generation and embedding availability are exposed separately. A model error should not appear as a successful answer.", "يُعرض توافر التوليد والتضمين بصورة منفصلة. لا ينبغي أن يظهر خطأ النموذج كإجابة ناجحة."),("Choose lexical retrieval deliberately when embeddings are unavailable; generation still needs its local model.", "اختر الاسترجاع النصي صراحة عند تعطل التضمين؛ ويظل التوليد بحاجة إلى نموذجه المحلي."),("Review license notices when replacing weights, and keep pinned artifact hashes with the deployment record.", "راجع إشعارات الترخيص عند استبدال الأوزان، واحتفظ ببصمات الملفات المثبتة مع سجل النشر.")])
-    return p("A feature is ready only when its actual behavior has been checked. This public scaffold intentionally keeps implementation, mocked UI checks and real service validation separate.", "تكون الميزة جاهزة بعد فحص سلوكها الفعلي. يفصل هذا الهيكل العام بوضوح بين التنفيذ واختبارات الواجهة المحاكية والتحقق بالخدمات الحقيقية.", "lead") + h("What the evaluation asks", "ماذا يقيس التقييم؟") + p("The synthetic knowledge fixture contains 50 questions: 40 answerable and 10 intended abstentions, across two tenants and multiple access scopes. Its size is not a pass count. Retrieval recall, factual correctness, citation support, access isolation and refusal behavior are separate measurements.", "تحتوي مجموعة المعرفة الاصطناعية على ٥٠ سؤالًا: ٤٠ قابلة للإجابة و١٠ يتوقع فيها الامتناع، عبر مستأجرين ونطاقات وصول متعددة. حجم المجموعة ليس عدد نجاحات. يُقاس استرجاع الدليل وصحة الحقائق ودعم الاستشهادات والعزل والامتناع كلٌّ على حدة.") + table([("Evidence","الدليل"),("What it establishes","ما الذي يثبته")],[(("Unit/integration tests","اختبارات الوحدة والتكامل"),("Specified code behavior under the tested conditions.","سلوك الكود المحدد ضمن شروط الاختبار.")),(("Mocked Playwright journey","رحلة Playwright محاكية"),("UI contracts and rendering, not real model accuracy.","عقود الواجهة وعرضها، لا دقة النموذج الفعلي.")),(("Native service journey","رحلة بالخدمات الأصلية"),("The actual local API, database and model path used in that run.","مسار API وقاعدة البيانات والنموذج المحلي المستخدم في ذلك التشغيل.")),(("Content review","مراجعة المحتوى"),("Whether required facts are complete and supported by actual cited text.","اكتمال الحقائق المطلوبة ودعمها بالنص المستشهد به فعليًا.")),(("Container deployment","نشر الحاويات"),("Requires its own executed validation; a native run is not a substitute.","يتطلب تحققًا منفّذًا خاصًا به؛ ولا يكفي التشغيل الأصلي لإثباته."))]) + h("Strict answer review", "مراجعة صارمة للإجابات") + p("A valid citation ID alone never passes a factual answer. Reviewers compare the actual answer with required facts and the actual quoted source. Missing material conditions are partial; contradictory rules or invented facts fail. A transport timeout is a runtime error, not an evidence-based refusal.", "لا يكفي معرف استشهاد صالح لنجاح إجابة واقعية. يقارن المراجع الإجابة الفعلية بالحقائق المطلوبة وبالنص المصدر الفعلي. تُعد الشروط المادية المفقودة نقصًا جزئيًا، وتفشل الأحكام المتناقضة والحقائق المختلقة. انتهاء مهلة النقل خطأ تشغيل، وليس امتناعًا مبنيًا على الدليل.") + h("Current public checkpoint", "مرحلة العمل العامة الحالية") + callout("The full application acceptance run and the new feature integration gates are in progress. This scaffold publishes no success rate, production-readiness percentage or successful screenshot claim. The release record remains publicationAllowed=false.", "اختبار القبول الكامل وبوابات تكامل الميزات الجديدة قيد التنفيذ. لا ينشر هذا الهيكل نسبة نجاح أو نسبة جاهزية إنتاجية أو ادعاء لقطات ناجحة. يبقى سجل الإصدار publicationAllowed=false.") + h("Limits to preserve in the release notes", "حدود يجب إبقاؤها في ملاحظات الإصدار") + bullets([("Small synthetic fixtures do not establish accuracy across an institution's full corpus.", "لا تثبت مجموعة اصطناعية صغيرة الدقة عبر جميع مستندات المؤسسة."),("Semantic indices are bounded, process-local and rebuilt from authorized current data after a cold start.", "الفهارس الدلالية محدودة ومحلية للعملية، وتُعاد من بيانات حالية مصرح بها بعد بدء بارد."),("OCR and meeting processing require their own language, document-format, runtime and source-integrity checks.", "يتطلب OCR ومعالجة الاجتماعات فحوصًا مستقلة للغات والصيغ والتشغيل وسلامة المصادر."),("Automated and agent-assisted reviews are not independent human or external certification.", "المراجعات الآلية وبمساعدة الوكلاء ليست شهادة بشرية مستقلة أو اعتمادًا خارجيًا.")])
-
-
-def document(slug, en, ar):
-    nav = '<aside class="docs-nav">' + bi("DOCUMENTATION", "التوثيق", "strong") + ''.join(f'<a href="{name}.html"' + (' aria-current="page"' if name == slug else '') + '>' + bi(title_en,title_ar) + '</a>' for name,title_en,title_ar in PAGES) + '</aside>'
-    content = '<main id="main" class="wrap docs-layout">' + nav + '<article class="doc-content">' + bi("PREVIEW DOCUMENTATION", "توثيق النسخة التجريبية", "div", 'class="eyebrow"') + h(en,ar,1) + doc_body(slug) + p("Public snapshot · 5 December 2026 · Under validation", "لقطة عامة · 5 ديسمبر 2026 · قيد التحقق", "doc-meta") + '<div class="doc-next"><a href="../index.html">' + bi("← Product overview", "← نظرة عامة على المنتج") + '</a><a href="validation.html">' + bi("Validation and limits →", "التحقق والحدود →") + '</a></div></article></main>'
-    return layout(ar, content, "../")
-
-
-def main():
-    (ROOT / "docs").mkdir(exist_ok=True)
-    (ROOT / "index.html").write_text(layout("معرفتك داخل مساحة عملك", home()), encoding="utf-8")
-    for slug, en, ar in PAGES:
-        (ROOT / "docs" / f"{slug}.html").write_text(document(slug,en,ar), encoding="utf-8")
-    print(f"Generated {len(PAGES)+1} static bilingual pages.")
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
     public async Task<IReadOnlyList<SourceDto>> ListSourcesAsync(CancellationToken ct)
     {
         await access.RequireAsync(AutomationPermissions.Connectors, ct).ConfigureAwait(false);
-        return sources.List(access.Tenant);
+        return sources.List(access.RequireTenant());
     }
 
     public async Task<IReadOnlyList<ConnectorDto>> ListAsync(CancellationToken ct)
@@ -30,10 +30,10 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         ArgumentNullException.ThrowIfNull(request);
         await access.RequireAsync(AutomationPermissions.Connectors, ct).ConfigureAwait(false);
         string name = AutomationErrors.Text(request.Name, 160);
-        _ = sources.Resolve(access.Tenant, request.SourceId);
+        _ = sources.Resolve(access.RequireTenant(), request.SourceId);
         await knowledge.EnsureCollectionAsync(request.CollectionId, true, ct).ConfigureAwait(false);
         var connector = id.HasValue ? await RequireAsync(id.Value, ct).ConfigureAwait(false)
-            : new LocalConnector { TenantId = access.Tenant, OwnerId = access.Actor, SourceId = request.SourceId, CollectionId = request.CollectionId };
+            : new LocalConnector { TenantId = access.RequireTenant(), OwnerId = access.Actor, SourceId = request.SourceId, CollectionId = request.CollectionId };
         if (id.HasValue)
         {
             if (request.Revision != connector.Revision) throw AutomationErrors.Conflict("automation_revision_changed");
@@ -88,13 +88,13 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
         connector.Revision++;
         connector.LastStatus = "running";
-        var sync = new ConnectorSync { TenantId = access.Tenant, ConnectorId = connector.Id, StartedOnUtc = clock.GetUtcNow() };
+        var sync = new ConnectorSync { TenantId = access.RequireTenant(), ConnectorId = connector.Id, StartedOnUtc = clock.GetUtcNow() };
         db.Syncs.Add(sync);
         // Optimistic revision claims the connector across API instances before any file is imported.
         await SaveChangesAsync(ct).ConfigureAwait(false);
         try
         {
-            var files = sources.Scan(access.Tenant, connector.SourceId, timeout.Token);
+            var files = sources.Scan(access.RequireTenant(), connector.SourceId, timeout.Token);
             var known = await db.ConnectorFiles.Where(f => f.ConnectorId == connector.Id).ToListAsync(timeout.Token).ConfigureAwait(false);
             sync.Missing = known.Count(f => files.All(candidate => candidate.RelativePath != f.RelativePath));
             foreach (var file in files)
@@ -102,7 +102,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
                 sync.FailedRelativePath = file.RelativePath;
                 await access.RequireAsync(AutomationPermissions.Connectors, timeout.Token).ConfigureAwait(false);
                 await knowledge.EnsureCollectionAsync(connector.CollectionId, true, timeout.Token).ConfigureAwait(false);
-                byte[] bytes = await sources.ReadAsync(access.Tenant, connector.SourceId, file, timeout.Token).ConfigureAwait(false);
+                byte[] bytes = await sources.ReadAsync(access.RequireTenant(), connector.SourceId, file, timeout.Token).ConfigureAwait(false);
                 string hash = Convert.ToHexString(SHA256.HashData(bytes));
                 var mapping = known.SingleOrDefault(f => f.RelativePath == file.RelativePath);
                 bool current = false;
@@ -154,7 +154,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
                 tracked = await db.ConnectorFiles.SingleOrDefaultAsync(f => f.ConnectorId == connector.Id && f.RelativePath == file.RelativePath, ct).ConfigureAwait(false);
                 if (tracked is null)
                 {
-                    tracked = new ConnectorFile { TenantId = access.Tenant, ConnectorId = connector.Id, RelativePath = file.RelativePath };
+                    tracked = new ConnectorFile { TenantId = access.RequireTenant(), ConnectorId = connector.Id, RelativePath = file.RelativePath };
                     db.ConnectorFiles.Add(tracked);
                 }
             }
@@ -177,7 +177,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
 
     private IQueryable<LocalConnector> Owned()
     {
-        string tenant = access.Tenant;
+        string tenant = access.RequireTenant();
         return db.Connectors.Where(c => c.TenantId == tenant && c.OwnerId == access.Actor);
     }
     private async Task<LocalConnector> RequireAsync(Guid id, CancellationToken ct) =>

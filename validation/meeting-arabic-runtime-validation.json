@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "status": "COMPLETED_MEASUREMENT",
+  "started_at_utc": "2026-12-05T10:16:45.148889+00:00",
+  "finished_at_utc": "2026-12-05T10:17:05.895181+00:00",
+  "dataset": "google/fleurs",
+  "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "configuration": "ar_eg",
+  "split": "test",
+  "manifest_sha256": "0d3b0361b3711e1de1e6eb602ea5444e92631e6176856757efa9b4223426b57e",
+  "selection": "First three regular .wav members in the pinned archive's order, selected before inference.",
+  "planned_samples": 3,
+  "attempted_samples": 3,
+  "completed_samples": 3,
+  "errors": 0,
+  "language": "ar",
+  "language_selection": "explicit; automatic detection is not measured",
+  "runtime": {
+    "cli_sha256": "571eefd825d854f062aaf4bf2fa47f30c233b5b3057c5e6659f576df9813fb82",
+    "model_sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+    "model": "Whisper base multilingual",
+    "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a",
+    "threads": 1,
+    "processors": 1,
+    "timeout_seconds_per_inference": 180,
+    "ffmpeg_timeout_seconds": 30,
+    "cleanup_grace_seconds": 5,
+    "argv_template": [
+      "whisper-cli",
+      "-m",
+      "<pinned-model>",
+      "-f",
+      "<private-audio.wav>",
+      "-l",
+      "ar",
+      "-t",
+      "1",
+      "-p",
+      "1",
+      "-oj",
+      "-of",
+      "<private-output>",
+      "-np"
+    ]
+  },
+  "reference_in_inference_input": false,
+  "gold_policy": "Reference text is used only for post-inference scoring; no initial prompt, prompt file, stdin text or inherited reference-bearing environment is passed to Whisper.",
+  "audio_transformation": "Original 16 kHz mono IEEE-float WAV is converted by local FFmpeg to 16 kHz mono PCM signed 16-bit WAV, as in the application's audio path. Frame count is checked unchanged; the private converted copy is deleted.",
+  "normalization": "NFKC; remove combining marks (Unicode Mn/Me) and Arabic tatweel; replace Unicode punctuation (P*) with spaces; collapse whitespace. Do not merge Arabic letters, map Arabic/Latin digits, stem, translate or use a language model. Normalized WER uses whitespace words; normalized CER includes the remaining single spaces.",
+  "raw_cer_definition": "NFC and collapsed whitespace, preserving case and punctuation; reference is official raw_transcription.",
+  "normalized_reference_column": "Official transcription (the normalized TSV column), followed by the stated common normalization.",
+  "aggregation": "Micro average: sum of edit distances divided by sum of reference units, over completed samples only; rates may exceed 1.0.",
+  "metrics": {
+    "raw_cer": {
+      "edits": 58,
+      "reference_units": 411,
+      "rate": 0.1411192214111922
+    },
+    "normalized_cer": {
+      "edits": 43,
+      "reference_units": 396,
+      "rate": 0.10858585858585859
+    },
+    "normalized_wer": {
+      "edits": 29,
+      "reference_units": 69,
+      "rate": 0.42028985507246375
+    }
+  },
+  "attribution": {
+    "fleurs": "Conneau, Ma, Khanuja, Zhang, Axelrod, Dalmia, Riesa, Rivera and Bapna (2022), FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech.",
+    "fleurs_paper": "https://arxiv.org/abs/2205.12446",
+    "fleurs_card_license": "CC-BY-4.0",
+    "fleurs_license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "text_origin": "FLORES-101; Goyal, Gao, Chaudhary, Chen, Wenzek, Ju, Krishnan, Ranzato, Guzman and Fan (2022).",
+    "flores101_license": "CC-BY-SA-4.0",
+    "flores101_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "flores101_license_evidence": "https://github.com/facebookresearch/flores/blob/172ce452dea2aa81b8164279812116731f7b86a5/LICENSE",
+    "changes": "Three complete WAV files extracted without audio edits. Raw and normalized text columns are copied unchanged from the pinned official TSV. Later evaluation normalization is disclosed separately.",
+    "endorsement": "No endorsement by the dataset authors, Google, Meta or OpenAI is implied."
+  },
+  "full_archive_sha256_verified": false,
+  "scope_limits": [
+    "Three read-speech samples are not a representative Arabic meeting benchmark.",
+    "The ar_eg dataset configuration and forced ASR language ar do not measure automatic language detection or all Arabic dialects.",
+    "Three selected read-speech clips cannot establish general Arabic, dialect, meeting, noisy-audio, speaker-separation or long-recording accuracy.",
+    "This is a local CLI speech-path measurement; it does not exercise HTTP, authentication, tenant isolation, document persistence, summarization or extraction.",
+    "Character/word edit rates measure transcription string differences, not semantic factuality, names or numbers independently.",
+    "No quality-pass threshold is inferred from successful process execution."
+  ],
+  "validation_scope": "Actual sequential local Whisper CLI plus FFmpeg on three original Arabic FLEURS read-speech recordings; no HTTP or application API exercised.",
+  "quality_acceptance": "NO_GENERAL_ACCEPTANCE_CLAIM",
+  "measurement_exit_code": 0,
+  "total_audio_seconds": 38.34,
+  "wall_elapsed_seconds": 20.746292,
+  "processes_reaped": true,
+  "remaining_temporary_directories": 0,
+  "detailed_private_report_sha256": "d3bf8a42aebaa5d3e9565d5ccdc25d5492a1c9bc9935eeed0c2ac1d4f24e1ad8",
+  "harness_sources": {
+    "prepare_fleurs_ar.py": "17d9e0241402d23a3f24358a9c0f7638476ddb3d5116dec432128611847b25e4",
+    "evaluate_fleurs_ar.py": "44cbca8572c3409ae7c86e7ce9e1af74c05392140fecac95b462c5b573ae3a91"
+  },
+  "static_checks": {
+    "syntax": "PASS",
+    "metric_normalization_checks": 10,
+    "json_shape_timestamp_checks": 7,
+    "prepared_asset_and_reference_checks": "PASS"
+  },
+  "samples": [
+    {
+      "file": "audio/10019390257075855641.wav",
+      "sha256": "40d979a6239fc08951f387c671fb5fc46fffdc5df823ed1dbdb809bc75e26620",
+      "duration_seconds": 8.16,
+      "status": "COMPLETED",
+      "conversion": {
+        "elapsed_seconds": 0.216323,
+        "exit_code": 0,
+        "console_bytes": 0,
+        "console_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inference": {
+        "elapsed_seconds": 6.478692,
+        "exit_code": 0,
+        "console_bytes": 576,
+        "console_sha256": "e403a103b343b6f4faa95b8f45a72f7cf17fbbd7de8e9020db5d2c1d43e62dad"
+      },
+      "metrics": {
+        "raw_cer": {
+          "edits": 12,
+          "reference_units": 101,
+          "hypothesis_units": 92,
+          "rate": 0.1188118811881188
+        },
+        "normalized_cer": {
+          "edits": 9,
+          "reference_units": 98,
+          "hypothesis_units": 92,
+          "rate": 0.09183673469387756
+        },
+        "normalized_wer": {
+          "edits": 7,
+          "reference_units": 15,
+          "hypothesis_units": 15,
+          "rate": 0.4666666666666667
+        }
+      },
+      "elapsed_seconds": 6.699835,
+      "reference_sha256": "ddbb180d071b3292e528e81a131aa79b80cdef27950740fbb33540740934a740",
+      "hypothesis_sha256": "c437a0af5c57fe6941432359d331640477f9b2504154625ddec40f85d79fcdbf",
+      "segment_count": 2,
+      "timestamp_bounds_valid": true
+    },
+    {
+      "file": "audio/10035416633083120372.wav",
+      "sha256": "318e95704f15e5050d5f3703172415c5e9d7f83495c3589590e8c4ca8b2628f6",
+      "duration_seconds": 14.16,
+      "status": "COMPLETED",
+      "conversion": {
+        "elapsed_seconds": 0.079055,
+        "exit_code": 0,
+        "console_bytes": 0,
+        "console_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inference": {
+        "elapsed_seconds": 7.170394,
+        "exit_code": 0,
+        "console_bytes": 657,
+        "console_sha256": "f41102b9fb7fa7cc2e0a981f36c589a34283a8bbd2874bf04cac97e2a0f59475"
+      },
+      "metrics": {
+        "raw_cer": {
+          "edits": 33,
+          "reference_units": 160,
+          "hypothesis_units": 140,
+          "rate": 0.20625
+        },
+        "normalized_cer": {
+          "edits": 29,
+          "reference_units": 157,
+          "hypothesis_units": 140,
+          "rate": 0.18471337579617833
+        },
+        "normalized_wer": {
+          "edits": 17,
+          "reference_units": 30,
+          "hypothesis_units": 27,
+          "rate": 0.5666666666666667
+        }
+      },
+      "elapsed_seconds": 7.257537,
+      "reference_sha256": "d48ac6d5a80ae2a3a4b3213d54df2f04c26e06c526cdebc47ace44ed1e38f2af",
+      "hypothesis_sha256": "9705a2f6e6cc94ca0e312b906d8f91527f6673ee3280d379b65818c1d2ef4963",
+      "segment_count": 2,
+      "timestamp_bounds_valid": true
+    },
+    {
+      "file": "audio/10080665469720750912.wav",
+      "sha256": "cca59df14be2fc8fd0f064dd7ad524878db5e976b03634db7833f0268e18a058",
+      "duration_seconds": 16.02,
+      "status": "COMPLETED",
+      "conversion": {
+        "elapsed_seconds": 0.084737,
+        "exit_code": 0,
+        "console_bytes": 0,
+        "console_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "inference": {
+        "elapsed_seconds": 6.681566,
+        "exit_code": 0,
+        "console_bytes": 667,
+        "console_sha256": "bc3aff30d2735aeb5aa876e6816ad2606badbfa6ba7b60ec2deced2742f63227"
+      },
+      "metrics": {
+        "raw_cer": {
+          "edits": 13,
+          "reference_units": 150,
+          "hypothesis_units": 142,
+          "rate": 0.08666666666666667
+        },
+        "normalized_cer": {
+          "edits": 5,
+          "reference_units": 141,
+          "hypothesis_units": 142,
+          "rate": 0.03546099290780142
+        },
+        "normalized_wer": {
+          "edits": 5,
+          "reference_units": 24,
+          "hypothesis_units": 24,
+          "rate": 0.20833333333333334
+        }
+      },
+      "elapsed_seconds": 6.774389,
+      "reference_sha256": "70831a1f06b4ebe6debe1a10ebef14cc5591327b0cfba378f214ab334dc65ce3",
+      "hypothesis_sha256": "b749d82b9f342189414175e4ffd6662d4704879ca2468933446dfdb84db41460",
+      "segment_count": 2,
+      "timestamp_bounds_valid": true
+    }
+  ],
+  "qualitative_reference_text_review": {
+    "scope": "Comparison of the returned text with the official references; no independent listening or forced alignment audit.",
+    "observations": [
+      "Word substitutions and orthographic errors remain in every sample.",
+      "The second sample changes place names and collapses the reference departure-time range into a different numeric expression.",
+      "Valid JSON, Arabic selection and in-range timestamps do not establish semantic accuracy or timestamp alignment quality."
+    ]
+  }
+}

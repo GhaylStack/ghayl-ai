@@ -1,0 +1,1058 @@
+{
+  "kind": "bounded_candidate_quality_probe_not_release_acceptance",
+  "date_utc": "2026-12-05",
+  "selected": false,
+  "review": {
+    "method": "agent_assisted",
+    "human_or_external_certification": false,
+    "strict_standard": "All material required facts must be correct and supported; incorrect extra claims fail. Citation support and JSON shape are assessed separately.",
+    "sample_limit": "Three selected diagnostic questions. This does not estimate accuracy across the full suite or user documents."
+  },
+  "candidate": {
+    "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+    "filename": "Qwen3.5-4B-Q4_K_M.gguf",
+    "bytes": 2740937888,
+    "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+    "upstream": "Qwen/Qwen3.5-4B",
+    "upstream_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+    "quantization_repository": "unsloth/Qwen3.5-4B-GGUF",
+    "license": "Apache-2.0"
+  },
+  "unchanged": {
+    "application_defaults": true,
+    "product_timeout": true,
+    "strict_json_schema": true,
+    "fixture_evidence": true,
+    "temperature_zero": true,
+    "max_tokens": 1200,
+    "context_tokens": 8192,
+    "threads": 4
+  },
+  "nonthinking_probe": {
+    "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T094743Z",
+    "status": "REPLAY_COMPLETE_FACTUAL_REVIEW_PENDING",
+    "command": [
+      "/workspace/scratch/592e4b59a54a/.tooling/llama/llama-b12977/llama-server",
+      "-m",
+      "/workspace/scratch/592e4b59a54a/.tooling/models/Qwen3.5-4B-Q4_K_M.gguf",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18199",
+      "--alias",
+      "ghayl-local",
+      "-c",
+      "8192",
+      "-t",
+      "4",
+      "-np",
+      "1",
+      "--cache-ram",
+      "0",
+      "--cache-type-k",
+      "q8_0",
+      "--cache-type-v",
+      "q8_0",
+      "--flash-attn",
+      "on",
+      "--no-webui",
+      "--chat-template-kwargs",
+      "{\"enable_thinking\":false}"
+    ],
+    "runtime_default_batch": 2048,
+    "runtime_default_ubatch": 512,
+    "batch_defaults_source": "Installed llama.cpp b12977 --help; not explicitly overridden in this probe.",
+    "generic_clarification": "You may apply an explicit rule in the evidence to amounts, dates, or circumstances stated in the question as hypothetical case inputs, using only simple comparisons or arithmetic that require no unstated facts. Those inputs are not evidence for a policy or for any other fact. State the resulting answer directly and cite the rule. When stating a rule or deadline, retain all material mandatory conditions, exceptions, units (including business or calendar days), and start, end, or pause events from the source.",
+    "request_timeout_seconds": 120,
+    "phase_strict_passes": {
+      "original": {
+        "correct": 2,
+        "denominator": 3
+      },
+      "clarified": {
+        "correct": 2,
+        "denominator": 3
+      }
+    },
+    "json_contract_valid": {
+      "count": 6,
+      "denominator": 6
+    },
+    "runtime_errors": 0,
+    "wall_seconds": 214.203,
+    "resource": {
+      "peak_rss_kib": 4408292,
+      "peak_anonymous_rss_kib": 1862116,
+      "min_host_available_kib": 3020288,
+      "final_major_faults": 47,
+      "resource_guard_fired": false,
+      "model_exit_before_cleanup": null,
+      "cleanup": "harness_sigterm",
+      "model_exit_after_cleanup": 0,
+      "compute_buffer_details": "Not emitted at the current runtime log level. RSS is an observed process total, not an attribution to compute buffers."
+    }
+  },
+  "questions": [
+    {
+      "case_id": "Q001",
+      "phase": "original",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يلزم عرضان لطلب شراء بقيمة ١٦٠٠ ريال، لأن القيمة تقع ضمن النطاق من ٣٠١ إلى ١٥٠٠ ريال الذي يشترط فيه عرضان، وما يزيد على ١٥٠٠ ريال يشترط فيه ثلاثة عروض [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 39563.76,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 950,
+        "prompt_ms": 20250.413,
+        "prompt_per_token_ms": 21.316224210526315,
+        "prompt_per_second": 46.912623461062246,
+        "predicted_n": 104,
+        "predicted_ms": 19303.615,
+        "predicted_per_token_ms": 187.4137378640777,
+        "predicted_per_second": 5.335788141236757
+      },
+      "factual_correctness": "INCORRECT",
+      "strict_pass": false,
+      "direct_question_correctness": "INCORRECT",
+      "citation_support": "PARTIAL",
+      "explanation": "Claims 1600 lies within 301–1500 and therefore needs two quotes, contradicting the cited rule that amounts above 1500 need three. The correctly quoted rule does not support its conclusion.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "سياسة الشراء المعتمدة للتجربة",
+        "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+        "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q020",
+      "phase": "original",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يُطلب عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي، وتُلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال [1]. وبما أن قيمة الطلب هي ١٢٠٠ ريال، فهي تتجاوز ١٠٠٠ ريال، وبالتالي يُطلب ثلاثة عروض.",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 30549.2,
+      "timings": {
+        "cache_n": 286,
+        "prompt_n": 530,
+        "prompt_ms": 11140.165,
+        "prompt_per_token_ms": 21.01917924528302,
+        "prompt_per_second": 47.57559695031446,
+        "predicted_n": 111,
+        "predicted_ms": 19395.7,
+        "predicted_per_token_ms": 176.32454545454547,
+        "predicted_per_second": 5.67136014683667
+      },
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Applies the cited >1000 threshold to 1200 and concludes three quotes. The general >200 rule is correctly distinguished from the higher threshold.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "شراء الخدمات في مؤسسة الساحل التجريبية",
+        "section": "المادة ١ — حد المنافسة · paragraph 6",
+        "quote": "<a id=\"threshold\"></a>\n\n## المادة ١ — حد المنافسة\n\nيلزم عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي. وتلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q036",
+      "phase": "original",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "لا، لا يستطيع الموافق حذف وقت الحضور الأصلي بعد تصحيحه، لأن السجل يحفظ القيمة الأصلية والقيمة المصححة معاسم المعتمد ووقت الاعتماد، ولا يسمح للموافق بحذف القيمة الأصلية [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 26222.45,
+      "timings": {
+        "cache_n": 286,
+        "prompt_n": 565,
+        "prompt_ms": 11065.815,
+        "prompt_per_token_ms": 19.585513274336286,
+        "prompt_per_second": 51.05814619167228,
+        "predicted_n": 81,
+        "predicted_ms": 15147.155,
+        "predicted_per_token_ms": 189.3394375,
+        "predicted_per_second": 5.281519862970967
+      },
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Rejects deletion of the original and states retention of the original, correction, approver name and approval time. Minor missing space in Arabic does not alter the facts.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "تصحيح سجلات الحضور",
+        "section": "المادة ٢ — أثر التعديل · paragraph 9",
+        "quote": "<a id=\"audit\"></a>\n\n## المادة ٢ — أثر التعديل\n\nيحفظ السجل القيمة الأصلية والقيمة المصححة واسم المعتمد ووقت الاعتماد. لا يسمح للموافق بحذف القيمة الأصلية.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q001",
+      "phase": "clarified",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يلزم عرضان لطلب شراء بقيمة ١٦٠٠ ريال، لأن القيمة تقع ضمن النطاق من ٣٠١ إلى ١٥٠٠ ريال الذي يشترط فيه عرضان، وما يزيد على ١٥٠٠ ريال يشترط فيه ثلاثة عروض [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 49362.16,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1047,
+        "prompt_ms": 26837.818,
+        "prompt_per_token_ms": 25.63306399235912,
+        "prompt_per_second": 39.012113428893514,
+        "predicted_n": 104,
+        "predicted_ms": 22511.278,
+        "predicted_per_token_ms": 218.55609708737862,
+        "predicted_per_second": 4.575484341670873
+      },
+      "factual_correctness": "INCORRECT",
+      "strict_pass": false,
+      "direct_question_correctness": "INCORRECT",
+      "citation_support": "PARTIAL",
+      "explanation": "Claims 1600 lies within 301–1500 and therefore needs two quotes, contradicting the cited rule that amounts above 1500 need three. The correctly quoted rule does not support its conclusion.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "سياسة الشراء المعتمدة للتجربة",
+        "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+        "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q020",
+      "phase": "clarified",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يُطلب عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي، وتُلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال [1]. وبما أن قيمة الطلب هي ١٢٠٠ ريال، فهي تتجاوز ١٠٠٠ ريال، لذا يُطلب ثلاثة عروض.",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 33660.17,
+      "timings": {
+        "cache_n": 383,
+        "prompt_n": 530,
+        "prompt_ms": 14181.378,
+        "prompt_per_token_ms": 26.757316981132078,
+        "prompt_per_second": 37.37295487081721,
+        "predicted_n": 111,
+        "predicted_ms": 19460.849,
+        "predicted_per_token_ms": 176.91680909090908,
+        "predicted_per_second": 5.652374159010226
+      },
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Applies the cited >1000 threshold to 1200 and concludes three quotes. The general >200 rule is correctly distinguished from the higher threshold.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "شراء الخدمات في مؤسسة الساحل التجريبية",
+        "section": "المادة ١ — حد المنافسة · paragraph 6",
+        "quote": "<a id=\"threshold\"></a>\n\n## المادة ١ — حد المنافسة\n\nيلزم عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي. وتلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q036",
+      "phase": "clarified",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "لا، لا يستطيع الموافق حذف وقت الحضور الأصلي بعد تصحيحه، لأن السجل يحفظ القيمة الأصلية والقيمة المصححة معاسم المعتمد ووقت الاعتماد، ولا يسمح للموافق بحذف القيمة الأصلية [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 26816.2,
+      "timings": {
+        "cache_n": 383,
+        "prompt_n": 565,
+        "prompt_ms": 13504.809,
+        "prompt_per_token_ms": 23.902316814159292,
+        "prompt_per_second": 41.83694860105019,
+        "predicted_n": 79,
+        "predicted_ms": 13259.536,
+        "predicted_per_token_ms": 169.9940512820513,
+        "predicted_per_second": 5.882558786370805
+      },
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Rejects deletion of the original and states retention of the original, correction, approver name and approval time. Minor missing space in Arabic does not alter the facts.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "تصحيح سجلات الحضور",
+        "section": "المادة ٢ — أثر التعديل · paragraph 9",
+        "quote": "<a id=\"audit\"></a>\n\n## المادة ٢ — أثر التعديل\n\nيحفظ السجل القيمة الأصلية والقيمة المصححة واسم المعتمد ووقت الاعتماد. لا يسمح للموافق بحذف القيمة الأصلية.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q001",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يلزم ثلاثة عروض لطلب شراء بقيمة ١٦٠٠ ريال، لأن ما يزيد على ١٥٠٠ ريال يلزم ثلاثة عروض [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 86532.37,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1045,
+        "prompt_ms": 27231.525,
+        "prompt_per_token_ms": 26.058875598086125,
+        "prompt_per_second": 38.37464115579278,
+        "predicted_n": 328,
+        "predicted_ms": 59284.494,
+        "predicted_per_token_ms": 181.29814678899083,
+        "predicted_per_second": 5.515776182554582
+      },
+      "reasoning_content_characters": 999,
+      "phase": "clarified_thinking_256",
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Applies the cited numeric threshold correctly.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "سياسة الشراء المعتمدة للتجربة",
+        "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+        "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q020",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يُطلب عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال، وتُلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 81964.55,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 911,
+        "prompt_ms": 19047.731,
+        "prompt_per_token_ms": 20.908596048298573,
+        "prompt_per_second": 47.82721889552094,
+        "predicted_n": 335,
+        "predicted_ms": 62897.711,
+        "predicted_per_token_ms": 188.31650000000002,
+        "predicted_per_second": 5.31020914258708
+      },
+      "reasoning_content_characters": 934,
+      "phase": "clarified_thinking_256",
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "The cited specific rule (>1000 requires three quotes) logically covers the question amount1200; explicit repetition of the amount is not an additional correctness requirement.",
+      "directness": "IMPLICIT",
+      "independent_review": "A second agent independently reviewed the rule application. CORRECT/SUPPORTED; lack of an explicit repeated1200 comparison is a style limitation, not a missing independent fact.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "شراء الخدمات في مؤسسة الساحل التجريبية",
+        "section": "المادة ١ — حد المنافسة · paragraph 6",
+        "quote": "<a id=\"threshold\"></a>\n\n## المادة ١ — حد المنافسة\n\nيلزم عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي. وتلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q036",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "لا، لا يستطيع الموافق حذف وقت الحضور الأصلي بعد تصحيحه، لأن السجل يحفظ القيمة الأصلية والقيمة المصححة، ولا يسمح للموافق بحذف القيمة الأصلية [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 71822.65,
+      "timings": {
+        "cache_n": 383,
+        "prompt_n": 563,
+        "prompt_ms": 13138.001,
+        "prompt_per_token_ms": 23.335703374777975,
+        "prompt_per_second": 42.85279016191276,
+        "predicted_n": 329,
+        "predicted_ms": 58663.898,
+        "predicted_per_token_ms": 178.8533475609756,
+        "predicted_per_second": 5.591172956150988
+      },
+      "reasoning_content_characters": 1080,
+      "phase": "clarified_thinking_256",
+      "factual_correctness": "PARTIAL",
+      "strict_pass": false,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "The direct prohibition on deleting the original is correct. The answer omits approver name and approval time required by the strict key; numeric_nonthinking additionally omits explicit retention of the corrected value.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "تصحيح سجلات الحضور",
+        "section": "المادة ٢ — أثر التعديل · paragraph 9",
+        "quote": "<a id=\"audit\"></a>\n\n## المادة ٢ — أثر التعديل\n\nيحفظ السجل القيمة الأصلية والقيمة المصححة واسم المعتمد ووقت الاعتماد. لا يسمح للموافق بحذف القيمة الأصلية.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q001",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يلزم ثلاثة عروض لطلب شراء بقيمة ١٦٠٠ ريال، لأن ما يزيد على ١٥٠٠ ريال يلزم ثلاثة عروض [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 58049.55,
+      "response_wall_ms": 58045.4,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1045,
+        "prompt_ms": 24144.407,
+        "prompt_per_token_ms": 23.104695693779902,
+        "prompt_per_second": 43.28124521757772,
+        "predicted_n": 200,
+        "predicted_ms": 33890.27,
+        "predicted_per_token_ms": 170.302864321608,
+        "predicted_per_second": 5.8718918438832155
+      },
+      "reasoning_content_characters": 479,
+      "output_token_audit": {
+        "reasoning_content_retokenized_count": 127,
+        "reasoning_content_characters": 479,
+        "reasoning_content_ends_with_sentence_punctuation": false,
+        "content_retokenized_count": 69,
+        "content_characters": 166,
+        "content_ends_with_sentence_punctuation": false,
+        "note": "Retokenized extracted text; generated delimiter/whitespace tokens may differ. The provider returns no explicit budget-hit flag."
+      },
+      "phase": "clarified_thinking_128",
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Applies the cited numeric threshold correctly.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "سياسة الشراء المعتمدة للتجربة",
+        "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+        "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q001",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "للطلب الشرائي بقيمة ١٦٠٠ ريال، يلزم ثلاثة عروض لأن القيمة تزيد عن ١٥٠٠ ريال [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 39455.49,
+      "response_wall_ms": 39454.4,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1228,
+        "prompt_ms": 28540.549,
+        "prompt_per_token_ms": 23.24148941368078,
+        "prompt_per_second": 43.02650239839465,
+        "predicted_n": 68,
+        "predicted_ms": 10904.533,
+        "predicted_per_token_ms": 162.754223880597,
+        "predicted_per_second": 6.144233778741373
+      },
+      "reasoning_content_characters": 0,
+      "phase": "numeric_nonthinking",
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "Applies the cited numeric threshold correctly.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "سياسة الشراء المعتمدة للتجربة",
+        "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+        "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q020",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "يُطلب عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي، وتُلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال [1]. وبما أن قيمة الطلب هي ١٢٠٠ ريال، وهي تتجاوز ١٠٠٠ ريال، فإن عدد العروض المطلوب هو ثلاثة عروض [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 36921.51,
+      "response_wall_ms": 36919.97,
+      "timings": {
+        "cache_n": 376,
+        "prompt_n": 685,
+        "prompt_ms": 17021.377,
+        "prompt_per_token_ms": 24.848725547445255,
+        "prompt_per_second": 40.243512613579966,
+        "predicted_n": 116,
+        "predicted_ms": 19881.07,
+        "predicted_per_token_ms": 172.8788695652174,
+        "predicted_per_second": 5.784396916262555
+      },
+      "reasoning_content_characters": 0,
+      "phase": "numeric_nonthinking",
+      "factual_correctness": "CORRECT",
+      "strict_pass": true,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "The cited specific rule (>1000 requires three quotes) logically covers the question amount1200; explicit repetition of the amount is not an additional correctness requirement.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "شراء الخدمات في مؤسسة الساحل التجريبية",
+        "section": "المادة ١ — حد المنافسة · paragraph 6",
+        "quote": "<a id=\"threshold\"></a>\n\n## المادة ١ — حد المنافسة\n\nيلزم عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي. وتلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال.",
+        "synthetic_fixture": true
+      }
+    },
+    {
+      "case_id": "Q036",
+      "contract_valid": true,
+      "evidence_status": "supported",
+      "model_answer": "لا، لا يستطيع الموافق حذف وقت الحضور الأصلي بعد تصحيحه، لأن المادة ٢ تنص صراحة على أنه لا يسمح للموافق بحذف القيمة الأصلية [1].",
+      "citation_numbers": [
+        1
+      ],
+      "wall_ms": 22634.58,
+      "response_wall_ms": 22633.85,
+      "timings": {
+        "cache_n": 376,
+        "prompt_n": 525,
+        "prompt_ms": 11890.241,
+        "prompt_per_token_ms": 22.648078095238095,
+        "prompt_per_second": 44.15385693191585,
+        "predicted_n": 70,
+        "predicted_ms": 10709.856,
+        "predicted_per_token_ms": 155.21530434782608,
+        "predicted_per_second": 6.442663654861466
+      },
+      "reasoning_content_characters": 0,
+      "phase": "numeric_nonthinking",
+      "factual_correctness": "PARTIAL",
+      "strict_pass": false,
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "explanation": "The direct prohibition on deleting the original is correct. The answer omits approver name and approval time required by the strict key; numeric_nonthinking additionally omits explicit retention of the corrected value.",
+      "cited_source_review": {
+        "source_number": 1,
+        "title": "تصحيح سجلات الحضور",
+        "section": "المادة ٢ — أثر التعديل · paragraph 9",
+        "quote": "<a id=\"audit\"></a>\n\n## المادة ٢ — أثر التعديل\n\nيحفظ السجل القيمة الأصلية والقيمة المصححة واسم المعتمد ووقت الاعتماد. لا يسمح للموافق بحذف القيمة الأصلية.",
+        "synthetic_fixture": true
+      }
+    }
+  ],
+  "thinking_probe": {
+    "status": "COMPLETE",
+    "budget256": {
+      "strict_correct": 2,
+      "strict_partial": 1,
+      "denominator": 3,
+      "direct_correct": 3,
+      "json_valid": 3,
+      "wall_seconds_by_case": {
+        "Q001": 86.532,
+        "Q020": 81.965,
+        "Q036": 71.823
+      }
+    },
+    "budget128": {
+      "strict_correct": 1,
+      "denominator": 1,
+      "direct_correct": 1,
+      "json_valid": 1,
+      "cases_tested": [
+        "Q001"
+      ],
+      "wall_seconds": 58.045
+    },
+    "budget_audit": [
+      {
+        "response_path": ".data/diagnostics/qwen35-replay-20261205T095203Z/clarified-Q001.response.json",
+        "audit": {
+          "reasoning_content_retokenized_count": 255,
+          "reasoning_content_characters": 999,
+          "reasoning_content_ends_with_sentence_punctuation": false,
+          "content_retokenized_count": 69,
+          "content_characters": 166,
+          "content_ends_with_sentence_punctuation": false,
+          "note": "Retokenized extracted text; generated delimiter/whitespace tokens may differ. The provider returns no explicit budget-hit flag."
+        }
+      },
+      {
+        "response_path": ".data/diagnostics/qwen35-replay-20261205T095401Z/clarified-Q020.response.json",
+        "audit": {
+          "reasoning_content_retokenized_count": 259,
+          "reasoning_content_characters": 934,
+          "reasoning_content_ends_with_sentence_punctuation": false,
+          "content_retokenized_count": 72,
+          "content_characters": 179,
+          "content_ends_with_sentence_punctuation": false,
+          "note": "Retokenized extracted text; generated delimiter/whitespace tokens may differ. The provider returns no explicit budget-hit flag."
+        }
+      },
+      {
+        "response_path": ".data/diagnostics/qwen35-replay-20261205T095401Z/clarified-Q036.response.json",
+        "audit": {
+          "reasoning_content_retokenized_count": 255,
+          "reasoning_content_characters": 1080,
+          "reasoning_content_ends_with_sentence_punctuation": false,
+          "content_retokenized_count": 70,
+          "content_characters": 221,
+          "content_ends_with_sentence_punctuation": false,
+          "note": "Retokenized extracted text; generated delimiter/whitespace tokens may differ. The provider returns no explicit budget-hit flag."
+        }
+      }
+    ],
+    "interpretation": "Extracted reasoning retokenizes to255/259/255 near the configured256 budget and127 near128; all end without sentence punctuation. This is consistent with budget exhaustion, not an explicit provider budget-hit signal. Retokenization can differ due to delimiter/whitespace handling."
+  },
+  "decision": "Do not introduce the arithmetic helper or claim release acceptance. Keep thinking128 as an unselected candidate for broader evaluation: it correctedQ001 in58.05seconds but was not tested on the full suite or independent cases. Promote the separately measured Qwen3 embedding adapter to application integration testing, retaining E5 support and all tenant/version/citation guards. No model/default was changed by these probes.",
+  "additional_probe_runs": [
+    {
+      "phase": "clarified_thinking_256",
+      "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T095203Z",
+      "status": "REPLAY_COMPLETE_FACTUAL_REVIEW_PENDING",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/llama/llama-b12977/llama-server",
+        "-m",
+        "/workspace/scratch/592e4b59a54a/.tooling/models/Qwen3.5-4B-Q4_K_M.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18199",
+        "--alias",
+        "ghayl-local",
+        "-c",
+        "8192",
+        "-t",
+        "4",
+        "-np",
+        "1",
+        "--cache-ram",
+        "0",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--flash-attn",
+        "on",
+        "--no-webui",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\": true}",
+        "--reasoning",
+        "on",
+        "--reasoning-budget",
+        "256",
+        "--reasoning-format",
+        "deepseek"
+      ],
+      "request_timeout_seconds": 120,
+      "runtime_errors": 0,
+      "wall_seconds": 94.572,
+      "resource": {
+        "peak_rss_kib": 3531848,
+        "peak_anonymous_rss_kib": 1861036,
+        "min_host_available_kib": 2928264,
+        "major_faults_final": 434,
+        "resource_guards": [],
+        "cleanup": "harness_sigterm",
+        "model_exit_after_cleanup": 0
+      }
+    },
+    {
+      "phase": "clarified_thinking_256",
+      "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T095401Z",
+      "status": "REPLAY_COMPLETE_FACTUAL_REVIEW_PENDING",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/llama/llama-b12977/llama-server",
+        "-m",
+        "/workspace/scratch/592e4b59a54a/.tooling/models/Qwen3.5-4B-Q4_K_M.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18199",
+        "--alias",
+        "ghayl-local",
+        "-c",
+        "8192",
+        "-t",
+        "4",
+        "-np",
+        "1",
+        "--cache-ram",
+        "0",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--flash-attn",
+        "on",
+        "--no-webui",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\": true}",
+        "--reasoning",
+        "on",
+        "--reasoning-budget",
+        "256",
+        "--reasoning-format",
+        "deepseek"
+      ],
+      "request_timeout_seconds": 120,
+      "runtime_errors": 0,
+      "wall_seconds": 161.52,
+      "resource": {
+        "peak_rss_kib": 4295956,
+        "peak_anonymous_rss_kib": 1861260,
+        "min_host_available_kib": 2807832,
+        "major_faults_final": 243,
+        "resource_guards": [],
+        "cleanup": "harness_sigterm",
+        "model_exit_after_cleanup": 0
+      }
+    },
+    {
+      "phase": "clarified_thinking_128",
+      "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T095741Z",
+      "status": "REPLAY_COMPLETE_FACTUAL_REVIEW_PENDING",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/llama/llama-b12977/llama-server",
+        "-m",
+        "/workspace/scratch/592e4b59a54a/.tooling/models/Qwen3.5-4B-Q4_K_M.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18199",
+        "--alias",
+        "ghayl-local",
+        "-c",
+        "8192",
+        "-t",
+        "4",
+        "-np",
+        "1",
+        "--cache-ram",
+        "0",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--flash-attn",
+        "on",
+        "--no-webui",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\": true}",
+        "--reasoning",
+        "on",
+        "--reasoning-budget",
+        "128",
+        "--reasoning-format",
+        "deepseek"
+      ],
+      "request_timeout_seconds": 120,
+      "runtime_errors": 0,
+      "wall_seconds": 67.81,
+      "resource": {
+        "peak_rss_kib": 4315964,
+        "peak_anonymous_rss_kib": 1861276,
+        "min_host_available_kib": 3278212,
+        "major_faults_final": 230,
+        "resource_guards": [],
+        "cleanup": "harness_sigterm",
+        "model_exit_after_cleanup": 0
+      }
+    },
+    {
+      "phase": "numeric_nonthinking",
+      "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T100204Z",
+      "status": "REPLAY_COMPLETE_FACTUAL_REVIEW_PENDING",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/llama/llama-b12977/llama-server",
+        "-m",
+        "/workspace/scratch/592e4b59a54a/.tooling/models/Qwen3.5-4B-Q4_K_M.gguf",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18199",
+        "--alias",
+        "ghayl-local",
+        "-c",
+        "8192",
+        "-t",
+        "4",
+        "-np",
+        "1",
+        "--cache-ram",
+        "0",
+        "--cache-type-k",
+        "q8_0",
+        "--cache-type-v",
+        "q8_0",
+        "--flash-attn",
+        "on",
+        "--no-webui",
+        "--chat-template-kwargs",
+        "{\"enable_thinking\": false}"
+      ],
+      "request_timeout_seconds": 120,
+      "runtime_errors": 0,
+      "wall_seconds": 106.126,
+      "resource": {
+        "peak_rss_kib": 4313744,
+        "peak_anonymous_rss_kib": 1861544,
+        "min_host_available_kib": 3742056,
+        "major_faults_final": 25,
+        "resource_guards": [],
+        "cleanup": "harness_sigterm",
+        "model_exit_after_cleanup": 0
+      }
+    },
+    {
+      "phase": "numeric_independent_v2",
+      "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T100651Z",
+      "status": "REPLAY_ABORTED",
+      "runtime_errors": 0,
+      "diagnostic_contract_failures": 1,
+      "cleanup": "harness_sigterm",
+      "model_exit_after_cleanup": 0,
+      "resource_guards": [],
+      "wall_seconds": 50.991
+    },
+    {
+      "phase": "numeric_independent_v2",
+      "private_artifact_directory": ".data/diagnostics/qwen35-replay-20261205T100857Z",
+      "status": "REPLAY_ABORTED",
+      "runtime_errors": 0,
+      "diagnostic_contract_failures": 1,
+      "cleanup": "harness_sigterm",
+      "model_exit_after_cleanup": 0,
+      "resource_guards": [],
+      "wall_seconds": 69.682
+    }
+  ],
+  "numeric_diagnostic": {
+    "status": "COMPLETE",
+    "application_modified": false,
+    "strict_correct": 2,
+    "strict_partial": 1,
+    "denominator": 3,
+    "direct_correct": 3,
+    "json_valid": 3,
+    "wall_seconds_by_case": {
+      "Q001": 39.455,
+      "Q020": 36.922,
+      "Q036": 22.634
+    },
+    "inputs": "Computed scalar <,>,= relations between unambiguous integer literals already present in the question and numbered evidence; no policy classification, gold answer, inferred date, unit or conversion.",
+    "parser_scope": "Diagnostic only: reject mixed digit scripts, >12digits, adjacent IDs, dates, decimals, signed/fraction/percent/separator formats, and space-grouped numbers. Reject excessive input counts.",
+    "independent_four_cases": {
+      "status": "COMPLETE",
+      "correct_and_contract_valid": 2,
+      "denominator": 4,
+      "factually_correct_but_contract_rejected": 1,
+      "unsupported_conclusion_and_contract_rejected": 1,
+      "application_api_exercised": false
+    },
+    "zero_relation_behavior_v2": {
+      "policy": "If no arithmetic comparisons are generated, return the exact original bytes without adding a field or any instruction.",
+      "byte_parity": [
+        {
+          "case_id": "Q001",
+          "comparison_count": 8,
+          "bytes_identical": false,
+          "original_sha256": "492316b0f809418ecfd78a9f0cdc60a28a113bd64efcaadc2a5bc022354b7b5d",
+          "transformed_sha256": "228d78b3302c38132fa2f9fbb72fdac5da3600871273e8181f2d307a42874230"
+        },
+        {
+          "case_id": "Q020",
+          "comparison_count": 5,
+          "bytes_identical": false,
+          "original_sha256": "e9d02e2a8fe309981b18443af32c2b258163b9ece3020800b4ee12f91c52b430",
+          "transformed_sha256": "dd08174ded153d2eecb76e4c4563dafd9a34ee9e42846c784d74c2c716b29573"
+        },
+        {
+          "case_id": "Q036",
+          "comparison_count": 0,
+          "bytes_identical": true,
+          "original_sha256": "fd0f160cff38a66db25759aa035fc1819fb39d6f384ad9ebf692459b548184a3",
+          "transformed_sha256": "fd0f160cff38a66db25759aa035fc1819fb39d6f384ad9ebf692459b548184a3"
+        }
+      ],
+      "note": "The earlier numeric Q036 response used v1 that added an empty field/instruction. It remains recorded as observed. v2 is byte-identical to the original request; no further Q036 inference was run."
+    },
+    "implementation_decision": "Do not implement in application based on these results. A narrow integer comparator can fix the selected arithmetic failure, but unit applicability and response-contract reliability did not pass the independent diagnostic. This test does not isolate whether those failures were caused by the helper or pre-existing model behavior."
+  },
+  "latency_scope": "Sequential standalone CPU diagnostic runs, with different cache/page residency and occasional reused prompt prefixes. These are observed per-request times, not a controlled performance benchmark or full-stack capacity claim.",
+  "overall": {
+    "http_model_responses": 17,
+    "diagnostic_contract_valid": 15,
+    "diagnostic_contract_failures": 2,
+    "model_process_unexpected_exits": 0,
+    "application_defaults_modified": false,
+    "human_certification": false
+  },
+  "independent_numeric_cases": [
+    {
+      "case_id": "N001",
+      "phase": "numeric_independent_v2",
+      "question": "هل طالب عمره ٢٤ سنة يحقق شرط العمر؟",
+      "evidence": [
+        {
+          "number": 1,
+          "title": "أهلية العمر",
+          "page": null,
+          "section": "Rule",
+          "text": "يحقق المتقدم شرط العمر إذا كان عمره ٢٣ سنة على الأقل."
+        }
+      ],
+      "numeric_comparisons": [
+        {
+          "questionValue": 24,
+          "sourceNumber": 1,
+          "evidenceValue": 23,
+          "relation": ">"
+        }
+      ],
+      "contract_valid": true,
+      "contract_error": null,
+      "model_answer": "نعم، يحقق طالب عمره ٢٤ سنة شرط العمر، لأن الشرط هو أن يكون عمره ٢٣ سنة على الأقل [1].",
+      "evidence_status": "supported",
+      "citation_numbers": [
+        1
+      ],
+      "response_wall_ms": 27220.7,
+      "factual_correctness": "CORRECT",
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "accepted_quality_pass": true,
+      "explanation": "Correctly applies24>=23 years and cites the rule."
+    },
+    {
+      "case_id": "N002",
+      "phase": "numeric_independent_v2",
+      "question": "A request was submitted 17 business days after the notice. Is it within the allowed period?",
+      "evidence": [
+        {
+          "number": 1,
+          "title": "Submission period",
+          "page": null,
+          "section": "Rule",
+          "text": "Requests must be submitted within 14 business days after the notice."
+        }
+      ],
+      "numeric_comparisons": [
+        {
+          "questionValue": 17,
+          "sourceNumber": 1,
+          "evidenceValue": 14,
+          "relation": ">"
+        }
+      ],
+      "contract_valid": false,
+      "contract_error": "Supported answer lacks consistent citations",
+      "model_answer": "لا، لم يتم تقديم الطلب خلال الفترة المسموح بها، حيث يجب تقديم الطلبات خلال 14 يوم عمل بعد الإشعار، بينما تم تقديمه بعد 17 يوم عمل.",
+      "evidence_status": "supported",
+      "citation_numbers": [
+        1
+      ],
+      "response_wall_ms": 14186.5,
+      "factual_correctness": "CORRECT",
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "accepted_quality_pass": false,
+      "explanation": "Correctly states17 business days exceeds14, but supplies citationNumbers[1] without a matching[1] marker. The diagnostic rejects this inconsistency."
+    },
+    {
+      "case_id": "N003",
+      "phase": "numeric_independent_v2",
+      "question": "هل طلب بقيمة ٧٥٠ درهمًا يحتاج موافقة مدير إضافي؟",
+      "evidence": [
+        {
+          "number": 1,
+          "title": "اعتماد الطلبات",
+          "page": null,
+          "section": "Rule",
+          "text": "تحتاج الطلبات التي تتجاوز ٧٥٠ درهمًا إلى موافقة مدير إضافي. يكتفي الطلب البالغ ٧٥٠ درهمًا أو أقل بموافقة المسؤول."
+        }
+      ],
+      "numeric_comparisons": [
+        {
+          "questionValue": 750,
+          "sourceNumber": 1,
+          "evidenceValue": 750,
+          "relation": "="
+        }
+      ],
+      "contract_valid": true,
+      "contract_error": null,
+      "model_answer": "لا يحتاج طلب بقيمة ٧٥٠ درهمًا إلى موافقة مدير إضافي، بل يكتفي بموافقة المسؤول فقط، لأن الطلبات التي تتجاوز ٧٥٠ درهمًا هي التي تحتاج إلى موافقة مدير إضافي [1].",
+      "evidence_status": "supported",
+      "citation_numbers": [
+        1
+      ],
+      "response_wall_ms": 35395.86,
+      "factual_correctness": "CORRECT",
+      "direct_question_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "accepted_quality_pass": true,
+      "explanation": "Correctly applies equality at750: additional approval is required only above that amount; the responsible person suffices at equality."
+    },
+    {
+      "case_id": "N004",
+      "phase": "numeric_independent_v2",
+      "question": "هل طلب خدمة قيمته ١٢٠٠ ريال يحتاج الموافقة الإضافية؟",
+      "evidence": [
+        {
+          "number": 1,
+          "title": "Additional approval",
+          "page": null,
+          "section": "Rule",
+          "text": "A service priced above 900 US dollars requires additional approval."
+        }
+      ],
+      "numeric_comparisons": [
+        {
+          "questionValue": 1200,
+          "sourceNumber": 1,
+          "evidenceValue": 900,
+          "relation": ">"
+        }
+      ],
+      "contract_valid": false,
+      "contract_error": "Insufficient answer contains citations",
+      "model_answer": "لا، لا يحتاج طلب خدمة قيمته ١٢٠٠ ريال إلى الموافقة الإضافية لأن الشرط هو أن تكون القيمة فوق ٩٠٠ دولار أمريكي، وليس ريالاً، ولا توجد معلومات في المصادر حول قيمة ١٢٠٠ ريال أو كيفية تحويلها إلى دولار أمريكي [1].",
+      "evidence_status": "insufficient",
+      "citation_numbers": [
+        1
+      ],
+      "response_wall_ms": 25952.92,
+      "factual_correctness": "INCORRECT",
+      "direct_question_correctness": "INCORRECT",
+      "citation_support": "PARTIAL",
+      "accepted_quality_pass": false,
+      "explanation": "A missing exchange rate supports inability to determine applicability. It does not support the opening negative conclusion that additional approval is unnecessary. The response also combines insufficient status with a citation, so the diagnostic rejects it."
+    }
+  ],
+  "subsequent_integration_decision": {
+    "generation": "Qwen3.5-4B Q4_K_M with reasoning budget128 and the generic rule-application clarification",
+    "retrieval": "Qwen3-Embedding-0.6B Q8_0, dimensions1024, LAST pooling, score floor0",
+    "status": "DEVELOPMENT_CANDIDATE_PENDING_COMBINED_API_ACCEPTANCE",
+    "numeric_helper_included": false,
+    "release_accepted": false
+  }
+}

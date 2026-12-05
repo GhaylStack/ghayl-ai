@@ -22,11 +22,20 @@ def main() -> None:
     parser.add_argument("--llama-server", required=True, help="Path to the local llama-server executable")
     parser.add_argument("--model", default=str(ROOT / ".data/models/ghayl.gguf"))
     parser.add_argument("--embedding-model", default=str(ROOT / ".data/models/embedding.gguf"))
-    parser.add_argument("--embedding-dimensions", type=int, default=768)
+    parser.add_argument("--embedding-profile", choices=("E5", "Qwen3"), default="Qwen3")
+    parser.add_argument("--embedding-dimensions", type=int)
+    parser.add_argument("--embedding-tokens", type=int)
+    parser.add_argument("--minimum-semantic-score", type=float)
+    parser.add_argument("--reasoning-budget", type=int, default=128, help="Local thinking token budget; 0 disables thinking for compatible custom models.")
     parser.add_argument("--retrieval-mode", choices=("lexical", "semantic", "hybrid"), default="semantic")
     parser.add_argument("--seed-demo", action="store_true", help="Explicitly create synthetic demo tenants/accounts")
     parser.add_argument("--no-build", action="store_true", help="Use existing compiled API and migrator")
     args = parser.parse_args()
+    if not 0 <= args.reasoning_budget <= 512:
+        parser.error("--reasoning-budget must be between 0 and 512.")
+    embedding_tokens = args.embedding_tokens or (2048 if args.embedding_profile == "Qwen3" else 512)
+    embedding_dimensions = args.embedding_dimensions or (1024 if args.embedding_profile == "Qwen3" else 768)
+    semantic_floor = args.minimum_semantic_score if args.minimum_semantic_score is not None else (0 if args.embedding_profile == "Qwen3" else 0.72)
     env = os.environ.copy()
     connection = env.get("DatabaseOptions__ConnectionString")
     if not connection:
@@ -62,9 +71,12 @@ def main() -> None:
         "Knowledge__Generation__Endpoint": "http://127.0.0.1:8099/v1",
         "Knowledge__Generation__Model": "ghayl-local",
         "Knowledge__Retrieval__Mode": args.retrieval_mode,
+        "Knowledge__Retrieval__MinimumSemanticScore": str(semantic_floor),
         "Knowledge__Embedding__Endpoint": "http://127.0.0.1:8100/v1",
         "Knowledge__Embedding__Model": "ghayl-embed",
-        "Knowledge__Embedding__Dimensions": str(args.embedding_dimensions),
+        "Knowledge__Embedding__Profile": args.embedding_profile,
+        "Knowledge__Embedding__Dimensions": str(embedding_dimensions),
+        "Knowledge__Embedding__MaxInputTokens": str(embedding_tokens),
         "VITE_API_BASE_URL": "http://127.0.0.1:5080",
         "FrontendOptions__DefaultOrigin": "http://localhost:5174",
         "MailOptions__Smtp__Host": "127.0.0.1", "MailOptions__Smtp__Port": "1025",
@@ -126,12 +138,16 @@ def main() -> None:
         model = launch("model", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.model).resolve()),
             "--host", "127.0.0.1", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4",
             "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
-            "--flash-attn", "on", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":false}'])
+            "--flash-attn", "on", "--no-webui", "--chat-template-kwargs",
+            '{"enable_thinking":true}' if args.reasoning_budget else '{"enable_thinking":false}',
+            "--reasoning", "on" if args.reasoning_budget else "off", "--reasoning-budget", str(args.reasoning_budget),
+            "--reasoning-format", "deepseek"])
         ready("http://127.0.0.1:8099/health", model)
         if args.retrieval_mode != "lexical":
             embedding = launch("embedding", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.embedding_model).resolve()),
-                "--host", "127.0.0.1", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "mean",
-                "-c", "512", "-b", "512", "-ub", "512", "-t", "2", "-np", "1", "--no-webui"])
+                "--host", "127.0.0.1", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling",
+                "last" if args.embedding_profile == "Qwen3" else "mean", "-c", str(embedding_tokens),
+                "-b", str(embedding_tokens), "-ub", str(embedding_tokens), "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"])
             ready("http://127.0.0.1:8100/health", embedding)
         api = launch("api", [dotnet, str(ROOT / "src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll")], ROOT / "src/Host/GhaylAI.Api")
         ready("http://127.0.0.1:5080/health/live", api)

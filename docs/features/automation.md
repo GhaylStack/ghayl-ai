@@ -2,7 +2,7 @@
 
 This feature adds the `Automation` module and the dashboard page `/knowledge/automation`. It is separate from the existing institutional approval workflows under `/workflows`.
 
-**Implementation checkpoint:** source, host wiring and test cases are present. Build/test execution and PostgreSQL migration generation are pending the shared validation slot; this checkpoint is not a deployable completion claim.
+**Validation checkpoint:** all 18 unit/SQLite integration tests pass and the API host builds with zero warnings and errors. The generated PostgreSQL migration is committed, compiles, and matches the EF model. The four mocked dashboard scenarios also passed in the combined integration checkout. Applying the migration to PostgreSQL and running the real API acceptance scenario remain separate gates; this checkpoint is not a deployable completion claim.
 
 ## Saved knowledge workflows
 
@@ -23,7 +23,7 @@ Execution is manual and synchronous. A refusal, missing evidence, permission cha
 
 `Permissions.Automation.Read`, `.Manage` and `.Execute` are registered as basic permissions. They permit reading, editing and running only the caller's own tenant-scoped workflows. Knowledge collection and operation permissions are checked separately. `Knowledge.Read` is required to use a collection; generated steps also require `Knowledge.Ask`. Automation execute permission and source access are checked again before each step. Long executions clear tracked Knowledge state between operations to avoid reusing an earlier ACL/version snapshot.
 
-Automation run records contain step statuses, conversation identifiers and source identifiers, **not copied generated answers or copied source excerpts**. Generated results are read through Knowledge's existing revocable conversation history. Retrieval results are reconstructed from current authorized document versions and chunk identifiers. If a source changes, disappears or becomes unreadable, the affected result is hidden. The UI also fetches a source again before opening it. An unfinished run older than its timeout plus 30 seconds is presented as interrupted.
+Automation run records contain step statuses, conversation/message identifiers and source identifiers, **not copied generated answers or copied source excerpts**. Generated results are read through Knowledge's existing revocable conversation history and remain bound to the original message when the user continues its conversation later. Retrieval results are reconstructed from current authorized document versions and chunk identifiers. If a source changes, disappears or becomes unreadable, the affected result is hidden. The UI also fetches a source again before opening it. An unfinished run older than its timeout plus 30 seconds is presented as interrupted.
 
 Definitions use an optimistic `revision` token. CRUD and run history persist in the `automation` schema. Deleting a workflow removes its Automation run records; existing Knowledge conversations remain governed by Knowledge permissions and source-history controls.
 
@@ -91,6 +91,33 @@ All endpoints are authenticated, versioned, tenant-scoped and return `Cache-Cont
 
 ## Integration and validation
 
-API and DbMigrator module assembly lists must include `AutomationModule`; both hosts and the PostgreSQL migrations project reference `Modules.Automation`. The feature includes a dedicated design-time EF context factory; migration generation and execution remain pending at this checkpoint. Do not deploy the feature before that gate is complete. Run tenant permission seeding/synchronization after adding the module so existing basic roles receive the three workflow permissions; grant `Automation.Connectors` only to designated source administrators. No permission check is bypassed to make a button available.
+API and DbMigrator module assembly lists include `AutomationModule`; both hosts and the PostgreSQL migrations project reference `Modules.Automation`. The dedicated design-time EF context factory generated `20261205094415_InitialAutomation`, containing five tables in the `automation` schema with tenant-scoped foreign keys and uniqueness constraints. `has-pending-model-changes` reports no differences. Native application of the migration and the real API journey must still pass before deployment. Run tenant permission seeding/synchronization after adding the module so existing basic roles receive the three workflow permissions; grant `Automation.Connectors` only to designated source administrators. No permission check is bypassed to make a button available.
 
 `src/Tests/Automation.Tests` contains SQLite integration tests for actual ingestion/versioning/mapping persistence and unit/service tests for source bounds, symlinks, tenant/owner isolation, step ordering, refusal, permission rechecks and history redaction. `clients/dashboard/tests/automation/automation.spec.ts` contains mocked UI contract tests for the builder, execution rendering, fresh source viewing, revoked-result hiding, connector payloads/counts and Arabic mobile layout. Mocked UI tests do not establish real model quality or production readiness. Execution of those tests and native migration validation is recorded separately in the project validation report.
+
+### Real API acceptance runner
+
+`validation/automation_api_acceptance.py` reuses the same local-only HTTP client as the Knowledge acceptance runner. Its supervisor must configure a source with ID `acceptance-source`, explicitly bound to the test tenant, and point both that source and `GHAYL_AUTOMATION_TEST_SOURCE_DIRECTORY` at the same dedicated, empty folder. The script refuses an existing nonempty folder or symbolic-link ancestors. It creates a unique synthetic text file, verifies import/unchanged/update/missing behavior, and removes only that file. It leaves the source directory itself to its supervisor.
+
+Use a disposable API/database with `GHAYL_AI_TEST_ALLOW_MUTATIONS=1`, local or disabled mail, and `GHAYL_AI_TEST_ADMIN_PASSWORD` supplied through the environment. Tenant/account overrides follow `knowledge_api_acceptance.py`; defaults are `acme` and `globex`. No password command-line option exists.
+
+```bash
+python3 validation/automation_api_acceptance.py --base-url http://127.0.0.1:5080
+python3 validation/automation_api_acceptance.py --base-url http://127.0.0.1:5080 --with-generation
+```
+
+The default checks lexical retrieval, workflow CRUD/revisions, source replacement, history redaction, basic-user permissions and tenant/owner isolation without requesting generation. The optional flag adds one retrieve→answer workflow against the configured local provider and checks that a later conversation turn cannot replace its original result. The JSON report states whether generation was requested and completed; sourced output is still subject to separate factual review. The runner deletes its own workflows, connector, collection and synthetic user. Knowledge currently has no conversation-delete endpoint: removing the fixture collection purges the generated text and source quotations, while conversation identifiers and synthetic question metadata may remain and are identified in the report.
+
+### Real UI feature acceptance
+
+`clients/dashboard/tests/live/automation.live.spec.ts` is a separate, unmocked Playwright journey. It is enabled only when `GHAYL_AI_E2E_FEATURES=true` and requires the existing `GHAYL_AI_E2E_EMAIL` / `GHAYL_AI_E2E_PASSWORD` environment credentials. It accepts only loopback dashboard/API origins and uses `GHAYL_AI_E2E_TENANT` (default `acme`) against an isolated development database. No model is required: the saved workflow contains one explicit `retrieve` step with `lexical` search.
+
+From `clients/dashboard`, with the API and dashboard already available in the same network context:
+
+```bash
+GHAYL_AI_E2E_FEATURES=true npm run test:live -- automation.live.spec.ts --grep feature
+```
+
+The workflow test creates a uniquely named private collection and synthetic text through the real API, saves and executes its workflow through the UI, opens the authorized source, reloads persisted run history, checks Arabic mobile presentation, and verifies history redaction after deleting the synthetic source. A second test configures a connector only if the administrative UI and approved `acceptance-source` are available. Otherwise it reports that optional test as skipped. It does not sync the connector, enumerate a source directory, or write source files; real sync is covered by the API acceptance runner above.
+
+The fixture teardown runs in `finally` with its own timeout, even if an assertion fails. It removes only recorded test-created IDs, recovering an interrupted UI save only by its full unique name and expected collection. Cleanup failures fail the test and are attached as sanitized metadata. Tokens remain in memory, tracing/video stay off, and no auth headers or response bodies are written into cleanup diagnostics. Actual screenshots are captured during execution into the live test output directory; adding this harness does not claim that the live journey or screenshots have already passed.

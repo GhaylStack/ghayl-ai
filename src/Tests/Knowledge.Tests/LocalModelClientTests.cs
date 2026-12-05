@@ -35,7 +35,7 @@ public sealed class LocalModelClientTests
         string provider, string endpoint, string completionPath)
     {
         string payload = provider == "Ollama"
-            ? JsonSerializer.Serialize(new { message = new { role = "assistant", content = SupportedAnswer } })
+            ? JsonSerializer.Serialize(new { done = true, done_reason = "stop", message = new { role = "assistant", content = SupportedAnswer } })
             : OpenAiPayload();
         using var handler = new FakeModelHandler(payload);
         using var http = new HttpClient(handler);
@@ -89,7 +89,8 @@ public sealed class LocalModelClientTests
 
     [Theory]
     [InlineData("{\"choices\":[]}")]
-    [InlineData("{\"choices\":[{\"message\":{\"content\":{}}}]}")]
+    [InlineData("{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":{}}}]}")]
+    [InlineData("{\"choices\":[null]}")]
     [InlineData("[]")]
     public async Task Malformed_provider_responses_fail_as_unavailable(string payload)
     {
@@ -100,9 +101,82 @@ public sealed class LocalModelClientTests
         exception.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
     }
 
+    [Theory]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":true")]
+    public async Task Complete_provider_envelopes_preserve_answer_content(string provider, string metadata)
+    {
+        ArgumentNullException.ThrowIfNull(metadata);
+        using var handler = new FakeModelHandler(PayloadWithCompletionMetadata(provider, metadata));
+        using var http = new HttpClient(handler);
+        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions
+        {
+            Generation = new GenerationOptions { Provider = provider },
+        }));
+
+        var response = await client.GetResponseAsync([new(ChatRole.User, "test")]);
+
+        response.Text.ShouldBe(SupportedAnswer);
+    }
+
+    [Theory]
+    [InlineData("OpenAICompatible", "")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"length\"")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"tool_calls\"")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"content_filter\"")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"STOP\"")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"\"")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":null")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":true")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":1")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":[]")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":{}")]
+    [InlineData("OpenAICompatible", "\"finish_reason\":\"length\",\"finish_reason\":\"stop\"")]
+    [InlineData("Ollama", "")]
+    [InlineData("Ollama", "\"done_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":false,\"done_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":\"true\",\"done_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":null,\"done_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":1,\"done_reason\":\"stop\"")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":\"length\"")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":\"STOP\"")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":\"\"")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":null")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":true")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":[]")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":{}")]
+    [InlineData("Ollama", "\"done\":false,\"done\":true")]
+    [InlineData("Ollama", "\"done\":true,\"done_reason\":\"length\",\"done_reason\":\"stop\"")]
+    public async Task Incomplete_or_malformed_completion_metadata_rejects_even_valid_answer_JSON(string provider, string metadata)
+    {
+        ArgumentNullException.ThrowIfNull(metadata);
+        // The content is already a complete, valid answer object. A truncated
+        // transport must not be accepted merely because that JSON can be parsed.
+        using var handler = new FakeModelHandler(PayloadWithCompletionMetadata(provider, metadata));
+        using var http = new HttpClient(handler);
+        using var client = new LocalModelChatClient(http, Options.Create(new KnowledgeOptions
+        {
+            Generation = new GenerationOptions { Provider = provider },
+        }));
+
+        var exception = await Should.ThrowAsync<CustomException>(() => client.GetResponseAsync([new(ChatRole.User, "test")]));
+
+        exception.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        exception.MessageKey.ShouldBe("The local model returned an invalid response.");
+    }
+
+    private static string PayloadWithCompletionMetadata(string provider, string metadata)
+    {
+        string message = JsonSerializer.Serialize(new { role = "assistant", content = SupportedAnswer });
+        string comma = metadata.Length == 0 ? string.Empty : ",";
+        string envelope = $"{{{metadata}{comma}\"message\":{message}}}";
+        return provider == "Ollama" ? envelope : $"{{\"choices\":[{envelope}]}}";
+    }
+
     private static string OpenAiPayload() => JsonSerializer.Serialize(new
     {
-        choices = new[] { new { message = new { role = "assistant", content = SupportedAnswer } } },
+        choices = new[] { new { finish_reason = "stop", message = new { role = "assistant", content = SupportedAnswer } } },
     });
 
     private sealed class FakeModelHandler(string? payload = null) : HttpMessageHandler

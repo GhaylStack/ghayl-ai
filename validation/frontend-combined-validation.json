@@ -1,0 +1,65 @@
+{
+  "scope": "Combined Knowledge, Meetings and Automation dashboard contract tests; real browser with mocked APIs. Live API journeys are reported separately.",
+  "source_local_commit": "221359b",
+  "frontend_tree_sha": "5c718df10ddd3e6d3e412f07b6312290e007cff6",
+  "started_at_utc": "2026-12-05T10:14:47.496373+00:00",
+  "finished_at_utc": "2026-12-05T10:15:36.358959+00:00",
+  "status": "PASS",
+  "typescript_and_vite": "PASS",
+  "eslint": {
+    "errors": 0,
+    "warnings": 12,
+    "warning_kind": "pre-existing Fast Refresh export warnings"
+  },
+  "playwright": {
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "workers": 1,
+    "single_complete_run": true,
+    "api_mocked": true
+  },
+  "steps": [
+    {
+      "name": "frontend-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.06,
+      "log_sha256": "340e01593913f74014e67a009d27f207b79c7e315f92c7874a23b68329cdf7f3"
+    },
+    {
+      "name": "frontend-lint",
+      "command": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 17.496,
+      "log_sha256": "9cf24063e9245df85369e0ef9feb5e9338ade1814849526ac463bdf08c6a15b1"
+    },
+    {
+      "name": "frontend-ui",
+      "command": [
+        "npm",
+        "run",
+        "test:e2e",
+        "--",
+        "tests/knowledge",
+        "tests/automation",
+        "--workers=1",
+        "--reporter=list"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 27.305,
+      "log_sha256": "d5cb8e89d33ef35b77c492a401658ecbd77ab14a5a786d2208393afaa7e21782"
+    }
+  ],
+  "limitations": [
+    "Does not exercise real API, PostgreSQL, model inference or real OCR/transcription through the browser."
+  ]
+}

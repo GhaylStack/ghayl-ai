@@ -1,0 +1,57 @@
+{
+  "artifact": "Whisper large-v3-turbo multilingual, ggml Q5_0",
+  "repository": "ggerganov/whisper.cpp",
+  "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+  "file": "ggml-large-v3-turbo-q5_0.bin",
+  "download_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
+  "metadata_api_url": "https://huggingface.co/api/models/ggerganov/whisper.cpp/revision/5359861c739e955e79d9a303bcbc70fb988958b1?blobs=true",
+  "published_bytes": 574041195,
+  "published_sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+  "downloaded_bytes": 574041195,
+  "downloaded_sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+  "size_and_sha256_verified": true,
+  "started_at_utc": "2026-12-05T10:31:53.252118+00:00",
+  "finished_at_utc": "2026-12-05T10:32:29.304582+00:00",
+  "elapsed_seconds": 36.052,
+  "disk_free_bytes_before": 4000243712,
+  "disk_free_bytes_after": 3424804864,
+  "upstream_model": "openai/whisper-large-v3-turbo",
+  "upstream_license": "MIT",
+  "upstream_source_revision": "86098128c0b4f24f0e2aa2994de830614b474227",
+  "upstream_license_url": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE",
+  "upstream_license_sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d",
+  "converted_repository_card_url": "https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+  "converted_repository_card_sha256": "21fd967098804f33fc84e803fb0e5ab7666d71801f4027cf28a65e7af09c1758",
+  "converted_repository_card_license": "MIT",
+  "inference_executed": false,
+  "evaluation_status": "NOT_RUN",
+  "application_default_changed": false,
+  "scope": "Artifact download and license/size/hash verification only. No local memory, speed or Arabic-quality result exists for this candidate yet.",
+  "alternatives_inspected_only": [
+    {
+      "file": "ggml-large-v3-turbo-q8_0.bin",
+      "published_bytes": 874188075,
+      "published_sha256": "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1",
+      "downloaded": false,
+      "inference_executed": false
+    },
+    {
+      "file": "ggml-large-v3-turbo.bin",
+      "published_bytes": 1624555275,
+      "published_sha256": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69",
+      "downloaded": false,
+      "inference_executed": false
+    }
+  ],
+  "candidate_evaluator_variant": "large-v3-turbo-q5_0",
+  "fixed_selection_metadata": "validation/fleurs-ar-fixture-metadata.json",
+  "prior_comparison": "validation/meeting-arabic-model-comparison.json",
+  "comparison_settings": "Same three original WAVs, references, language ar, FFmpeg conversion, pinned CLI, threads=1, processors=1, timeout=180 and decoding/scoring options. No reference prompt.",
+  "resource_expectations": {
+    "local_peak_memory": "NOT_MEASURED",
+    "local_speed": "NOT_MEASURED",
+    "local_arabic_quality": "NOT_MEASURED",
+    "pinned_runtime_readme": "https://github.com/ggml-org/whisper.cpp/blob/96ec4d9823e9d0211944172da35f9f29134af990/README.md",
+    "assessment": "The runtime supports turbo and integer quantization. Its memory table does not give a turbo-Q5 CPU figure. Disk size and vendor GPU tables are not used to predict local RAM, speed or Arabic quality."
+  }
+}

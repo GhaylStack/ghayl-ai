@@ -28,6 +28,7 @@ async function screenshot(page: Page, info: TestInfo, name: string) {
 
 test("real login, upload, retrieval, generated tasks, source verification, and history redaction", async ({
   page,
+  request,
 }, info) => {
   test.skip(
     !credentials.email || !credentials.password,
@@ -35,6 +36,8 @@ test("real login, upload, retrieval, generated tasks, source verification, and h
   );
   const collectionName = `Live verification ${Date.now().toString(36)}`;
   const failures: string[] = [];
+  let cleanup: { url: string; headers: Record<string, string> } | undefined;
+  try {
   page.on("pageerror", (error) => failures.push(error.message));
   await page.goto("/login");
   await page.evaluate(() => {
@@ -81,6 +84,8 @@ test("real login, upload, retrieval, generated tasks, source verification, and h
     visibility: string;
     canManage: boolean;
   };
+  const createdHeaders = await created.request().allHeaders();
+  cleanup = { url: `${created.url()}/${collection.id}`, headers: { authorization: createdHeaders.authorization, tenant: credentials.tenant } };
   expect(collection.visibility).toBe("private");
   expect(collection.canManage).toBe(true);
   await expect(
@@ -325,4 +330,10 @@ test("real login, upload, retrieval, generated tasks, source verification, and h
     page.locator(".knowledge-collection").filter({ hasText: collectionName }),
   ).toHaveCount(0);
   expect(failures).toEqual([]);
+  } finally {
+    if (cleanup) {
+      const removed = await request.delete(cleanup.url, { headers: cleanup.headers, maxRedirects: 0 });
+      expect([204, 404]).toContain(removed.status());
+    }
+  }
 });

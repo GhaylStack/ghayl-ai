@@ -1,0 +1,68 @@
+{
+  "title": "Local models",
+  "description": "Ghayl AI uses separately configured local generation and embedding endpoints. Model weights and their licenses remain distinct from application code.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Ghayl AI uses separately configured local generation and embedding endpoints. Model weights and their licenses remain distinct from application code.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "Generation model"
+    },
+    {
+      "type": "paragraph",
+      "text": "The current candidate is Qwen3-4B-Instruct-2507 in Q4_K_M GGUF format, published by Unsloth as a quantization of the official Qwen model. It is a non-thinking instruction model. The source model uses Apache 2.0; the exact artifact and SHA-256 are recorded by the application's preparation manifest."
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "text": "Official upstream model",
+          "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+        },
+        {
+          "text": "Upstream license",
+          "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE"
+        },
+        {
+          "text": "GGUF publisher",
+          "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Embedding model"
+    },
+    {
+      "type": "paragraph",
+      "text": "The current local configuration uses multilingual E5-base with 768-dimensional embeddings. Query and passage formatting belongs to the embedding client; switching the file to another family without adapting the client can invalidate retrieval behavior."
+    },
+    {
+      "type": "heading",
+      "text": "Runtime and resource limits"
+    },
+    {
+      "type": "paragraph",
+      "text": "The tested runtime baseline is llama.cpp b12977. The application configures an 8,192-token generation context and disables the extra RAM prompt cache in its bounded profile. Thread count, CPU placement, competing services and available memory all affect latency. No throughput or hardware guarantee is published here while the complete system run is under validation."
+    },
+    {
+      "type": "callout",
+      "text": "A faster standalone model test does not prove that the full API, embedding service, database and browser will perform at the same speed. Measure the complete deployment."
+    },
+    {
+      "type": "heading",
+      "text": "Availability and recovery"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Generation and embedding availability are exposed separately. A model error should not appear as a successful answer.",
+        "Choose lexical retrieval deliberately when embeddings are unavailable; generation still needs its local model.",
+        "Review license notices when replacing weights, and keep pinned artifact hashes with the deployment record."
+      ]
+    }
+  ]
+}

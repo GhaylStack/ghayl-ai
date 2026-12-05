@@ -1,0 +1,27 @@
+{
+  "recorded_at_utc": "2026-12-05T10:31:29.340761+00:00",
+  "status": "PASS",
+  "command": "python -m unittest validation/test_model_preparation.py -v",
+  "tests": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_sha256": {
+    "scripts/prepare-local.py": "f741a602f183ee02799647b2d8bb982e980503952c2067db4d82b5ecd19789f6",
+    "validation/test_model_preparation.py": "8d286f17ac97293d8b5c22b4b253dc038b82d558d6085ecfc0f5a0342a791969"
+  },
+  "scope": "Data-preservation behavior exercised with small local stand-in files and local file URLs; no real weight download or inference in these tests.",
+  "checks": [
+    "Pinned existing model skips download",
+    "Custom model is retained with explicit upgrade requested",
+    "Recognized earlier model retained in backup after checksum-verified replacement",
+    "Corrupt download retains current model at its original path",
+    "Broken custom symbolic link is retained",
+    "Existing backup is never overwritten",
+    "Failed atomic replacement restores current model"
+  ],
+  "limitations": [
+    "Does not establish end-to-end network installation or model accuracy."
+  ]
+}

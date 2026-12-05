@@ -1,0 +1,85 @@
+{
+  "title": "Workflows and connectors",
+  "description": "Saved document tasks and approved local folder imports are implemented. This page describes their bounded contract; passing isolated tests does not replace the integrated database, API and real-provider acceptance record.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Saved document tasks and approved local folder imports are implemented. This page describes their bounded contract; passing isolated tests does not replace the integrated database, API and real-provider acceptance record.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "Build an explicit sequence"
+    },
+    {
+      "type": "paragraph",
+      "text": "A workflow contains one to eight ordered retrieve, answer, summarize or extract steps. Each step names its collection, instructions, response language and optional retrieval method. Summarization and extraction select a document directly or use the first source document from the preceding step."
+    },
+    {
+      "type": "callout",
+      "text": "Only document identity passes between steps. Generated prose is never parsed as workflow instructions. A refusal or error stops later steps and is recorded honestly in the run history."
+    },
+    {
+      "type": "heading",
+      "text": "Manual folder sync"
+    },
+    {
+      "type": "paragraph",
+      "text": "An administrator configures allowed filesystem roots and named sources bound to explicit tenants. The UI receives source IDs and labels; users never submit paths or URLs. A connector writes only to a collection owned by its caller."
+    },
+    {
+      "type": "code",
+      "text": "{\n  \"Automation\": {\n    \"AllowedRoots\": [\"/srv/ghayl-sources\"],\n    \"LocalSources\": [{\n      \"Id\": \"policies\",\n      \"Label\": \"Approved policies\",\n      \"Path\": \"/srv/ghayl-sources/policies\",\n      \"TenantIds\": [\"your-tenant\"]\n    }]\n  }\n}"
+    },
+    {
+      "type": "heading",
+      "text": "What sync changes"
+    },
+    {
+      "type": "list",
+      "items": [
+        "New files are imported; changed files create a new Knowledge document version. An unchanged hash does not create a duplicate version.",
+        "File mapping and document writes commit together. Completed file imports survive a later per-sync failure and appear in the counts.",
+        "A missing source file does not automatically delete imported knowledge. Removing a connector also leaves its imported documents in place.",
+        "Source folders are read-only from the connector's perspective. Hidden files and recognized configuration-secret names are excluded; symlinks and root escapes are rejected."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Bounded by design"
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Limit",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Workflow steps",
+          "1–8"
+        ],
+        [
+          "Execution timeout",
+          "Up to 600 seconds"
+        ],
+        [
+          "Recognized connector formats",
+          "TXT, MD, text PDF, DOCX"
+        ],
+        [
+          "Files per sync",
+          "Up to 100; 32MiB total by default"
+        ],
+        [
+          "Scheduling",
+          "Manual sync and manual execution in this version"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There are no arbitrary scripts, tools, outbound messages, automatic schedules or remote SaaS connectors in this feature. Those should not be implied by the word automation."
+    }
+  ]
+}

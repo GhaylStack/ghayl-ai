@@ -11,13 +11,13 @@ namespace GhaylAI.Modules.Automation.Services;
 public sealed class AutomationAccess(AutomationDbContext db, ICurrentUser caller, IUserPermissionService permissions)
 {
     public Guid Actor => caller.GetUserId();
-    public string Tenant => caller.IsAuthenticated() && Actor != Guid.Empty && db.TenantInfo?.Id is { } tenant &&
+    public string RequireTenant() => caller.IsAuthenticated() && Actor != Guid.Empty && db.TenantInfo?.Id is { } tenant &&
         !string.IsNullOrWhiteSpace(tenant) && string.Equals(caller.GetTenant(), tenant, StringComparison.Ordinal)
             ? tenant : throw new ForbiddenException();
 
     public async Task RequireAsync(string permission, CancellationToken ct)
     {
-        _ = Tenant;
+        _ = RequireTenant();
         if (!await permissions.HasPermissionAsync(Actor.ToString("D", CultureInfo.InvariantCulture), permission, ct).ConfigureAwait(false))
             throw new ForbiddenException();
     }

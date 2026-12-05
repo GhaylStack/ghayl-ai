@@ -130,19 +130,19 @@ function MeetingsWorkspace() {
             <div className="meetings-empty"><FolderOpen aria-hidden /><h3>{t("noCollection")}</h3><p>{t("noCollectionDescription")}</p>
               <Button asChild variant="outline"><Link to="/knowledge/library">{t("openLibrary")}</Link></Button>
             </div> : <form onSubmit={submit} className="meetings-form">
-              <label htmlFor="meeting-collection">{t("collection")}
+              <div className="meetings-field"><label htmlFor="meeting-collection">{t("collection")}</label>
                 <select id="meeting-collection" value={activeCollection?.id ?? ""} onChange={(event) => setCollectionId(event.target.value)} disabled={save.isPending || !activeCollection}>
                   {managed.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
-              </label>
-              <label htmlFor="meeting-title">{t("recordingTitle")}
+              </div>
+              <div className="meetings-field"><label htmlFor="meeting-title">{t("recordingTitle")}</label>
                 <Input id="meeting-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={240} placeholder={t("titlePlaceholder")} disabled={save.isPending} />
-              </label>
-              <label htmlFor="meeting-language">{t("spokenLanguage")}
+              </div>
+              <div className="meetings-field"><label htmlFor="meeting-language">{t("spokenLanguage")}</label>
                 <select id="meeting-language" value={language} onChange={(event) => setLanguage(event.target.value as MeetingLanguage)} disabled={save.isPending}>
                   <option value="auto">{t("autoLanguage")}</option><option value="ar">{t("arabic")}</option><option value="en">{t("english")}</option>
                 </select>
-              </label>
+              </div>
               <div className="meetings-file-picker"><AudioLines aria-hidden /><strong>{file?.name ?? t("chooseRecording")}</strong>
                 <p>{t("fileHelp")}</p>
                 <Button type="button" variant="outline" onClick={() => fileInput.current?.click()} disabled={save.isPending || !configured}><Upload aria-hidden />{t("chooseFile")}</Button>

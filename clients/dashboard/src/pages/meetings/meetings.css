@@ -17,7 +17,8 @@
 .meetings-card-title > svg { color: #128d99; }
 .meetings-card-title h2 { font-size: 17px; font-weight: 650; margin: 0; }
 .meetings-form { display: grid; gap: 19px; }
-.meetings-form label { display: grid; gap: 8px; font-size: 13px; font-weight: 550; }
+.meetings-field { display: grid; gap: 8px; }
+.meetings-form label { font-size: 13px; font-weight: 550; }
 .meetings-form select { width: 100%; min-width: 0; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-background); color: var(--color-foreground); padding: 10px 12px; font-size: 14px; }
 .meetings-file-picker { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 28px 18px; border: 1px dashed color-mix(in srgb, #12b8c4 45%, var(--color-border)); background: color-mix(in srgb, #12b8c4 4%, var(--color-card)); border-radius: 12px; }
 .meetings-file-picker > svg { width: 32px; height: 32px; color: #12b8c4; }
