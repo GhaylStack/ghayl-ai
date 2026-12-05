@@ -123,6 +123,9 @@
   <data name="The PDF format is invalid or unsupported." xml:space="preserve">
     <value>تنسيق ملف PDF غير صالح أو غير مدعوم.</value>
   </data>
+  <data name="The semantic search timed out. Select a smaller collection, use lexical search, or retry." xml:space="preserve">
+    <value>انتهت مهلة البحث الدلالي. اختر مجموعة أصغر أو استخدم البحث اللفظي أو أعد المحاولة.</value>
+  </data>
   <data name="The semantic retrieval configuration is invalid." xml:space="preserve">
     <value>إعداد البحث الدلالي غير صالح. راجع إعدادات الخادم.</value>
   </data>

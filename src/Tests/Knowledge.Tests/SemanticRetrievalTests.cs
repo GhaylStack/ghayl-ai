@@ -158,6 +158,88 @@ public sealed class SemanticRetrievalTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(601)]
+    public async Task Invalid_semantic_deadline_fails_before_embedding_but_lexical_remains_available(int seconds)
+    {
+        using var fixture = new KnowledgeTestDatabase();
+        using var db = fixture.Create("tenant-a");
+        Guid owner = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, owner, "Annual leave requests require approval.");
+        using var cache = new KnowledgeEmbeddingCache();
+        var embeddings = new FakeEmbeddings();
+        var settings = Settings();
+        settings.Value.Retrieval.SemanticTimeoutSeconds = seconds;
+        var retriever = new HybridKnowledgeRetriever(db, new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
+            embeddings, cache, settings);
+        var ct = TestContext.Current.CancellationToken;
+        var error = await Should.ThrowAsync<CustomException>(() => retriever.RetrieveAsync(new("annual leave"), ct));
+        error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        embeddings.QueryCount.ShouldBe(0);
+        (await retriever.RetrieveAsync(new("annual leave", Mode: "lexical"), ct)).ShouldHaveSingleItem();
+    }
+
+    [Theory]
+    [InlineData("semantic")]
+    [InlineData("hybrid")]
+    public async Task Whole_search_deadline_returns_explicit_unavailable_instead_of_partial_results(string mode)
+    {
+        using var fixture = new KnowledgeTestDatabase();
+        using var db = fixture.Create("tenant-a");
+        Guid owner = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, owner, "Annual leave requests require approval.");
+        using var cache = new KnowledgeEmbeddingCache();
+        var embeddings = new FakeEmbeddings
+        {
+            DuringPassage = ct => Task.Delay(Timeout.InfiniteTimeSpan, ct),
+        };
+        var settings = Settings();
+        settings.Value.Retrieval.SemanticTimeoutSeconds = 1;
+        var retriever = new HybridKnowledgeRetriever(db, new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
+            embeddings, cache, settings);
+        var ct = TestContext.Current.CancellationToken;
+        var error = await Should.ThrowAsync<CustomException>(() => retriever.RetrieveAsync(new("annual leave", Mode: mode), ct));
+        error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        error.MessageKey.ShouldBe("The semantic search timed out. Select a smaller collection, use lexical search, or retry.");
+        (await retriever.RetrieveAsync(new("annual leave", Mode: "lexical"), ct)).ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Caller_cancellation_during_cold_embedding_propagates_without_timeout_translation()
+    {
+        using var fixture = new KnowledgeTestDatabase();
+        using var db = fixture.Create("tenant-a");
+        Guid owner = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, owner, "Annual leave requests require approval.");
+        using var cache = new KnowledgeEmbeddingCache();
+        var entered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var embeddings = new FakeEmbeddings
+        {
+            DuringPassage = ct =>
+            {
+                entered.TrySetResult(true);
+                return Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            },
+        };
+        var retriever = new HybridKnowledgeRetriever(db, new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
+            embeddings, cache, Settings());
+        var ct = TestContext.Current.CancellationToken;
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var pending = retriever.RetrieveAsync(new("annual leave"), cancel.Token);
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            cancel.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
+        }
+        finally
+        {
+            cancel.Cancel();
+        }
+        (await retriever.RetrieveAsync(new("annual leave", Mode: "lexical"), ct)).ShouldHaveSingleItem();
+    }
+
+    [Theory]
     [InlineData("semantic")]
     [InlineData("hybrid")]
     [InlineData("lexical")]
@@ -200,6 +282,7 @@ public sealed class SemanticRetrievalTests
         public int QueryCount { get; private set; }
         public bool Unavailable { get; init; }
         public Func<Task>? BeforePassage { get; init; }
+        public Func<CancellationToken, Task>? DuringPassage { get; init; }
 
         public Task<float[]> EmbedQueryAsync(string query, CancellationToken cancellationToken)
         {
@@ -212,6 +295,7 @@ public sealed class SemanticRetrievalTests
         {
             Passages.Add(passage);
             if (BeforePassage is not null) await BeforePassage();
+            if (DuringPassage is not null) await DuringPassage(cancellationToken);
             return [passage.Contains("Annual leave", StringComparison.Ordinal) ? new float[] { 1, 0 } : new float[] { 0, 1 }];
         }
 

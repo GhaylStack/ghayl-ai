@@ -123,6 +123,9 @@
   <data name="The PDF format is invalid or unsupported." xml:space="preserve">
     <value>The PDF format is invalid or unsupported.</value>
   </data>
+  <data name="The semantic search timed out. Select a smaller collection, use lexical search, or retry." xml:space="preserve">
+    <value>The semantic search timed out. Select a smaller collection, use lexical search, or retry.</value>
+  </data>
   <data name="The semantic retrieval configuration is invalid." xml:space="preserve">
     <value>The semantic retrieval configuration is invalid.</value>
   </data>
