@@ -1,0 +1,100 @@
+# Private development preview. Ports bind to this computer only.
+# Run scripts/prepare-local.py first. This is not the hardened production stack.
+name: ghayl-ai-preview
+
+x-app-env: &app-env
+  DOTNET_ENVIRONMENT: Development
+  DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylai;Username=ghaylai;Password=${POSTGRES_PASSWORD:?Run scripts/prepare-local.py};GSS Encryption Mode=Disable
+  JwtOptions__SigningKey: ${JWT_SIGNING_KEY:?Run scripts/prepare-local.py}
+  Seed__DefaultAdminPassword: ${DEMO_PASSWORD:?Run scripts/prepare-local.py}
+  Seed__DemoPassword: ${DEMO_PASSWORD}
+  CachingOptions__Redis: ""
+  TenantLifecycle__EnforceExpiration: "false"
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ghaylai
+      POSTGRES_USER: ghaylai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ghaylai -d ghaylai"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports: ["127.0.0.1:8025:8025"]
+    restart: unless-stopped
+
+  model:
+    build:
+      context: ../..
+      dockerfile: deploy/local/llama.Dockerfile
+    volumes:
+      - ../../.data/models:/models:ro
+    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":false}"]
+    restart: unless-stopped
+
+  migrator:
+    build:
+      context: ../..
+      dockerfile: src/Host/GhaylAI.DbMigrator/Dockerfile
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment: *app-env
+    command: ["seed-demo"]
+    restart: "no"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: src/Host/GhaylAI.Api/Dockerfile
+    depends_on:
+      migrator: { condition: service_completed_successfully }
+      model: { condition: service_started }
+      mailpit: { condition: service_started }
+    environment:
+      <<: *app-env
+      ASPNETCORE_URLS: http://+:8080
+      Knowledge__Generation__Endpoint: http://model:8099/v1
+      Knowledge__Generation__Model: ghayl-local
+      # model is a private Compose hostname, configured by the administrator.
+      Knowledge__Generation__AllowRemoteEndpoint: "true"
+      HangfireOptions__Username: admin
+      HangfireOptions__Password: ${HANGFIRE_PASSWORD:?Run scripts/prepare-local.py}
+      FrontendOptions__DefaultOrigin: ${DASHBOARD_URL:-http://localhost:5174}
+      FrontendOptions__AllowedOrigins__0: ${DASHBOARD_URL:-http://localhost:5174}
+      CorsOptions__AllowAll: "false"
+      CorsOptions__AllowedOrigins__0: ${DASHBOARD_URL:-http://localhost:5174}
+      MailOptions__Smtp__Host: mailpit
+      MailOptions__Smtp__Port: "1025"
+      MailOptions__Smtp__Security: None
+      MailOptions__From: noreply@ghayl.invalid
+      OpenTelemetryOptions__Exporter__Otlp__Enabled: "false"
+      Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - api-data:/app/wwwroot/uploads
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: ../../clients/dashboard
+    depends_on:
+      api: { condition: service_started }
+    environment:
+      FSH_API_URL: ${API_URL:-http://localhost:8080}
+      FSH_DEFAULT_TENANT: acme
+      FSH_DEFAULT_LANGUAGE: ar-OM
+    ports: ["127.0.0.1:5174:80"]
+    restart: unless-stopped
+
+volumes:
+  database:
+  api-data:

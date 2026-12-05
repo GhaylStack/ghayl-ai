@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<RootNamespace>GhaylAI.Modules.Organizations</RootNamespace>
+		<AssemblyName>GhaylAI.Modules.Organizations</AssemblyName>
+		<!-- OrganizationsResources is an intentional empty localizer marker (see Localization/OrganizationsResources.cs). -->
+		<NoWarn>$(NoWarn);CA1031;CA1812;CA1859;S3267;S2094</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Reporting\Modules.Reporting.Contracts\Modules.Reporting.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Eventing\Eventing.csproj" />
+		<ProjectReference Include="..\..\..\BuildingBlocks\Persistence\Persistence.csproj" />
+		<ProjectReference Include="..\..\..\BuildingBlocks\Web\Web.csproj" />
+		<ProjectReference Include="..\Modules.Organizations.Contracts\Modules.Organizations.Contracts.csproj" />
+		<ProjectReference Include="..\..\Identity\Modules.Identity.Contracts\Modules.Identity.Contracts.csproj" />
+	</ItemGroup>
+
+</Project>

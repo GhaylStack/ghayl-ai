@@ -1,0 +1,103 @@
+using System.IO.Compression;
+using System.Text;
+using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Knowledge;
+using GhaylAI.Modules.Knowledge.Services;
+using Microsoft.Extensions.Options;
+using Shouldly;
+using UglyToad.PdfPig.Core;
+using UglyToad.PdfPig.Fonts.Standard14Fonts;
+using UglyToad.PdfPig.Writer;
+using Xunit;
+
+namespace Knowledge.Tests;
+
+public sealed class ExtractionAndRetrievalTests
+{
+    [Fact]
+    public void Arabic_normalization_matches_diacritics_hamza_and_both_digit_forms()
+    {
+        LexicalKnowledgeRetriever.Normalize("إِجَازَة ١٢ ۱۲").ShouldBe("اجازة 12 12");
+        var terms = LexicalKnowledgeRetriever.Tokens("مدة الإجازة ١٢").ToHashSet(StringComparer.Ordinal);
+        LexicalKnowledgeRetriever.Score(terms, "مدة الاجازة هي 12 يوم عمل", "لائحة الإجازة").ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void Unrelated_text_is_not_treated_as_evidence()
+    {
+        var terms = LexicalKnowledgeRetriever.Tokens("retention period records").ToHashSet(StringComparer.Ordinal);
+        LexicalKnowledgeRetriever.Score(terms, "Employee travel allowance is 25 rials.", "Travel").ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Docx_returns_paragraph_provenance_without_invented_pages()
+    {
+        using var archive = WordDocument("<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>مدة الا</w:t></w:r><w:r><w:t>حتفاظ ٧ سنوات.</w:t></w:r></w:p></w:body></w:document>");
+        var sections = await new DocumentExtractor(Options.Create(new KnowledgeOptions())).ExtractAsync(archive, "policy.docx", CancellationToken.None);
+        sections.Single().Text.ShouldBe("مدة الاحتفاظ ٧ سنوات.");
+        sections.Single().PageNumber.ShouldBeNull();
+        sections.Single().Section.ShouldContain("paragraph 1");
+    }
+
+    [Fact]
+    public async Task Docx_external_entities_are_rejected_without_resolution()
+    {
+        using var archive = WordDocument("<!DOCTYPE document [<!ENTITY external SYSTEM 'https://example.invalid/private'>]><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body><w:p><w:r><w:t>&external;</w:t></w:r></w:p></w:body></w:document>");
+        await Should.ThrowAsync<CustomException>(() => new DocumentExtractor(Options.Create(new KnowledgeOptions()))
+            .ExtractAsync(archive, "policy.docx", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Text_pdf_retains_the_real_page_number()
+    {
+        using var builder = new PdfDocumentBuilder();
+        var font = builder.AddStandard14Font(Standard14Font.Helvetica);
+        builder.AddPage(595, 842);
+        builder.AddPage(595, 842).AddText("Records retention is 7 years.", 12, new PdfPoint(50, 700), font);
+        using var stream = new MemoryStream(builder.Build());
+        var sections = await new DocumentExtractor(Options.Create(new KnowledgeOptions())).ExtractAsync(stream, "policy.PDF", CancellationToken.None);
+        sections.Single().Text.ShouldContain("Records retention is 7 years.");
+        sections.Single().PageNumber.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Image_only_pdf_is_rejected_as_requiring_OCR()
+    {
+        using var builder = new PdfDocumentBuilder();
+        byte[] pixel = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC");
+        builder.AddPage(595, 842).AddPng(pixel, new PdfRectangle(10, 10, 100, 100));
+        using var stream = new MemoryStream(builder.Build());
+        var exception = await Should.ThrowAsync<CustomException>(() => new DocumentExtractor(Options.Create(new KnowledgeOptions()))
+            .ExtractAsync(stream, "scan.pdf", CancellationToken.None));
+        exception.Message.ShouldContain("OCR");
+    }
+
+    [Fact]
+    public async Task Invalid_utf8_is_not_silently_replaced()
+    {
+        using var stream = new MemoryStream([0xff, 0x00, 0xff]);
+        await Should.ThrowAsync<CustomException>(() => new DocumentExtractor(Options.Create(new KnowledgeOptions()))
+            .ExtractAsync(stream, "policy.txt", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Upload_limit_is_checked_while_reading()
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes("This document exceeds the configured limit."));
+        await Should.ThrowAsync<CustomException>(() => new DocumentExtractor(Options.Create(new KnowledgeOptions { MaxUploadBytes = 8 }))
+            .ExtractAsync(stream, "policy.txt", CancellationToken.None));
+    }
+
+    private static MemoryStream WordDocument(string xml)
+    {
+        var stream = new MemoryStream();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = archive.CreateEntry("word/document.xml");
+            using var writer = new StreamWriter(entry.Open());
+            writer.Write(xml);
+        }
+        stream.Position = 0;
+        return stream;
+    }
+}

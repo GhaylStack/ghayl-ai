@@ -1,0 +1,23 @@
+{
+  "title": "نظرة عامة",
+  "greeting": "، {{name}}",
+  "description": "إدارة جميع المؤسسات على هذه المنصة، بما فيها الهوية وتعدد المؤسسات والفوترة وسائر وظائف النظام.",
+  "stat.tenants": "المؤسسات",
+  "stat.tenantsHint": "مسجلة على هذه المنصة",
+  "stat.plans": "الخطط",
+  "stat.plansActive": "{{count, number}} نشط",
+  "stat.invoices": "الفواتير",
+  "stat.invoicesHint": "{{count, number}} في السجل إجمالًا",
+  "stat.invoicesLoading": "جارٍ التحميل…",
+  "stat.outstanding": "المستحق",
+  "stat.outstandingHint": "صادرة، بانتظار الدفع",
+  "entryPoints": "مداخل سريعة",
+  "pivot.tenants.title": "المؤسسات",
+  "pivot.tenants.description": "تهيئة المؤسسات وتعليقها وفحصها.",
+  "pivot.users.title": "المستخدمون",
+  "pivot.users.description": "مسؤولو المؤسسة الجذرية وإدارة الأدوار.",
+  "pivot.billing.title": "الفوترة",
+  "pivot.billing.description": "الخطط والاشتراكات والفواتير والأسعار.",
+  "pivot.invoices.title": "الفواتير",
+  "pivot.invoices.description": "سجل الفواتير لجميع المؤسسات. إصدار الفواتير وتسجيل دفعها وإلغاؤها."
+}

@@ -1,0 +1,83 @@
+<Project>
+	<PropertyGroup>
+		<!-- Target framework -->
+		<TargetFramework>net11.0</TargetFramework>
+
+		<!-- Enable latest C# features and diagnostics -->
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+
+		<!-- Code quality & analysis. Warnings are errors locally so the
+		     dev loop matches CI (.github/workflows/backend.yml passes
+		     -warnaserror to dotnet build); previously the divergence
+		     let analyzer regressions slip through to CI. -->
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+		<CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<!-- Pinned, not "latest": a newer SDK must not add analyzer rules that TreatWarningsAsErrors
+		     turns into build failures in a project that built yesterday. Raise it deliberately. -->
+		<AnalysisLevel>10.0</AnalysisLevel>
+		<AnalysisMode>AllEnabledByDefault</AnalysisMode>
+
+		<!-- Docs -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591;MSG0005;CA1054;CA1056</NoWarn>
+		<!-- AV0029/AV0030 (Asp.Versioning 10.2+): advisories toward AddApiVersioning().AddOpenApi(). GhaylAI deliberately registers one
+		     AddOpenApi(groupName) document per version (Web/OpenApi/Extensions.cs); also fires inside the OpenApi source-generated file. -->
+		<NoWarn>$(NoWarn);AV0029;AV0030</NoWarn>
+		<!-- Suppress warning about missing XML docs -->
+
+		<!-- Container tags (if using container builds) -->
+		<ContainerImageTags>0.1.0-preview.1</ContainerImageTags>
+
+		<!-- Prevent MSBuild from excluding common folders (optional) -->
+		<NoDefaultExcludes>true</NoDefaultExcludes>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Sonar Analyzer for deep static analysis -->
+		<PackageReference Include="SonarAnalyzer.CSharp">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<PropertyGroup>
+		<!-- Default NuGet metadata -->
+		<Authors>GhaylAI</Authors>
+		<Company>GhaylAI</Company>
+		<Version>0.1.0-preview.1</Version>
+		<RepositoryUrl>https://github.com/GhaylStack/ghayl-ai</RepositoryUrl>
+		<PackageTags>GhaylAI;Modular;CQRS;VerticalSlice;DotNet;CleanArchitecture</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageProjectUrl>https://github.com/GhaylStack/ghayl-ai</PackageProjectUrl>
+		<Description>GhaylAI - Independent self-hosted institutional knowledge assistant, preview release.</Description>
+		<!--
+		  Distribution model = SOURCE OWNERSHIP. Only TWO packages ship to NuGet.org:
+		  GhaylAI.NET.StarterKit (template, in templates/) and GhaylAI.CLI
+		  (src/Tools/CLI). The template scaffolds full, owned source; modules/framework
+		  are consumed via ProjectReference, never as binary NuGets. So pack is OFF by
+		  default here and explicitly re-enabled ONLY on the CLI. This prevents the 33
+		  module/framework projects from accidentally emitting orphan, mutually-
+		  unresolvable binary packages. CI (backend.yml) packs only those two projects.
+		-->
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<!-- Reproducible, debuggable packages for the projects that DO ship (CLI). -->
+	<PropertyGroup Condition="'$(IsPackable)' == 'true'">
+		<Deterministic>true</Deterministic>
+		<ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+		<IncludeSymbols>true</IncludeSymbols>
+		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(IsPackable)' == 'true'">
+		<!-- Include root README.md in NuGet packages -->
+		<None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="/" />
+	</ItemGroup>
+</Project>

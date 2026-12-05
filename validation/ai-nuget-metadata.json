@@ -1,0 +1,274 @@
+[
+  {
+    "name": "Pgvector",
+    "latest_stable": "0.3.2",
+    "license": "MIT",
+    "dependencies": [
+      {
+        "id": "Npgsql",
+        "version": "8.0.5",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Npgsql",
+        "version": "8.0.5",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Npgsql",
+        "version": "8.0.5",
+        "exclude": "Build,Analyzers"
+      }
+    ],
+    "source_url": "https://api.nuget.org/v3-flatcontainer/pgvector/index.json"
+  },
+  {
+    "name": "Pgvector.EntityFrameworkCore",
+    "latest_stable": "0.3.0",
+    "license": "MIT",
+    "dependencies": [
+      {
+        "id": "Pgvector",
+        "version": "0.3.2",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Npgsql.EntityFrameworkCore.PostgreSQL",
+        "version": "9.0.1",
+        "exclude": "Build,Analyzers"
+      }
+    ],
+    "source_url": "https://api.nuget.org/v3-flatcontainer/pgvector.entityframeworkcore/index.json"
+  },
+  {
+    "name": "Microsoft.Extensions.AI.Abstractions",
+    "latest_stable": "11.0.1",
+    "license": "MIT",
+    "dependencies": [
+      {
+        "id": "System.Text.Json",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      }
+    ],
+    "source_url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.ai.abstractions/index.json"
+  },
+  {
+    "name": "Microsoft.Extensions.AI",
+    "latest_stable": "11.0.1",
+    "license": "MIT",
+    "dependencies": [
+      {
+        "id": "Microsoft.Extensions.AI.Abstractions",
+        "version": "11.0.1",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Caching.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Logging.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Numerics.Tensors",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.AI.Abstractions",
+        "version": "11.0.1",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Numerics.Tensors",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.AI.Abstractions",
+        "version": "11.0.1",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Caching.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Logging.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Diagnostics.DiagnosticSource",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Numerics.Tensors",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Threading.Channels",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.AI.Abstractions",
+        "version": "11.0.1",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Caching.Abstractions",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Logging.Abstractions",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Diagnostics.DiagnosticSource",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Numerics.Tensors",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Threading.Channels",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.AI.Abstractions",
+        "version": "11.0.1",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Caching.Abstractions",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Logging.Abstractions",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Diagnostics.DiagnosticSource",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Numerics.Tensors",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Threading.Channels",
+        "version": "10.0.15",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.AI.Abstractions",
+        "version": "11.0.1",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Caching.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "Microsoft.Extensions.Logging.Abstractions",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Diagnostics.DiagnosticSource",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Numerics.Tensors",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Text.Json",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      },
+      {
+        "id": "System.Threading.Channels",
+        "version": "11.0.0",
+        "exclude": "Build,Analyzers"
+      }
+    ],
+    "source_url": "https://api.nuget.org/v3-flatcontainer/microsoft.extensions.ai/index.json"
+  }
+]

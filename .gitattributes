@@ -1,0 +1,29 @@
+# Default: normalize line endings to LF in the repo
+* text=auto
+
+# Shell scripts must always be LF (Docker containers run on Linux)
+*.sh text eol=lf
+
+# Dockerfiles
+Dockerfile text eol=lf
+*.dockerfile text eol=lf
+
+# Front-end image files are copied verbatim into a Linux image and served from it
+clients/*/docker/** text eol=lf
+
+# Keep the approved engineering originals byte-identical on Windows checkouts.
+docs/engineering/ENGINEERING-MASTER-PLAN.md text eol=lf
+docs/engineering/EXECUTION-RULES.md text eol=lf
+
+# Keep these version-specific NuGet license texts and notices identical to the signed archives.
+licenses/packages/Microsoft.NETCore.Platforms/1.1.0/*.txt -text
+licenses/packages/NETStandard.Library/1.6.1/*.txt -text
+
+# EF Core generates migration metadata. Keep migration logic in language statistics.
+src/Host/GhaylAI.Migrations.PostgreSQL/**/*.Designer.cs linguist-generated=true
+src/Host/GhaylAI.Migrations.PostgreSQL/**/*ModelSnapshot.cs linguist-generated=true
+
+# Preserve upstream byte hashes and Linux entry points.
+src/ThirdParty/Finbuckle/** -text
+*.sh text eol=lf
+*.ps1 text eol=crlf

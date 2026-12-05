@@ -1,0 +1,16 @@
+# Preview boundaries · حدود النسخة
+
+Applies to Ghayl AI **0.1.0-preview.1**. Read measured results in [docs/validation.md](docs/validation.md) separately from intended acceptance targets.
+
+1. **Retrieval is lexical.** Arabic normalization and token scoring are implemented. Embeddings, vector search, hybrid ranking and reranking are not connected. The FluxIndex experiment tests restore/build/type loading, not real hybrid retrieval or authorization with that engine.
+2. **Extraction is bounded.** UTF-8 TXT/MD, DOCX text and text-layer PDFs are supported. Image-only/scanned PDFs return a validation error. No OCR, image understanding, spreadsheet ingestion or reliable reconstruction of complex Arabic PDF tables is claimed.
+3. **Original binaries are not stored by Knowledge.** The database stores extracted text, chunks, hashes, versions and provenance. The inherited Files module is separate; a policy hook does not mean binary retention exists.
+4. **Model quality needs evaluation.** Qwen3 1.7B Q4_K_M is a small reproducible CPU baseline. Larger approved local models can use the same endpoint. Citation validation checks references, not semantic entailment or a citation on every factual sentence. Inspect evidence for consequential decisions.
+5. **Questions are independent.** Saved conversation is history, not a memory engine: previous answers are not fed back as evidence. Restate follow-up questions fully.
+6. **Explicit limits.** Default upload 8 MiB, extracted text 500,000 characters, PDF 100 pages; full-document context 24,000 characters. Retrieval scans at most 20,000 authorized current chunks, then fails explicitly. Capacity is not a production performance result.
+7. **Collection scope.** Collections support owner, explicit user members and tenant visibility. Automatic synchronization with organizational department membership and group ACLs is not implemented.
+8. **Concurrent changes.** All evidence is rechecked after generation and on subsequent reads. This reduces stale permission/version exposure; it is not a formal linearizability proof. Content already delivered to an authorized user cannot be erased from their own copies.
+9. **Local deployment.** The Compose file is a loopback-bound development preview with synthetic accounts and local mail capture. Production needs operator-managed TLS, secrets, backups/restores, resource limits, network access and monitoring. Container execution and all supported hardware have not been validated here.
+10. **Not delivered yet.** Meeting transcription, audio/video ingestion, OCR/Docling, SharePoint/Drive/ERP connectors, collaborative data products, a general agent workflow builder, native mobile apps and production load/penetration testing. Inherited foundation modules do not imply these AI integrations exist.
+11. **Free operation.** The supplied path needs no paid AI account. Compute, storage, electricity and any operator-chosen hosting remain their responsibility. Optional inherited cloud adapters are not guaranteed free services.
+12. **Test scope.** Unit tests use SQLite and controlled model doubles; contract browser tests mock APIs; the live suite uses PostgreSQL and a real local model. Report them separately. Automated cited-answer rates are not manually verified factual-answer rates.

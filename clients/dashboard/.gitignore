@@ -1,0 +1,23 @@
+node_modules
+dist
+dist-ssr
+test-results-live/
+*.local
+*.tsbuildinfo
+.DS_Store
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

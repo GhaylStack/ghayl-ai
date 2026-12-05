@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Run a local Ghayl AI preview against an existing PostgreSQL database.
+
+Requires .NET 11 SDK, Node with npm, Python 3, PostgreSQL 18.7, and llama-server.
+Set DatabaseOptions__ConnectionString privately before running this command.
+"""
+from pathlib import Path
+import argparse
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--llama-server", required=True, help="Path to the local llama-server executable")
+    parser.add_argument("--model", default=str(ROOT / ".data/models/ghayl.gguf"))
+    parser.add_argument("--seed-demo", action="store_true", help="Explicitly create synthetic demo tenants/accounts")
+    parser.add_argument("--no-build", action="store_true", help="Use existing compiled API and migrator")
+    args = parser.parse_args()
+    env = os.environ.copy()
+    connection = env.get("DatabaseOptions__ConnectionString")
+    if not connection:
+        parser.error("Set DatabaseOptions__ConnectionString to an existing local test PostgreSQL database.")
+    private = ROOT / "deploy/local/.env"
+    if not private.exists():
+        parser.error("Run python scripts/prepare-local.py first to generate local secrets and the model.")
+    settings = {}
+    for line in private.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            key, value = line.split("=", 1)
+            settings[key] = value  # literal data, never shell evaluation
+    for key in ("JWT_SIGNING_KEY", "DEMO_PASSWORD", "HANGFIRE_PASSWORD"):
+        if not settings.get(key):
+            parser.error(f"Missing {key} in local configuration")
+    dotnet, npm = shutil.which("dotnet"), shutil.which("npm")
+    if not dotnet or not npm:
+        parser.error("Install .NET SDK 11.0.100 or a compatible patch, and Node/npm.")
+    if not Path(args.model).is_file() or not Path(args.llama_server).is_file():
+        parser.error("Model and llama-server must be existing local files.")
+    env.update({
+        "DOTNET_ENVIRONMENT": "Development", "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_CLI_TELEMETRY_OPTOUT": "true", "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+        "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "true", "AWS_EC2_METADATA_DISABLED": "true",
+        "ASPNETCORE_URLS": "http://127.0.0.1:5080", "CachingOptions__Redis": "",
+        "JwtOptions__SigningKey": settings["JWT_SIGNING_KEY"],
+        "Seed__DefaultAdminPassword": settings["DEMO_PASSWORD"],
+        "Seed__DemoPassword": settings["DEMO_PASSWORD"],
+        "HangfireOptions__Username": "admin", "HangfireOptions__Password": settings["HANGFIRE_PASSWORD"],
+        "TenantLifecycle__EnforceExpiration": "false",
+        "Knowledge__Generation__Endpoint": "http://127.0.0.1:8099/v1",
+        "Knowledge__Generation__Model": "ghayl-local",
+        "VITE_API_BASE_URL": "http://127.0.0.1:5080",
+        "FrontendOptions__DefaultOrigin": "http://localhost:5174",
+        "MailOptions__Smtp__Host": "127.0.0.1", "MailOptions__Smtp__Port": "1025",
+        "MailOptions__Smtp__Security": "None",
+    })
+
+    def execute(command, cwd=ROOT):
+        subprocess.run(command, cwd=cwd, env=env, check=True)
+
+    if not args.no_build:
+        for host in ("GhaylAI.Api", "GhaylAI.DbMigrator"):
+            project = f"src/Host/{host}/{host}.csproj"
+            execute([dotnet, "restore", project, "--configfile", "NuGet.Config", "--disable-build-servers", "-m:1"])
+            execute([dotnet, "build", project, "--no-restore", "--disable-build-servers", "-m:1", "-p:UseSharedCompilation=false"])
+    if not (ROOT / "clients/dashboard/node_modules").exists():
+        execute([npm, "ci"], ROOT / "clients/dashboard")
+    migrator = ROOT / "src/Host/GhaylAI.DbMigrator/bin/Debug/net11.0/GhaylAI.DbMigrator.dll"
+    command = [dotnet, str(migrator)] + (["seed-demo"] if args.seed_demo else ["apply", "--seed"])
+    execute(command)
+
+    processes = []
+    logs = []
+    data = ROOT / ".data/logs"
+    data.mkdir(parents=True, exist_ok=True)
+
+    def launch(name, command, cwd=ROOT):
+        stream = (data / f"{name}.log").open("w", encoding="utf-8")
+        logs.append(stream)
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                                   start_new_session=os.name != "nt")
+        processes.append(process)
+        return process
+
+    def ready(url, process, seconds=120):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if process.poll() is not None:
+                raise RuntimeError("A service stopped; inspect .data/logs locally.")
+            try:
+                with urllib.request.urlopen(url, timeout=2) as response:
+                    if response.status == 200:
+                        return
+            except (OSError, ValueError):
+                pass
+            time.sleep(0.5)
+        raise TimeoutError(f"Service did not become ready: {url}")
+
+    try:
+        model = launch("model", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.model).resolve()),
+            "--host", "127.0.0.1", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4",
+            "-np", "1", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":false}'])
+        ready("http://127.0.0.1:8099/health", model)
+        api = launch("api", [dotnet, str(ROOT / "src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll")], ROOT / "src/Host/GhaylAI.Api")
+        ready("http://127.0.0.1:5080/health/live", api)
+        frontend = launch("dashboard", [npm, "run", "dev", "--", "--host", "127.0.0.1"], ROOT / "clients/dashboard")
+        ready("http://127.0.0.1:5174", frontend)
+        print("Ghayl AI: http://localhost:5174 — Ctrl+C stops this launcher.", flush=True)
+        print("Demo: acme / admin@acme.com / DEMO_PASSWORD from private configuration.", flush=True)
+        print("Native mail workflows need a local SMTP catcher on port 1025. No real mail is configured.", flush=True)
+        while all(process.poll() is None for process in processes):
+            time.sleep(1)
+        raise RuntimeError("A service stopped. Inspect .data/logs locally.")
+    except KeyboardInterrupt:
+        print("Stopping local services.")
+    finally:
+        for process in reversed(processes):
+            try:
+                if os.name != "nt":
+                    os.killpg(process.pid, signal.SIGTERM)
+                elif process.poll() is None:
+                    process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    if os.name != "nt":
+                        os.killpg(process.pid, signal.SIGKILL)
+                    else:
+                        process.kill()
+            except ProcessLookupError:
+                pass
+        for stream in logs:
+            stream.close()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"Startup failed: {error}", file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="A collection may grant access to at most 100 individual users." xml:space="preserve">
+    <value>A collection may grant access to at most 100 individual users.</value>
+  </data>
+  <data name="A conversation keeps its original collection scope. Start a new conversation to change scope." xml:space="preserve">
+    <value>A conversation keeps its original collection scope. Start a new conversation to change scope.</value>
+  </data>
+  <data name="An access recipient is unavailable in this institution." xml:space="preserve">
+    <value>An access recipient is unavailable in this institution.</value>
+  </data>
+  <data name="Choose a document for summarization or structured extraction." xml:space="preserve">
+    <value>Choose a document for summarization or structured extraction.</value>
+  </data>
+  <data name="DocumentId must be a UUID." xml:space="preserve">
+    <value>DocumentId must be a UUID.</value>
+  </data>
+  <data name="Limit must be between 1 and 10." xml:space="preserve">
+    <value>Limit must be between 1 and 10.</value>
+  </data>
+  <data name="Supported files are UTF-8 TXT, Markdown, DOCX and text PDF. Scanned documents require OCR and are not supported by this extraction path." xml:space="preserve">
+    <value>Supported files are UTF-8 TXT, Markdown, DOCX and text PDF. Scanned documents require OCR and are not supported by this extraction path.</value>
+  </data>
+  <data name="Task must be answer, summarize or extract; language must be ar or en." xml:space="preserve">
+    <value>Task must be answer, summarize or extract; language must be ar or en.</value>
+  </data>
+  <data name="Text files must use UTF-8 encoding." xml:space="preserve">
+    <value>Text files must use UTF-8 encoding.</value>
+  </data>
+  <data name="The DOCX XML exceeds the extraction limits." xml:space="preserve">
+    <value>The DOCX XML exceeds the extraction limits.</value>
+  </data>
+  <data name="The DOCX archive exceeds the extraction limits." xml:space="preserve">
+    <value>The DOCX archive exceeds the extraction limits.</value>
+  </data>
+  <data name="The DOCX archive is invalid." xml:space="preserve">
+    <value>The DOCX archive is invalid.</value>
+  </data>
+  <data name="The DOCX document XML is invalid." xml:space="preserve">
+    <value>The DOCX document XML is invalid.</value>
+  </data>
+  <data name="The DOCX document has no text body." xml:space="preserve">
+    <value>The DOCX document has no text body.</value>
+  </data>
+  <data name="The PDF exceeds the configured page limit." xml:space="preserve">
+    <value>The PDF exceeds the configured page limit.</value>
+  </data>
+  <data name="The collection changed. Reload it before saving access changes." xml:space="preserve">
+    <value>The collection changed. Reload it before saving access changes.</value>
+  </data>
+  <data name="The document changed while it was being replaced. Reload it and retry." xml:space="preserve">
+    <value>The document changed while it was being replaced. Reload it and retry.</value>
+  </data>
+  <data name="The document exceeds the upload size limit." xml:space="preserve">
+    <value>The document exceeds the upload size limit.</value>
+  </data>
+  <data name="The document is empty." xml:space="preserve">
+    <value>The document is empty.</value>
+  </data>
+  <data name="The file field is required." xml:space="preserve">
+    <value>The file field is required.</value>
+  </data>
+  <data name="The local model configuration is invalid. Remote endpoints require explicit administrator configuration." xml:space="preserve">
+    <value>The local model configuration is invalid. Remote endpoints require explicit administrator configuration.</value>
+  </data>
+  <data name="The local model could not complete this request." xml:space="preserve">
+    <value>The local model could not complete this request.</value>
+  </data>
+  <data name="The local model is unavailable. Start the configured model service; document search remains available." xml:space="preserve">
+    <value>The local model is unavailable. Start the configured model service; document search remains available.</value>
+  </data>
+  <data name="The local model returned an empty response." xml:space="preserve">
+    <value>The local model returned an empty response.</value>
+  </data>
+  <data name="The local model returned an incomplete response." xml:space="preserve">
+    <value>The local model returned an incomplete response.</value>
+  </data>
+  <data name="The local model returned an invalid response." xml:space="preserve">
+    <value>The local model returned an invalid response.</value>
+  </data>
+  <data name="The local model timed out. Document search remains available." xml:space="preserve">
+    <value>The local model timed out. Document search remains available.</value>
+  </data>
+  <data name="This PDF contains scanned pages. OCR is not enabled; upload a searchable text PDF or DOCX." xml:space="preserve">
+    <value>This PDF contains scanned pages. OCR is not enabled; upload a searchable text PDF or DOCX.</value>
+  </data>
+  <data name="This document exceeds the full-document context limit. Ask a focused question using collection search." xml:space="preserve">
+    <value>This document exceeds the full-document context limit. Ask a focused question using collection search.</value>
+  </data>
+  <data name="This file is not a DOCX document." xml:space="preserve">
+    <value>This file is not a DOCX document.</value>
+  </data>
+  <data name="This local lexical index is too large for a single request. Choose a smaller collection." xml:space="preserve">
+    <value>This local lexical index is too large for a single request. Choose a smaller collection.</value>
+  </data>
+  <data name="Upload a multipart form with a file field." xml:space="preserve">
+    <value>Upload a multipart form with a file field.</value>
+  </data>
+  <data name="Upload one file within the configured size limit." xml:space="preserve">
+    <value>Upload one file within the configured size limit.</value>
+  </data>
+  <data name="Visibility must be private or tenant; the description may contain at most 2000 characters." xml:space="preserve">
+    <value>Visibility must be private or tenant; the description may contain at most 2000 characters.</value>
+  </data>
+  <data name="Knowledge.RequiredText" xml:space="preserve">
+    <value>A valid value is required, with at most {0} characters.</value>
+  </data>
+  <data name="The PDF is encrypted. Upload an accessible text PDF." xml:space="preserve">
+    <value>The PDF is encrypted. Upload an accessible text PDF.</value>
+  </data>
+  <data name="The PDF format is invalid or unsupported." xml:space="preserve">
+    <value>The PDF format is invalid or unsupported.</value>
+  </data>
+</root>

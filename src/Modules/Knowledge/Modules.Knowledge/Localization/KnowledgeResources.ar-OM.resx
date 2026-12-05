@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="A collection may grant access to at most 100 individual users." xml:space="preserve">
+    <value>الحد الأقصى لقائمة الوصول الفردية ١٠٠ مستخدم. يمكن مشاركة المجموعة على مستوى المؤسسة.</value>
+  </data>
+  <data name="A conversation keeps its original collection scope. Start a new conversation to change scope." xml:space="preserve">
+    <value>تحتفظ المحادثة بنطاق مجموعتها الأصلي. ابدأ محادثة جديدة لتغيير المجموعة.</value>
+  </data>
+  <data name="An access recipient is unavailable in this institution." xml:space="preserve">
+    <value>أحد المستخدمين المحددين غير متاح في هذه المؤسسة.</value>
+  </data>
+  <data name="Choose a document for summarization or structured extraction." xml:space="preserve">
+    <value>اختر مستندًا للتلخيص أو استخراج المعلومات.</value>
+  </data>
+  <data name="DocumentId must be a UUID." xml:space="preserve">
+    <value>معرّف المستند غير صالح.</value>
+  </data>
+  <data name="Limit must be between 1 and 10." xml:space="preserve">
+    <value>يجب أن يكون عدد النتائج بين ١ و١٠.</value>
+  </data>
+  <data name="Supported files are UTF-8 TXT, Markdown, DOCX and text PDF. Scanned documents require OCR and are not supported by this extraction path." xml:space="preserve">
+    <value>الصيغ المدعومة: TXT بترميز UTF-8 وMarkdown وDOCX وPDF النصي. لا يدعم هذا المسار قراءة المستندات الممسوحة ضوئيًا.</value>
+  </data>
+  <data name="Task must be answer, summarize or extract; language must be ar or en." xml:space="preserve">
+    <value>اختر الإجابة أو التلخيص أو الاستخراج، واللغة العربية أو الإنجليزية.</value>
+  </data>
+  <data name="Text files must use UTF-8 encoding." xml:space="preserve">
+    <value>يجب حفظ الملف النصي بترميز UTF-8.</value>
+  </data>
+  <data name="The DOCX XML exceeds the extraction limits." xml:space="preserve">
+    <value>يتجاوز المحتوى الداخلي لملف DOCX حدود المعالجة الآمنة.</value>
+  </data>
+  <data name="The DOCX archive exceeds the extraction limits." xml:space="preserve">
+    <value>يتجاوز ملف DOCX حدود المعالجة الآمنة.</value>
+  </data>
+  <data name="The DOCX archive is invalid." xml:space="preserve">
+    <value>ملف DOCX غير صالح.</value>
+  </data>
+  <data name="The DOCX document XML is invalid." xml:space="preserve">
+    <value>بنية مستند DOCX غير صالحة.</value>
+  </data>
+  <data name="The DOCX document has no text body." xml:space="preserve">
+    <value>لا يحتوي مستند DOCX على نص قابل للقراءة.</value>
+  </data>
+  <data name="The PDF exceeds the configured page limit." xml:space="preserve">
+    <value>عدد صفحات PDF يتجاوز الحد المحدد للمعالجة.</value>
+  </data>
+  <data name="The collection changed. Reload it before saving access changes." xml:space="preserve">
+    <value>تغيّرت المجموعة. أعد تحميلها قبل حفظ تعديلات الوصول.</value>
+  </data>
+  <data name="The document changed while it was being replaced. Reload it and retry." xml:space="preserve">
+    <value>تغيّر المستند أثناء الاستبدال. أعد تحميله ثم حاول مجددًا.</value>
+  </data>
+  <data name="The document exceeds the upload size limit." xml:space="preserve">
+    <value>حجم المستند يتجاوز الحد المسموح للرفع.</value>
+  </data>
+  <data name="The document is empty." xml:space="preserve">
+    <value>المستند فارغ.</value>
+  </data>
+  <data name="The file field is required." xml:space="preserve">
+    <value>اختيار الملف مطلوب.</value>
+  </data>
+  <data name="The local model configuration is invalid. Remote endpoints require explicit administrator configuration." xml:space="preserve">
+    <value>إعدادات النموذج المحلي غير صالحة. يتطلب الربط بخادم آخر إعدادًا صريحًا من المسؤول.</value>
+  </data>
+  <data name="The local model could not complete this request." xml:space="preserve">
+    <value>تعذّر على النموذج المحلي إكمال الطلب.</value>
+  </data>
+  <data name="The local model is unavailable. Start the configured model service; document search remains available." xml:space="preserve">
+    <value>النموذج المحلي غير متاح. شغّل خدمة النموذج؛ يمكنك مواصلة البحث في المستندات.</value>
+  </data>
+  <data name="The local model returned an empty response." xml:space="preserve">
+    <value>أعاد النموذج المحلي إجابة فارغة.</value>
+  </data>
+  <data name="The local model returned an incomplete response." xml:space="preserve">
+    <value>أعاد النموذج المحلي إجابة غير مكتملة.</value>
+  </data>
+  <data name="The local model returned an invalid response." xml:space="preserve">
+    <value>أعاد النموذج المحلي إجابة غير صالحة.</value>
+  </data>
+  <data name="The local model timed out. Document search remains available." xml:space="preserve">
+    <value>انتهت مهلة النموذج المحلي. يمكنك مواصلة البحث في المستندات.</value>
+  </data>
+  <data name="This PDF contains scanned pages. OCR is not enabled; upload a searchable text PDF or DOCX." xml:space="preserve">
+    <value>يتضمن PDF صفحات ممسوحة ضوئيًا. ارفع نسخة نصية قابلة للبحث أو ملف DOCX؛ التعرف الضوئي غير مفعّل.</value>
+  </data>
+  <data name="This document exceeds the full-document context limit. Ask a focused question using collection search." xml:space="preserve">
+    <value>المستند أكبر من سعة المعالجة الكاملة للنموذج. اطرح سؤالًا محددًا باستخدام البحث في المجموعة.</value>
+  </data>
+  <data name="This file is not a DOCX document." xml:space="preserve">
+    <value>هذا الملف ليس مستند DOCX صالحًا.</value>
+  </data>
+  <data name="This local lexical index is too large for a single request. Choose a smaller collection." xml:space="preserve">
+    <value>نطاق البحث أكبر من سعة الطلب الواحد. اختر مجموعة أصغر.</value>
+  </data>
+  <data name="Upload a multipart form with a file field." xml:space="preserve">
+    <value>ارفع ملفًا باستخدام حقل الملف.</value>
+  </data>
+  <data name="Upload one file within the configured size limit." xml:space="preserve">
+    <value>ارفع ملفًا واحدًا ضمن الحد المسموح لحجم الرفع.</value>
+  </data>
+  <data name="Visibility must be private or tenant; the description may contain at most 2000 characters." xml:space="preserve">
+    <value>اختر وصولًا خاصًا أو على مستوى المؤسسة. الحد الأقصى للوصف ٢٠٠٠ حرف.</value>
+  </data>
+  <data name="Knowledge.RequiredText" xml:space="preserve">
+    <value>أدخل قيمة صالحة لا تتجاوز {0} حرفًا.</value>
+  </data>
+  <data name="The PDF is encrypted. Upload an accessible text PDF." xml:space="preserve">
+    <value>ملف PDF مشفّر. ارفع ملف PDF نصيًا يمكن الوصول إلى محتواه.</value>
+  </data>
+  <data name="The PDF format is invalid or unsupported." xml:space="preserve">
+    <value>تنسيق ملف PDF غير صالح أو غير مدعوم.</value>
+  </data>
+</root>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Files.CannotFinalizeInStatus" xml:space="preserve">
+    <value>?? ???? ????? ????? ?? ?????? {0}.</value>
+  </data>
+  <data name="Files.CannotChangeVisibilityInStatus" xml:space="preserve">
+    <value>?? ???? ????? ???? ????? ?? ?????? {0}.</value>
+  </data>
+  <data name="Files.UnknownVisibility" xml:space="preserve">
+    <value>???? ?????? ??? ??????: {0}.</value>
+  </data>
+  <data name="Files.FileNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الملف.</value>
+  </data>
+  <data name="Files.NoAccessPolicy" xml:space="preserve">
+    <value>لم يتم العثور على سياسة وصول للملف.</value>
+  </data>
+  <data name="Files.NotAllowedToChangeVisibility" xml:space="preserve">
+    <value>غير مسموح لك بتغيير ظهور هذا الملف.</value>
+  </data>
+  <data name="Files.NotAllowedToDelete" xml:space="preserve">
+    <value>غير مسموح لك بحذف هذا الملف.</value>
+  </data>
+  <data name="Files.NotYourPendingFile" xml:space="preserve">
+    <value>هذا ليس ملفك المعلق.</value>
+  </data>
+  <data name="Files.AlreadyFinalized" xml:space="preserve">
+    <value>تم إنهاء الملف بالفعل.</value>
+  </data>
+  <data name="Files.UploadNotReceived" xml:space="preserve">
+    <value>لم يتم استلام رفع الملف.</value>
+  </data>
+  <data name="Files.UploadedSizeExceedsDeclared" xml:space="preserve">
+    <value>Uploaded size ({0}) exceeds the declared size ({1}).</value>
+  </data>
+  <data name="Files.ContentTypeMismatch" xml:space="preserve">
+    <value>نوع محتوى الملف لا يطابق النوع المتوقع.</value>
+  </data>
+  <data name="Files.UnknownCategory" xml:space="preserve">
+    <value>Unknown category '{0}'.</value>
+  </data>
+  <data name="Files.ExtensionNotAllowed" xml:space="preserve">
+    <value>Extension '{0}' is not allowed for category '{1}'.</value>
+  </data>
+  <data name="Files.FileExceedsMaxSize" xml:space="preserve">
+    <value>File exceeds the maximum size of {0} bytes for category '{1}'.</value>
+  </data>
+  <data name="Files.NoPolicyForOwnerType" xml:space="preserve">
+    <value>No file access policy is registered for owner type '{0}'.</value>
+  </data>
+  <data name="Files.NotAllowedToAttach" xml:space="preserve">
+    <value>You are not allowed to attach files to this owner.</value>
+  </data>
+  <data name="Files.StorageQuotaExceeded" xml:space="preserve">
+    <value>Storage quota exceeded ({0}/{1} bytes).</value>
+  </data>
+  <data name="Files.VisibilityInvalid" xml:space="preserve">
+    <value>Visibility must be Public or Private.</value>
+  </data>
+  <data name="FileAssetStatus.PendingUpload" xml:space="preserve">
+    <value>Pending upload</value>
+  </data>
+  <data name="FileAssetStatus.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="FileAssetStatus.Quarantined" xml:space="preserve">
+    <value>Quarantined</value>
+  </data>
+  <data name="Visibility.Public" xml:space="preserve">
+    <value>Public</value>
+  </data>
+  <data name="Visibility.Private" xml:space="preserve">
+    <value>Private</value>
+  </data>
+</root>

@@ -1,0 +1,14 @@
+{
+  "overview": "نظرة عامة",
+  "tenants": "المؤسسات",
+  "identity": "الهوية",
+  "users": "المستخدمون",
+  "roles": "الأدوار",
+  "impersonation": "انتحال الشخصية",
+  "operations": "العمليات",
+  "billing": "الفوترة",
+  "webhooks": "إشعارات الربط البرمجي",
+  "audits": "سجل التدقيق",
+  "health": "الصحة",
+  "settings": "الإعدادات"
+}

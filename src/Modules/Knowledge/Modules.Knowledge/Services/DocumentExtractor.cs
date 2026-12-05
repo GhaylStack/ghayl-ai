@@ -1,0 +1,197 @@
+using System.Globalization;
+using System.IO.Compression;
+using System.Text;
+using System.Xml;
+using System.Xml.Linq;
+using Microsoft.Extensions.Options;
+using UglyToad.PdfPig;
+using UglyToad.PdfPig.Core;
+using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
+using UglyToad.PdfPig.Exceptions;
+
+namespace GhaylAI.Modules.Knowledge.Services;
+
+public sealed record ExtractedSection(string Text, int? PageNumber, string Section);
+
+public sealed class DocumentExtractor(IOptions<KnowledgeOptions> options)
+{
+    private static readonly string[] Formats = ["txt", "md", "docx", "pdf"];
+    private static readonly XNamespace WordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    public static IReadOnlyList<string> SupportedFormats => Formats;
+
+    public async Task<IReadOnlyList<ExtractedSection>> ExtractAsync(Stream input, string fileName, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(fileName);
+        string extension = Path.GetExtension(fileName);
+        if (!Formats.Contains(extension.TrimStart('.'), StringComparer.OrdinalIgnoreCase))
+            throw KnowledgeValidation.Invalid("Supported files are UTF-8 TXT, Markdown, DOCX and text PDF. Scanned documents require OCR and are not supported by this extraction path.");
+        using var memory = new MemoryStream();
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
+        {
+            if (memory.Length + read > options.Value.MaxUploadBytes)
+                throw KnowledgeValidation.Invalid("The document exceeds the upload size limit.");
+            await memory.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+        }
+        if (memory.Length == 0) throw KnowledgeValidation.Invalid("The document is empty.");
+        memory.Position = 0;
+        try
+        {
+            if (extension.Equals(".docx", StringComparison.OrdinalIgnoreCase)) return ExtractWord(memory, ct);
+            if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return ExtractPdf(memory, ct);
+            using var reader = new StreamReader(memory, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
+            string text = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
+            ValidateText(text);
+            return SplitText(text, extension.Equals(".md", StringComparison.OrdinalIgnoreCase));
+        }
+        catch (DecoderFallbackException)
+        {
+            throw KnowledgeValidation.Invalid("Text files must use UTF-8 encoding.");
+        }
+        catch (InvalidDataException)
+        {
+            throw KnowledgeValidation.Invalid("The DOCX archive is invalid.");
+        }
+        catch (XmlException)
+        {
+            throw KnowledgeValidation.Invalid("The DOCX document XML is invalid.");
+        }
+        catch (PdfDocumentEncryptedException)
+        {
+            throw KnowledgeValidation.Invalid("The PDF is encrypted. Upload an accessible text PDF.");
+        }
+        catch (PdfDocumentFormatException)
+        {
+            throw KnowledgeValidation.Invalid("The PDF format is invalid or unsupported.");
+        }
+    }
+
+    public IReadOnlyList<ExtractedSection> ExtractText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ValidateText(text);
+        return SplitText(text, markdown: false);
+    }
+
+    private void ValidateText(string text)
+    {
+        _ = KnowledgeValidation.RequiredText(text, options.Value.MaxExtractedCharacters, "Document text");
+    }
+
+    private List<ExtractedSection> ExtractPdf(Stream stream, CancellationToken ct)
+    {
+        using var document = PdfDocument.Open(stream);
+        if (document.NumberOfPages > options.Value.MaxDocumentPages)
+            throw KnowledgeValidation.Invalid("The PDF exceeds the configured page limit.");
+        var sections = new List<ExtractedSection>();
+        foreach (var page in document.GetPages())
+        {
+            ct.ThrowIfCancellationRequested();
+            string text = ContentOrderTextExtractor.GetText(page);
+            if (string.IsNullOrWhiteSpace(text) && page.NumberOfImages > 0)
+                throw KnowledgeValidation.Invalid("This PDF contains scanned pages. OCR is not enabled; upload a searchable text PDF or DOCX.");
+            if (!string.IsNullOrWhiteSpace(text))
+                sections.AddRange(SplitSection(text, page.Number, $"Page {page.Number.ToString(CultureInfo.InvariantCulture)}"));
+        }
+        ValidateText(string.Join('\n', sections.Select(s => s.Text)));
+        return sections;
+    }
+
+    private List<ExtractedSection> ExtractWord(Stream stream, CancellationToken ct)
+    {
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
+        if (archive.Entries.Count > 2048 || archive.Entries.Any(e => e.Length > 64 * 1024 * 1024) || archive.Entries.Sum(e => e.Length) > 64 * 1024 * 1024)
+            throw KnowledgeValidation.Invalid("The DOCX archive exceeds the extraction limits.");
+        var entry = archive.GetEntry("word/document.xml")
+            ?? throw KnowledgeValidation.Invalid("This file is not a DOCX document.");
+        if (entry.Length > 8 * 1024 * 1024) throw KnowledgeValidation.Invalid("The DOCX XML exceeds the extraction limits.");
+        using var xmlStream = entry.Open();
+        using var xmlReader = XmlReader.Create(xmlStream, new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8 * 1024 * 1024,
+        });
+        var xml = XDocument.Load(xmlReader);
+        var body = xml.Root?.Element(WordNamespace + "body")
+            ?? throw KnowledgeValidation.Invalid("The DOCX document has no text body.");
+        var sections = new List<ExtractedSection>();
+        string heading = "Document";
+        int paragraph = 0;
+        int table = 0;
+        foreach (var element in body.Elements())
+        {
+            ct.ThrowIfCancellationRequested();
+            if (element.Name == WordNamespace + "p")
+            {
+                string text = WordText(element);
+                if (string.IsNullOrWhiteSpace(text)) continue;
+                string? style = (string?)element.Element(WordNamespace + "pPr")?.Element(WordNamespace + "pStyle")?.Attribute(WordNamespace + "val");
+                if (style?.StartsWith("Heading", StringComparison.OrdinalIgnoreCase) == true) heading = text[..Math.Min(text.Length, 240)];
+                paragraph++;
+                sections.AddRange(SplitSection(text, null, $"{heading} · paragraph {paragraph.ToString(CultureInfo.InvariantCulture)}"));
+            }
+            else if (element.Name == WordNamespace + "tbl")
+            {
+                table++;
+                int row = 0;
+                foreach (var tableRow in element.Elements(WordNamespace + "tr"))
+                {
+                    row++;
+                    string text = string.Join(" | ", tableRow.Elements(WordNamespace + "tc").Select(WordText));
+                    if (!string.IsNullOrWhiteSpace(text))
+                        sections.AddRange(SplitSection(text, null, $"Table {table.ToString(CultureInfo.InvariantCulture)} · row {row.ToString(CultureInfo.InvariantCulture)}"));
+                }
+            }
+        }
+        ValidateText(string.Join('\n', sections.Select(s => s.Text)));
+        return sections;
+    }
+
+    private static string WordText(XElement element) => string.Join('\n', element.DescendantsAndSelf(WordNamespace + "p").Select(p =>
+        string.Concat(p.Descendants().Select(e => e.Name.LocalName switch
+        {
+            "t" when e.Name.Namespace == WordNamespace => e.Value,
+            "tab" when e.Name.Namespace == WordNamespace => "\t",
+            "br" or "cr" when e.Name.Namespace == WordNamespace => "\n",
+            _ => string.Empty,
+        }))));
+
+    private static List<ExtractedSection> SplitText(string text, bool markdown)
+    {
+        var sections = new List<ExtractedSection>();
+        string heading = "Text";
+        int paragraph = 0;
+        foreach (string block in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+        {
+            string value = block.Trim();
+            if (value.Length == 0) continue;
+            if (markdown && value.StartsWith('#', StringComparison.Ordinal))
+            {
+                string firstLine = value.Split('\n', 2)[0].TrimStart('#', ' ');
+                if (firstLine.Length > 0) heading = firstLine[..Math.Min(firstLine.Length, 240)];
+            }
+            paragraph++;
+            sections.AddRange(SplitSection(value, null, $"{heading} · paragraph {paragraph.ToString(CultureInfo.InvariantCulture)}"));
+        }
+        return sections;
+    }
+
+    internal static IEnumerable<ExtractedSection> SplitSection(string text, int? page, string section)
+    {
+        const int chunkLength = 1600;
+        for (int start = 0; start < text.Length;)
+        {
+            int length = Math.Min(chunkLength, text.Length - start);
+            if (start + length < text.Length)
+            {
+                int boundary = text.LastIndexOf(' ', start + length - 1, length, StringComparison.Ordinal);
+                if (boundary > start + chunkLength / 2) length = boundary - start;
+            }
+            if (start + length < text.Length && char.IsHighSurrogate(text[start + length - 1]) && char.IsLowSurrogate(text[start + length])) length--;
+            string chunk = text.Substring(start, length).Trim();
+            if (chunk.Length > 0) yield return new(chunk, page, section);
+            start += length;
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "apiBase": "",
+  "defaultTenant": "acme",
+  "demoMode": true,
+  "inactivityIdleMs": 1200000,
+  "inactivityWarningMs": 60000,
+  "defaultLanguage": "ar-OM",
+  "showPortugueseLanguage": false
+}

@@ -1,0 +1,14 @@
+<!-- Adapted from Finbuckle 10.2.0 for EF Core 11 and central versions. See ../../PROVENANCE.md. -->
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+
+        <Title>Finbuckle.MultiTenant.EntityFrameworkCore</Title>
+        <Description>Entity Framework Core support for Finbuckle.MultiTenant.</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+
+        <PackageReference Include="Finbuckle.MultiTenant" />
+    </ItemGroup>
+</Project>

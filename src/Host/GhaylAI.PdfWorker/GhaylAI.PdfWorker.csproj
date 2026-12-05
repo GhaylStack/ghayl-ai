@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/Reporting/Modules.Reporting/Modules.Reporting.csproj" />
+  </ItemGroup>
+</Project>

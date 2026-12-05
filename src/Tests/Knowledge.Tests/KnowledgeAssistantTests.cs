@@ -1,0 +1,211 @@
+using System.Text.Json;
+using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Knowledge;
+using GhaylAI.Modules.Knowledge.Contracts;
+using GhaylAI.Modules.Knowledge.Data;
+using GhaylAI.Modules.Knowledge.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
+using NSubstitute;
+using Shouldly;
+using Xunit;
+
+namespace Knowledge.Tests;
+
+public sealed class KnowledgeAssistantTests
+{
+    [Fact]
+    public async Task No_evidence_refuses_without_calling_a_model()
+    {
+        using var database = new KnowledgeTestDatabase();
+        await using var db = database.Create("tenant-a");
+        var model = Substitute.For<IChatClient>();
+        var assistant = Create(db, Guid.NewGuid(), model);
+        var response = await assistant.AskAsync(new("What is the travel allowance?", Language: "en"), CancellationToken.None);
+        response.Refused.ShouldBeTrue();
+        response.Reason.ShouldBe("no_evidence");
+        response.Citations.ShouldBeEmpty();
+        await model.DidNotReceiveWithAnyArgs().GetResponseAsync(default!, default, default);
+        (await db.Messages.CountAsync()).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Valid_answer_returns_only_authorized_current_sources()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid user = Guid.NewGuid();
+        await using var db = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, user, "Records retention is 7 years.");
+        var model = ReturningModel("Records retention is 7 years. [1]");
+        var response = await Create(db, user, model).AskAsync(new("records retention", collection, Language: "en"), CancellationToken.None);
+        response.Refused.ShouldBeFalse();
+        response.Citations.Count.ShouldBe(1);
+        response.Citations[0].Quote.ShouldBe("Records retention is 7 years.");
+        response.GenerationMode.ShouldBe("local-model");
+    }
+
+    [Fact]
+    public async Task Unauthorized_document_summary_is_rejected_before_model_access()
+    {
+        using var database = new KnowledgeTestDatabase();
+        await using var db = database.Create("tenant-a");
+        await KnowledgeTestDatabase.SeedAsync(db, Guid.NewGuid(), "Private budget is 900 OMR.");
+        Guid document = await db.Documents.Select(d => d.Id).SingleAsync();
+        var model = Substitute.For<IChatClient>();
+        await Should.ThrowAsync<NotFoundException>(() => Create(db, Guid.NewGuid(), model)
+            .AskAsync(new("Summarize", Task: "summarize", DocumentId: document), CancellationToken.None));
+        await model.DidNotReceiveWithAnyArgs().GetResponseAsync(default!, default, default);
+    }
+
+    [Fact]
+    public async Task Revocation_while_model_runs_prevents_answer_delivery()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid collection;
+        await using (var seed = database.Create("tenant-a")) collection = await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention is 7 years.", reader: reader);
+        await using var db = database.Create("tenant-a");
+        var model = Substitute.For<IChatClient>();
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>()).Returns(async _ =>
+        {
+            await using var admin = database.Create("tenant-a");
+            await KnowledgeTestDatabase.Collections(admin, owner).UpdateAsync(collection, new("Policies", Revision: 1), CancellationToken.None);
+            return ModelResponse("Records retention is 7 years. [1]");
+        });
+        var response = await Create(db, reader, model).AskAsync(new("records retention", collection), CancellationToken.None);
+        response.Refused.ShouldBeTrue();
+        response.Reason.ShouldBe("access_changed");
+        response.Citations.ShouldBeEmpty();
+        response.Answer.ShouldNotContain("7");
+    }
+
+    [Fact]
+    public async Task History_hides_answer_and_quotes_after_source_access_is_revoked()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid collection;
+        await using (var seed = database.Create("tenant-a")) collection = await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention is 7 years.", reader: reader);
+        await using var db = database.Create("tenant-a");
+        var assistant = Create(db, reader, ReturningModel("Records retention is 7 years. [1]"));
+        var answer = await assistant.AskAsync(new("records retention", collection), CancellationToken.None);
+        await using (var admin = database.Create("tenant-a"))
+            await KnowledgeTestDatabase.Collections(admin, owner).UpdateAsync(collection, new("Policies", Revision: 1), CancellationToken.None);
+        var history = await assistant.ReadConversationAsync(answer.ConversationId, CancellationToken.None);
+        history.Messages.Single().AccessRevoked.ShouldBeTrue();
+        history.Messages.Single().Answer.ShouldBeEmpty();
+        history.Messages.Single().Citations.ShouldBeEmpty();
+        await Should.ThrowAsync<NotFoundException>(() => Create(db, owner, ReturningModel("Ignored [1]"))
+            .ReadConversationAsync(answer.ConversationId, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task History_revalidates_all_model_evidence_even_when_the_model_omits_a_citation()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        await using (var seed = database.Create("tenant-a"))
+        {
+            await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention is 7 years.", reader: reader);
+            await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention exceptions are listed separately.", reader: reader);
+        }
+        await using var db = database.Create("tenant-a");
+        var assistant = Create(db, reader, ReturningModel("Records retention policy is documented. [1]"));
+        var answer = await assistant.AskAsync(new("records retention"), CancellationToken.None);
+        answer.Refused.ShouldBeFalse();
+        Guid citedDocument = answer.Citations.Single().DocumentId;
+        Guid uncitedCollection = await db.Documents.Where(d => d.Id != citedDocument).Select(d => d.CollectionId).SingleAsync();
+        await using (var admin = database.Create("tenant-a"))
+            await KnowledgeTestDatabase.Collections(admin, owner).UpdateAsync(uncitedCollection, new("Policies", Revision: 1), CancellationToken.None);
+
+        var history = await assistant.ReadConversationAsync(answer.ConversationId, CancellationToken.None);
+        history.Messages.Single().AccessRevoked.ShouldBeTrue();
+        history.Messages.Single().Answer.ShouldBeEmpty();
+        history.Messages.Single().Citations.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("replace")]
+    [InlineData("delete-document")]
+    [InlineData("delete-collection")]
+    public async Task Source_mutation_physically_purges_copied_history_and_preserves_independent_turns(string mutation)
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid affected;
+        Guid independent;
+        await using (var seed = database.Create("tenant-a"))
+        {
+            affected = await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention is 7 years. Confidential directive ALPHA-7.", reader: reader);
+            independent = await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention is 11 years.", reader: reader);
+        }
+        await using var db = database.Create("tenant-a");
+        var assistant = Create(db, reader, ReturningModel("Records retention is 7 years. [1]"));
+        var affectedAnswer = await assistant.AskAsync(new("records retention", affected), CancellationToken.None);
+        var independentAnswer = await Create(db, reader, ReturningModel("Records retention is 11 years. [1]"))
+            .AskAsync(new("records retention", independent), CancellationToken.None);
+        Guid affectedDocument = affectedAnswer.Citations.Single().DocumentId;
+
+        await using (var admin = database.Create("tenant-a"))
+        {
+            if (mutation == "replace")
+                await KnowledgeTestDatabase.Documents(admin, owner).AddTextAsync(affected,
+                    new("Updated policy", "Records retention is 20 years.", affectedDocument), CancellationToken.None);
+            else if (mutation == "delete-document")
+                await KnowledgeTestDatabase.Documents(admin, owner).DeleteAsync(affectedDocument, CancellationToken.None);
+            else
+                await KnowledgeTestDatabase.Collections(admin, owner).DeleteAsync(affected, CancellationToken.None);
+        }
+
+        await using (var persisted = database.Create("tenant-a"))
+        {
+            var purged = await persisted.Messages.SingleAsync(m => m.ConversationId == affectedAnswer.ConversationId);
+            purged.Answer.ShouldBeEmpty();
+            purged.CitationsJson.ShouldBe("[]");
+            purged.EvidenceDependenciesJson.ShouldContain(affectedDocument.ToString());
+            purged.EvidenceDependenciesJson.ShouldNotContain("ALPHA-7");
+            var retained = await persisted.Messages.SingleAsync(m => m.ConversationId == independentAnswer.ConversationId);
+            retained.Answer.ShouldBe("Records retention is 11 years. [1]");
+            retained.CitationsJson.ShouldContain("11 years");
+        }
+        var history = await assistant.ReadConversationAsync(affectedAnswer.ConversationId, CancellationToken.None);
+        history.Messages.Single().AccessRevoked.ShouldBeTrue();
+        history.Messages.Single().Answer.ShouldBeEmpty();
+        history.Messages.Single().Citations.ShouldBeEmpty();
+        var independentHistory = await assistant.ReadConversationAsync(independentAnswer.ConversationId, CancellationToken.None);
+        independentHistory.Messages.Single().AccessRevoked.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("A claim without citation", 1)]
+    [InlineData("An invented source [99]", 99)]
+    [InlineData("An external link https://example.invalid [1]", 1)]
+    [InlineData("<script>anything</script> [1]", 1)]
+    public void Invalid_model_citations_are_rejected(string answer, int citation)
+    {
+        string json = JsonSerializer.Serialize(new { answer, citationNumbers = new[] { citation }, insufficientEvidence = false });
+        var evidence = new CitationDto(1, Guid.NewGuid(), 1, "Policy", "policy.txt", Guid.NewGuid(), null, "Paragraph 1", "A source", 1, "/source");
+        KnowledgeAssistant.ParseResponse(json, [evidence]).ShouldBeNull();
+    }
+
+    private static KnowledgeAssistant Create(KnowledgeDbContext db, Guid user, IChatClient model)
+    {
+        var access = new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", user));
+        return new(db, access, new LexicalKnowledgeRetriever(db, access), model, Options.Create(new KnowledgeOptions()), TimeProvider.System);
+    }
+
+    private static IChatClient ReturningModel(string answer)
+    {
+        var model = Substitute.For<IChatClient>();
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>()).Returns(ModelResponse(answer));
+        return model;
+    }
+
+    private static ChatResponse ModelResponse(string answer) => new(new ChatMessage(ChatRole.Assistant,
+        JsonSerializer.Serialize(new { answer, citationNumbers = new[] { 1 }, insufficientEvidence = false })));
+}
