@@ -1,25 +1,83 @@
 {
-  "run_id": "20261205T111118-9636b805",
-  "started_at_utc": "2026-12-05T11:11:18.110935+00:00",
-  "finished_at_utc": "2026-12-05T11:11:20.223785+00:00",
+  "run_id": "20261205T112854-d157be02",
+  "started_at_utc": "2026-12-05T11:28:54.413545+00:00",
+  "finished_at_utc": "2026-12-05T11:29:41.075597+00:00",
   "result": "PASS",
   "base_url": "http://127.0.0.1:5080",
   "source_id": "acceptance-source",
   "retrieval_mode": "lexical",
   "generation": {
-    "requested": false,
-    "workflow_requests": 0,
-    "completed_answer_steps": 0,
-    "evidence": null,
-    "status": "NOT_REQUESTED"
+    "requested": true,
+    "workflow_requests": 1,
+    "completed_answer_steps": 1,
+    "evidence": {
+      "ordinal": 1,
+      "name": "Answer from the selected source",
+      "task": "answer",
+      "status": "completed",
+      "errorCode": null,
+      "answer": "The retention period is seven working days [1].",
+      "citations": [
+        {
+          "number": 1,
+          "documentId": "01a245f6-db58-758b-a254-cb186e6d6bd3",
+          "documentVersion": 1,
+          "title": "automation-20261205T112854-d157be02",
+          "fileName": "automation-20261205T112854-d157be02.txt",
+          "chunkId": "01a245f6-db59-7314-9ac7-9f58faa702dd",
+          "pageNumber": null,
+          "section": "Text · paragraph 1",
+          "quote": "Automation acceptance retention policy.\nThe approval code is AUTO-848b72191a182a72-V1.\nThe retention period is seven working days.",
+          "score": 1,
+          "sourceUrl": "/api/v1/knowledge/documents/01a245f6-db58-758b-a254-cb186e6d6bd3?version=1"
+        }
+      ],
+      "accessRevoked": false,
+      "conversationId": "01a245f6-dd51-78f3-8f16-bb51ea3339b5"
+    },
+    "status": "COMPLETED_VIA_CONFIGURED_PROVIDER"
   },
-  "model_status": null,
+  "model_status": {
+    "retrievalMode": "semantic",
+    "generationProvider": "OpenAICompatible",
+    "model": "ghayl-local",
+    "modelAvailable": true,
+    "supportedFormats": [
+      "txt",
+      "md",
+      "docx",
+      "pdf",
+      "png",
+      "jpg",
+      "jpeg"
+    ],
+    "maxUploadBytes": 8388608,
+    "limitations": [
+      "Semantic vectors use a bounded, expiring in-memory index; a cold index is rebuilt from authorized current documents.",
+      "Semantic service failures are explicit. Lexical search remains separately selectable.",
+      "OCR runs locally for images and scanned PDF pages. Recognition may contain errors; OCR sources are labelled by page.",
+      "Each question is grounded independently; previous answers are not used as evidence.",
+      "Source text is stored privately in the database. Uploaded original binaries are not retained by this ingestion endpoint."
+    ],
+    "embeddingModel": "ghayl-embed",
+    "embeddingAvailable": true,
+    "ocr": {
+      "enabled": true,
+      "imagesAvailable": true,
+      "scannedPdfAvailable": true,
+      "languages": [
+        "ara",
+        "eng"
+      ],
+      "reason": null
+    }
+  },
   "phases": {
     "setup": "PASS",
     "connector_import_and_idempotence": "PASS",
     "workflow_crud_and_retrieval": "PASS",
     "tenant_and_owner_isolation": "PASS",
-    "generation_and_message_history": "NOT_REQUESTED",
+    "generation_and_message_history": "PASS",
     "source_version_and_access_revocation": "PASS",
     "missing_source_and_deletion": "PASS"
   },
@@ -49,7 +107,7 @@
       "status": "PASS"
     },
     {
-      "name": "Manual sync completed: 01a245e6-bcb0-7f82-bc80-9114e3ada24e",
+      "name": "Manual sync completed: 01a245f6-db19-74ff-9c72-174da755055d",
       "status": "PASS",
       "sync_status": "completed",
       "error_code": null
@@ -63,7 +121,7 @@
       "status": "PASS"
     },
     {
-      "name": "Manual sync completed: 01a245e6-bd55-7aa2-876f-eb8b3d91e5a7",
+      "name": "Manual sync completed: 01a245f6-dba7-7688-8d8d-e777405a6f39",
       "status": "PASS",
       "sync_status": "completed",
       "error_code": null
@@ -137,7 +195,30 @@
       "status": "PASS"
     },
     {
-      "name": "Manual sync completed: 01a245e6-bf6b-7a79-b386-7ce38a8d073e",
+      "name": "The configured generation provider reports available",
+      "status": "PASS"
+    },
+    {
+      "name": "Retrieve followed by answer executes with a sourced generated result",
+      "status": "PASS",
+      "run_status": "completed",
+      "step_status": "completed",
+      "error_code": null
+    },
+    {
+      "name": "Generated citations refer only to the authorized current source",
+      "status": "PASS"
+    },
+    {
+      "name": "A later no-evidence turn is an explicit refusal without model generation",
+      "status": "PASS"
+    },
+    {
+      "name": "Continuing a conversation cannot replace the original workflow answer",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual sync completed: 01a245f7-8bfe-7dd6-84e0-8d4f6c16131a",
       "status": "PASS",
       "sync_status": "completed",
       "error_code": null
@@ -163,6 +244,14 @@
       "status": "PASS"
     },
     {
+      "name": "Generated workflow history hides answers and citations after source replacement",
+      "status": "PASS"
+    },
+    {
+      "name": "The original Knowledge turn is also purged and marked revoked",
+      "status": "PASS"
+    },
+    {
       "name": "A fresh run reads version two while access is still granted",
       "status": "PASS"
     },
@@ -175,7 +264,7 @@
       "status": "PASS"
     },
     {
-      "name": "Manual sync completed: 01a245e6-c018-7d32-8588-1a298ed622a0",
+      "name": "Manual sync completed: 01a245f7-8c72-77af-b382-10727c6d6806",
       "status": "PASS",
       "sync_status": "completed",
       "error_code": null
@@ -195,8 +284,10 @@
   ],
   "cleanup_errors": [],
   "cleanup_scope": "Only source files and API entities created by this run are removed; the approved source directory is left for its runner.",
-  "conversation_metadata_ids": [],
+  "conversation_metadata_ids": [
+    "01a245f6-dd51-78f3-8f16-bb51ea3339b5"
+  ],
   "conversation_cleanup_note": "Knowledge exposes no conversation-delete endpoint. Removing the fixture collection purges its generated answers and quotes; conversation identifiers and synthetic question metadata may remain.",
-  "factual_accuracy": "NOT_EVALUATED_MODEL_NOT_REQUESTED",
+  "factual_accuracy": "MANUAL_REVIEW_REQUIRED",
   "exit_code_scope": "Exit 0 establishes these synthetic API behavior and access checks only. It does not establish model factual accuracy, load capacity or production readiness."
 }

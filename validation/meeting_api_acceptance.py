@@ -79,6 +79,7 @@ def main() -> int:
     report = {"started_at_utc": datetime.now(timezone.utc).isoformat(), "status": "RUNNING", "fixture_sha256": FIXTURE_SHA256,
               "checks": [], "factual_accuracy": "NOT_ASSESSED", "arabic_transcription_accuracy": "NOT_ASSESSED",
               "assistant_tasks": "REQUESTED" if args.exercise_assistant else "NOT_RUN", "cleanup_errors": [],
+              "assistant_task_responses": [],
               "scope": "Real local HTTP transcription, storage and lexical retrieval of one pinned 11-second English fixture; not a meeting-quality benchmark."}
     collection = None
     try:
@@ -120,9 +121,19 @@ def main() -> int:
         if args.exercise_assistant:
             for task, question in [("answer", "What does the speaker ask people to do for their country?"),
                                    ("summarize", "Summarize the speech excerpt."), ("extract", "Extract the action requested from listeners.")]:
+                task_record = {"task": task, "question": question, "api_response": None}
+                report["assistant_task_responses"].append(task_record)
                 answer = client.request("POST", "/ask", {"question": question, "task": task, "collectionId": collection,
                                         "documentId": document["id"] if task != "answer" else None,
                                         "language": "en", "retrievalMode": "lexical"}, timeout=180)
+                if isinstance(answer, dict):
+                    # Preserve final API content before assertions, including refusals.
+                    # Allowlist DTO fields; omit transport/session/provider internals.
+                    task_record["api_response"] = {
+                        field: answer[field]
+                        for field in ("answer", "refused", "reason", "citations", "model", "retrievalMode")
+                        if field in answer
+                    }
                 assert not answer["refused"] and answer["citations"], task + "_supported_response"
                 assert all(c["documentId"] == document["id"] and c["documentVersion"] == document["version"] for c in answer["citations"]), task + "_current_source"
                 report["checks"].append(task + "_returned_current_source_citations")

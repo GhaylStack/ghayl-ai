@@ -66,7 +66,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Text or file corrections can include expectedVersion. If the document has changed, the service returns 409 before replacing chunks or clearing dependent history. A matching correction creates a new version. Older callers may omit this optional field; its integrated HTTP verification remains part of the current feature gate."
+      "text": "Text or file corrections can include expectedVersion. If the document has changed, the service returns 409 before replacing chunks or clearing dependent history. A matching correction creates a new version. Real HTTP checks verified both stale text/file conflicts and preservation of the current document. Older callers may omit this optional field."
     },
     {
       "type": "heading",

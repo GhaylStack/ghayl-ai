@@ -45,14 +45,29 @@
           "Schema lifecycle only; it does not prove feature HTTP or generated-answer behavior."
         ],
         [
-          "New feature HTTP acceptance",
-          "Initial HTTP run blocked; rerun pending",
-          "The initial status reported invalid_configuration. The binding fix now passes 11 actual-host configuration tests, but its fresh HTTP check is pending; no overall feature pass is claimed."
+          "OCR over real HTTP",
+          "21/21 passed; no generation",
+          "Arabic/English images, mixed PDF page provenance, tenant denial and expected-version corrections. The earlier binding failure is preserved; its fixed HTTP rerun passed."
+        ],
+        [
+          "Meetings over real HTTP",
+          "10/10 passed; no answer-model tasks",
+          "One pinned 11-second English recording was transcribed, stored, read and retrieved. This is not an Arabic meeting-quality measurement."
+        ],
+        [
+          "Automation over real HTTP",
+          "40/40 passed; generation not requested",
+          "Actual folder import, unchanged/update/missing-file behavior, revisions, permissions and lexical workflow history."
+        ],
+        [
+          "Actual application browser",
+          "3/3 passed; no mocks or answer-model inference",
+          "Workflow/history/source revocation, connector configuration without UI sync, and Arabic OCR correction plus English recording transcription. Screenshots are not a completed visual review."
         ],
         [
           "Current Qwen3.5/Qwen3 full run",
-          "Pending",
-          "The new generation profile has not completed the full integrated acceptance gate."
+          "Pending; initial feature-generation attempt failed",
+          "One meeting answer completed with current-source citations, then summarize failed with HTTP 503 at the timeout. The 50-question run had not started in that attempt; a new measurement is pending."
         ],
         [
           "Website",
@@ -74,6 +89,11 @@
       ],
       "rows": [
         [
+          "Qwen3 embeddings, actual API retrieval",
+          "40/40 semantic and hybrid",
+          "4/4"
+        ],
+        [
           "Qwen3 embeddings, independent replay",
           "40/40 semantic and hybrid",
           "4/4"
@@ -92,7 +112,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The Qwen3 replay does not execute the API authorization boundary, and no answer-quality score can be inferred from retrieval. It used the same synthetic corpus and a real local embedding service; the application adapter and its permission/version checks still need their integrated measurement."
+      "text": "The actual Qwen3 API evaluation passed 52 functional/access checks with zero observed request, cleanup or access errors; no answers were generated. The earlier independent Python replay remains separate. The first supervisor recorded a later UI failure after the retrieval step passed; a separate subsequent run passed all three browser journeys. Neither retrieval nor those non-generation journeys establishes factual-answer accuracy."
     },
     {
       "type": "heading",

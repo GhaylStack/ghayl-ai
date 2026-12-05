@@ -87,7 +87,7 @@
     },
     {
       "type": "paragraph",
-      "text": "All 18 Automation unit/SQLite tests passed, and the fresh PostgreSQL migration, demo seed and repeat application succeeded. This establishes those scopes only. Real workflow/folder-import HTTP and the live provider/UI journey remain pending; the combined feature run encountered an OCR configuration blocker."
+      "text": "All 18 Automation unit/SQLite tests passed. Fresh PostgreSQL migration, demo seed and repeat application passed, followed by 40 real HTTP checks for import, version changes, permissions and lexical workflow history. Actual browser journeys verified a workflow/history/source-revocation path and connector configuration; the UI case did not trigger folder sync. Generation was deliberately off, so generated answer steps and full factual quality still need their own completed run."
     }
   ]
 }

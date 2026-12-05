@@ -20,6 +20,19 @@
   "batch_tokens": 2048,
   "microbatch_tokens": 512,
   "license_url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
-  "acceptance_state": "DEVELOPMENT_CANDIDATE_INTEGRATED_VALIDATION_PENDING",
-  "verification": "Published LFS size and SHA-256 matched the downloaded local file. Actual isolated requests and the bounded-thinking comparison are recorded in qwen35-candidate-probe.json. These probes do not establish full application or factual acceptance."
+  "acceptance_state": "DEVELOPMENT_CANDIDATE_FULL_ACCEPTANCE_BLOCKED",
+  "verification": "Published LFS size and SHA-256 matched the downloaded local file. Isolated requests and bounded-thinking comparisons are retained in qwen35-candidate-probe.json. Subsequent integrated runs did not establish acceptance: the default-batch attempt timed out on the second meeting task. A batch512/micro64 retry passed 13 meeting and 47 automation API checks, then returned an incorrect threshold answer for Q001 and HTTP503 for Q002; Q003 was in flight when the operator stopped the run. Only two question attempts were checkpointed, so no full-set factual rate is claimed. Prompt and runtime adjustments require new measured acceptance.",
+  "integrated_attempts": [
+    {
+      "report": "validation/generation-qwen35-initial-feature-execution.json",
+      "status": "FAILED_BEFORE_50_QUESTIONS"
+    },
+    {
+      "report": "validation/model-context-qwen35-batch64-interrupted-audit.json",
+      "status": "INTERRUPTED_AFTER_QUALITY_AND_TIMEOUT_BLOCKERS",
+      "batch_tokens": 512,
+      "microbatch_tokens": 64,
+      "generation_timeout_seconds": 120
+    }
+  ]
 }

@@ -42,7 +42,7 @@
     },
     {
       "type": "callout",
-      "text": "At the 5 December checkpoint, both host builds and fresh PostgreSQL migration, seed and repeat application passed. The initial feature HTTP acceptance stopped at an OCR invalid_configuration status. Its binding fix now passes 11 host-configuration tests; the fresh HTTP check and the full new-model/live UI journey remain pending. Treat these commands as development instructions, not proof of acceptance."
+      "text": "At the 5 December checkpoint, both host builds and fresh PostgreSQL migration, seed and repeat application passed. Real HTTP checks then passed OCR 21/21, Meetings 10/10 and Automation 40/40, followed by three actual browser journeys with generation off. The initial OCR configuration failure is retained in the history. Full new-model generation, factual review and the corresponding live UI are still pending; these development instructions do not declare release acceptance."
     },
     {
       "type": "heading",

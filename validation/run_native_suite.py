@@ -35,6 +35,9 @@ def main() -> int:
     parser.add_argument('--embedding-tokens', type=int)
     parser.add_argument('--minimum-semantic-score', type=float)
     parser.add_argument('--reasoning-budget', type=int, default=128)
+    parser.add_argument('--chat-batch-tokens', type=int, default=2048)
+    parser.add_argument('--chat-microbatch-tokens', type=int, default=512)
+    parser.add_argument('--generation-timeout-seconds', type=int, default=120)
     parser.add_argument('--generation', choices=['off', 'smoke', 'full'], default='full')
     parser.add_argument('--retrieval-mode', choices=['lexical', 'semantic', 'hybrid'], default='semantic')
     parser.add_argument('--with-ui', action='store_true')
@@ -54,6 +57,10 @@ def main() -> int:
     args = parser.parse_args()
     if not 0 <= args.reasoning_budget <= 512:
         parser.error('--reasoning-budget must be between 0 and 512.')
+    if not 1 <= args.chat_microbatch_tokens <= args.chat_batch_tokens <= 8192:
+        parser.error('Chat batching must satisfy 1 <= microbatch <= batch <= 8192.')
+    if not 5 <= args.generation_timeout_seconds <= 600:
+        parser.error('--generation-timeout-seconds must be between 5 and 600.')
     embedding_tokens = args.embedding_tokens or (2048 if args.embedding_profile == 'Qwen3' else 512)
     embedding_dimensions = args.embedding_dimensions or (1024 if args.embedding_profile == 'Qwen3' else 768)
     semantic_floor = args.minimum_semantic_score if args.minimum_semantic_score is not None else (0 if args.embedding_profile == 'Qwen3' else 0.72)
@@ -95,6 +102,10 @@ def main() -> int:
         'run_directory_name': logs.name, 'installation_path': 'native',
         'scope': 'Disposable local PostgreSQL, actual API and selected local services; no Docker or production deployment.',
         'generation_mode': args.generation, 'generation_service_requested': needs_generation,
+        'generation_batch_tokens': args.chat_batch_tokens,
+        'generation_microbatch_tokens': args.chat_microbatch_tokens,
+        'generation_reasoning_budget_tokens': args.reasoning_budget,
+        'generation_timeout_seconds': args.generation_timeout_seconds,
         'feature_apis_requested': args.with_features,
         'feature_generation_requested': args.feature_generation,
         'live_ui_requested': args.with_ui or args.with_feature_ui,
@@ -116,6 +127,10 @@ def main() -> int:
     exit_code = 1
     env = os.environ.copy()
     env.update({
+        'GHAYL_AI_TEST_CHAT_BATCH_TOKENS':str(args.chat_batch_tokens),
+        'GHAYL_AI_TEST_CHAT_MICROBATCH_TOKENS':str(args.chat_microbatch_tokens),
+        'GHAYL_AI_TEST_GENERATION_TIMEOUT_SECONDS':str(args.generation_timeout_seconds),
+        'Knowledge__Generation__TimeoutSeconds':str(args.generation_timeout_seconds),
         'DOTNET_ENVIRONMENT':'Development', 'ASPNETCORE_ENVIRONMENT':'Development',
         'DOTNET_CLI_TELEMETRY_OPTOUT':'true', 'DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE':'true',
         'DOTNET_CLI_USE_MSBUILD_SERVER':'0', 'MSBUILDDISABLENODEREUSE':'1',
@@ -260,6 +275,7 @@ def main() -> int:
         if needs_generation:
             model = launch('model', [args.llama_server, '-m', args.chat_model, '--host', '127.0.0.1', '--port', '8099',
                 '--alias', 'ghayl-local', '-c', '8192', '-t', '4', '-np', '1', '--cache-ram', '0',
+                '-b', str(args.chat_batch_tokens), '-ub', str(args.chat_microbatch_tokens),
                 '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--flash-attn', 'on', '--no-webui',
                 '--chat-template-kwargs', '{"enable_thinking":true}' if args.reasoning_budget else '{"enable_thinking":false}',
                 '--reasoning', 'on' if args.reasoning_budget else 'off', '--reasoning-budget', str(args.reasoning_budget),
@@ -302,6 +318,7 @@ def main() -> int:
             started = time.monotonic()
             result = subprocess.run([sys.executable, str(ROOT/'validation/knowledge_api_acceptance.py'),
                 '--generation', args.generation, '--retrieval-mode', args.retrieval_mode,
+                '--timeout', str(args.generation_timeout_seconds + 60),
                 '--compare-retrieval', '--output', args.output], env=env, cwd=ROOT)
             codes.append(result.returncode)
             execution['steps'].append({'name': 'knowledge-api-evaluation', 'status': 'PASS' if result.returncode == 0 else 'FAIL',
@@ -317,6 +334,11 @@ def main() -> int:
             execution['steps'].append({'name': 'live-ui', 'status': 'PASS' if result.returncode == 0 else 'FAIL',
                                        'exit_code': result.returncode, 'elapsed_seconds': round(time.monotonic() - started, 3)})
         exit_code = max(codes, default=0)
+        return exit_code
+    except KeyboardInterrupt:
+        exit_code = 130
+        execution['interrupted'] = True
+        print('INTERRUPTED: stopping the selected checks and local services.', flush=True)
         return exit_code
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print('FAILED: '+redact(str(error)), file=sys.stderr, flush=True)
@@ -337,7 +359,7 @@ def main() -> int:
         for stream in streams:
             stream.close()
         execution.update({'finished_at_utc': datetime.now(timezone.utc).isoformat(),
-                          'status': 'PASS_SELECTED_EXECUTED_SCOPE' if exit_code == 0 else 'FAIL',
+                          'status': 'PASS_SELECTED_EXECUTED_SCOPE' if exit_code == 0 else ('INTERRUPTED' if exit_code == 130 else 'FAIL'),
                           'exit_code': exit_code,
                           'limitations': ['A passed retrieval-only run does not validate generation or factual accuracy.',
                                           'Native startup does not validate Compose, production capacity or all platforms.']})

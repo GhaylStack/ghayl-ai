@@ -1,5 +1,5 @@
 {
-  "started_at_utc": "2026-12-05T11:11:09.699920+00:00",
+  "started_at_utc": "2026-12-05T11:25:55.622614+00:00",
   "status": "PASS_AUTOMATED_SCOPE_ONLY",
   "scope": "Real HTTP ingestion, OCR provenance, source isolation and optimistic document replacement on synthetic fixtures.",
   "generation": "NOT_RUN",
@@ -101,5 +101,5 @@
     ],
     "reason": null
   },
-  "finished_at_utc": "2026-12-05T11:11:13.884946+00:00"
+  "finished_at_utc": "2026-12-05T11:25:59.720933+00:00"
 }

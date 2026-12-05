@@ -1,5 +1,5 @@
 {
-  "reviewedCommit": "127bb4627a81bc8fff76602ecceb509837fd45f7",
+  "reviewedCommit": "e3e7e51e12e69d8c6d33c77786dc70e0d87957d3",
   "visibility": "private",
   "repository": "GhaylStack/ghayl-ai",
   "references": {
@@ -18,7 +18,10 @@
       "validation/meeting-runtime-validation.json",
       "validation/meeting-arabic-runtime-validation.json",
       "validation/meeting-arabic-small-runtime-validation.json",
-      "validation/meeting-arabic-model-comparison.json"
+      "validation/meeting-arabic-model-comparison.json",
+      "validation/ocr-api-nongeneration-acceptance.json",
+      "validation/meeting-api-nongeneration-acceptance.json",
+      "validation/meeting-arabic-turbo-q5-runtime-validation.json"
     ],
     "security": [
       "docs/security-review.md",
@@ -27,7 +30,8 @@
     "automation": [
       "docs/features/automation.md",
       "src/Modules/Automation/Modules.Automation/Services/KnowledgeWorkflows.cs",
-      "src/Modules/Automation/Modules.Automation/Services/LocalConnectors.cs"
+      "src/Modules/Automation/Modules.Automation/Services/LocalConnectors.cs",
+      "validation/automation-api-nongeneration-acceptance.json"
     ],
     "models": [
       "validation/generation-model-metadata.json",
@@ -49,8 +53,12 @@
       "validation/generation-baseline-qwen17b.json",
       "validation/merged-backend-validation.json",
       "validation/feature-configuration-probe-execution.json",
-      "validation/ocr-api-capability-configuration-failure.json"
+      "validation/ocr-api-capability-configuration-failure.json",
+      "validation/retrieval-qwen3-integrated.json",
+      "validation/feature-live-browser-validation.json",
+      "validation/feature-live-ui-execution.json",
+      "validation/feature-live-ui-first-runtime-attempt.json"
     ]
   },
-  "note": "These paths exist at the reviewed private implementation snapshot. They are not public downloads or an accepted release. Dated operational checkpoints can describe later test reports. The OCR binding correction is included in this snapshot and passes its host-configuration tests; its fresh HTTP acceptance is still pending."
+  "note": "These private source paths exist at the reviewed snapshot and include the completed non-generation API/retrieval/browser receipts. They are not public downloads or full answer-generation acceptance. Later operational observations, including the initial generation-feature timeout, are not asserted to be contained in this snapshot."
 }

@@ -7,7 +7,7 @@
     "localReferences": 778,
     "localizedTopics": 14,
     "searchEntries": 14,
-    "sourceReferences": 34
+    "sourceReferences": 42
   },
   "externalUrls": [
     "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/tree/370f27d7550e0def9b39c1f16d3fbaa13aa67728",
@@ -27,85 +27,6 @@
   "scope": "Static HTML/content/language/link/search/release-record checks only. No browser, network, application test or factual-review execution.",
   "reviewDate": "2026-12-05",
   "reviewTimezone": "Asia/Muscat",
-  "reviewedApplicationSourceCommit": "127bb4627a81bc8fff76602ecceb509837fd45f7",
-  "steps": [
-    {
-      "name": "generate",
-      "command": [
-        "python3",
-        "website/scripts/generate.py"
-      ],
-      "exit_code": 0,
-      "expected_exit_code": 0,
-      "elapsed_seconds": 0.15,
-      "log_sha256": "f2c91e35590d349bfdd9690af2e38823a887901d277f2ba831b2963d8469f176"
-    },
-    {
-      "name": "static",
-      "command": [
-        "python3",
-        "website/scripts/validate.py",
-        "--source-root",
-        ".",
-        "--report",
-        "validation/website-static-validation.json"
-      ],
-      "exit_code": 0,
-      "expected_exit_code": 0,
-      "elapsed_seconds": 0.586,
-      "log_sha256": "9cf0bf21a11fe1562f3ebc81ca7c7333eb5ae68cff7f47ec6306398291bdf57b"
-    },
-    {
-      "name": "publication-contracts",
-      "command": [
-        "python3",
-        "website/scripts/test_validate.py"
-      ],
-      "exit_code": 0,
-      "expected_exit_code": 0,
-      "elapsed_seconds": 0.362,
-      "log_sha256": "5c1ecdc877491c57ecc2e8540df01c572c1df30716797ca3f9fb578cd39d16dc"
-    },
-    {
-      "name": "javascript-syntax",
-      "command": [
-        "node",
-        "--check",
-        "website/assets/site.js"
-      ],
-      "exit_code": 0,
-      "expected_exit_code": 0,
-      "elapsed_seconds": 0.13,
-      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "name": "search-behavior",
-      "command": [
-        "node",
-        "website/scripts/test-search.cjs"
-      ],
-      "exit_code": 0,
-      "expected_exit_code": 0,
-      "elapsed_seconds": 0.154,
-      "log_sha256": "6703f5b34c513c79de2dab9de97f2b8b71d89830ea12086f3bd19b822d7fd32f"
-    },
-    {
-      "name": "publication-blocked",
-      "command": [
-        "python3",
-        "website/scripts/validate.py",
-        "--source-root",
-        ".",
-        "--require-release",
-        "--report",
-        "<private-report>"
-      ],
-      "exit_code": 1,
-      "expected_exit_code": 1,
-      "elapsed_seconds": 0.644,
-      "log_sha256": "4dae9b766fe8f4c8910a5ccfe0c5cf30ee22d68b884a93695c78943707fc1062"
-    }
-  ],
   "publicationGuardContractTests": {
     "passed": 9,
     "failed": 0,
@@ -145,31 +66,152 @@
       }
     ]
   },
+  "reviewedApplicationSourceCommit": "e3e7e51e12e69d8c6d33c77786dc70e0d87957d3",
+  "steps": [
+    {
+      "name": "generate",
+      "command": [
+        "python3",
+        "website/scripts/generate.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "static",
+      "command": [
+        "python3",
+        "website/scripts/validate.py",
+        "--source-root",
+        ".",
+        "--report",
+        "<private-report>"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "publication-contracts",
+      "command": [
+        "python3",
+        "website/scripts/test_validate.py"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.42,
+      "log_sha256": "58b93220c8eddbbbf7bf2f226d265e90d07d836f204c654a8d4ea3b361a48c9d"
+    },
+    {
+      "name": "javascript-syntax",
+      "command": [
+        "node",
+        "--check",
+        "website/assets/site.js"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.103,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "search-behavior",
+      "command": [
+        "node",
+        "website/scripts/test-search.cjs"
+      ],
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "elapsed_seconds": 0.214,
+      "log_sha256": "6703f5b34c513c79de2dab9de97f2b8b71d89830ea12086f3bd19b822d7fd32f"
+    },
+    {
+      "name": "publication-blocked",
+      "command": [
+        "python3",
+        "website/scripts/validate.py",
+        "--source-root",
+        ".",
+        "--require-release"
+      ],
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "elapsed_seconds": 0.484,
+      "log_sha256": "976dc39266830ae4e2880a8cf1e1647b3d7e26cd7d95b26c33dc877f5ba9e7cf"
+    }
+  ],
+  "reviewScope": "Bilingual documentation update for completed non-generation HTTP, API retrieval and three actual application browser journeys. Full generation/factual acceptance and publication remain pending; this website task ran only lightweight static-file checks.",
   "implementationFingerprints": {
-    "website/scripts/generate.py": "427c87cefa6a0936c76df447a147c081d7e8ffbc5224a08b61427b2d80208762",
+    "website/scripts/generate.py": "98e238be200a0d327d60e54345671932a6ef6474f0e6ef9cc5ba1036fb6a95ae",
     "website/scripts/validate.py": "5f9ea54a808d708dff15e0a62ef7ee1cd323656c2f028b72462081f38e447b08",
     "website/scripts/test_validate.py": "323c6f08567c19e46bd325000e89e3e2e011565cd068d1f6f5f6212ec4da6888",
     "website/scripts/test-search.cjs": "ef73a6f83c31ee0e70d4acd253685cee26a99207809f2ff8ffe0746151680456",
     "website/assets/site.js": "4d91413449fafd0fc9f6b31eb50f3b3dc716bb61b923deac71e7596e4ec87bf2",
     "website/assets/site.css": "95fd5ad2f2b5d4ef959117415e956b8a959a7032ce0eed921106346634e848f5",
-    "website/content/source-map.json": "3ca5708402505e1022b0acdbe64d7412799fb3f4f3c68f13b6160a5ec02e67ae"
+    "website/content/source-map.json": "da747397cbe86ba66ad21fdd0dffc26411e2a65e7de404422598e5567dd95bde"
   },
-  "reviewScope": "Current bilingual model/test content and private source-map update; acceptance and publication remain blocked. Later operational test reports are not implicitly certified by the pinned source references.",
-  "independentReview": {
+  "applicationCheckpointEvidence": {
+    "scope": "The following executed reports were read as evidence; this website task did not execute those application/model/browser runs. They do not establish completed answer-generation acceptance.",
+    "reports": [
+      {
+        "path": "validation/merged-backend-validation.json",
+        "sha256": "dcf061e4eed4f79564cc8653a8f2f70b2b041fd0b0aedfb8b2201753d0e753f6"
+      },
+      {
+        "path": "validation/ocr-api-nongeneration-acceptance.json",
+        "sha256": "6aaa844ecdf5618537b9ff75332ccc72b65b71f06fddad2b3a47f7d6170c90be"
+      },
+      {
+        "path": "validation/meeting-api-nongeneration-acceptance.json",
+        "sha256": "6bc5dd952540ab66601489161c16b1b6ba1a808a8404da5716b917735b695dd4"
+      },
+      {
+        "path": "validation/automation-api-nongeneration-acceptance.json",
+        "sha256": "92d6c680ff2e5dd13d35e575ce11314174f2de2f0c78fb2c718cda44c4d537f0"
+      },
+      {
+        "path": "validation/feature-live-browser-validation.json",
+        "sha256": "00c7bc3a4962828a22f2f9236a805f21bc4957f187160263d776638c0094628e"
+      },
+      {
+        "path": "validation/feature-live-ui-execution.json",
+        "sha256": "5a44e2c7a98917440ab064352754b526066d441f6da92e1a70a83d2e7c56d992"
+      },
+      {
+        "path": "validation/retrieval-qwen3-integrated.json",
+        "sha256": "33b489ad4114f859a9d112621a3efadd646bd7d699a4136115dc1c613b0aedc0"
+      }
+    ],
+    "knowledge_passed": 211,
+    "automation_unit_passed": 18,
+    "feature_http_checks_without_generation": {
+      "ocr": 21,
+      "meetings": 10,
+      "automation": 40
+    },
+    "actual_browser_without_generation": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "retrieval_api": {
+      "functional_checks_passed": 52,
+      "semantic_hits": 40,
+      "hybrid_hits": 40,
+      "answerable": 40,
+      "cross_language_hits": 4,
+      "cross_language_total": 4,
+      "generation_executed": 0
+    },
+    "full_generation_acceptance": "PENDING"
+  },
+  "historicalIndependentReview": {
     "scope": "Read-only content/source-map/publication-boundary review by another project agent; no browser, static-script rerun or external certification by that reviewer.",
     "result": "No blocking scope conflation found; bounded speech-reference wording was corrected.",
     "externalCertification": false,
     "draft_source_map_commit": "b029847a2c836431b43614b54673fa09f7247763",
     "subsequent_checks": "The final 127bb source pin and all 34 file references passed the static Git-object check. Updated 211-test and turbo numerical observations were checked against their actual reports."
   },
-  "applicationCheckpointEvidence": {
-    "report": "validation/merged-backend-validation.json",
-    "report_sha256": "dcf061e4eed4f79564cc8653a8f2f70b2b041fd0b0aedfb8b2201753d0e753f6",
-    "backend_source_tree_sha": "88d7dd92fd05540e09cd2651b8251dfbe8a0c10f",
-    "knowledge_passed": 211,
-    "automation_passed": 18,
-    "api_build": "PASS",
-    "migrator_build": "PASS",
-    "scope": "Component/build facts checked against the root report after the OCR binding correction. Fresh feature HTTP, combined-model generation and live UI acceptance remain pending; this is not release acceptance."
+  "independentReview": {
+    "scope": "Read-only review by a separate project agent of the current validation/limits/source-map distinction between unit, mocked UI, non-generation HTTP/browser, actual API retrieval and pending generation.",
+    "result": "No blocking scope conflation found. Later generation progress is deliberately outside this source checkpoint.",
+    "human_or_external_certification": false
   }
 }

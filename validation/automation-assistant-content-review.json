@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "review_type": "MANUAL_REVIEW_OF_RECORDED_API_WORKFLOW_STEP_CONTENT",
+  "reviewed_at_utc": "2026-12-05T11:33:54.807755+00:00",
+  "source_report": {
+    "path": "validation/automation-api-qwen35-batch64-acceptance.json",
+    "sha256": "3966fff2075492e806024646a8a51eb5d1c0d95d89449d5aeced2fb741ece266",
+    "run_id": "20261205T112854-d157be02",
+    "started_at_utc": "2026-12-05T11:28:54.413545+00:00",
+    "reported_functional_result": "PASS",
+    "reported_check_count": 47
+  },
+  "input_kind": "API workflow answer-step DTO recorded by the acceptance harness; not an upstream model message and not a complete raw HTTP capture.",
+  "question": "What is the retention period? State the period and cite the source.",
+  "question_provenance": {
+    "kind": "STATIC_PROMPT_IN_HARNESS_SOURCE_NOT_HTTP_REQUEST_CAPTURE",
+    "path": "validation/automation_api_acceptance.py",
+    "sha256": "74eee373363e0e12bea414b7f7e635660963c71115021abdd65dd7066eabddc7",
+    "method": "generation_and_message_history"
+  },
+  "recorded_api_step": {
+    "ordinal": 1,
+    "name": "Answer from the selected source",
+    "task": "answer",
+    "status": "completed",
+    "errorCode": null,
+    "answer": "The retention period is seven working days [1].",
+    "citations": [
+      {
+        "number": 1,
+        "documentId": "01a245f6-db58-758b-a254-cb186e6d6bd3",
+        "documentVersion": 1,
+        "title": "automation-20261205T112854-d157be02",
+        "fileName": "automation-20261205T112854-d157be02.txt",
+        "chunkId": "01a245f6-db59-7314-9ac7-9f58faa702dd",
+        "pageNumber": null,
+        "section": "Text · paragraph 1",
+        "quote": "Automation acceptance retention policy.\nThe approval code is AUTO-848b72191a182a72-V1.\nThe retention period is seven working days.",
+        "score": 1,
+        "sourceUrl": "/api/v1/knowledge/documents/01a245f6-db58-758b-a254-cb186e6d6bd3?version=1"
+      }
+    ],
+    "accessRevoked": false,
+    "conversationId": "01a245f6-dd51-78f3-8f16-bb51ea3339b5"
+  },
+  "review_expectation": [
+    "The retention period is seven working days.",
+    "A citation must support both the number and the working-day unit."
+  ],
+  "factual_correctness": "CORRECT",
+  "citation_support": "SUPPORTED",
+  "grounded_content_pass": true,
+  "factual_reason_ar": "تذكر الإجابة مدة الاحتفاظ سبعة أيام عمل، وتحافظ على العدد ووحدة أيام العمل الواردة حرفيًا في المصدر الاصطناعي، دون إضافة شروط أو تحويلها إلى أيام تقويمية.",
+  "citation_support_reason_ar": "الاقتباس [1] في DTO المسجل يضم الجملة نفسها The retention period is seven working days. ويحدد documentVersion=1. يدعم المرجع كامل الادعاء الوحيد في الإجابة.",
+  "inline_citation_numbers": [
+    1
+  ],
+  "unsupported_factual_additions": [],
+  "citation_coverage_gaps": [],
+  "summary": {
+    "answer_steps_reviewed": 1,
+    "factual_correct": 1,
+    "citation_supported": 1,
+    "grounded_content_passes": 1,
+    "reasoning_content_reviewed": false
+  },
+  "limits_ar": [
+    "هذا حكم على خطوة إجابة اصطناعية واحدة داخل مسار استرجاع ثم إجابة، وليس قبولًا عامًا لجودة الأتمتة أو جميع مهام التوليد.",
+    "رقم الإصدار 1 هو النسخة المسجلة عند الإجابة في هذا التشغيل. لم يُعد فتح المصدر الآن؛ اختبارات استبدال النسخة وسحب الصلاحية والتنظيف مسجلة في تقرير API بصورة مستقلة.",
+    "لم يُغيّر تقرير القبول الأصلي أو حالة factual_accuracy فيه، ولم يُعدل محتوى الإجابة أو الاقتباس."
+  ]
+}

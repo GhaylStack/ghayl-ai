@@ -34,7 +34,7 @@
     },
     {
       "type": "callout",
-      "text": "The thinking128 profile corrected one selected diagnostic case in about 58 seconds. That isolated observation does not establish 50-question accuracy, a response-time guarantee or full-stack stability. Earlier Qwen3-4B and 1.7B failures remain in the validation record."
+      "text": "The thinking128 profile corrected one selected diagnostic case in about 58 seconds. That isolated observation does not establish 50-question accuracy, a response-time guarantee or full-stack stability. Earlier Qwen3-4B and 1.7B failures remain in the validation record. A later real feature-generation attempt completed a meeting answer but timed out on its summary with HTTP 503, before the 50-question evaluation started. Full generation acceptance remains pending; experimental batch tuning is not a selected product default."
     },
     {
       "type": "heading",
@@ -63,7 +63,7 @@
     },
     {
       "type": "paragraph",
-      "text": "An isolated corpus replay retrieved all required evidence for 40/40 answerable questions, including 4/4 Arabic questions about English sources. This Python replay used a real embedding service but did not exercise the application API, SQL authorization or generated answers. Its longest input was 101 tokens; it is not a long-context runtime test. The earlier integrated E5-base result was 37/40 and 1/4 cross-language."
+      "text": "The real API retrieval evaluation now found all required evidence for 40/40 answerable questions in semantic and hybrid modes, including 4/4 Arabic questions about English sources, and passed 52 functional/access checks. Generation was off. The earlier independent Python replay reported the same ranking counts but did not exercise API authorization; its longest input was 101 tokens. Neither run is a long-context or factual-answer quality guarantee. The earlier integrated E5-base result was 37/40 and 1/4 cross-language."
     },
     {
       "type": "heading",

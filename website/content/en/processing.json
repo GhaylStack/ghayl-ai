@@ -21,7 +21,7 @@
     },
     {
       "type": "callout",
-      "text": "Three real native OCR fixtures passed inside the 211-case Knowledge suite. The initial real HTTP probe reported invalid_configuration before image/scanned-PDF availability. The binding fix now passes 11 host-configuration cases, but fresh HTTP verification remains pending; native fixtures alone do not establish a passing integrated upload journey."
+      "text": "Three native OCR fixtures passed inside the 211-case Knowledge suite. After the language-binding correction and its 11 host-configuration tests, the actual HTTP rerun passed all 21 checks, including source pages, tenant isolation and stale-version rejection. The initial invalid_configuration failure remains recorded. This proves the tested ingestion/correction cases, not general OCR accuracy or generated-answer quality."
     },
     {
       "type": "heading",
@@ -107,7 +107,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The merged Knowledge suite executed all 211 cases, including three actual OCR fixtures and two native Meetings checks. The English speech fixture lasted 11 seconds and its saved source was retrieved; the second runtime check covered timeout/cancellation. These are service/native observations, not completed HTTP or browser acceptance."
+      "text": "The merged suite passed all 211 cases, including actual OCR and English speech/native-process fixtures. Separate real HTTP runs passed OCR 21/21 and Meetings 10/10. Three live application browser journeys also passed; one included Arabic OCR correction and an English recording saved as a transcript. No answer-model inference occurred in these runs. Captured screens have not been accepted as a completed visual review."
     },
     {
       "type": "table",
@@ -137,6 +137,10 @@
     {
       "type": "paragraph",
       "text": "Each model completed the same three short FLEURS Arabic read-speech clips with no runtime errors and no reference text supplied to inference. Small took about 3.3 times the base elapsed time; turbo Q5 took about 16.6 times. These are limited CLI measurements, not a long-meeting performance guarantee. WER measures differences from 69 reference words, not product accuracy. Numeric strings still differ from the reference TSV; no listening review established whether those differences came from recognition, the speaker’s reading, annotation or number formatting. Base remains the default; the comparison does not accept turbo for deployment or establish noise, dialect or speaker-separation quality."
+    },
+    {
+      "type": "callout",
+      "text": "A later attempt with answer generation enabled completed a meeting answer with current-source citations, then its summarize request failed with HTTP 503 at the timeout. The 50-question evaluation had not begun. The passed non-generation ingestion checks remain valid within their scope; generated summaries and the complete answer workflow are still under evaluation."
     }
   ]
 }
