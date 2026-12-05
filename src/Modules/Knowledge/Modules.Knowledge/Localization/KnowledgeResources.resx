@@ -123,4 +123,67 @@
   <data name="The PDF format is invalid or unsupported." xml:space="preserve">
     <value>The PDF format is invalid or unsupported.</value>
   </data>
+  <data name="The semantic retrieval configuration is invalid." xml:space="preserve">
+    <value>The semantic retrieval configuration is invalid.</value>
+  </data>
+  <data name="Retrieval mode must be lexical, semantic or hybrid." xml:space="preserve">
+    <value>Retrieval mode must be lexical, semantic or hybrid.</value>
+  </data>
+  <data name="This local semantic index is too large for a single request. Choose a smaller collection." xml:space="preserve">
+    <value>This local semantic index is too large for a single request. Choose a smaller collection.</value>
+  </data>
+  <data name="The embedding service returned no passage vectors." xml:space="preserve">
+    <value>The embedding service returned no passage vectors.</value>
+  </data>
+  <data name="The embedding service returned inconsistent vector dimensions." xml:space="preserve">
+    <value>The embedding service returned inconsistent vector dimensions.</value>
+  </data>
+  <data name="The embedding service returned invalid vector values." xml:space="preserve">
+    <value>The embedding service returned invalid vector values.</value>
+  </data>
+  <data name="The embedding service returned an empty vector." xml:space="preserve">
+    <value>The embedding service returned an empty vector.</value>
+  </data>
+  <data name="The question exceeds the embedding token limit. Use a shorter, focused question." xml:space="preserve">
+    <value>The question exceeds the embedding token limit. Use a shorter, focused question.</value>
+  </data>
+  <data name="The local embedding tokenizer returned an invalid response." xml:space="preserve">
+    <value>The local embedding tokenizer returned an invalid response.</value>
+  </data>
+  <data name="The local embedding tokenizer returned invalid tokens." xml:space="preserve">
+    <value>The local embedding tokenizer returned invalid tokens.</value>
+  </data>
+  <data name="The local embedding service returned unexpected vector dimensions." xml:space="preserve">
+    <value>The local embedding service returned unexpected vector dimensions.</value>
+  </data>
+  <data name="The local embedding service returned invalid vector values." xml:space="preserve">
+    <value>The local embedding service returned invalid vector values.</value>
+  </data>
+  <data name="The local embedding service returned an empty vector." xml:space="preserve">
+    <value>The local embedding service returned an empty vector.</value>
+  </data>
+  <data name="The local embedding tokenizer does not support the configured E5 prefix." xml:space="preserve">
+    <value>The local embedding tokenizer does not support the configured E5 prefix.</value>
+  </data>
+  <data name="A document chunk exceeds the local embedding window limit." xml:space="preserve">
+    <value>A document chunk exceeds the local embedding window limit.</value>
+  </data>
+  <data name="The local embedding service could not complete this request. Select lexical search or restore the embedding service." xml:space="preserve">
+    <value>The local embedding service could not complete this request. Select lexical search or restore the embedding service.</value>
+  </data>
+  <data name="The local embedding service is unavailable. Select lexical search or start the configured embedding service." xml:space="preserve">
+    <value>The local embedding service is unavailable. Select lexical search or start the configured embedding service.</value>
+  </data>
+  <data name="The local embedding service timed out. Select lexical search or retry." xml:space="preserve">
+    <value>The local embedding service timed out. Select lexical search or retry.</value>
+  </data>
+  <data name="The local embedding service returned an invalid response." xml:space="preserve">
+    <value>The local embedding service returned an invalid response.</value>
+  </data>
+  <data name="The local embedding configuration is invalid. Remote endpoints require explicit administrator configuration." xml:space="preserve">
+    <value>The local embedding configuration is invalid. Remote endpoints require explicit administrator configuration.</value>
+  </data>
+  <data name="The local embedding service returned an oversized response." xml:space="preserve">
+    <value>The local embedding service returned an oversized response.</value>
+  </data>
 </root>

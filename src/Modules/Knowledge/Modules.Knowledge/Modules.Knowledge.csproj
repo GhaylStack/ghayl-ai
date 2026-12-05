@@ -16,3 +16,4 @@
     <InternalsVisibleTo Include="Knowledge.Tests" />
   </ItemGroup>
 </Project>
+

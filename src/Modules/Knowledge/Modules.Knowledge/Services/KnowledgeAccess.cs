@@ -51,3 +51,4 @@ public sealed class KnowledgeAccess(KnowledgeDbContext db, ICurrentUser caller)
                 .ConfigureAwait(false);
     }
 }
+

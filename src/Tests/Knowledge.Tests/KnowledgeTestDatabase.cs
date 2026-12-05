@@ -94,3 +94,4 @@ public sealed class SqliteUtcModelCustomizer(ModelCustomizerDependencies depende
             property.SetValueConverter(converter);
     }
 }
+

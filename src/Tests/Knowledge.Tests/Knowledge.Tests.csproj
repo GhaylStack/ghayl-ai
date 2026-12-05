@@ -19,3 +19,4 @@
     <ProjectReference Include="../../Modules/Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
   </ItemGroup>
 </Project>
+

@@ -70,3 +70,4 @@ public sealed class KnowledgeMessage : IAuditExempt
     public string EvidenceDependenciesJson { get; internal set; } = "[]";
     public DateTimeOffset CreatedOnUtc { get; internal set; }
 }
+

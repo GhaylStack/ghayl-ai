@@ -14,3 +14,4 @@ public static class KnowledgePermissions
         new("Ask the knowledge assistant", "Ask", "Knowledge", IsBasic: true),
     ];
 }
+

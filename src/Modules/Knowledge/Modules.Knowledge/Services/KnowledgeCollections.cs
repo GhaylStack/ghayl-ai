@@ -106,3 +106,4 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
         return new(item.Id, item.Name, item.Description, item.Visibility, item.OwnerId, members, canManage, count, item.Revision);
     }
 }
+

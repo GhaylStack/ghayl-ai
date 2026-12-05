@@ -121,3 +121,4 @@ public sealed class KnowledgeAccessTests
         await Should.ThrowAsync<NotFoundException>(() => KnowledgeTestDatabase.Documents(db, owner).ReadAsync(document, null, CancellationToken.None));
     }
 }
+

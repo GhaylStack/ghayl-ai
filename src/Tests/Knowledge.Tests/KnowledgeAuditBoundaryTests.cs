@@ -35,6 +35,7 @@ public sealed class KnowledgeAuditBoundaryTests
         builder.Services.AddScoped<KnowledgeDocuments>();
         builder.Services.AddScoped<KnowledgeAssistant>();
         builder.Services.AddScoped<LocalModelChatClient>();
+        builder.Services.AddScoped<IKnowledgeEmbeddingClient, LocalEmbeddingClient>();
         builder.Services.AddScoped<IKnowledgeRetriever, LexicalKnowledgeRetriever>();
         await using var app = builder.Build();
         new KnowledgeModule().MapEndpoints(app);
@@ -48,3 +49,4 @@ public sealed class KnowledgeAuditBoundaryTests
         }
     }
 }
+

@@ -35,7 +35,11 @@ public sealed class KnowledgeModule : IModule
         builder.Services.AddScoped<KnowledgeDocuments>();
         builder.Services.AddScoped<DocumentExtractor>();
         builder.Services.AddScoped<KnowledgeAssistant>();
-        builder.Services.AddScoped<IKnowledgeRetriever, LexicalKnowledgeRetriever>();
+        builder.Services.AddSingleton<KnowledgeEmbeddingCache>();
+        builder.Services.AddScoped<IKnowledgeRetriever, HybridKnowledgeRetriever>();
+        builder.Services.AddHttpClient<LocalEmbeddingClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        builder.Services.AddScoped<IKnowledgeEmbeddingClient>(provider => provider.GetRequiredService<LocalEmbeddingClient>());
         builder.Services.AddScoped<IFileAccessPolicy, KnowledgeFilePolicy>();
         builder.Services.AddHttpClient<LocalModelChatClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
@@ -64,15 +68,23 @@ public sealed class KnowledgeModule : IModule
 
     private static void MapReadEndpoints(RouteGroupBuilder group)
     {
-        group.MapGet("/status", async (KnowledgeAccess access, LocalModelChatClient model, IOptions<KnowledgeOptions> options, CancellationToken ct) =>
+        group.MapGet("/status", async (KnowledgeAccess access, LocalModelChatClient model, IKnowledgeRetriever retriever,
+            IKnowledgeEmbeddingClient embeddings, IOptions<KnowledgeOptions> options, CancellationToken ct) =>
         {
             _ = access.RequireTenant();
-            bool available = await model.IsAvailableAsync(ct).ConfigureAwait(false);
-            return Results.Ok(new KnowledgeStatusDto("lexical", options.Value.Generation.Provider, options.Value.Generation.Model,
+            var generationAvailability = model.IsAvailableAsync(ct);
+            var embeddingAvailability = embeddings.IsAvailableAsync(ct);
+            await Task.WhenAll(generationAvailability, embeddingAvailability).ConfigureAwait(false);
+            bool available = await generationAvailability.ConfigureAwait(false);
+            bool embeddingAvailable = await embeddingAvailability.ConfigureAwait(false);
+            return Results.Ok(new KnowledgeStatusDto(retriever.Mode, options.Value.Generation.Provider, options.Value.Generation.Model,
                 available, DocumentExtractor.SupportedFormats, options.Value.MaxUploadBytes,
-                ["Lexical retrieval; semantic embeddings are not enabled.", "Scanned documents require OCR, which is not enabled.",
+                ["Semantic vectors use a bounded, expiring in-memory index; a cold index is rebuilt from authorized current documents.",
+                    "Semantic service failures are explicit. Lexical search remains separately selectable.",
+                    "Scanned documents require OCR, which is not enabled.",
                     "Each question is grounded independently; previous answers are not used as evidence.",
-                    "Source text is stored privately in the database. Uploaded original binaries are not retained by this ingestion endpoint."]));
+                    "Source text is stored privately in the database. Uploaded original binaries are not retained by this ingestion endpoint."],
+                options.Value.Embedding.Model, embeddingAvailable));
         }).WithName("GetKnowledgeStatus").RequirePermission(KnowledgePermissions.Read);
 
         group.MapPost("/search", async (SearchRequest request, IKnowledgeRetriever retriever, CancellationToken ct) =>
@@ -142,3 +154,4 @@ public sealed class KnowledgeModule : IModule
         return Results.Ok(await documents.UploadAsync(id, stream, file.FileName, form["title"], documentId, ct).ConfigureAwait(false));
     }
 }
+

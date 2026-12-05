@@ -32,3 +32,4 @@ public sealed class KnowledgeFilePolicy(KnowledgeAccess access) : IFileAccessPol
     public Task<bool> CanChangeVisibilityAsync(FileAccessContext context, string currentUserId, CancellationToken cancellationToken) =>
         Task.FromResult(false);
 }
+

@@ -9,6 +9,19 @@ namespace GhaylAI.Modules.Knowledge.Services;
 /// <summary>Uses the institution's explicitly configured model server through the standard .NET chat abstraction.</summary>
 public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOptions> options) : IChatClient
 {
+    private static readonly object AnswerSchema = new
+    {
+        type = "object",
+        properties = new
+        {
+            answer = new { type = "string" },
+            citationNumbers = new { type = "array", items = new { type = "integer" } },
+            evidenceStatus = new { type = "string", @enum = new[] { "supported", "insufficient" } },
+        },
+        required = new[] { "answer", "citationNumbers", "evidenceStatus" },
+        additionalProperties = false,
+    };
+
     public async Task<ChatResponse> GetResponseAsync(IEnumerable<ChatMessage> messages, ChatOptions? options = null,
         CancellationToken cancellationToken = default)
     {
@@ -20,13 +33,17 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
             ? new
             {
                 model = settings.Model, messages = messages.Select(m => new { role = m.Role.Value, content = m.Text }).ToArray(),
-                stream = false, format = "json", options = new { temperature = 0, num_predict = settings.MaxOutputTokens },
+                stream = false, format = AnswerSchema, options = new { temperature = 0, num_predict = settings.MaxOutputTokens },
             }
             : new
             {
                 model = settings.Model, messages = messages.Select(m => new { role = m.Role.Value, content = m.Text }).ToArray(),
                 stream = false, temperature = 0, max_tokens = settings.MaxOutputTokens,
-                response_format = new { type = "json_object" },
+                response_format = new
+                {
+                    type = "json_schema",
+                    json_schema = new { name = "ghayl_answer", strict = true, schema = AnswerSchema },
+                },
             };
         using var request = new HttpRequestMessage(HttpMethod.Post, Endpoint(settings.Provider == "Ollama" ? "api/chat" : "chat/completions"))
         {
@@ -116,3 +133,4 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
 
     private Uri Endpoint(string path) => new(GetSettings().Endpoint.AbsoluteUri.TrimEnd('/') + "/" + path, UriKind.Absolute);
 }
+

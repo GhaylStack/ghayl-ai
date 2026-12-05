@@ -38,7 +38,16 @@ services:
       dockerfile: deploy/local/llama.Dockerfile
     volumes:
       - ../../.data/models:/models:ro
-    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":false}"]
+    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--cache-ram", "0", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":false}"]
+    restart: unless-stopped
+
+  embedding:
+    build:
+      context: ../..
+      dockerfile: deploy/local/llama.Dockerfile
+    volumes:
+      - ../../.data/models:/models:ro
+    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "mean", "-c", "512", "-b", "512", "-ub", "512", "-t", "2", "-np", "1", "--no-webui"]
     restart: unless-stopped
 
   migrator:
@@ -58,6 +67,7 @@ services:
     depends_on:
       migrator: { condition: service_completed_successfully }
       model: { condition: service_started }
+      embedding: { condition: service_started }
       mailpit: { condition: service_started }
     environment:
       <<: *app-env
@@ -66,6 +76,11 @@ services:
       Knowledge__Generation__Model: ghayl-local
       # model is a private Compose hostname, configured by the administrator.
       Knowledge__Generation__AllowRemoteEndpoint: "true"
+      Knowledge__Retrieval__Mode: semantic
+      Knowledge__Embedding__Endpoint: http://embedding:8100/v1
+      Knowledge__Embedding__Model: ghayl-embed
+      Knowledge__Embedding__Dimensions: "768"
+      Knowledge__Embedding__AllowRemoteEndpoint: "true"
       HangfireOptions__Username: admin
       HangfireOptions__Password: ${HANGFIRE_PASSWORD:?Run scripts/prepare-local.py}
       FrontendOptions__DefaultOrigin: ${DASHBOARD_URL:-http://localhost:5174}

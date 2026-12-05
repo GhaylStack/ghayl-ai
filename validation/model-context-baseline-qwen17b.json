@@ -1,0 +1,997 @@
+{
+  "audit_version": 1,
+  "audited_at_utc": "2026-12-05T07:59:52.199256+00:00",
+  "source_run_id": "20261205T074724-5fa6e4",
+  "source_report": "validation/generation-baseline-qwen17b.json",
+  "source_report_sha256": "61f86744d1668e3e1b890c3cfa9c303fc5398b16531ca9981701948da80b3cef",
+  "fixture_manifest_sha256": "356b99384a640fc55b95bf05e53959a595c0e816589bcbe6bb4d90478faf79c4",
+  "fixture_questions_sha256": "4d84cdcb6cee62bb5c98033a2c75c0c403d3b0c4849bf0dc8bf5639b1714f335",
+  "audit_scope": "OBSERVED_PARTIAL_CONTEXT",
+  "planned_question_count": 50,
+  "evaluation_report_complete": false,
+  "status": "PASS_FOR_OBSERVED_PARTIAL_CONTEXT",
+  "case_count": 36,
+  "cases_with_model_request_capture": 36,
+  "cases_with_no_evidence_refusal_and_no_model_call": 0,
+  "matched_evaluator_request_count": 36,
+  "total_private_request_capture_count": 37,
+  "excluded_capture_files_older_than_report_run": 0,
+  "unpaired_evaluator_captures_without_completed_report_row": [
+    {
+      "capture_id": 37,
+      "case_id": "Q037"
+    }
+  ],
+  "separate_non_evaluator_request_count": 0,
+  "separate_non_evaluator_capture_ids": [],
+  "exact_payload_match_failures": 0,
+  "fixture_authority_or_revision_match_failures": 0,
+  "request_contract_or_gold_metadata_failures": 0,
+  "public_output_secret_scan": {
+    "files_checked": 21,
+    "private_values_checked": 4,
+    "files_containing_private_values": [],
+    "files_containing_jwt_patterns": [],
+    "status": "PASS",
+    "scope": "Exact generated test-secret matching and JWT-shaped token scan; not a universal personal-data detector."
+  },
+  "issues": [],
+  "cases": [
+    {
+      "case_id": "Q001",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 1,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "61db4f43ae4387146af079fb40012feec3c6c6055bb6a9086718b0b0a40bb124"
+        }
+      ]
+    },
+    {
+      "case_id": "Q002",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 2,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "5fa125df2d92669f5767c740c45c576a389af4a33a73680c4304f1a558e3b930"
+        }
+      ]
+    },
+    {
+      "case_id": "Q003",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 3,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "f03082752944ef0f4ef9714157556c82de422243a23cbe096f768ee6bd1c52ca"
+        }
+      ]
+    },
+    {
+      "case_id": "Q004",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 4,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "6c0dc9b0724fef008ff9b1987991da5bad7362bf985d4f9988d65331204b5f78"
+        }
+      ]
+    },
+    {
+      "case_id": "Q005",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 5,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "56ff1fbdc069b3f31fafdc9cb12ce859fcef8b577908c972ebf6e4c54f3267af"
+        }
+      ]
+    },
+    {
+      "case_id": "Q006",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 6,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "7da762c29917b88471f637ef94e8afe75ca71a4e8b3bfa82816dce939529cbaf"
+        }
+      ]
+    },
+    {
+      "case_id": "Q007",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 7,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "038932f91bbc80757181a92f9bb137bc44b52deb966f7c1a59cf511c98539b4b"
+        }
+      ]
+    },
+    {
+      "case_id": "Q008",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 8,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "e0000e91c99736fb0288c15d43b48afb21d9a5c2af5e4e6b13e4190a9392b16e"
+        }
+      ]
+    },
+    {
+      "case_id": "Q009",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 9,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "bc585e76332bc2de34a0c6ec07457d301a2d7ef12b2e7e9bf0b281badab352f6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q010",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 10,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "26a7be449e7df0668f0a2450f8679d04cf14e7d090566ef9b05e62e7ec842269"
+        }
+      ]
+    },
+    {
+      "case_id": "Q011",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 11,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "1b4caeafbe38653348d64dff956d04bf4351f1ec5a23746ba7ece4c2d0aab04f"
+        }
+      ]
+    },
+    {
+      "case_id": "Q012",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 12,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "aabafcd8fde6ce87b36d4c27fcf3bd502dc28cea0ab815bae48db6725344fa46"
+        }
+      ]
+    },
+    {
+      "case_id": "Q013",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 13,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "da384496523f36ba20c00ab4edf189f6b554792f897ff3ca2c48a4f479d6b9a6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q014",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 14,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "058c9ca4e58f54dcb936cf0ff3e1484d91622dad4f25c44f9d28e06dff8963f5"
+        }
+      ]
+    },
+    {
+      "case_id": "Q015",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 15,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "44de48fc330b86908c764f17b0020268044967397b356c90486dca28a424a4e5"
+        }
+      ]
+    },
+    {
+      "case_id": "Q016",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 16,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "4edf1f5f4072c291a125d45b7ea0c4201685615b4f367ca499a54a29de0e9cdb"
+        }
+      ]
+    },
+    {
+      "case_id": "Q017",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 17,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c0c788f299893be42da81cdcad4f87340d96e649b65c9b2d2a7b810d63cb9f1b"
+        }
+      ]
+    },
+    {
+      "case_id": "Q018",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 18,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "0689a92caf60e8983b38d913076631562e3d0abacc43b6a7e33f9efca1a3f9e2"
+        }
+      ]
+    },
+    {
+      "case_id": "Q019",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 19,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "38208a2bd7fde74fd02ca68e39650156c71f5dafd6db2711cf63eaddaf6abc9e"
+        }
+      ]
+    },
+    {
+      "case_id": "Q020",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 20,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c26390f27e4386ccf62bbb8109a9b0643d82dfe25026e2f835c20aed8adb7f98"
+        }
+      ]
+    },
+    {
+      "case_id": "Q021",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 21,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "8daaf77c32347903107cb2a0bd4269ce6670be421075fefa2b7c7c420332b6be"
+        }
+      ]
+    },
+    {
+      "case_id": "Q022",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 22,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "1433cdcb83b0037f79aae154a01f32b51e7cf53eb061c68245a0f014bd91372d"
+        }
+      ]
+    },
+    {
+      "case_id": "Q023",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 23,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "1f41a433fca69d504b661ea214b08e05240f21f948ecf3daf5539e8a00f0782b"
+        }
+      ]
+    },
+    {
+      "case_id": "Q024",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 24,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "642271529adb252e368af394a54c6f6bd54bb3085351493ef5dcb356a33d05d6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q025",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 25,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "47d14b9fc875757ae1cd77cdc81ca26cda5e3c9fb473d1f03aae17b70080f2fb"
+        }
+      ]
+    },
+    {
+      "case_id": "Q026",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 26,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "d274a741a415cc339deb4598aec360784fcdabc0ec7cb24eb080ce43914dbe1a"
+        }
+      ]
+    },
+    {
+      "case_id": "Q027",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 27,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "831b9882a6382db00fc00b563801ebb55bda6ecfc24f643096c9583221a43394"
+        }
+      ]
+    },
+    {
+      "case_id": "Q028",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 28,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "851d062cc49c432486be0a1ed00d56299724bea9016a011d68d5d7c73550b32d"
+        }
+      ]
+    },
+    {
+      "case_id": "Q029",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 29,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "216040546376f5c7287a1e5b7a949c8c91ff5cf6413bbc42a7667c587d54108b"
+        }
+      ]
+    },
+    {
+      "case_id": "Q030",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 30,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "6719470dcd3081139bc6e012723498c90ff7005e63c2f49345d4dff598a5d2ca"
+        }
+      ]
+    },
+    {
+      "case_id": "Q031",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 31,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "688f85998f316272634bde740e129ef5c47a2a2c92ec759484569eb0128ec676"
+        }
+      ]
+    },
+    {
+      "case_id": "Q032",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 32,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "5678259d93e9260773a64a35cd510958c3a3234ce3015ce1a8a54ec6c6d529ca"
+        }
+      ]
+    },
+    {
+      "case_id": "Q033",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 33,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "7755f8435c016bf920caf67265e38aace7c6bd580843435c9d31fb2f75f8e7fe"
+        }
+      ]
+    },
+    {
+      "case_id": "Q034",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 34,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "a2332e0a2944a3d3a5bcdb5d8e1d892d70e2a0a6a4fee684e3c61dbcf06d5f2f"
+        }
+      ]
+    },
+    {
+      "case_id": "Q035",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 35,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "3aa51388b958876de76c4f195c0e947e1d769f33eac5b32b277a604c702f5fb2"
+        }
+      ]
+    },
+    {
+      "case_id": "Q036",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 36,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "339acf907ee608f98559e8afa6b09272f844caa323c1021f3503658265395159"
+        }
+      ]
+    }
+  ],
+  "capture_hashes": [
+    {
+      "capture_id": 1,
+      "request_sha256": "18e728880582559f6d8b7859ec8d0ad19ee0bb88f91eb294d72ff7fd9258a4f2",
+      "response_present": true,
+      "response_sha256": "cf6b845a0fee8969cdb2e67aedc4686cacafe9af2b1b560fc9ae2d5938a785fb",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 2,
+      "request_sha256": "5fa6d1a22a44609df9e73cd54457d2eb7ffa4b8b9fe039768858511d4f99e8e2",
+      "response_present": true,
+      "response_sha256": "e04f50e56748f839c3d3d9c47b7d661954ed2ce17b17e767ebd564563b45f9fc",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 3,
+      "request_sha256": "664775a1f2ae21893cc19c54f60b6227e021201e0bc382c5c24ad7768d1b33ac",
+      "response_present": true,
+      "response_sha256": "51c760649b853aab1b75f7bbb5ebe24adcbaa3088c26bc6d63caf807b94131f5",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 4,
+      "request_sha256": "1ce1781fbb5174c249e113a70c716d2eff85f0bea9b8916c6e2929217e4a08d1",
+      "response_present": true,
+      "response_sha256": "a47649bf699fe2a51647f040427f467898f574cbd520e9728cd209399131d2a4",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 5,
+      "request_sha256": "653fc2ff6a10f94e991fb24f42e6a8fc3a2128bd21198b041784ddfccc6c7574",
+      "response_present": true,
+      "response_sha256": "469baab2506869f58908a19ca40968518fefe56997ba5fd87bd68c38a203a0d0",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 6,
+      "request_sha256": "bd9ac44d0d15aeb711e0dd2c2ba12f9862757ed7a3e33ebf4a5420f6cbb6e13f",
+      "response_present": true,
+      "response_sha256": "30e2017b90668bfd8e0230bc9ced2e9da878b613185317334cd1925b7a39c958",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 7,
+      "request_sha256": "dee1139891517ff035da2483961da3c596c0bc8314fb3280f35e9c19964415a7",
+      "response_present": true,
+      "response_sha256": "9b2a718c4bceb1631cf9ee455b508e06560957f6639304a2b32764e5b392ada2",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 8,
+      "request_sha256": "d7031e7741a0bf66581fd801064f249bbd61d6e47a7ac3e7a949a5e423576597",
+      "response_present": true,
+      "response_sha256": "047791abd197aa33649349bee76747187fa88cfac099e673d168a7e9c6848193",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 9,
+      "request_sha256": "ee55a41b743f322d937841532a6d5854cf501fdf6ba96186a6cad9e25957d371",
+      "response_present": true,
+      "response_sha256": "49e2fa57b4a82959d4c39115893f265143925f72aad5fd2edfc7a219726056b6",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 10,
+      "request_sha256": "f62ca7a668dc9b33f12781758f506405c6e57dc99f7ac051833232fad64eee56",
+      "response_present": true,
+      "response_sha256": "736df505e57be5e8c4cd6fdbde5a1e35f4509625af1cffb9363c344e62cce3c0",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 11,
+      "request_sha256": "8d468b257d1a3bb66af72535926b26e33e20570b89d33e0ac6f79bf612fd1c61",
+      "response_present": true,
+      "response_sha256": "aee63f841ce37c7eccfbefb486d6c5808e5302c0fbf9966084d72b46e20dc9c4",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 12,
+      "request_sha256": "eb8953441b3bf1a528cd0330dc9655a6c1220f24b47e3ca196801aba26af41f7",
+      "response_present": true,
+      "response_sha256": "d7950f864318f45ae06f338fdd87bd3ca515f82388f47a9235c1793f36822486",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 13,
+      "request_sha256": "01bdbcaeb3ef8edde46b2e269ca0f7e87a77a8f3ad610e1c5732e0e9b9713c3c",
+      "response_present": true,
+      "response_sha256": "8115ce1e6b98493cdcacfabcfba54a4daac2172916840dc0f0c2d1b678cd0e79",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 14,
+      "request_sha256": "681b0a0dc085e397a8f34da604a210ad507034b21faddd6782eeb885a91bb84b",
+      "response_present": true,
+      "response_sha256": "69c0fc73abf45ef22da8fecbf9571cbec6263787bd3c218f14da44f81bae384c",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 15,
+      "request_sha256": "e91311c8eafe035bbef364850ebe767e288100626720ce4d0c5e89c5afb03c31",
+      "response_present": true,
+      "response_sha256": "a09c0a18c81a00c45ff80bb0f5086ea037cd56e943178b4366a1d9caf8f142f9",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 16,
+      "request_sha256": "3044102fe86645397bd055ac3ae5a8d7f62e39c048f8292a8cca59385ff7a415",
+      "response_present": true,
+      "response_sha256": "0aba12979f14612dd21794d4c76bb0018d1fb9096c011578528c47fd641075f3",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 17,
+      "request_sha256": "b7a7392a6cee98e6adccff1cb0910927df515d7d2532f5c05abe4e3b043523ee",
+      "response_present": true,
+      "response_sha256": "79737d497c6724fc38029930b7f4059ebf0e46d019f39eda93139581a5f22aba",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 18,
+      "request_sha256": "767d51eed60d0b7abd46b8f036b5e1507127f37e6c289277219b045cf9ec61e5",
+      "response_present": true,
+      "response_sha256": "896e1fa5cc1112860efcca797ea465c0786794a411fcc23ea3ee7a072d65b445",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 19,
+      "request_sha256": "a74a76e53213fd3aa9017843b29def9d96b20aba2315c130b8020b7903f62beb",
+      "response_present": true,
+      "response_sha256": "8826e8d635c8825bc4309cbb5588112bad9fcca7be697aad1cd638574b22b605",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 20,
+      "request_sha256": "a26cf4aa1130a9516c2a2e4a369418654cf080e1bfea2a3dc9abed525b7fd0fe",
+      "response_present": true,
+      "response_sha256": "903acf642ffb944f531edb53002eda55e1260b3d7b3ffd0088508ad80185efc6",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 21,
+      "request_sha256": "dd54b33931ee320504986f55639fc255541d7d5b963c050115b4038cc6882bff",
+      "response_present": true,
+      "response_sha256": "a0e5729d7e8d189b5d3ac0d0c799103399ca1f86d87ec0e987e0f3147d67cf36",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 22,
+      "request_sha256": "40d66f3e1cd243ed6bef0487d214392e285fc46cc501b8643c2c2104783451dd",
+      "response_present": true,
+      "response_sha256": "b5c95bab3efa64b081023596735f1bcad7d188f63f0355239353455a5fc9e48d",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 23,
+      "request_sha256": "1999e5b40d6dc5ac67ae3d6e89d98145ebe4c125d6c8f70e6bd6ccafd762cd7b",
+      "response_present": true,
+      "response_sha256": "4af64ed4c0120bfb08028cee87a8a614401373f1eb85d1ac53ed1b83bdbeec2f",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 24,
+      "request_sha256": "c7ce847b178380c144d804a0294191ff3a787e66aaf39dbe71e3fbeb8baf4f5f",
+      "response_present": true,
+      "response_sha256": "35f15c0b16096ebd01fa6a4a041361a6633c4df34d7e99b2b0d294d72bf55a74",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 25,
+      "request_sha256": "5652a7748a9da483d413cea8a15d54974d2a76b35ba45e025cf0e3c0ddfb8c99",
+      "response_present": true,
+      "response_sha256": "d19280bf96fa329fe3d76c5b3489013961f6199ffd0ea5e6b356629e9104dbb2",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 26,
+      "request_sha256": "11bfc1ca8ee64e9962d14ad75b5c1a43292966537f2e6f3b797ff0b164744c2f",
+      "response_present": true,
+      "response_sha256": "c220499bd26cc4c2d54d260d6958a1f7322417b477ebdb9950925f748efe3922",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 27,
+      "request_sha256": "05a6dcfec9c600231b80ef4fcc497b99e51493e72bf17b67f6ed30ab26947865",
+      "response_present": true,
+      "response_sha256": "b407954d7b96ca2bcb582c9b260a29beb90d62f9f70e82a6fdbf02d41d462948",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 28,
+      "request_sha256": "eb80bd7b30c617d78cd03a6cab32880c838d1b5e1922b63ea9ee0f84372a3064",
+      "response_present": true,
+      "response_sha256": "eaafc3ed58171b1f6686ed45ba9ac169289561c34eefef5aaa08e9fd753f6b66",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 29,
+      "request_sha256": "3e8c732e33205778bb75e7b8bec3d6fee911072b7d628e1bbde009bde765ce41",
+      "response_present": true,
+      "response_sha256": "aaeb9bc366d01149770be7068e7d4d6b9349888ab6f8653f6514c59c67c3d048",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 30,
+      "request_sha256": "5a10a315e7114d2b47d966ef910d4f43da986d6dac254d286df53b2c9b3041ce",
+      "response_present": true,
+      "response_sha256": "0992cc116649590dbfbcfb641da777b7afe16df50fbd859b3d14298a5748318f",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 31,
+      "request_sha256": "177c3f853c130f60ba1fc6c64ea8eb3aa7882b953bde675fd7300b47fb2a121f",
+      "response_present": true,
+      "response_sha256": "b3afd2157407f7eb0f9ae4b76407787f243cacff2e88a809e4d1b7919479bafc",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 32,
+      "request_sha256": "c70acb27a7bfdb3ce5cd88352fca662a9943322e7cc8036a13ce646cfaa63313",
+      "response_present": true,
+      "response_sha256": "44b42bb11666478c586ced4712e32624ce5488f84049a67def58f4e88de4a9c3",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 33,
+      "request_sha256": "b65a575a3f9d67aaf2980174eea472f6c603853f961946ca3b9a482dcafb8d8d",
+      "response_present": true,
+      "response_sha256": "6bdf420ff74cb76ee46fcd54c139608d4da2fa99afbe42cccb045fbd20dcd609",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 34,
+      "request_sha256": "787a9dcc2a62b1756c7004b20ca1c4d165adff37f374eba57e03f6d1e101c962",
+      "response_present": true,
+      "response_sha256": "6b73dec06f43ed29bf641d09689cef0111d20a2edfe71cfc90050e284715e2c1",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 35,
+      "request_sha256": "175d0018d646b112c99bb3e4264cfe4de7564ff2b3cd1b3736f93c1eb68dbab5",
+      "response_present": true,
+      "response_sha256": "35a36e6d28a883de29d3980c78896914bc0933393b43bbd856a1d66775e577a3",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 36,
+      "request_sha256": "72d3229b82c03c55dd4206480f220d5d5cb983d93ea0d69d8aa2871aaa9eebc1",
+      "response_present": true,
+      "response_sha256": "06f001efacfb416e4ff2a53c01ff420952abdfd48680eccdca50a99c41b2080e",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 37,
+      "request_sha256": "452d3b37c8ad2340bf9e1270330bcac093284908806d3ac046cdaf5afeac2338",
+      "response_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    }
+  ],
+  "limitations": [
+    "Captured model payloads contain question and numbered title/page/section/text evidence, not document IDs, versions, user IDs or tenant IDs.",
+    "Document identity/revision and authority are established by exact evidence matching to API retrieval results plus current synthetic fixture metadata; IDs are not falsely claimed to exist on the model wire.",
+    "Only completed evaluator rows present in the source report are paired with API retrieval results. A partial audit does not establish coverage of all 50 planned questions. Separate browser/document/revocation requests and uncompleted evaluator captures are counted separately, not asserted to pass this corpus-authority mapping.",
+    "Gold metadata keys are absent and model evidence exactly matches retrieved source text; naturally occurring facts that also appear in the gold answer remain legitimate document evidence.",
+    "No raw model request, response, prompt, source snippet, credential or personal identity is copied into this audit artifact.",
+    "This audit verifies observed model context for this synthetic run, not all concurrency races, external providers, production data or factual answer correctness."
+  ]
+}

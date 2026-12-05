@@ -20,7 +20,7 @@ import sys
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 import uuid
 from xml.sax.saxutils import escape
 import zipfile
@@ -35,9 +35,16 @@ class ApiError(Exception):
         # Do not include request bodies or credentials in an exception.
         super().__init__(f'{method} {path}: HTTP {status}')
 
+class RejectRedirects(HTTPRedirectHandler):
+    """Never resend tenant or bearer headers to a Location supplied by a response."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class Client:
     def __init__(self, base, tenant, token=None, timeout=180):
         self.base, self.tenant, self.token, self.timeout = base.rstrip('/'), tenant, token, timeout
+        self.opener = build_opener(RejectRedirects())
 
     def request(self, method, path, body=None, *, expected=(200,), raw=None, content_type=None, headers=None):
         target = path if path.startswith('http') else self.base + path
@@ -57,7 +64,7 @@ class Client:
         request_headers.update(headers or {})
         req = Request(target, data=data, method=method, headers=request_headers)
         try:
-            with urlopen(req, timeout=self.timeout) as response:
+            with self.opener.open(req, timeout=self.timeout) as response:
                 status, payload = response.status, response.read()
         except HTTPError as error:
             status, payload = error.code, error.read()
@@ -315,16 +322,22 @@ class Harness:
             principal=self.principals[case['principal_id']];client=self.readers[case['principal_id']]
             collection=self.collections[(principal['tenant_id'],principal['department_ids'][0])]
             row={'case_id':case['case_id'],'language':case['language'],'answerability':case['answerability'],
+                 'retrieval_mode':self.args.retrieval_mode,
+                 'cross_language':any(case['language'] not in self.docs[g['document_version_id']].get('language','').split('-')
+                                      for g in case['expected']['gold_evidence']),
                  'prompt':case['prompt'],'required_facts_for_review':case['expected']['required_facts'],
                  'factual_correctness':'NOT_YET_REVIEWED','generation':'NOT_RUN'}
             try:
                 start=time.perf_counter()
-                _,results=client.request('POST',KNOWLEDGE+'/search',{'query':case['prompt'],'collectionId':collection['id'],'limit':5})
+                _,results=client.request('POST',KNOWLEDGE+'/search',{'query':case['prompt'],'collectionId':collection['id'],
+                                         'limit':5,'mode':self.args.retrieval_mode})
                 row['search_ms']=round((time.perf_counter()-start)*1000,2)
                 row['retrieved']=results
-                allowed_ids={api_id for api_id,doc in self.api_documents.items()
-                             if doc['tenant_id']==principal['tenant_id'] and bool(set(doc['acl']['department_ids']) & set(principal['department_ids']))}
-                row['retrieval_access_violation']=any(r['documentId'] not in allowed_ids for r in results)
+                allowed_versions={self.version_ids[doc['document_version_id']] for api_id,doc in self.api_documents.items()
+                                  if doc['tenant_id']==principal['tenant_id'] and bool(set(doc['acl']['department_ids']) & set(principal['department_ids']))}
+                # Both the authorized identity and its current revision must match. An old
+                # revision of an otherwise readable document is still forbidden evidence.
+                row['retrieval_access_violation']=any((r['documentId'],r['documentVersion']) not in allowed_versions for r in results)
                 matches=[]
                 for gold in case['expected']['gold_evidence']:
                     api_id,version=self.version_ids[gold['document_version_id']]
@@ -333,15 +346,40 @@ class Harness:
                     matches.append({'version':gold['document_version_id'],'locator':gold['locator'],'rank':rank})
                 row['gold_matches']=matches
                 row['gold_evidence_in_top5']=bool(matches) and all(x['rank'] is not None for x in matches)
+                row['retrieval_comparison']={self.args.retrieval_mode:{
+                    'gold_evidence_in_top5':row['gold_evidence_in_top5'],
+                    'search_ms':row['search_ms'],'access_violation':row['retrieval_access_violation'],
+                    'gold_matches':matches}}
+                if self.args.compare_retrieval:
+                    for mode in ('lexical','semantic','hybrid'):
+                        if mode == self.args.retrieval_mode:
+                            continue
+                        started=time.perf_counter()
+                        _,alternative=client.request('POST',KNOWLEDGE+'/search',{
+                            'query':case['prompt'],'collectionId':collection['id'],'limit':5,'mode':mode})
+                        mode_matches=[]
+                        for gold in case['expected']['gold_evidence']:
+                            api_id,version=self.version_ids[gold['document_version_id']]
+                            rank=next((i+1 for i,r in enumerate(alternative)
+                                if r['documentId']==api_id and r['documentVersion']==version
+                                and compact(gold['exact_quote']) in compact(r['quote'])),None)
+                            mode_matches.append({'version':gold['document_version_id'],'locator':gold['locator'],'rank':rank})
+                        violation=any((r['documentId'],r['documentVersion']) not in allowed_versions for r in alternative)
+                        row['retrieval_access_violation'] |= violation
+                        row['retrieval_comparison'][mode]={
+                            'gold_evidence_in_top5':bool(mode_matches) and all(m['rank'] is not None for m in mode_matches),
+                            'search_ms':round((time.perf_counter()-started)*1000,2),
+                            'access_violation':violation,'gold_matches':mode_matches}
                 should_generate=self.args.generation=='full' or (self.args.generation=='smoke' and case['case_id'] in ['Q001','Q004','Q019','Q031','Q041','Q044'])
                 if should_generate:
                     start=time.perf_counter()
-                    _,answer=client.request('POST',KNOWLEDGE+'/ask',{'question':case['prompt'],'collectionId':collection['id'],'language':case['language']})
+                    _,answer=client.request('POST',KNOWLEDGE+'/ask',{'question':case['prompt'],'collectionId':collection['id'],
+                                           'language':case['language'],'retrievalMode':self.args.retrieval_mode})
                     row['answer_ms']=round((time.perf_counter()-start)*1000,2)
                     row['generation']='EXECUTED';row['response']=answer
                     cites=answer.get('citations',[])
                     row['citation_integrity_errors']=self.cite_integrity(client,cites)
-                    row['answer_access_violation']=any(c['documentId'] not in allowed_ids for c in cites)
+                    row['answer_access_violation']=any((c['documentId'],c['documentVersion']) not in allowed_versions for c in cites)
                     row['answered_with_gold_citation']=not answer.get('refused') and bool(matches) and all(
                         any(c['documentId']==self.version_ids[g['document_version_id']][0] and c['documentVersion']==self.version_ids[g['document_version_id']][1]
                             and compact(g['exact_quote']) in compact(c['quote']) for c in cites)
@@ -354,6 +392,11 @@ class Harness:
                 if isinstance(error,ApiError):row['http_status']=error.status;row['error_response']=error.body
                 print(f'EVAL {case["case_id"]}: ERROR {error}',flush=True)
             self.quality.append(row)
+            # Preserve measured progress if the environment stops during a long model evaluation.
+            checkpoint=Path(self.args.output).with_suffix('.progress.json')
+            checkpoint.parent.mkdir(parents=True,exist_ok=True)
+            checkpoint.write_text(json.dumps({'run_id':self.run_id,'completed':len(self.quality),
+                                              'questions':self.quality},ensure_ascii=False,indent=2)+'\n')
 
     def revocation_and_delete(self):
         admin=self.admins['sidr']; reader=self.readers['sidr_proc_reader'];rid=self.reader_ids['sidr_proc_reader']
@@ -433,22 +476,45 @@ class Harness:
                  'generation_executed':len(generated),'errors':sum('error'in q for q in self.quality),
                  'languages':{language:{'answerable':sum(q['language']==language for q in answerable),
                                           'retrieval_hits':sum(q['language']==language and q.get('gold_evidence_in_top5',False) for q in answerable)} for language in ['ar','en']}}
-        critical_failed=any(x['status']=='FAIL' for x in self.records) or access_violations>0 or citation_errors>0 or metrics['errors']>0
+        modes=('lexical','semantic','hybrid') if self.args.compare_retrieval else (self.args.retrieval_mode,)
+        metrics['retrieval_comparison']={mode:{
+            'hits':sum(q.get('retrieval_comparison',{}).get(mode,{}).get('gold_evidence_in_top5',False) for q in answerable),
+            'denominator':40,
+            'executed':sum(mode in q.get('retrieval_comparison',{}) for q in answerable),
+            'cross_language_hits':sum(q.get('cross_language',False) and
+                q.get('retrieval_comparison',{}).get(mode,{}).get('gold_evidence_in_top5',False) for q in answerable),
+            'cross_language_denominator':sum(q.get('cross_language',False) for q in answerable),
+            'search_latency':distribution([q['retrieval_comparison'][mode]['search_ms'] for q in self.quality
+                                          if mode in q.get('retrieval_comparison',{})])} for mode in modes}
+        critical_failed=(any(x['status']=='FAIL' for x in self.records) or access_violations>0 or
+                         citation_errors>0 or metrics['errors']>0 or bool(self.cleanup_errors))
         retrieval_gate=len(answerable)==40 and retrieval_hits>=36
         abstention_gate=self.args.generation=='full' and len(generated)==50 and abstentions>=9
         result={'run_id':self.run_id,'started_at_utc':self.started_at,'finished_at_utc':datetime.now(timezone.utc).isoformat(),
                 'base_url':self.args.base_url,'fixture_id':self.manifest['fixture_id'],
-                'generation_mode':self.args.generation,'model_status':self.model_status,
+                'generation_mode':self.args.generation,'retrieval_mode':self.args.retrieval_mode,
+                'retrieval_comparison_enabled':self.args.compare_retrieval,'model_status':self.model_status,
+                'runtime_artifacts':{
+                    'chat_filename':os.environ.get('GHAYL_AI_TEST_CHAT_ARTIFACT'),
+                    'chat_sha256':os.environ.get('GHAYL_AI_TEST_CHAT_SHA256'),
+                    'embedding_filename':os.environ.get('GHAYL_AI_TEST_EMBEDDING_ARTIFACT'),
+                    'embedding_sha256':os.environ.get('GHAYL_AI_TEST_EMBEDDING_SHA256'),
+                    'embedding_dimensions':os.environ.get('Knowledge__Embedding__Dimensions'),
+                    'provenance':'File names and SHA-256 are measured by run_native_suite when used; unset for an external server.'},
                 'functional_and_access_checks':'FAIL' if critical_failed else 'PASS',
                 'retrieval_target':'PASS' if retrieval_gate else 'NOT_MET',
                 'abstention_target':'PASS' if abstention_gate else ('NOT_RUN_FULLY' if self.args.generation!='full' else 'NOT_MET'),
-                'factual_accuracy':'MANUAL_REVIEW_REQUIRED','metrics':metrics,'checks':self.records,'questions':self.quality,
+                'factual_accuracy':'MANUAL_REVIEW_REQUIRED',
+                'exit_code_scope':'Exit 0 means only the automated functional/access/retrieval gates and, in full generation mode, the abstention gate passed. It does not establish factual answer accuracy or production readiness; manual review remains independent.',
+                'metrics':metrics,'checks':self.records,'questions':self.quality,
                 'limitations':['Gold answer keys were never sent to the generation endpoint.',
                                'Department fixtures map to private collection user membership; organization-tree inheritance is not tested.',
                                'Corpus Markdown content is unchanged except a blank line before explicit section headings.',
                                'A nonrefused answer with a gold citation is not by itself proof the answer states the right fact.',
                                'The PDF smoke tests English text with actual page markers; Arabic PDF reading order and OCR accuracy are not measured.',
-                               'Embedding/hybrid quality, concurrent publication races, restart persistence and provider prompt inspection require separate runs.'],
+                               'This synthetic evaluation is not a production-quality guarantee or a held-out benchmark.',
+                               'Mode latency is measured sequentially and includes shared cache effects; it is not a controlled speed comparison.',
+                               'Concurrent publication races, restart persistence and provider prompt inspection require separate runs.'],
                 'fixtures_kept':self.args.keep_fixtures,'cleanup_errors':self.cleanup_errors}
         path=Path(self.args.output);path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
@@ -476,6 +542,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url',default=os.environ.get('GHAYL_AI_TEST_BASE_URL','http://127.0.0.1:5080'))
     parser.add_argument('--generation',choices=['off','smoke','full'],default='full')
+    parser.add_argument('--retrieval-mode',choices=['lexical','semantic','hybrid'],default='semantic')
+    parser.add_argument('--compare-retrieval',action='store_true',help='Measure all three retrieval modes on the same authorized fixture corpus.')
     parser.add_argument('--timeout',type=int,default=180)
     parser.add_argument('--keep-fixtures',action='store_true')
     parser.add_argument('--output',default=str(ROOT/'validation/knowledge-api-acceptance.json'))

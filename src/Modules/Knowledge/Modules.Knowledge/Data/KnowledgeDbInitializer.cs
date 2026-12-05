@@ -15,3 +15,4 @@ public sealed class KnowledgeDbInitializer(KnowledgeDbContext db) : IDbInitializ
 
     public Task SeedAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
+

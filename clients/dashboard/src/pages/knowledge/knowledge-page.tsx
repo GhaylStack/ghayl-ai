@@ -75,6 +75,7 @@ import {
   type KnowledgeDocument,
   type KnowledgeStatus,
   type KnowledgeTask,
+  type RetrievalMode,
 } from "@/api/knowledge";
 import "./knowledge.css";
 
@@ -162,6 +163,7 @@ function KnowledgeWorkspace() {
   const [question, setQuestion] = useState("");
   const [chatMode, setChatMode] = useState<"chat" | "search">("chat");
   const [searchText, setSearchText] = useState("");
+  const [retrievalChoice, setRetrievalChoice] = useState<RetrievalMode | "">("");
   const [searchResults, setSearchResults] = useState<Citation[] | null>(null);
   const [refusal, setRefusal] = useState<KnowledgeAnswer | null>(null);
   const [source, setSource] = useState<SourceSelection | null>(null);
@@ -256,6 +258,7 @@ function KnowledgeWorkspace() {
         question: question.trim(),
         task,
         language: i18n.resolvedLanguage?.startsWith("ar") ? "ar" : "en",
+        ...(retrievalChoice ? { retrievalMode: retrievalChoice } : {}),
         ...(collectionId ? { collectionId } : {}),
         ...(documentId ? { documentId } : {}),
         ...(conversationId ? { conversationId } : {}),
@@ -282,7 +285,8 @@ function KnowledgeWorkspace() {
       searchKnowledge({
         query: searchText.trim(),
         ...(collectionId ? { collectionId } : {}),
-        limit: 12,
+        limit: 10,
+        ...(retrievalChoice ? { mode: retrievalChoice } : {}),
       }),
     onSuccess: setSearchResults,
   });
@@ -320,10 +324,17 @@ function KnowledgeWorkspace() {
 
   const busy = ask.isPending;
   const modelReady = statusQuery.data?.modelAvailable === true;
+  const configuredRetrieval = statusQuery.data?.retrievalMode ?? "";
+  const activeRetrieval = retrievalChoice || configuredRetrieval;
+  const retrievalLabel = (mode: string) =>
+    t(mode === "lexical" || mode === "semantic" || mode === "hybrid" ? mode : "checkingSearch");
+  const retrievalReady =
+    activeRetrieval === "lexical" || statusQuery.data?.embeddingAvailable === true;
   const taskNeedsDocument = task !== "answer";
   const canSubmit =
     canAsk &&
     modelReady &&
+    (Boolean(documentId) || retrievalReady) &&
     question.trim().length > 0 &&
     (!taskNeedsDocument || Boolean(documentId)) &&
     !busy;
@@ -405,6 +416,38 @@ function KnowledgeWorkspace() {
                 </option>
               ))}
             </select>
+            {statusQuery.data && (
+              <>
+                <label className="knowledge-context-label" htmlFor="knowledge-retrieval-mode">
+                  <Search aria-hidden />
+                  {t("retrievalMethod")}
+                </label>
+                <select
+                  id="knowledge-retrieval-mode"
+                  className="knowledge-select"
+                  value={retrievalChoice}
+                  disabled={busy || search.isPending}
+                  onChange={(event) => {
+                    setRetrievalChoice(event.target.value as RetrievalMode | "");
+                    setSearchResults(null);
+                    search.reset();
+                    ask.reset();
+                  }}
+                >
+                  <option value="">{t("defaultRetrieval", { mode: retrievalLabel(configuredRetrieval) })}</option>
+                  <option value="lexical">{t("lexical")}</option>
+                  {statusQuery.data.embeddingModel && (
+                    <>
+                      <option value="semantic">{t("semantic")}</option>
+                      <option value="hybrid">{t("hybrid")}</option>
+                    </>
+                  )}
+                </select>
+                {!retrievalReady && (
+                  <p className="knowledge-scope-note" role="status">{t("embeddingOfflineDescription")}</p>
+                )}
+              </>
+            )}
             {collectionQuery.isError && (
               <InlineError
                 text={t("loadError")}
@@ -512,7 +555,7 @@ function KnowledgeWorkspace() {
                   className="knowledge-search-form"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (searchText.trim()) search.mutate();
+                    if (searchText.trim() && retrievalReady) search.mutate();
                   }}
                 >
                   <label className="sr-only" htmlFor="knowledge-search">
@@ -527,7 +570,7 @@ function KnowledgeWorkspace() {
                   />
                   <Button
                     type="submit"
-                    disabled={search.isPending || !searchText.trim()}
+                    disabled={search.isPending || !searchText.trim() || !retrievalReady}
                   >
                     {search.isPending ? (
                       <Loader2 className="animate-spin" />
@@ -539,7 +582,9 @@ function KnowledgeWorkspace() {
                 </form>
                 {search.isError && (
                   <InlineError
-                    text={t("loadError")}
+                    text={search.error instanceof ApiRequestError && search.error.status === 503
+                      ? t("searchUnavailable")
+                      : validationMessage(search.error, t("loadError"))}
                     onRetry={() => search.mutate()}
                   />
                 )}
@@ -666,7 +711,7 @@ function KnowledgeWorkspace() {
                       text={
                         ask.error instanceof ApiRequestError &&
                         ask.error.status === 503
-                          ? t("modelDownReason")
+                          ? t("serviceUnavailable")
                           : t("answerError")
                       }
                     />
@@ -751,7 +796,7 @@ function KnowledgeWorkspace() {
                       value={question}
                       onChange={(event) => setQuestion(event.target.value)}
                       placeholder={t("questionPlaceholder")}
-                      maxLength={8000}
+                      maxLength={2000}
                       disabled={busy || !canAsk}
                     />
                     <div className="knowledge-composer-footer">
@@ -1127,10 +1172,22 @@ function KnowledgeWorkspace() {
                       <Search />
                     </div>
                     <h2>{t("retrieval")}</h2>
-                    <p className="knowledge-status-label is-ready">
-                      {t("lexical")}
+                    <p className={cn("knowledge-status-label", (configuredRetrieval === "lexical" || statusQuery.data.embeddingAvailable === true) && "is-ready")}>
+                      {retrievalLabel(configuredRetrieval)}
                     </p>
                     <dl>
+                      {statusQuery.data.embeddingModel && (
+                        <>
+                          <div>
+                            <dt>{t("embeddingModel")}</dt>
+                            <dd dir="ltr">{statusQuery.data.embeddingModel}</dd>
+                          </div>
+                          <div>
+                            <dt>{t("status")}</dt>
+                            <dd>{t(statusQuery.data.embeddingAvailable ? "embeddingOnline" : "embeddingOffline")}</dd>
+                          </div>
+                        </>
+                      )}
                       <div>
                         <dt>{t("supported")}</dt>
                         <dd dir="ltr">
@@ -1160,7 +1217,7 @@ function KnowledgeWorkspace() {
                 </div>
                 <div className="knowledge-boundaries">
                   <h2>{t("limitsTitle")}</h2>
-                  <p>{t("limitsDescription")}</p>
+                  <p>{t(configuredRetrieval === "lexical" ? "lexicalLimitsDescription" : "limitsDescription")}</p>
                   <h2>{t("comingLater")}</h2>
                   <p>{t("laterDescription")}</p>
                 </div>

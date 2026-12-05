@@ -6,3 +6,4 @@ public sealed class KnowledgeResources
     private KnowledgeResources() { }
     public const string RequiredText = "Knowledge.RequiredText";
 }
+

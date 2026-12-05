@@ -123,4 +123,67 @@
   <data name="The PDF format is invalid or unsupported." xml:space="preserve">
     <value>تنسيق ملف PDF غير صالح أو غير مدعوم.</value>
   </data>
+  <data name="The semantic retrieval configuration is invalid." xml:space="preserve">
+    <value>إعداد البحث الدلالي غير صالح. راجع إعدادات الخادم.</value>
+  </data>
+  <data name="Retrieval mode must be lexical, semantic or hybrid." xml:space="preserve">
+    <value>يجب أن تكون طريقة البحث نصية أو دلالية أو هجينة.</value>
+  </data>
+  <data name="This local semantic index is too large for a single request. Choose a smaller collection." xml:space="preserve">
+    <value>تتجاوز المجموعة حد البحث الدلالي المحلي للطلب الواحد. اختر مجموعة أصغر.</value>
+  </data>
+  <data name="The embedding service returned no passage vectors." xml:space="preserve">
+    <value>لم تُرجع خدمة التمثيل الدلالي بيانات للمقطع.</value>
+  </data>
+  <data name="The embedding service returned inconsistent vector dimensions." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي بيانات بأبعاد غير متوافقة.</value>
+  </data>
+  <data name="The embedding service returned invalid vector values." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي بيانات غير صالحة.</value>
+  </data>
+  <data name="The embedding service returned an empty vector." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي نتيجة فارغة.</value>
+  </data>
+  <data name="The question exceeds the embedding token limit. Use a shorter, focused question." xml:space="preserve">
+    <value>يتجاوز السؤال حد المعالجة الدلالية. اكتب سؤالًا أقصر وأكثر تحديدًا.</value>
+  </data>
+  <data name="The local embedding tokenizer returned an invalid response." xml:space="preserve">
+    <value>أعادت خدمة تقسيم النص الدلالي المحلية استجابة غير صالحة.</value>
+  </data>
+  <data name="The local embedding tokenizer returned invalid tokens." xml:space="preserve">
+    <value>أعادت خدمة تقسيم النص الدلالي المحلية رموزًا غير صالحة.</value>
+  </data>
+  <data name="The local embedding service returned unexpected vector dimensions." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي المحلية بيانات بأبعاد غير متوقعة.</value>
+  </data>
+  <data name="The local embedding service returned invalid vector values." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي المحلية بيانات غير صالحة.</value>
+  </data>
+  <data name="The local embedding service returned an empty vector." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي المحلية نتيجة فارغة.</value>
+  </data>
+  <data name="The local embedding tokenizer does not support the configured E5 prefix." xml:space="preserve">
+    <value>لا تتوافق خدمة تقسيم النص المحلية مع بادئة نموذج E5 المحددة.</value>
+  </data>
+  <data name="A document chunk exceeds the local embedding window limit." xml:space="preserve">
+    <value>يتجاوز أحد مقاطع المستند حد المعالجة الدلالية المحلية.</value>
+  </data>
+  <data name="The local embedding service could not complete this request. Select lexical search or restore the embedding service." xml:space="preserve">
+    <value>تعذر على خدمة البحث الدلالي المحلية إكمال الطلب. اختر البحث النصي أو أعد تشغيل الخدمة.</value>
+  </data>
+  <data name="The local embedding service is unavailable. Select lexical search or start the configured embedding service." xml:space="preserve">
+    <value>خدمة البحث الدلالي المحلية غير متاحة. اختر البحث النصي أو شغّل الخدمة المحددة.</value>
+  </data>
+  <data name="The local embedding service timed out. Select lexical search or retry." xml:space="preserve">
+    <value>انتهت مهلة خدمة البحث الدلالي المحلية. اختر البحث النصي أو أعد المحاولة.</value>
+  </data>
+  <data name="The local embedding service returned an invalid response." xml:space="preserve">
+    <value>أعادت خدمة البحث الدلالي المحلية استجابة غير صالحة.</value>
+  </data>
+  <data name="The local embedding configuration is invalid. Remote endpoints require explicit administrator configuration." xml:space="preserve">
+    <value>إعداد خدمة البحث الدلالي المحلية غير صالح. تتطلب العناوين البعيدة تفعيلًا صريحًا من مسؤول الخادم.</value>
+  </data>
+  <data name="The local embedding service returned an oversized response." xml:space="preserve">
+    <value>تجاوزت استجابة خدمة البحث الدلالي المحلية الحد المسموح.</value>
+  </data>
 </root>

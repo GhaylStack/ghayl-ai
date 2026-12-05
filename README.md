@@ -14,7 +14,7 @@ This independent application was generated from GhaylStack 1.0.1 at commit `0c3f
 | --- | --- |
 | Knowledge library | Private or tenant-wide collections, explicit member grants and owner-managed changes. |
 | Document ingestion | UTF-8 TXT/Markdown, DOCX and text PDFs, with page/section provenance and bounded uploads. |
-| Search | Arabic-normalized lexical search over currently authorized, current-version chunks. |
+| Search | Local multilingual semantic or hybrid search, plus an explicit Arabic-normalized lexical mode; only authorized current-version chunks enter retrieval. |
 | Ask Ghayl | Local model answers with validated citation identifiers and source previews; explicit refusal when evidence is absent or model output is invalid. |
 | Document assistants | Summarize or extract fields from a selected document within the documented context limit. |
 | Conversation history | Private to its owner; permissions and versions are rechecked before displaying old answers. |
@@ -28,17 +28,17 @@ Private collections do not automatically become readable by unrelated tenant adm
 The container preview targets Linux x86_64. Install Python 3 and a local container engine with Compose, then:
 
 ```bash
-git clone https://github.com/GhaylStack/ghayl-ai.git
+git clone --branch work/ghayl-ai-preview https://github.com/GhaylStack/ghayl-ai.git
 cd ghayl-ai
 python3 scripts/prepare-local.py
 docker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d
 ```
 
-Preparation generates local secrets and downloads the pinned, checksum-verified Qwen3 1.7B Q4_K_M test model (~1.2 GB). Initial dependency/model downloads need internet; document processing and generation use local services.
+Preparation generates local secrets and downloads two pinned, checksum-verified models: Qwen3-4B-Instruct-2507 Q4_K_M for generation (~2.50 GB, GGUF published by Unsloth), and multilingual E5-base Q8_0 for retrieval (~303 MB). Initial dependency/model downloads need internet; document processing, embedding and generation use local services. The supplied configuration selects semantic retrieval by default.
 
 Open **http://localhost:5174**, choose tenant **acme**, and sign in as **admin@acme.com** with `DEMO_PASSWORD` from the locally generated `deploy/local/.env`. The preview seeds synthetic accounts/data. Ports bind to loopback. Keep this environment file private.
 
-For the directly tested native .NET/PostgreSQL/llama.cpp route, ports and troubleshooting, see [START-HERE.md](START-HERE.md). The validation report distinguishes executed native tests from container configuration that has not been executed in this environment.
+For the native .NET/PostgreSQL/llama.cpp route, ports and troubleshooting, see [START-HERE.md](START-HERE.md). The [validation report](docs/validation.md) distinguishes tests executed on the current code from historical receipts and container configuration that has not been executed in this environment.
 
 ## Technology
 
@@ -46,13 +46,19 @@ For the directly tested native .NET/PostgreSQL/llama.cpp route, ports and troubl
 
 “Latest compatible” is deliberate: TypeScript 7 lies outside the current typescript-eslint peer range; Finbuckle 11 needs a coordinated migration of the vendored EF adapter. The tested local runtime is pinned to **llama.cpp b12977**. The pinned binary corresponds to the same source commit as stable v1.1.1; the exact downloaded artifact and hashes are recorded in the dependency audit.
 
+The local retrieval adapter uses 768-dimensional multilingual E5-base embeddings with the model's query/passage prefixes and bounded token windows. It ranks only documents authorized for the current tenant/user and current revision. A bounded process-memory vector cache is used; no pgvector service or persistent vector index is required by this implementation.
+
+Choose `lexical`, `semantic` or `hybrid` explicitly. If the embedding service is unavailable, semantic/hybrid requests fail with a service-unavailable response; the application does not silently substitute a different search mode. The interface exposes a deliberate lexical option and reports the mode actually used.
+
+The current synthetic E5-base comparison found all required evidence within the first five results for **37/40** answerable questions in both semantic and hybrid modes, versus **26/40** for lexical. Semantic remains the supplied default; this tie does not establish general superiority over hybrid. Arabic questions over English-only evidence remain weak: semantic and hybrid passed **1/4** such cases. This retrieval-only run generated no answers. The separate full Qwen 4B attempt failed operationally: **5 API responses returned and 45 request errors across 50 attempted cases**, followed by a live UI failure at model availability. Its root cause has not been established, and these counts are not answer-accuracy percentages. See the [retrieval comparison](validation/retrieval-e5-base-comparison.json), [preserved failed run](validation/generation-runtime-qwen4b-failure.json) and [validation interpretation](docs/validation.md).
+
 See [every central/direct library and its role](docs/libraries.md), [dependency review](docs/dependency-audit.md), and [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Preview boundaries
 
-Retrieval is lexical. Semantic/hybrid retrieval, OCR, meeting transcription, enterprise connectors and a general agent workflow builder are not implemented. Original uploaded binaries are not retained by Knowledge ingestion; extracted text and provenance are stored in PostgreSQL. A valid citation is not proof that every generated claim is correct. The small test model is a reproducible baseline, not a production quality guarantee.
+Semantic and hybrid retrieval are implemented for a bounded local collection workload; measured retrieval and answer quality are reported separately in [validation](docs/validation.md). OCR, meeting transcription, enterprise connectors and a general agent workflow builder are not implemented. Original uploaded binaries are not retained by Knowledge ingestion; extracted text and provenance are stored in PostgreSQL. Generation uses a strict answer/citation/evidence-status JSON schema, but a valid structure or citation does not prove that every claim is correct. A previous Qwen 1.7B quality baseline was stopped after material errors; changing to Qwen 4B does not itself establish production quality.
 
-Default limits: 8 MiB uploads, 500,000 extracted characters and 100 PDF pages. Full-document summarize/extract accepts up to 24,000 characters. Retrieval fails explicitly above 20,000 authorized candidate chunks. See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) and [security review](docs/security-review.md).
+Default limits: 8 MiB uploads, 500,000 extracted characters and 100 PDF pages. Full-document summarize/extract accepts up to 24,000 characters. Lexical retrieval is capped at 20,000 authorized current chunks; semantic/hybrid retrieval defaults to 2,000. The vector cache is limited to 32 MiB with 15-minute expiry. E5 queries must fit its configured 512-token input budget; passages use overlapping bounded windows. Requests beyond supported bounds fail explicitly. These are resource limits, not load-test results. See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) and [security review](docs/security-review.md).
 
 ## Free operation and ownership
 

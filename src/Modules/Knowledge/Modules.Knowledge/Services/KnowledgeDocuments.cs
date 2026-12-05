@@ -110,3 +110,4 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
             document.Version, "ready", sections.Count, document.CreatedOnUtc);
     }
 }
+

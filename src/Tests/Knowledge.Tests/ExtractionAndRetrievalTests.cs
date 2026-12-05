@@ -88,6 +88,66 @@ public sealed class ExtractionAndRetrievalTests
             .ExtractAsync(stream, "policy.txt", CancellationToken.None));
     }
 
+    [Fact]
+    public async Task Markdown_structure_stays_with_its_body_and_keeps_section_provenance()
+    {
+        const string text = "# Purchase policy\n\n<a id=\"thresholds\"></a>\n\n## Quote requirements\n\nPurchases above 1500 require three quotes.";
+        var sections = await ExtractMarkdownAsync(text);
+        sections.ShouldHaveSingleItem();
+        sections.Single().Text.ShouldBe(text);
+        sections.Single().Section.ShouldBe("Quote requirements · paragraph 4");
+        sections.Single().PageNumber.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Markdown_heading_only_document_is_preserved_instead_of_silently_emptied()
+    {
+        const string text = "# Policy index\n\n<a name='schedule'></a>\n\n## Schedule";
+        var sections = await ExtractMarkdownAsync(text);
+        sections.ShouldHaveSingleItem();
+        sections.Single().Text.ShouldBe(text);
+        sections.Single().Section.ShouldBe("Schedule · paragraph 3");
+    }
+
+    [Theory]
+    [InlineData("# Evaluation\n\n| Criterion | Weight |\n|---|---:|\n| Price | 40% |\n| Quality | 60% |", "Evaluation")]
+    [InlineData("## Instructions\nThe first instruction.\nThe second instruction.", "Instructions")]
+    public async Task Markdown_multiline_tables_and_paragraphs_retain_their_source_text(string text, string heading)
+    {
+        var sections = await ExtractMarkdownAsync(text);
+        sections.ShouldHaveSingleItem();
+        sections.Single().Text.ShouldBe(text);
+        sections.Single().Section.ShouldStartWith(heading);
+    }
+
+    [Fact]
+    public async Task Markdown_fenced_code_does_not_change_section_or_consume_literal_anchors_as_structure()
+    {
+        const string text = "# Guide\n\n```markdown\n\n# This is code\n\n<a id=\"literal\"></a>\n\n```\n\nOperational rule.";
+        var sections = await ExtractMarkdownAsync(text);
+        string.Join("\n\n", sections.Select(section => section.Text)).ShouldBe(text);
+        sections.All(section => section.Section.StartsWith("Guide ·", StringComparison.Ordinal)).ShouldBeTrue();
+        sections.Any(section => section.Text == "<a id=\"literal\"></a>").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Markdown_metadata_values_and_nonempty_links_are_not_discarded()
+    {
+        const string text = "# Policy\n\nDocument ID: ABC-1\n\nEffective: 2026-12-01\n\n<a href=\"https://example.invalid\">Reference label</a>\n\nActual policy rule.";
+        var sections = await ExtractMarkdownAsync(text);
+        string.Join("\n\n", sections.Select(section => section.Text)).ShouldBe(text);
+        sections.Count.ShouldBe(4);
+        sections[0].Text.ShouldContain("Document ID: ABC-1");
+        sections[1].Text.ShouldBe("Effective: 2026-12-01");
+        sections[2].Text.ShouldContain("Reference label");
+    }
+
+    private static async Task<IReadOnlyList<ExtractedSection>> ExtractMarkdownAsync(string text)
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text));
+        return await new DocumentExtractor(Options.Create(new KnowledgeOptions())).ExtractAsync(stream, "policy.md", CancellationToken.None);
+    }
+
     private static MemoryStream WordDocument(string xml)
     {
         var stream = new MemoryStream();
@@ -101,3 +161,4 @@ public sealed class ExtractionAndRetrievalTests
         return stream;
     }
 }
+

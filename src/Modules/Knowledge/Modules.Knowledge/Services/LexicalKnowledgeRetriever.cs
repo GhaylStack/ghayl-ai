@@ -10,6 +10,7 @@ namespace GhaylAI.Modules.Knowledge.Services;
 /// <summary>A swappable, authorization-preserving retrieval boundary. This implementation is explicitly lexical.</summary>
 public interface IKnowledgeRetriever
 {
+    string Mode => "lexical";
     Task<IReadOnlyList<CitationDto>> RetrieveAsync(SearchRequest request, CancellationToken cancellationToken);
 }
 
@@ -111,3 +112,4 @@ public sealed partial class LexicalKnowledgeRetriever(KnowledgeDbContext db, Kno
     [GeneratedRegex(@"[\p{L}\p{Nd}]+", RegexOptions.CultureInvariant, 1000)]
     private static partial Regex WordPattern();
 }
+

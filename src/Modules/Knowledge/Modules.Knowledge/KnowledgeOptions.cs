@@ -6,6 +6,26 @@ public sealed class KnowledgeOptions
     public int MaxExtractedCharacters { get; set; } = 500_000;
     public int MaxDocumentPages { get; set; } = 100;
     public GenerationOptions Generation { get; set; } = new();
+    public RetrievalOptions Retrieval { get; set; } = new();
+    public EmbeddingOptions Embedding { get; set; } = new();
+}
+
+public sealed class RetrievalOptions
+{
+    public string Mode { get; set; } = "lexical";
+    public int MaxSemanticCandidates { get; set; } = 2000;
+    public double MinimumSemanticScore { get; set; } = 0.72;
+}
+
+public sealed class EmbeddingOptions
+{
+    public Uri Endpoint { get; set; } = new("http://127.0.0.1:8100/v1");
+    public string Model { get; set; } = "ghayl-embed";
+    public int Dimensions { get; set; } = 384;
+    public int MaxInputTokens { get; set; } = 512;
+    public int TimeoutSeconds { get; set; } = 30;
+    public bool AllowRemoteEndpoint { get; set; }
+    public string? ApiKey { get; set; }
 }
 
 public sealed class GenerationOptions
@@ -18,3 +38,4 @@ public sealed class GenerationOptions
     public int MaxOutputTokens { get; set; } = 1200;
     public bool AllowRemoteEndpoint { get; set; }
 }
+

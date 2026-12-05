@@ -16,13 +16,13 @@ public sealed record SectionDto(Guid ChunkId, string Text, int? PageNumber, stri
 public sealed record DocumentDetailDto(Guid Id, Guid CollectionId, string Title, string FileName, string ContentType,
     int Version, string Status, int ChunkCount, DateTimeOffset CreatedOnUtc, IReadOnlyList<SectionDto> Sections);
 
-public sealed record SearchRequest(string Query, Guid? CollectionId = null, int Limit = 5);
+public sealed record SearchRequest(string Query, Guid? CollectionId = null, int Limit = 5, string? Mode = null);
 
 public sealed record CitationDto(int Number, Guid DocumentId, int DocumentVersion, string Title, string FileName,
     Guid ChunkId, int? PageNumber, string Section, string Quote, double Score, string SourceUrl);
 
 public sealed record AskRequest(string Question, Guid? CollectionId = null, string Task = "answer",
-    Guid? DocumentId = null, Guid? ConversationId = null, string Language = "ar");
+    Guid? DocumentId = null, Guid? ConversationId = null, string Language = "ar", string? RetrievalMode = null);
 
 public sealed record AnswerDto(string Answer, bool Refused, string? Reason, IReadOnlyList<CitationDto> Citations,
     Guid ConversationId, string Model, string GenerationMode, string RetrievalMode = "lexical");
@@ -36,4 +36,6 @@ public sealed record ConversationDetailDto(Guid Id, string Title, Guid? Collecti
     IReadOnlyList<ConversationMessageDto> Messages);
 
 public sealed record KnowledgeStatusDto(string RetrievalMode, string GenerationProvider, string Model,
-    bool ModelAvailable, IReadOnlyList<string> SupportedFormats, long MaxUploadBytes, IReadOnlyList<string> Limitations);
+    bool ModelAvailable, IReadOnlyList<string> SupportedFormats, long MaxUploadBytes, IReadOnlyList<string> Limitations,
+    string? EmbeddingModel = null, bool? EmbeddingAvailable = null);
+

@@ -62,3 +62,4 @@ public sealed class KnowledgeDbContext(
         base.OnModelCreating(modelBuilder);
     }
 }
+

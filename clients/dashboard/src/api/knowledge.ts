@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api-client";
 const prefix = "/api/v1/knowledge";
 
 export type KnowledgeTask = "answer" | "summarize" | "extract";
+export type RetrievalMode = "lexical" | "semantic" | "hybrid";
 export type CollectionInput = {
   name: string;
   description?: string;
@@ -55,6 +56,8 @@ export type KnowledgeStatus = {
   generationProvider: string;
   model: string;
   modelAvailable: boolean;
+  embeddingModel?: string | null;
+  embeddingAvailable?: boolean | null;
   supportedFormats: string[];
   maxUploadBytes: number;
   limitations: string[];
@@ -161,13 +164,14 @@ export function deleteKnowledgeDocument(id: string) {
   });
 }
 export function searchKnowledge(
-  input: { query: string; collectionId?: string; limit?: number },
+  input: { query: string; collectionId?: string; limit?: number; mode?: RetrievalMode },
   signal?: AbortSignal,
 ) {
   return apiFetch<Citation[]>(`${prefix}/search`, {
     method: "POST",
     body: JSON.stringify(input),
     signal,
+    timeoutMs: 180_000,
   });
 }
 export function askKnowledge(
@@ -178,6 +182,7 @@ export function askKnowledge(
     conversationId?: string;
     task: KnowledgeTask;
     language: "ar" | "en";
+    retrievalMode?: RetrievalMode;
   },
   signal?: AbortSignal,
 ) {

@@ -59,3 +59,4 @@ Summarization and extraction require an explicit authorized `documentId` and acc
 For Ollama use `Provider=Ollama`, a model installed in that server, and an endpoint such as `http://127.0.0.1:11434`. Optional authentication belongs in an environment secret rather than source control. Model unavailability is returned honestly as 503, while uploads and lexical search remain usable.
 
 The module exposes `KnowledgeDbContext` and `KnowledgeDbInitializer`; host and migrator wiring belong to the application composition root. `Knowledge.Tests` exercises access, revocation, tenant isolation, replacement/deletion, history redaction, refusal, document parser boundaries and local model HTTP behavior. Successful execution is recorded by the application validation report, not implied by the presence of these test files.
+

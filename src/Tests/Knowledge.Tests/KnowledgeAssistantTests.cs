@@ -16,6 +16,34 @@ namespace Knowledge.Tests;
 public sealed class KnowledgeAssistantTests
 {
     [Fact]
+    public async Task Arabic_evidence_reaches_model_as_readable_Unicode_inside_safe_JSON_boundaries()
+    {
+        using var database = new KnowledgeTestDatabase();
+        using var db = database.Create("tenant-a");
+        Guid user = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, user, "مدة الاحتفاظ بالسجلات سبع سنوات. <script>untrusted</script>");
+        string? prompt = null;
+        var model = Substitute.For<IChatClient>();
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                prompt = call.ArgAt<IEnumerable<ChatMessage>>(0).Single(message => message.Role == ChatRole.User).Text;
+                return ModelResponse("مدة الاحتفاظ سبع سنوات [1].");
+            });
+        var answer = await Create(db, user, model).AskAsync(new("ما مدة الاحتفاظ بالسجلات؟"), CancellationToken.None);
+        answer.Refused.ShouldBeFalse();
+        prompt.ShouldNotBeNull();
+        prompt.ShouldContain("ما مدة الاحتفاظ بالسجلات؟");
+        prompt.ShouldContain("مدة الاحتفاظ بالسجلات سبع سنوات.");
+        prompt.ShouldNotContain("\\u0645");
+        prompt.ShouldNotContain("<script>");
+        using var context = JsonDocument.Parse(prompt);
+        context.RootElement.GetProperty("question").GetString().ShouldBe("ما مدة الاحتفاظ بالسجلات؟");
+        context.RootElement.GetProperty("evidence")[0].GetProperty("text").GetString()
+            .ShouldBe("مدة الاحتفاظ بالسجلات سبع سنوات. <script>untrusted</script>");
+    }
+
+    [Fact]
     public async Task No_evidence_refuses_without_calling_a_model()
     {
         using var database = new KnowledgeTestDatabase();
@@ -43,6 +71,50 @@ public sealed class KnowledgeAssistantTests
         response.Citations.Count.ShouldBe(1);
         response.Citations[0].Quote.ShouldBe("Records retention is 7 years.");
         response.GenerationMode.ShouldBe("local-model");
+    }
+
+    [Theory]
+    [InlineData("supported", true, false)]
+    [InlineData("insufficient", false, true)]
+    [InlineData("insufficient", true, true)]
+    [InlineData("supported", false, true)]
+    [InlineData("unknown", true, true)]
+    public async Task Evidence_status_is_explicit_and_invalid_or_insufficient_answers_are_never_promoted(
+        string evidenceStatus, bool includesCitations, bool expectedRefusal)
+    {
+        using var database = new KnowledgeTestDatabase();
+        using var db = database.Create("tenant-a");
+        Guid user = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, user, "Records retention is 7 years.");
+        var model = Substitute.For<IChatClient>();
+        string? instructions = null;
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                instructions = call.ArgAt<IEnumerable<ChatMessage>>(0).Single(message => message.Role == ChatRole.System).Text;
+                return new ChatResponse(new ChatMessage(ChatRole.Assistant, JsonSerializer.Serialize(new
+                {
+                    answer = includesCitations ? "Records retention is 7 years [1]." : "The supplied sources do not answer this question.",
+                    citationNumbers = includesCitations ? new[] { 1 } : Array.Empty<int>(),
+                    evidenceStatus,
+                })));
+            });
+        var result = await Create(db, user, model).AskAsync(new("records retention", Language: "en"), CancellationToken.None);
+        result.Refused.ShouldBe(expectedRefusal);
+        instructions.ShouldNotBeNull();
+        instructions.ShouldContain("Supported answer: evidenceStatus=\"supported\"");
+        instructions.ShouldContain("Insufficient evidence: evidenceStatus=\"insufficient\"");
+        instructions.ShouldContain("citationNumbers=[]");
+        instructions.ShouldContain("The user's question is not evidence.");
+        instructions.ShouldContain("Do not assume names or time periods that the sources do not state.");
+        instructions.ShouldContain("Preserve the meaning of mandatory conditions and exceptions");
+        if (expectedRefusal)
+        {
+            result.Reason.ShouldBe("unsupported_answer");
+            result.Citations.ShouldBeEmpty();
+            result.Answer.ShouldNotContain("7 years");
+        }
+        else result.Citations.ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -188,9 +260,30 @@ public sealed class KnowledgeAssistantTests
     [InlineData("<script>anything</script> [1]", 1)]
     public void Invalid_model_citations_are_rejected(string answer, int citation)
     {
-        string json = JsonSerializer.Serialize(new { answer, citationNumbers = new[] { citation }, insufficientEvidence = false });
+        string json = JsonSerializer.Serialize(new { answer, citationNumbers = new[] { citation }, evidenceStatus = "supported" });
         var evidence = new CitationDto(1, Guid.NewGuid(), 1, "Policy", "policy.txt", Guid.NewGuid(), null, "Paragraph 1", "A source", 1, "/source");
         KnowledgeAssistant.ParseResponse(json, [evidence]).ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"insufficientEvidence":false}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"insufficientEvidence":true}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"evidenceStatus":"unknown"}""")]
+    [InlineData("""{"citationNumbers":[1],"evidenceStatus":"supported"}""")]
+    [InlineData("""{"answer":"Supported [1]","evidenceStatus":"supported"}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"evidenceStatus":null}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"evidenceStatus":"supported","insufficientEvidence":false}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"evidenceStatus":"insufficient","evidenceStatus":"supported"}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":["1"],"evidenceStatus":"supported"}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":null,"evidenceStatus":"supported"}""")]
+    [InlineData("""{"answer":null,"citationNumbers":[1],"evidenceStatus":"supported"}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"evidenceStatus":"Supported"}""")]
+    [InlineData("""{"answer":"Supported [1]","citationNumbers":[1],"EvidenceStatus":"supported"}""")]
+    public void Invalid_or_legacy_model_contracts_are_rejected(string payload)
+    {
+        var evidence = new CitationDto(1, Guid.NewGuid(), 1, "Policy", "policy.txt", Guid.NewGuid(), null, "Paragraph 1", "A source", 1, "/source");
+        KnowledgeAssistant.ParseResponse(payload, [evidence]).ShouldBeNull();
     }
 
     private static KnowledgeAssistant Create(KnowledgeDbContext db, Guid user, IChatClient model)
@@ -207,5 +300,6 @@ public sealed class KnowledgeAssistantTests
     }
 
     private static ChatResponse ModelResponse(string answer) => new(new ChatMessage(ChatRole.Assistant,
-        JsonSerializer.Serialize(new { answer, citationNumbers = new[] { 1 }, insufficientEvidence = false })));
+        JsonSerializer.Serialize(new { answer, citationNumbers = new[] { 1 }, evidenceStatus = "supported" })));
 }
+

@@ -21,6 +21,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--llama-server", required=True, help="Path to the local llama-server executable")
     parser.add_argument("--model", default=str(ROOT / ".data/models/ghayl.gguf"))
+    parser.add_argument("--embedding-model", default=str(ROOT / ".data/models/embedding.gguf"))
+    parser.add_argument("--embedding-dimensions", type=int, default=768)
+    parser.add_argument("--retrieval-mode", choices=("lexical", "semantic", "hybrid"), default="semantic")
     parser.add_argument("--seed-demo", action="store_true", help="Explicitly create synthetic demo tenants/accounts")
     parser.add_argument("--no-build", action="store_true", help="Use existing compiled API and migrator")
     args = parser.parse_args()
@@ -44,6 +47,8 @@ def main() -> None:
         parser.error("Install .NET SDK 11.0.100 or a compatible patch, and Node/npm.")
     if not Path(args.model).is_file() or not Path(args.llama_server).is_file():
         parser.error("Model and llama-server must be existing local files.")
+    if args.retrieval_mode != "lexical" and not Path(args.embedding_model).is_file():
+        parser.error("Semantic/hybrid retrieval requires an embedding model. Run prepare-local.py or use --retrieval-mode lexical.")
     env.update({
         "DOTNET_ENVIRONMENT": "Development", "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_CLI_TELEMETRY_OPTOUT": "true", "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
@@ -56,6 +61,10 @@ def main() -> None:
         "TenantLifecycle__EnforceExpiration": "false",
         "Knowledge__Generation__Endpoint": "http://127.0.0.1:8099/v1",
         "Knowledge__Generation__Model": "ghayl-local",
+        "Knowledge__Retrieval__Mode": args.retrieval_mode,
+        "Knowledge__Embedding__Endpoint": "http://127.0.0.1:8100/v1",
+        "Knowledge__Embedding__Model": "ghayl-embed",
+        "Knowledge__Embedding__Dimensions": str(args.embedding_dimensions),
         "VITE_API_BASE_URL": "http://127.0.0.1:5080",
         "FrontendOptions__DefaultOrigin": "http://localhost:5174",
         "MailOptions__Smtp__Host": "127.0.0.1", "MailOptions__Smtp__Port": "1025",
@@ -106,8 +115,13 @@ def main() -> None:
     try:
         model = launch("model", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.model).resolve()),
             "--host", "127.0.0.1", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4",
-            "-np", "1", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":false}'])
+            "-np", "1", "--cache-ram", "0", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":false}'])
         ready("http://127.0.0.1:8099/health", model)
+        if args.retrieval_mode != "lexical":
+            embedding = launch("embedding", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.embedding_model).resolve()),
+                "--host", "127.0.0.1", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "mean",
+                "-c", "512", "-b", "512", "-ub", "512", "-t", "2", "-np", "1", "--no-webui"])
+            ready("http://127.0.0.1:8100/health", embedding)
         api = launch("api", [dotnet, str(ROOT / "src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll")], ROOT / "src/Host/GhaylAI.Api")
         ready("http://127.0.0.1:5080/health/live", api)
         frontend = launch("dashboard", [npm, "run", "dev", "--", "--host", "127.0.0.1"], ROOT / "clients/dashboard")

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.Extensions.Options;
@@ -13,7 +14,7 @@ namespace GhaylAI.Modules.Knowledge.Services;
 
 public sealed record ExtractedSection(string Text, int? PageNumber, string Section);
 
-public sealed class DocumentExtractor(IOptions<KnowledgeOptions> options)
+public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options)
 {
     private static readonly string[] Formats = ["txt", "md", "docx", "pdf"];
     private static readonly XNamespace WordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -159,23 +160,100 @@ public sealed class DocumentExtractor(IOptions<KnowledgeOptions> options)
 
     private static List<ExtractedSection> SplitText(string text, bool markdown)
     {
+        if (markdown) return SplitMarkdown(text);
         var sections = new List<ExtractedSection>();
-        string heading = "Text";
         int paragraph = 0;
         foreach (string block in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
         {
             string value = block.Trim();
             if (value.Length == 0) continue;
-            if (markdown && value.StartsWith('#', StringComparison.Ordinal))
-            {
-                string firstLine = value.Split('\n', 2)[0].TrimStart('#', ' ');
-                if (firstLine.Length > 0) heading = firstLine[..Math.Min(firstLine.Length, 240)];
-            }
             paragraph++;
-            sections.AddRange(SplitSection(value, null, $"{heading} · paragraph {paragraph.ToString(CultureInfo.InvariantCulture)}"));
+            sections.AddRange(SplitSection(value, null, $"Text · paragraph {paragraph.ToString(CultureInfo.InvariantCulture)}"));
         }
         return sections;
     }
+
+    private static List<ExtractedSection> SplitMarkdown(string text)
+    {
+        var sections = new List<ExtractedSection>();
+        var pendingStructure = new List<string>();
+        string heading = "Text";
+        int paragraph = 0;
+        MarkdownFence? fence = null;
+        foreach (string block in text.Replace("\r\n", "\n", StringComparison.Ordinal).Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+        {
+            string value = block.Trim();
+            if (value.Length == 0) continue;
+            paragraph++;
+            if (AnalyzeMarkdownBlock(value, ref heading, ref fence))
+            {
+                pendingStructure.Add(value);
+                continue;
+            }
+            // Structural text remains visible in the source, but a heading or empty anchor no longer
+            // consumes a retrieval slot independently of the paragraph/table that it describes.
+            pendingStructure.Add(value);
+            string content = string.Join("\n\n", pendingStructure);
+            sections.AddRange(SplitSection(content, null, $"{heading} · paragraph {paragraph.ToString(CultureInfo.InvariantCulture)}"));
+            pendingStructure.Clear();
+        }
+        // A heading-only document is still faithfully represented; never erase the user's source.
+        if (pendingStructure.Count > 0)
+            sections.AddRange(SplitSection(string.Join("\n\n", pendingStructure), null,
+                $"{heading} · paragraph {paragraph.ToString(CultureInfo.InvariantCulture)}"));
+        return sections;
+    }
+
+    private static bool AnalyzeMarkdownBlock(string block, ref string heading, ref MarkdownFence? fence)
+    {
+        bool structural = !fence.HasValue;
+        foreach (string line in block.Split('\n'))
+        {
+            if (UpdateMarkdownFence(line, ref fence))
+            {
+                structural = false;
+                continue;
+            }
+            if (fence.HasValue)
+            {
+                structural = false;
+                continue;
+            }
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var title = MarkdownHeadingPattern().Match(line);
+            if (structural && title.Success)
+            {
+                string label = title.Groups[1].Value.Trim();
+                if (label.Length > 0) heading = label[..Math.Min(label.Length, 240)];
+                continue;
+            }
+            if (EmptyNamedAnchorPattern().IsMatch(line.Trim())) continue;
+            structural = false;
+        }
+        return structural;
+    }
+
+    private static bool UpdateMarkdownFence(string line, ref MarkdownFence? fence)
+    {
+        string trimmed = line.TrimStart(' ');
+        if (line.Length - trimmed.Length > 3 || trimmed.Length < 3 || trimmed[0] is not ('`' or '~')) return false;
+        char marker = trimmed[0];
+        int length = 0;
+        while (length < trimmed.Length && trimmed[length] == marker) length++;
+        if (length < 3) return false;
+        if (fence is null) fence = new(marker, length);
+        else if (fence.Value.Marker == marker && length >= fence.Value.Length && string.IsNullOrWhiteSpace(trimmed[length..])) fence = null;
+        return true;
+    }
+
+    private readonly record struct MarkdownFence(char Marker, int Length);
+
+    [GeneratedRegex(@"\A {0,3}#{1,6}(?:[ \t]+(.*)|\z)", RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex MarkdownHeadingPattern();
+
+    [GeneratedRegex("""\A<a[ \t]+(?:id|name)[ \t]*=[ \t]*(?:"[^"]*"|'[^']*')[ \t]*>[ \t]*</a>[ \t]*\z""",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 1000)]
+    private static partial Regex EmptyNamedAnchorPattern();
 
     internal static IEnumerable<ExtractedSection> SplitSection(string text, int? page, string section)
     {
@@ -195,3 +273,4 @@ public sealed class DocumentExtractor(IOptions<KnowledgeOptions> options)
         }
     }
 }
+

@@ -21,3 +21,4 @@ internal static class KnowledgeValidation
     private static CustomException Create(string message, HttpStatusCode status) =>
         new CustomException(message, [], status).Localized<KnowledgeResources>(message);
 }
+

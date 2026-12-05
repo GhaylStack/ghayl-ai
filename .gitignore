@@ -548,3 +548,4 @@ clients/**/.env.local
 **/*.gguf
 **/test-results-live/
 /validation/live-runs/
+/validation/*.progress.json

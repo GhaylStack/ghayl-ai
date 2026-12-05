@@ -187,6 +187,7 @@ test("sends the scoped question and opens a fresh authorized citation", async ({
     });
   });
   await page.goto("/");
+  await expect(page.getByLabel("Your question", { exact: true })).toHaveAttribute("maxlength", "2000");
   await page.locator("#chat-collection").selectOption("collection-1");
   await page
     .getByLabel("Your question", { exact: true })
@@ -223,7 +224,12 @@ test("offline generation leaves search usable and a stale citation never substit
     ...status,
     modelAvailable: false,
   });
-  await mockJsonResponse(page, "**/api/v1/knowledge/search", [citation]);
+  await page.route("**/api/v1/knowledge/search", (route) => {
+    // The API accepts 1..10. A permissive fixture previously hid limit:12.
+    const body = route.request().postDataJSON();
+    expect(body.limit).toBe(10);
+    return route.fulfill({ json: [citation] });
+  });
   await mockJsonResponse(page, "**/api/v1/knowledge/documents/document-1*", {
     ...document,
     version: 2,
@@ -330,4 +336,78 @@ test("accounts without Knowledge.Read do not load collection or document data", 
     ),
   ).toBeVisible();
   expect(knowledgeRequests).toBe(0);
+});
+
+for (const [mode, label] of [
+  ["lexical", "Text search"],
+  ["semantic", "Search by meaning"],
+  ["hybrid", "Meaning and text search"],
+] as const) {
+  test(`services display the server's ${mode} mode`, async ({ page }) => {
+    await setup(page);
+    await mockJsonResponse(page, "**/api/v1/knowledge/status", {
+      ...status,
+      retrievalMode: mode,
+      embeddingModel: mode === "lexical" ? null : "ghayl-embed",
+      embeddingAvailable: mode === "lexical" ? null : true,
+    });
+    await page.goto("/knowledge/settings");
+    const searchCard = page.locator(".knowledge-service-card").filter({
+      has: page.getByRole("heading", { name: "Document search", exact: true }),
+    });
+    await expect(searchCard.locator(".knowledge-status-label")).toHaveText(label);
+    if (mode !== "lexical") {
+      await expect(searchCard.getByText("ghayl-embed", { exact: true })).toBeVisible();
+      await expect(searchCard.getByText("Search model ready", { exact: true })).toBeVisible();
+    }
+  });
+}
+
+test("unavailable semantic retrieval requires an explicit text-search choice", async ({ page }) => {
+  await setup(page);
+  await mockJsonResponse(page, "**/api/v1/knowledge/status", {
+    ...status,
+    retrievalMode: "hybrid",
+    embeddingModel: "ghayl-embed",
+    embeddingAvailable: false,
+  });
+  let searchBody: Record<string, unknown> | undefined;
+  await page.route("**/api/v1/knowledge/search", (route) => {
+    searchBody = route.request().postDataJSON();
+    return route.fulfill({ json: [citation] });
+  });
+  await page.goto("/");
+  await page.getByLabel("Your question", { exact: true }).fill(message.question);
+  await expect(page.getByRole("button", { name: "Send question", exact: true })).toBeDisabled();
+  await expect(page.getByText("Search by meaning is unavailable. Select Text search to continue using matching words.", { exact: true })).toBeVisible();
+  await page.locator(".knowledge-mode-switch").getByRole("button", { name: "Search", exact: true }).click();
+  await page.locator("#knowledge-search").fill("annual leave");
+  const searchButton = page.locator(".knowledge-search-form").getByRole("button", { name: "Search", exact: true });
+  await expect(searchButton).toBeDisabled();
+  await page.getByLabel("Search method", { exact: true }).selectOption("lexical");
+  await searchButton.click();
+  await expect(page.getByText(citation.quote, { exact: true })).toBeVisible();
+  expect(searchBody).toMatchObject({ query: "annual leave", limit: 10, mode: "lexical" });
+  await page.locator(".knowledge-mode-switch").getByRole("button", { name: "Conversation", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Send question", exact: true })).toBeEnabled();
+});
+
+test("Arabic search service failures show localized guidance without provider diagnostics", async ({ page }) => {
+  await setup(page, "ar-OM");
+  await mockJsonResponse(page, "**/api/v1/knowledge/status", {
+    ...status,
+    retrievalMode: "semantic",
+    embeddingModel: "ghayl-embed",
+    embeddingAvailable: true,
+  });
+  await page.route("**/api/v1/knowledge/search", (route) => route.fulfill({
+    status: 503,
+    json: { status: 503, title: "Unavailable", detail: "PRIVATE PROVIDER DIAGNOSTIC" },
+  }));
+  await page.goto("/");
+  await page.locator(".knowledge-mode-switch").getByRole("button", { name: "البحث", exact: true }).click();
+  await page.locator("#knowledge-search").fill("الإجازة السنوية");
+  await page.locator(".knowledge-search-form").getByRole("button", { name: "بحث", exact: true }).click();
+  await expect(page.getByText("خدمة البحث غير متاحة. حاول مجددًا أو اختر «بحث بالكلمات».", { exact: true })).toBeVisible();
+  await expect(page.getByText("PRIVATE PROVIDER DIAGNOSTIC")).toHaveCount(0);
 });
