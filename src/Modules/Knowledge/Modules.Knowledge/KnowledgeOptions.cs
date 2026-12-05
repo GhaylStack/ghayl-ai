@@ -56,6 +56,7 @@ public sealed class GenerationOptions
     public string? ApiKey { get; set; }
     public int TimeoutSeconds { get; set; } = 120;
     public int MaxOutputTokens { get; set; } = 1200;
+    public int MaxConcurrentRequests { get; set; } = 1;
     public bool AllowRemoteEndpoint { get; set; }
 }
 

@@ -57,6 +57,7 @@ public sealed class KnowledgeModule : IModule
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.Services.AddScoped<IKnowledgeEmbeddingClient>(provider => provider.GetRequiredService<LocalEmbeddingClient>());
         builder.Services.AddScoped<IFileAccessPolicy, KnowledgeFilePolicy>();
+        builder.Services.AddSingleton<GenerationAdmission>();
         builder.Services.AddHttpClient<LocalModelChatClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         builder.Services.AddScoped<IChatClient>(provider => provider.GetRequiredService<LocalModelChatClient>());
