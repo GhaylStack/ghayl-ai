@@ -216,8 +216,10 @@
   "regional.mixedCurrencies": "عملات متعددة؛ لا يمكن جمع مبالغها.",
   "regional.currencyUnavailable": "شحن الرصيد بهذه العملة غير متاح حتى التحقق من دعمها في الخادم.",
   "nav.knowledge": "اسأل غيل",
+  "nav.meetings": "الاجتماعات",
   "nav.knowledgeLibrary": "مكتبة المعرفة",
   "nav.knowledgeAssistants": "المساعدون",
   "nav.knowledgeSettings": "النموذج والخدمات",
+  "nav.knowledgeAutomation": "مسارات المعرفة",
   "brand.aiVersion": "٠٫١ · غيل AI"
 }

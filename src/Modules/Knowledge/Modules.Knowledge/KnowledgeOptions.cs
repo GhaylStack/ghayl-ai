@@ -8,6 +8,24 @@ public sealed class KnowledgeOptions
     public GenerationOptions Generation { get; set; } = new();
     public RetrievalOptions Retrieval { get; set; } = new();
     public EmbeddingOptions Embedding { get; set; } = new();
+    public OcrOptions Ocr { get; set; } = new();
+}
+
+public sealed class OcrOptions
+{
+    public bool Enabled { get; set; }
+    public string TesseractPath { get; set; } = "tesseract";
+    public string PdfToPpmPath { get; set; } = "pdftoppm";
+    public string? TessdataDirectory { get; set; }
+    public string[] Languages { get; set; } = ["ara", "eng"];
+    public int MaxPages { get; set; } = 20;
+    public int Dpi { get; set; } = 200;
+    public int MaxImageDimension { get; set; } = 6000;
+    public long MaxImagePixels { get; set; } = 16_000_000;
+    public long MaxRasterBytes { get; set; } = 32 * 1024 * 1024;
+    public int TimeoutSeconds { get; set; } = 120;
+    public int PageTimeoutSeconds { get; set; } = 30;
+    public int MaxConcurrentJobs { get; set; } = 1;
 }
 
 public sealed class RetrievalOptions

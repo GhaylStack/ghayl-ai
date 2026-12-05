@@ -1,5 +1,16 @@
 # syntax=docker/dockerfile:1.29.0
 
+# Local transcription CLI, compiled from a verified source archive for this architecture.
+FROM ubuntu:24.04 AS whisper-build
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl cmake g++ make \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl --fail --location --retry 3 https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990 -o /tmp/whisper.tar.gz \
+    && echo '4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7  /tmp/whisper.tar.gz' | sha256sum --check \
+    && mkdir /whisper && tar -xzf /tmp/whisper.tar.gz --strip-components=1 -C /whisper \
+    && cmake -S /whisper -B /whisper/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
+       -DWHISPER_BUILD_TESTS=OFF -DGGML_CUDA=OFF -DGGML_VULKAN=OFF -DGGML_METAL=OFF -DGGML_NATIVE=OFF \
+    && cmake --build /whisper/build --target whisper-cli --config Release -j 1
+
 # ── Build stage ─────────────────────────────────────────────────────
 FROM mcr.microsoft.com/dotnet/sdk:11.0.100@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112 AS build
 WORKDIR /src
@@ -31,11 +42,13 @@ RUN --mount=type=bind,from=build,source=/publish/.playwright,target=/app/.playwr
     printf 'Acquire::Retries "3";\nAcquire::https::Timeout "45";\n' > /etc/apt/apt.conf.d/80-ghayl-build; \
     apt-get update; \
     apt-get upgrade -y --no-install-recommends; \
-    apt-get install -y --no-install-recommends libatomic1; \
+    apt-get install -y --no-install-recommends libatomic1 libgomp1 tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng poppler-utils ffmpeg; \
     ".playwright/node/$nodearch/node" .playwright/package/cli.js install --with-deps chromium; \
     chmod -R a+rX "$PLAYWRIGHT_BROWSERS_PATH"; \
     rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/80-ghayl-build
 COPY --from=build /publish .
+COPY --from=whisper-build /whisper/build/bin/whisper-cli /opt/whisper/whisper-cli
+COPY --from=whisper-build /whisper/LICENSE /opt/whisper/LICENSE
 
 USER $APP_UID
 ENV ASPNETCORE_URLS=http://+:8080 \

@@ -83,12 +83,14 @@ class Client:
         self.token = response['accessToken']
         return self
 
-    def upload(self, collection_id, title, filename, data, document_id=None, expected=(200,)):
+    def upload(self, collection_id, title, filename, data, document_id=None, expected=(200,), expected_version=None):
         boundary = 'ghayl' + secrets.token_hex(16)
         parts = []
         fields = {'title':title}
         if document_id:
             fields['documentId'] = document_id
+        if expected_version is not None:
+            fields['expectedVersion'] = expected_version
         for name, value in fields.items():
             parts += [f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n'.encode(),
                       str(value).encode('utf-8'), b'\r\n']
@@ -263,7 +265,7 @@ class Harness:
                                 ('invalid UTF-8','invalid.txt',b'\xff\xffinvalid'),
                                 ('malformed DOCX','invalid.docx',b'not a zip'),
                                 ('malformed PDF','invalid.pdf',b'%PDF-1.7 invalid body'),
-                                ('scanned PDF without OCR','scan.pdf',make_pdf([''],image_only=True))]:
+                                ('image-only PDF with no readable text','scan.pdf',make_pdf([''],image_only=True))]:
             status,_=admin.upload(cid,label,name,data,expected=(400,413,415,422))
             self.check('Reject '+label,status in (400,413,415,422))
         admin.request('DELETE',KNOWLEDGE+'/collections/'+cid,expected=(204,))
@@ -500,6 +502,10 @@ class Harness:
                     'embedding_filename':os.environ.get('GHAYL_AI_TEST_EMBEDDING_ARTIFACT'),
                     'embedding_sha256':os.environ.get('GHAYL_AI_TEST_EMBEDDING_SHA256'),
                     'embedding_dimensions':os.environ.get('Knowledge__Embedding__Dimensions'),
+                    'chat_context_tokens':os.environ.get('GHAYL_AI_TEST_CHAT_CONTEXT_TOKENS'),
+                    'kv_cache_type':os.environ.get('GHAYL_AI_TEST_KV_CACHE_TYPE'),
+                    'flash_attention':os.environ.get('GHAYL_AI_TEST_FLASH_ATTENTION'),
+                    'prompt_cache_ram_mib':os.environ.get('GHAYL_AI_TEST_PROMPT_CACHE_RAM_MIB'),
                     'provenance':'File names and SHA-256 are measured by run_native_suite when used; unset for an external server.'},
                 'functional_and_access_checks':'FAIL' if critical_failed else 'PASS',
                 'retrieval_target':'PASS' if retrieval_gate else 'NOT_MET',

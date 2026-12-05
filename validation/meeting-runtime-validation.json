@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "feature": "Offline meeting transcription and Knowledge ingestion",
+  "recorded_date": "2026-12-05",
+  "recorded_timezone": "Asia/Muscat",
+  "status": "PASS_WITHIN_ISOLATED_UNIT_AND_LOCAL_RUNTIME_SCOPE",
+  "source": {
+    "branch": "work/ghayl-ai-meetings",
+    "implementation_commit": "53c39df619a7697f2713342cc01148fa4859a3d8",
+    "tested_followup": {
+      "file": "src/Tests/Knowledge.Tests/KnowledgeAuditBoundaryTests.cs",
+      "sha256": "074d9c8d0899dfe076fab0c7c53dfe29def40c4c934bb6c338bea9824088ed63",
+      "change": "Register MeetingOptions and KnowledgeMeetings in the manual test service provider so endpoint audit metadata includes the new feature."
+    },
+    "scope": "Isolated Meetings branch based on the 88-test Knowledge baseline; counts are not the later merged OCR/Automation repository test count."
+  },
+  "runtime_build": {
+    "started_at_utc": "2026-12-05T08:51:46.175253+00:00",
+    "finished_at_utc": "2026-12-05T08:54:19.544252+00:00",
+    "elapsed_seconds": 153.37,
+    "exit_code": 0,
+    "build_parallel_jobs": 1,
+    "cmake_version": "4.2.0",
+    "command": [
+      "python",
+      "scripts/prepare-meetings.py",
+      "--directory",
+      "<local-runtime>",
+      "--build-whisper",
+      "--cmake",
+      "<cmake-4.2.0>",
+      "--jobs",
+      "1"
+    ],
+    "cli_sha256": "571eefd825d854f062aaf4bf2fa47f30c233b5b3057c5e6659f576df9813fb82",
+    "cli_bytes": 3305416
+  },
+  "asset_identity": {
+    "metadata_file": "validation/meeting-model-metadata.json",
+    "whisper_cpp_revision": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "whisper_cli_sha256": "571eefd825d854f062aaf4bf2fa47f30c233b5b3057c5e6659f576df9813fb82",
+    "model": "ggml-base.bin",
+    "model_revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+    "model_sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+    "fixture": "samples/jfk.wav",
+    "fixture_sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e"
+  },
+  "unit_tests": {
+    "status": "PASS",
+    "passed": 113,
+    "failed": 0,
+    "skipped": 2,
+    "total": 115,
+    "baseline_passed": 88,
+    "new_meetings_cases_passed": 25,
+    "skip_reason": "Both real-runtime cases are explicitly opt-in. They were skipped in the standard run, then separately enabled and passed below.",
+    "command": [
+      "dotnet",
+      "test",
+      "src/Tests/Knowledge.Tests/Knowledge.Tests.csproj",
+      "--no-restore",
+      "--disable-build-servers",
+      "-m:1",
+      "-p:UseSharedCompilation=false",
+      "--logger",
+      "trx;LogFileName=meetings-unit.trx"
+    ],
+    "started_at_utc": "2026-12-05T09:30:35.011331+00:00",
+    "command_elapsed_seconds": 72.65,
+    "console_test_duration_seconds": 8,
+    "exit_code": 0,
+    "trx": {
+      "path": "src/Tests/Knowledge.Tests/TestResults/meetings-unit.trx",
+      "sha256": "5c6bce496b9a25b9b5d09ebb1d422302c0c40838b43c14641cacb534cea70cd8",
+      "bytes": 173610,
+      "times": {
+        "creation": "2026-12-05T13:31:39.6091559+04:00",
+        "queuing": "2026-12-05T13:31:39.6091559+04:00",
+        "start": "2026-12-05T13:31:34.2290670+04:00",
+        "finish": "2026-12-05T13:31:47.4643833+04:00"
+      }
+    },
+    "new_meeting_case_results": [
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Invalid_or_out_of_recording_timestamps_fail(start: 900, end: 800)",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Invalid_or_out_of_recording_timestamps_fail(start: 0, end: 2000)",
+        "duration": "00:00:00.0020000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Unknown_length_stream_cannot_bypass_upload_limit",
+        "duration": "00:00:00.1040000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Missing_or_empty_transcript_is_not_fabricated(json: \"{}\")",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Missing_or_empty_transcript_is_not_fabricated(json: \"{\\\"result\\\":{\\\"language\\\":\\\"en\\\"},\\\"transcription\\\":{}}\")",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Multipart_parser_bounds_audio_and_uses_private_temporary_files",
+        "duration": "00:00:00.2570000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Compressed_audio_requires_conversion_and_produces_bounded_pcm_first",
+        "duration": "00:00:00.0030000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Transcript_is_a_versioned_knowledge_document_with_searchable_timestamped_sections",
+        "duration": "00:00:00.1080000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Stored_transcripts_use_existing_answer_summary_and_extract_authorization(task: \"answer\")",
+        "duration": "00:00:00.1340000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Actual_cli_arguments_are_separate_and_audio_paths_are_generated_privately",
+        "duration": "00:00:00.0810000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Wav_duration_uses_sample_count_and_rejects_oversized_or_truncated_files",
+        "duration": "00:00:00.0170000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Stored_transcripts_use_existing_answer_summary_and_extract_authorization(task: \"summarize\")",
+        "duration": "00:00:00.0950000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Missing_or_empty_transcript_is_not_fabricated(json: \"{\\\"result\\\":{\\\"language\\\":\\\"en\\\"},\\\"transcription\\\":[]}\")",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Stored_transcripts_use_existing_answer_summary_and_extract_authorization(task: \"extract\")",
+        "duration": "00:00:03.8370000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Collection_is_rechecked_after_transcription_and_before_any_document_write",
+        "duration": "00:00:00.1590000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Unavailable_status_does_not_reveal_private_model_paths",
+        "duration": "00:00:00.0300000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Arabic_segments_keep_text_and_millisecond_timestamps",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Invalid_or_out_of_recording_timestamps_fail(start: -1, end: 900)",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Output_file_limit_is_checked_even_when_runner_returns_success",
+        "duration": "00:00:00.0080000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Unexpected_language_and_overlapping_segments_are_rejected",
+        "duration": "00:00:00.2360000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Reader_and_other_tenant_cannot_start_transcription",
+        "duration": "00:00:00.0480000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Missing_or_empty_transcript_is_not_fabricated(json: \"not json\")",
+        "duration": "00:00:00.0050000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Text_and_segment_limits_are_enforced_before_persistence",
+        "duration": "00:00:00.0010000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Concurrent_transcription_is_rejected_without_starting_a_second_process",
+        "duration": "00:00:00.0320000",
+        "outcome": "Passed"
+      },
+      {
+        "testName": "Knowledge.Tests.MeetingTranscriptionTests.Cancellation_reaches_runner_and_removes_temporary_audio",
+        "duration": "00:00:00.0429999",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  "local_runtime_tests": {
+    "status": "PASS",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "total": 2,
+    "command": [
+      "dotnet",
+      "test",
+      "src/Tests/Knowledge.Tests/Knowledge.Tests.csproj",
+      "--no-restore",
+      "--disable-build-servers",
+      "-m:1",
+      "-p:UseSharedCompilation=false",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~MeetingRuntimeTests",
+      "--logger",
+      "trx;LogFileName=meetings-runtime.trx"
+    ],
+    "started_at_utc": "2026-12-05T09:31:47.658837+00:00",
+    "command_elapsed_seconds": 19.83,
+    "console_test_duration_seconds": 14,
+    "exit_code": 0,
+    "whisper_threads": 1,
+    "ffmpeg_enabled": true,
+    "environment_keys": [
+      "GHAYL_MEETING_WHISPER_CLI",
+      "GHAYL_MEETING_MODEL",
+      "GHAYL_MEETING_FIXTURE",
+      "GHAYL_MEETING_FFMPEG"
+    ],
+    "trx": {
+      "path": "src/Tests/Knowledge.Tests/TestResults/meetings-runtime.trx",
+      "sha256": "f36cdbd400f8ac3097632c6e663e79f94bd73fe2d124e7f18861cd7d9941f904",
+      "bytes": 4835,
+      "times": {
+        "creation": "2026-12-05T13:31:54.2176046+04:00",
+        "queuing": "2026-12-05T13:31:54.2176047+04:00",
+        "start": "2026-12-05T13:31:49.3241796+04:00",
+        "finish": "2026-12-05T13:32:07.3229251+04:00"
+      },
+      "results": [
+        {
+          "testName": "Knowledge.Tests.MeetingRuntimeTests.Real_native_process_timeout_and_cancellation_terminate_within_a_bounded_grace_period",
+          "duration": "00:00:01.4120000",
+          "outcome": "Passed"
+        },
+        {
+          "testName": "Knowledge.Tests.MeetingRuntimeTests.Real_whisper_model_transcribes_the_pinned_English_fixture_and_stores_searchable_evidence",
+          "duration": "00:00:12.9780000",
+          "outcome": "Passed"
+        }
+      ]
+    },
+    "english_fixture_observation": {
+      "language": "en",
+      "audio_duration_seconds": 11,
+      "segments": 2,
+      "service_elapsed_seconds": 9.6059333,
+      "timing_scope": "One service call including FFmpeg conversion, Whisper model loading/inference, and Knowledge persistence. Not a throughput benchmark.",
+      "transcript_utf8_sha256": "37d003a932256f11d07e00d0c1478443140ea5e87d817b0f8bc577c1d2aa2e1b",
+      "manual_review": "Observed English text matched the recognizable supplied speech excerpt; no word-error-rate calculation or general accuracy percentage was performed.",
+      "assertions": [
+        "Actual local CLI and model were available and executed.",
+        "Returned duration was within 10–12 seconds; observed duration was 11 seconds.",
+        "Transcript contained the expected country term and nonempty segments.",
+        "Segment bounds were nonnegative and no later than the audio duration.",
+        "Stored document was freshly readable as meeting-transcript.md.",
+        "Authorized lexical retrieval returned that persisted document."
+      ]
+    },
+    "process_boundary_assertions": [
+      "An actual FFmpeg process timed out at the configured one-second deadline and returned a service-unavailable error within the asserted seven-second bound.",
+      "Caller cancellation after 250 ms propagated as OperationCanceledException and completed within the asserted six-second bound.",
+      "The two native process checks used generated silence and do not measure speech recognition quality."
+    ]
+  },
+  "not_run_or_not_measured": {
+    "http_acceptance": "NOT_RUN_IN_THIS_REPORT; use validation/meeting_api_acceptance.py against the integrated API.",
+    "arabic_audio_accuracy": "NOT_MEASURED; Arabic text preservation and language selection have unit coverage only.",
+    "assistant_factual_quality": "NOT_MEASURED; answer/summary/extraction reuse is unit-tested with a controlled fake language model, not a live generative model in these tests.",
+    "long_recordings_noise_speakers": "NOT_MEASURED; only one 11-second English speech fixture was used.",
+    "full_dashboard_or_docker_acceptance": "NOT_RUN_IN_THIS_REPORT"
+  },
+  "retention": {
+    "raw_audio_or_transcript_in_report": false,
+    "secrets_or_absolute_private_runtime_paths_in_report": false,
+    "trx_files": "Local test outputs are fingerprinted above; raw TRX/logs are not required for runtime deployment."
+  },
+  "interpretation": "A passing report establishes only the listed application contracts, local native execution, bounded process cancellation, and Knowledge ingestion/retrieval in the isolated test environment. It is not full product acceptance or a general speech/answer accuracy claim."
+}

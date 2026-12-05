@@ -4,7 +4,7 @@
 
 Version **0.1.0-preview.1** · [العربية](README.ar.md) · [Quick start](START-HERE.md) · [Libraries and roles](docs/libraries.md) · [Validation](docs/validation.md)
 
-Ghayl AI brings private document collections, permission-aware search, grounded answers, summarization and structured extraction into one workspace. The API, database, UI and language model run under the institution's control. No paid AI API key is required. The source repository is private during this development phase.
+Ghayl AI brings private document collections, permission-aware search, grounded answers, summarization and structured extraction into one workspace. Optional local OCR and recording transcription turn images and audio into source documents; saved knowledge workflows and approved local-folder imports use the same permissions. The API, database, UI and language models run under the institution's control. No paid AI API key is required. The source repository is private during this development phase; the product website remains a private, unpublished draft.
 
 This independent application was generated from GhaylStack 1.0.1 at commit `0c3f240225453a945dd9dab3c43df26d3a7fab2f`. Users do not install a second GhaylStack application. Original license and attribution notices are preserved.
 
@@ -14,10 +14,15 @@ This independent application was generated from GhaylStack 1.0.1 at commit `0c3f
 | --- | --- |
 | Knowledge library | Private or tenant-wide collections, explicit member grants and owner-managed changes. |
 | Document ingestion | UTF-8 TXT/Markdown, DOCX and text PDFs, with page/section provenance and bounded uploads. |
+| Local OCR | Printed Arabic/English text from PNG/JPEG and scanned PDF pages using Tesseract and Poppler, when the tools and selected language files are available; citations retain page numbers and OCR labels. |
+| Meeting recordings | Local whisper.cpp transcription of uploaded recordings, with segment timestamps saved as a Knowledge document; requires prepared tools and a multilingual Whisper model. |
+| Document revisions | Replace a file or corrected text with an optional `expectedVersion`; a stale version returns 409 before changes, and a successful replacement invalidates old sources and dependent answers. |
 | Search | Local multilingual semantic or hybrid search, plus an explicit Arabic-normalized lexical mode; only authorized current-version chunks enter retrieval. |
 | Ask Ghayl | Local model answers with validated citation identifiers and source previews; explicit refusal when evidence is absent or model output is invalid. |
 | Document assistants | Summarize or extract fields from a selected document within the documented context limit. |
 | Conversation history | Private to its owner; permissions and versions are rechecked before displaying old answers. |
+| Saved workflows | Manually run ordered retrieve/answer/summarize/extract steps with current permissions and revocable result history. |
+| Local folder connectors | Manually import or update documents from named, operator-approved folders into an owned collection; sources require an explicit tenant allowlist. |
 | Workspace | Arabic/English, RTL, responsive layout, light/dark themes. |
 | Institutional foundation | Identity, roles, organizations, auditing, notifications and an API inherited from GhaylStack. |
 
@@ -34,7 +39,9 @@ python3 scripts/prepare-local.py
 docker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d
 ```
 
-Preparation generates local secrets and downloads two pinned, checksum-verified models: Qwen3-4B-Instruct-2507 Q4_K_M for generation (~2.50 GB, GGUF published by Unsloth), and multilingual E5-base Q8_0 for retrieval (~303 MB). Initial dependency/model downloads need internet; document processing, embedding and generation use local services. The supplied configuration selects semantic retrieval by default.
+Preparation generates local secrets and downloads pinned, checksum-verified models: Qwen3-4B-Instruct-2507 Q4_K_M for generation (~2.50 GB, GGUF published by Unsloth), and multilingual E5-base Q8_0 for retrieval (~303 MB). It also stages Arabic/English OCR language data and Whisper assets unless media preparation is explicitly skipped. Initial dependency/model downloads need internet; document processing, embedding, generation and transcription use local services. The supplied configuration selects semantic retrieval by default.
+
+OCR requires Tesseract, its selected language files and Poppler for scanned PDFs. Transcription requires whisper.cpp and a local model; FFmpeg is optional for converting additional recording formats. The base options leave OCR and Meetings disabled until a prepared deployment enables them. Connector source folders are empty by default. Installation, actual availability checks and resource limits are documented in [OCR](docs/features/ocr.md), [Meetings](docs/features/meetings.md) and [Automation](docs/features/automation.md).
 
 Open **http://localhost:5174**, choose tenant **acme**, and sign in as **admin@acme.com** with `DEMO_PASSWORD` from the locally generated `deploy/local/.env`. The preview seeds synthetic accounts/data. Ports bind to loopback. Keep this environment file private.
 
@@ -50,18 +57,26 @@ The local retrieval adapter uses 768-dimensional multilingual E5-base embeddings
 
 Choose `lexical`, `semantic` or `hybrid` explicitly. If the embedding service is unavailable, semantic/hybrid requests fail with a service-unavailable response; the application does not silently substitute a different search mode. The interface exposes a deliberate lexical option and reports the mode actually used.
 
-The current synthetic E5-base comparison found all required evidence within the first five results for **37/40** answerable questions in both semantic and hybrid modes, versus **26/40** for lexical. Semantic remains the supplied default; this tie does not establish general superiority over hybrid. Arabic questions over English-only evidence remain weak: semantic and hybrid passed **1/4** such cases. This retrieval-only run generated no answers. The separate full Qwen 4B attempt failed operationally: **5 API responses returned and 45 request errors across 50 attempted cases**, followed by a live UI failure at model availability. Its root cause has not been established, and these counts are not answer-accuracy percentages. See the [retrieval comparison](validation/retrieval-e5-base-comparison.json), [preserved failed run](validation/generation-runtime-qwen4b-failure.json) and [validation interpretation](docs/validation.md).
+## Validation checkpoint
+
+The synthetic E5-base comparison found the required evidence within the first five results for **37/40** answerable questions in both semantic and hybrid modes, versus **26/40** for lexical. Semantic remains the supplied default; this tie does not establish general superiority over hybrid. Arabic questions over English-only evidence passed **1/4** in semantic/hybrid. These are retrieval results, not generated-answer accuracy. See the [retrieval comparison](validation/retrieval-e5-base-comparison.json).
+
+The latest completed Qwen 4B baseline, `20261205T084548-72047c`, returned **21 API responses and 29 request errors across 50 attempted cases**. The model exited with SIGKILL; the sender and exact cause are unconfirmed. The live UI check also failed at model availability. Agent-assisted review of the first 40 answerable cases found **16/40 strict passes**, requiring all material answer-key facts and actual citation support; runtime failures remain failures in that denominator. This review is not human or external certification. See the [preserved run](validation/generation-runtime-qwen4b-q8-failure.json), [first 20 reviews](validation/content-review-qwen4b-first20.json), [next 20 reviews](validation/content-review-qwen4b-last20.json) and [resource diagnosis](validation/model-resource-review-qwen4b-q8.json).
+
+Before integration, the OCR branch passed **117/117 Knowledge tests**, including three actual OCR fixtures. The dashboard has **21 contract cases verified cumulatively**, including reruns of three corrected cases; TypeScript and Vite passed, and ESLint reported zero errors with 12 pre-existing warnings. These browser cases use mocked APIs. **The merged backend suites, new feature API checks and integrated migration/runtime validation remain pending at this checkpoint.** Earlier isolated successes do not establish that the combined deployment passes. Follow [validation](docs/validation.md) for subsequent execution results.
 
 See [every central/direct library and its role](docs/libraries.md), [dependency review](docs/dependency-audit.md), and [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Preview boundaries
 
-Semantic and hybrid retrieval are implemented for a bounded local collection workload; measured retrieval and answer quality are reported separately in [validation](docs/validation.md). OCR, meeting transcription, enterprise connectors and a general agent workflow builder are not implemented. Original uploaded binaries are not retained by Knowledge ingestion; extracted text and provenance are stored in PostgreSQL. Generation uses a strict answer/citation/evidence-status JSON schema, but a valid structure or citation does not prove that every claim is correct. A previous Qwen 1.7B quality baseline was stopped after material errors; changing to Qwen 4B does not itself establish production quality.
+OCR, uploaded-recording transcription and bounded manual knowledge workflows are implemented in source and have been integrated for validation. OCR can misread printed characters and does not preserve all table/form geometry. Transcription has no live recording, meeting-platform joining or speaker identification; Arabic transcription accuracy has not been established on meeting recordings. The application retains extracted text and timestamps, not the original uploaded document or audio binary.
 
-Default limits: 8 MiB uploads, 500,000 extracted characters and 100 PDF pages. Full-document summarize/extract accepts up to 24,000 characters. Lexical retrieval is capped at 20,000 authorized current chunks; semantic/hybrid retrieval defaults to 2,000. The vector cache is limited to 32 MiB with 15-minute expiry. E5 queries must fit its configured 512-token input budget; passages use overlapping bounded windows. Requests beyond supported bounds fail explicitly. These are resource limits, not load-test results. See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) and [security review](docs/security-review.md).
+Automation runs one to eight configured steps, without arbitrary scripts, external messages, triggers or schedules. Local-folder connectors support TXT/MD/PDF/DOCX, preserve imported documents when source files disappear, and treat the folder as authoritative for later syncs. A manual correction to a source-managed document can therefore be replaced on the next sync; edit its source file when the change must persist. SharePoint/Drive/ERP integrations and a general autonomous agent/tool builder are still absent. Generation uses a strict answer/citation/evidence-status JSON schema, but valid structure and source identifiers do not prove factual correctness.
+
+Default document limits: 8 MiB uploads, 500,000 extracted characters and 100 PDF pages, of which at most 20 require OCR. Audio has its own 64 MiB and 30-minute limits; a long saved transcript can exceed the **24,000-character** full-document summarize/extract limit. Lexical retrieval is capped at 20,000 authorized current chunks; semantic/hybrid retrieval defaults to 2,000. The vector cache is limited to 32 MiB with 15-minute expiry. E5 queries must fit its configured 512-token input budget; passages use overlapping bounded windows. Requests beyond supported bounds fail explicitly. These are resource limits, not load-test results. See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) and [security review](docs/security-review.md).
 
 ## Free operation and ownership
 
 No subscription, premium gate or paid model API is required for the supplied deployment. The institution supplies compute, storage and electricity. Optional inherited cloud adapters are not configured by the local preview. GitHub hosted runners are not enabled automatically.
 
-Application source is MIT licensed. Dependencies retain their own licenses, including Apache-2.0, PostgreSQL, LGPL and the source-available license of a build-time analyzer. Free use does not mean every dependency has the same license. See `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` and `licenses/`.
+Application source is MIT licensed. Dependencies retain their own licenses, including Apache-2.0, PostgreSQL, native GPL/LGPL components and the source-available license of a build-time analyzer. FFmpeg's terms depend on the installed build. Free use does not mean every dependency has the same license. See `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.md` and `licenses/`.

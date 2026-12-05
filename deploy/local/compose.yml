@@ -38,7 +38,7 @@ services:
       dockerfile: deploy/local/llama.Dockerfile
     volumes:
       - ../../.data/models:/models:ro
-    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--cache-ram", "0", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":false}"]
+    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--flash-attn", "on", "--no-webui", "--chat-template-kwargs", "{\"enable_thinking\":false}"]
     restart: unless-stopped
 
   embedding:
@@ -81,6 +81,13 @@ services:
       Knowledge__Embedding__Model: ghayl-embed
       Knowledge__Embedding__Dimensions: "768"
       Knowledge__Embedding__AllowRemoteEndpoint: "true"
+      Knowledge__Ocr__Enabled: "true"
+      Knowledge__Ocr__TessdataDirectory: /models/tessdata
+      Knowledge__Meetings__Enabled: "true"
+      Knowledge__Meetings__WhisperCliPath: /opt/whisper/whisper-cli
+      Knowledge__Meetings__ModelPath: /models/meetings/ggml-base.bin
+      Knowledge__Meetings__FfmpegPath: /usr/bin/ffmpeg
+      DOTNET_PROCESSOR_COUNT: "2"
       HangfireOptions__Username: admin
       HangfireOptions__Password: ${HANGFIRE_PASSWORD:?Run scripts/prepare-local.py}
       FrontendOptions__DefaultOrigin: ${DASHBOARD_URL:-http://localhost:5174}
@@ -96,6 +103,8 @@ services:
     ports: ["127.0.0.1:8080:8080"]
     volumes:
       - api-data:/app/wwwroot/uploads
+      - ../../.data/ocr/tessdata:/models/tessdata:ro
+      - ../../.data/meetings:/models/meetings:ro
     restart: unless-stopped
 
   dashboard:

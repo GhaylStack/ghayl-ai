@@ -1,0 +1,96 @@
+# Knowledge workflows and local document connectors
+
+This feature adds the `Automation` module and the dashboard page `/knowledge/automation`. It is separate from the existing institutional approval workflows under `/workflows`.
+
+**Implementation checkpoint:** source, host wiring and test cases are present. Build/test execution and PostgreSQL migration generation are pending the shared validation slot; this checkpoint is not a deployable completion claim.
+
+## Saved knowledge workflows
+
+A workflow belongs to its creator in one tenant. It contains one to eight explicitly configured steps, executed in order:
+
+| Step | Input | Result |
+| --- | --- | --- |
+| `retrieve` | Saved query, collection, optional lexical/semantic/hybrid override | Up to five currently authorized source excerpts |
+| `answer` | Saved question and collection, optionally a document | Knowledge assistant response and citations |
+| `summarize` | Saved instructions and a selected document | Grounded document summary |
+| `extract` | Saved field instructions and a selected document | Grounded extraction response |
+
+The builder persists order, names, instructions, collection, document selection, response language and retrieval mode. A step after the first may select the first source document returned by the preceding step. Only that document identifier passes between steps: generated text and source text are never interpreted as new workflow instructions or automatically substituted into later prompts. The selected document is checked against the step's collection before execution.
+
+Execution is manual and synchronous. A refusal, missing evidence, permission change, provider failure or cancellation stops subsequent steps; remaining steps are recorded as skipped. There are no arbitrary tools, scripts, outbound messages, web requests, loops, triggers or background schedules. The process permits two simultaneous workflow executions, with a configurable timeout capped at 600 seconds. Each step uses the existing Knowledge services through dependency injection, including their current-document, citation and model safeguards. It does not send a user JWT to a loopback endpoint.
+
+### Permissions and history
+
+`Permissions.Automation.Read`, `.Manage` and `.Execute` are registered as basic permissions. They permit reading, editing and running only the caller's own tenant-scoped workflows. Knowledge collection and operation permissions are checked separately. `Knowledge.Read` is required to use a collection; generated steps also require `Knowledge.Ask`. Automation execute permission and source access are checked again before each step. Long executions clear tracked Knowledge state between operations to avoid reusing an earlier ACL/version snapshot.
+
+Automation run records contain step statuses, conversation identifiers and source identifiers, **not copied generated answers or copied source excerpts**. Generated results are read through Knowledge's existing revocable conversation history. Retrieval results are reconstructed from current authorized document versions and chunk identifiers. If a source changes, disappears or becomes unreadable, the affected result is hidden. The UI also fetches a source again before opening it. An unfinished run older than its timeout plus 30 seconds is presented as interrupted.
+
+Definitions use an optimistic `revision` token. CRUD and run history persist in the `automation` schema. Deleting a workflow removes its Automation run records; existing Knowledge conversations remain governed by Knowledge permissions and source-history controls.
+
+## Approved local folder connectors
+
+Connectors read document files from operator-configured folders and import them into a collection owned by the caller. They require the non-basic administrative permission `Permissions.Automation.Connectors` plus `Knowledge.Read` and `Knowledge.Manage` for ingestion. Clients select a named `sourceId`; clients cannot submit an absolute path, a relative path or a URL.
+
+Example deployment configuration (replace the example tenant and paths with the actual installation):
+
+```json
+{
+  "Automation": {
+    "AllowedRoots": ["/srv/ghayl-sources"],
+    "LocalSources": [
+      {
+        "Id": "approved-policies",
+        "Label": "Approved policy folder",
+        "Path": "/srv/ghayl-sources/policies",
+        "TenantIds": ["acme"]
+      }
+    ],
+    "MaxFilesPerSync": 100,
+    "MaxTotalBytesPerSync": 33554432,
+    "MaxDirectoryDepth": 4,
+    "MaxWorkflowSteps": 8,
+    "ExecutionTimeoutSeconds": 600
+  }
+}
+```
+
+There are no enabled sources by default. A source must have an explicit tenant allowlist and an absolute configured path within an allowed root. The source-list API returns IDs and labels, never host paths. Mount source folders read-only for the API and keep them separate from application configuration, credentials, logs and model files. The local filesystem and source configuration remain under the operator's control; this is not a sandbox for directories concurrently manipulated by an untrusted local process.
+
+### Sync behavior
+
+Manual sync scans a bounded source tree, then processes files in a stable path order. Recognized formats are `.txt`, `.md`, `.pdf` and `.docx`, subject to the existing Knowledge extractor's capabilities. It does not assume that every PDF is extractable or that OCR is available.
+
+The scanner excludes hidden/system files and names associated with application settings and credentials. It rejects symbolic links and reparse points, including in ancestor directories; rejects paths outside the configured root; bounds traversal to 2,000 entries; and rejects duplicate relative paths with case-insensitive comparison. It checks the configured file-count/depth/total-byte limits before writing any documents. Each file is capped at the smaller of Knowledge's upload limit and 8MiB. Total bytes are configurable up to 64MiB and file count up to 100.
+
+The connector stores one mapping per source-relative path with a SHA-256 content hash and imported document identity/version. An unchanged source does not create another version. A changed source replaces the existing document through Knowledge's versioning and history-purge service. The document update and mapping update share one database transaction, so a retry cannot commit one without the other. A failure stops that sync; prior successfully committed files remain imported and their counts are reported. Source files are never written or deleted.
+
+If a source file disappears, sync reports it as missing and retains its imported document. This protects against accidental data removal when a folder is temporarily incomplete. Removing a connector also retains imported documents. A manually deleted imported document can be re-imported on a later sync. A manually edited document is restored from the connector's source on the next sync, so source-managed documents should be edited in the source folder. Connector name can be edited; source and destination scope are immutable after creation. Duplicate source/destination bindings within a tenant are rejected.
+
+Sync history persists counts for imported, updated, unchanged and missing files, status, time and a bounded error code. For a file-processing failure it also records the source-relative file name so the source administrator can identify it; no absolute host path or file content is copied into the history or audit payloads. Validation responses have Arabic and English catalogs. The process allows one sync at a time; an optimistic connector revision and active-sync record prevent simultaneous syncs of that connector across API instances.
+
+## API contracts
+
+All endpoints are authenticated, versioned, tenant-scoped and return `Cache-Control: no-store`.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/v1/automation/workflows` | List owned definitions |
+| `POST /api/v1/automation/workflows` | Create a definition |
+| `PUT /api/v1/automation/workflows/{id}` | Replace a definition using its revision |
+| `DELETE /api/v1/automation/workflows/{id}` | Delete a definition and its Automation runs |
+| `POST /api/v1/automation/workflows/{id}/runs` | Execute saved steps |
+| `GET /api/v1/automation/workflows/{id}/runs` | List recent run summaries |
+| `GET /api/v1/automation/runs/{id}` | Read results after current ACL/version checks |
+| `GET /api/v1/automation/sources` | List configured source IDs/labels for this tenant |
+| `GET /api/v1/automation/connectors` | List owned connectors |
+| `POST /api/v1/automation/connectors` | Bind an approved source to an owned collection |
+| `PUT /api/v1/automation/connectors/{id}` | Rename using its revision |
+| `DELETE /api/v1/automation/connectors/{id}` | Disconnect without deleting imported documents |
+| `POST /api/v1/automation/connectors/{id}/sync` | Run a manual sync |
+| `GET /api/v1/automation/connectors/{id}/syncs` | List recent sync records |
+
+## Integration and validation
+
+API and DbMigrator module assembly lists must include `AutomationModule`; both hosts and the PostgreSQL migrations project reference `Modules.Automation`. The feature includes a dedicated design-time EF context factory; migration generation and execution remain pending at this checkpoint. Do not deploy the feature before that gate is complete. Run tenant permission seeding/synchronization after adding the module so existing basic roles receive the three workflow permissions; grant `Automation.Connectors` only to designated source administrators. No permission check is bypassed to make a button available.
+
+`src/Tests/Automation.Tests` contains SQLite integration tests for actual ingestion/versioning/mapping persistence and unit/service tests for source bounds, symlinks, tenant/owner isolation, step ordering, refusal, permission rechecks and history redaction. `clients/dashboard/tests/automation/automation.spec.ts` contains mocked UI contract tests for the builder, execution rendering, fresh source viewing, revoked-result hiding, connector payloads/counts and Arabic mobile layout. Mocked UI tests do not establish real model quality or production readiness. Execution of those tests and native migration validation is recorded separately in the project validation report.

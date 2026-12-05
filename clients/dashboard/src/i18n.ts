@@ -29,6 +29,8 @@ const eagerCatalogs = {
 // namespace or key pt-BR lacks renders in English through fallbackChain.
 const lazyCatalogs = {
   knowledge: () => import("@/locales/en-US/knowledge.json"),
+  meetings: () => import("@/locales/en-US/meetings.json"),
+  automation: () => import("@/locales/en-US/automation.json"),
   settings: () => import("@/locales/en-US/settings.json"),
   identity: () => import("@/locales/en-US/identity.json"),
   overview: () => import("@/locales/en-US/overview.json"),

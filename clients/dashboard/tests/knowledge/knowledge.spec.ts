@@ -92,6 +92,41 @@ async function setup(page: Page, locale = "en-US") {
   });
 }
 
+test("corrects a document through an explicit version replacement", async ({ page }) => {
+  await setup(page);
+  let replacement: Record<string, unknown> | undefined;
+  await page.route("**/api/v1/knowledge/collections/collection-1/documents/text", async (route) => {
+    replacement = route.request().postDataJSON();
+    expect(route.request().headers().tenant).toBe("acme");
+    return route.fulfill({ json: { ...document, version: 2 } });
+  });
+  await page.goto("/knowledge/library");
+  await page.getByRole("button", { name: "Save a new version", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Answers that used the previous version will be hidden");
+  await dialog.getByRole("button", { name: "Paste text", exact: true }).click();
+  await dialog.getByRole("button", { name: "Load text to correct", exact: true }).click();
+  await expect(dialog.getByLabel("Document text", { exact: true })).toHaveValue(citation.quote);
+  await dialog.getByLabel("Document text", { exact: true }).fill("Annual leave is 31 days.");
+  await dialog.getByRole("button", { name: "Save a new version", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(replacement).toEqual({ title: document.title, text: "Annual leave is 31 days.", documentId: document.id, expectedVersion: 1 });
+});
+
+test("keeps an edited document available for recovery when its version conflicts", async ({ page }) => {
+  await setup(page);
+  await page.route("**/api/v1/knowledge/collections/collection-1/documents/text", (route) =>
+    route.fulfill({ status: 409, json: { title: "Conflict", status: 409, detail: "The document changed while it was being replaced. Reload it and retry." } }));
+  await page.goto("/knowledge/library");
+  await page.getByRole("button", { name: "Save a new version", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Paste text", exact: true }).click();
+  await dialog.getByLabel("Document text", { exact: true }).fill("My reviewed correction.");
+  await dialog.getByRole("button", { name: "Save a new version", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Reload it and retry");
+  await expect(dialog.getByLabel("Document text", { exact: true })).toHaveValue("My reviewed correction.");
+});
+
 test("creates a private collection and indexes pasted text through the authenticated API", async ({
   page,
 }) => {

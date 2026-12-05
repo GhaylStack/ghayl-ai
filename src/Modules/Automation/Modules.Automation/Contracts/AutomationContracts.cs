@@ -1,0 +1,19 @@
+using GhaylAI.Modules.Knowledge.Contracts;
+
+namespace GhaylAI.Modules.Automation.Contracts;
+
+public sealed record WorkflowStep(string Name, string Task, string Prompt, Guid CollectionId,
+    Guid? DocumentId = null, bool UsePreviousDocument = false, string Language = "ar", string? RetrievalMode = null);
+public sealed record WorkflowRequest(string Name, IReadOnlyList<WorkflowStep> Steps, int? Revision = null);
+public sealed record WorkflowDto(Guid Id, string Name, int Revision, DateTimeOffset UpdatedOnUtc, IReadOnlyList<WorkflowStep> Steps);
+public sealed record WorkflowRunDto(Guid Id, Guid WorkflowId, string WorkflowName, int WorkflowRevision, string Status,
+    DateTimeOffset StartedOnUtc, DateTimeOffset? CompletedOnUtc, IReadOnlyList<WorkflowStepResultDto> Steps);
+public sealed record WorkflowStepResultDto(int Ordinal, string Name, string Task, string Status, string? ErrorCode,
+    string Answer, IReadOnlyList<CitationDto> Citations, bool AccessRevoked, Guid? ConversationId);
+public sealed record SourceDto(string Id, string Label);
+public sealed record ConnectorRequest(string Name, string SourceId, Guid CollectionId, int? Revision = null);
+public sealed record ConnectorDto(Guid Id, string Name, string SourceId, Guid CollectionId, int Revision,
+    DateTimeOffset? LastSyncedOnUtc, string LastStatus);
+public sealed record ConnectorSyncDto(Guid Id, Guid ConnectorId, string Status, DateTimeOffset StartedOnUtc,
+    DateTimeOffset? CompletedOnUtc, int Imported, int Updated, int Unchanged, int Missing, string? ErrorCode, string? FailedRelativePath = null);
+public sealed record SourceReference(Guid DocumentId, int DocumentVersion, Guid ChunkId);

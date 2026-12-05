@@ -12,6 +12,7 @@ import {
   ChevronRight,
   CircleHelp,
   Copy,
+  FilePenLine,
   Database,
   FileSearch,
   FileText,
@@ -156,11 +157,15 @@ function KnowledgeWorkspace() {
       : location.pathname.endsWith("/settings")
         ? "settings"
         : "chat";
-  const [collectionId, setCollectionId] = useState("");
-  const [documentId, setDocumentId] = useState("");
+  const initialScope = new URLSearchParams(location.search);
+  const initialTask: KnowledgeTask = initialScope.get("task") === "summarize"
+    ? "summarize" : initialScope.get("task") === "extract" ? "extract" : "answer";
+  const [collectionId, setCollectionId] = useState(() => initialScope.get("collection") ?? "");
+  const [documentId, setDocumentId] = useState(() => initialScope.get("document") ?? "");
   const [conversationId, setConversationId] = useState("");
-  const [task, setTask] = useState<KnowledgeTask>("answer");
-  const [question, setQuestion] = useState("");
+  const [task, setTask] = useState<KnowledgeTask>(initialTask);
+  const [question, setQuestion] = useState(() => initialTask === "summarize"
+    ? t("summaryPrompt") : initialTask === "extract" ? t("extractPrompt") : "");
   const [chatMode, setChatMode] = useState<"chat" | "search">("chat");
   const [searchText, setSearchText] = useState("");
   const [retrievalChoice, setRetrievalChoice] = useState<RetrievalMode | "">("");
@@ -171,6 +176,7 @@ function KnowledgeWorkspace() {
     KnowledgeCollection | "new" | null
   >(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [replacement, setReplacement] = useState<KnowledgeDocument | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const questionRef = useRef<HTMLTextAreaElement>(null);
 
@@ -945,6 +951,7 @@ function KnowledgeWorkspace() {
                               onClick={() => {
                                 if (!collectionId)
                                   setCollectionId(libraryCollection.id);
+                                setReplacement(null);
                                 setUploadOpen(true);
                               }}
                             >
@@ -1021,6 +1028,20 @@ function KnowledgeWorkspace() {
                               >
                                 <BookOpen />
                               </Button>
+                              {libraryCollection.canManage && canManage && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => {
+                                    setCollectionId(libraryCollection.id);
+                                    setReplacement(document);
+                                    setUploadOpen(true);
+                                  }}
+                                  aria-label={t("replaceDocument")}
+                                >
+                                  <FilePenLine />
+                                </Button>
+                              )}
                               {libraryCollection.canManage && canManage && (
                                 <Button
                                   variant="ghost"
@@ -1207,6 +1228,20 @@ function KnowledgeWorkspace() {
                     </dl>
                     <p className="knowledge-muted">{t("searchHint")}</p>
                   </div>
+                  {statusQuery.data.ocr && (
+                    <div className="knowledge-service-card">
+                      <div className="knowledge-service-icon"><FileSearch /></div>
+                      <h2>{t("ocrTitle")}</h2>
+                      <p className={cn("knowledge-status-label", statusQuery.data.ocr.imagesAvailable && "is-ready")}>
+                        {t(statusQuery.data.ocr.imagesAvailable ? "ocrReady" : "ocrUnavailable")}
+                      </p>
+                      <dl>
+                        <div><dt>{t("ocrImages")}</dt><dd>{t(statusQuery.data.ocr.imagesAvailable ? "ocrReady" : "ocrUnavailable")}</dd></div>
+                        <div><dt>{t("ocrScannedPdf")}</dt><dd>{t(statusQuery.data.ocr.scannedPdfAvailable ? "ocrReady" : "ocrUnavailable")}</dd></div>
+                      </dl>
+                      <p className="knowledge-muted">{t("ocrExplain")}</p>
+                    </div>
+                  )}
                 </div>
                 <div className="knowledge-service-summary">
                   <ShieldCheck />
@@ -1261,11 +1296,16 @@ function KnowledgeWorkspace() {
       )}
       {uploadOpen && libraryCollection && (
         <UploadDialog
+          key={replacement?.id ?? "new"}
           collection={libraryCollection}
+          replacement={replacement ?? undefined}
           status={statusQuery.data}
           onClose={() => setUploadOpen(false)}
           onSaved={async () => {
             setUploadOpen(false);
+            setReplacement(null);
+            setSource(null);
+            setSearchResults(null);
             await refreshKnowledge();
           }}
         />
@@ -1597,6 +1637,9 @@ function SourceDrawer({
                   </small>
                 </div>
               </div>
+              {sections.some((section) => /\bOCR\b/i.test(section.section)) && (
+                <p className="knowledge-muted" role="note">{t("ocrSourceNotice")}</p>
+              )}
               {sections.map((section) => (
                 <section
                   key={section.chunkId}
@@ -1797,32 +1840,42 @@ function CollectionEditor({
 
 function UploadDialog({
   collection,
+  replacement,
   status,
   onClose,
   onSaved,
 }: {
   collection: KnowledgeCollection;
+  replacement?: KnowledgeDocument;
   status?: KnowledgeStatus;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
   const { t } = useTranslation("knowledge");
   const [mode, setMode] = useState<"file" | "text">("file");
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(replacement?.title ?? "");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [validationError, setValidationError] = useState("");
+  const loadCurrentText = useMutation({
+    mutationFn: () => getDocument(replacement!.id, undefined, replacement!.version),
+    onSuccess: (document) => setText(document.sections.map((section) => section.text).join("\n\n")),
+  });
+  const replacementInput = replacement
+    ? { documentId: replacement.id, expectedVersion: replacement.version }
+    : undefined;
   const save = useMutation({
     mutationFn: () =>
       mode === "text"
         ? addKnowledgeText(collection.id, {
             title: title.trim(),
             text: text.trim(),
+            ...replacementInput,
           })
-        : uploadKnowledgeDocument(collection.id, file!, title),
+        : uploadKnowledgeDocument(collection.id, file!, title, replacementInput),
     onSuccess: async () => {
-      toast.success(t("documentAdded"));
+      toast.success(t(replacement ? "documentReplaced" : "documentAdded"));
       await onSaved();
     },
   });
@@ -1862,10 +1915,11 @@ function UploadDialog({
       <DialogContent className="knowledge-upload-dialog">
         <form onSubmit={submit}>
           <DialogHeader>
-            <DialogTitle>{t("addDocument")}</DialogTitle>
+            <DialogTitle>{t(replacement ? "replaceDocument" : "addDocument")}</DialogTitle>
             <DialogDescription>{collection.name}</DialogDescription>
           </DialogHeader>
           <DialogBody className="knowledge-form-fields">
+            {replacement && <p className="knowledge-field-help">{t("replaceDocumentHelp", { version: replacement.version })}</p>}
             <div
               className="knowledge-mode-switch"
               role="group"
@@ -1940,10 +1994,20 @@ function UploadDialog({
                     })}
                   </p>
                 )}
+                {status?.ocr?.imagesAvailable && <p>{t("ocrUploadHint")}</p>}
               </div>
             ) : (
+              <div>
+                {replacement && <>
+                  <Button type="button" variant="outline" onClick={() => loadCurrentText.mutate()}
+                    disabled={save.isPending || loadCurrentText.isPending || Boolean(text.trim())}>
+                    {loadCurrentText.isPending && <Loader2 className="animate-spin" />}{t("loadCurrentText")}
+                  </Button>
+                  {loadCurrentText.isError && <InlineError text={t("replacementSourceChanged")} />}
+                </>}
               <label htmlFor="document-text">
                 {t("textLabel")}
+              </label>
                 <textarea
                   id="document-text"
                   rows={9}
@@ -1951,9 +2015,9 @@ function UploadDialog({
                   onChange={(event) => setText(event.target.value)}
                   placeholder={t("textPlaceholder")}
                   required
-                  disabled={save.isPending}
+                  disabled={save.isPending || loadCurrentText.isPending}
                 />
-              </label>
+              </div>
             )}
             {validationError && <InlineError text={validationError} />}
             {save.isError && (
@@ -1979,7 +2043,7 @@ function UploadDialog({
               }
             >
               {save.isPending ? <Loader2 className="animate-spin" /> : <Plus />}
-              {t(save.isPending ? "uploading" : "uploadAction")}
+              {t(save.isPending ? "uploading" : replacement ? "replaceDocument" : "uploadAction")}
             </Button>
           </DialogFooter>
         </form>

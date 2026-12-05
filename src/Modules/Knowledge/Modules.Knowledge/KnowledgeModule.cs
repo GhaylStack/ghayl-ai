@@ -34,7 +34,13 @@ public sealed class KnowledgeModule : IModule
         builder.Services.AddScoped<KnowledgeCollections>();
         builder.Services.AddScoped<KnowledgeDocuments>();
         builder.Services.AddScoped<DocumentExtractor>();
+        builder.Services.AddSingleton<IOcrProcessRunner, OcrProcessRunner>();
+        builder.Services.AddSingleton<ILocalOcrService, LocalOcrService>();
         builder.Services.AddScoped<KnowledgeAssistant>();
+        builder.Services.AddOptions<MeetingOptions>().BindConfiguration("Knowledge:Meetings");
+        builder.Services.AddSingleton<IMeetingProcessRunner, MeetingProcessRunner>();
+        builder.Services.AddSingleton<IMeetingTranscriber, LocalWhisperTranscriber>();
+        builder.Services.AddScoped<KnowledgeMeetings>();
         builder.Services.AddSingleton<KnowledgeEmbeddingCache>();
         builder.Services.AddScoped<IKnowledgeRetriever, HybridKnowledgeRetriever>();
         builder.Services.AddHttpClient<LocalEmbeddingClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
@@ -61,6 +67,7 @@ public sealed class KnowledgeModule : IModule
         MapReadEndpoints(group);
         MapCollectionEndpoints(group);
         MapDocumentEndpoints(group);
+        MeetingEndpoints.MapMeetings(group);
         group.MapPost("/ask", async (AskRequest request, KnowledgeAssistant assistant, CancellationToken ct) =>
             Results.Ok(await assistant.AskAsync(request, ct).ConfigureAwait(false)))
             .WithName("AskKnowledge").RequirePermission(KnowledgePermissions.Ask);
@@ -69,22 +76,27 @@ public sealed class KnowledgeModule : IModule
     private static void MapReadEndpoints(RouteGroupBuilder group)
     {
         group.MapGet("/status", async (KnowledgeAccess access, LocalModelChatClient model, IKnowledgeRetriever retriever,
-            IKnowledgeEmbeddingClient embeddings, IOptions<KnowledgeOptions> options, CancellationToken ct) =>
+            IKnowledgeEmbeddingClient embeddings, ILocalOcrService ocr, IOptions<KnowledgeOptions> options, CancellationToken ct) =>
         {
             _ = access.RequireTenant();
             var generationAvailability = model.IsAvailableAsync(ct);
             var embeddingAvailability = embeddings.IsAvailableAsync(ct);
-            await Task.WhenAll(generationAvailability, embeddingAvailability).ConfigureAwait(false);
+            var ocrAvailability = ocr.GetCapabilitiesAsync(ct);
+            await Task.WhenAll(generationAvailability, embeddingAvailability, ocrAvailability).ConfigureAwait(false);
             bool available = await generationAvailability.ConfigureAwait(false);
             bool embeddingAvailable = await embeddingAvailability.ConfigureAwait(false);
+            var ocrCapability = await ocrAvailability.ConfigureAwait(false);
+            string ocrLimitation = ocrCapability.ScannedPdfAvailable
+                ? "OCR runs locally for images and scanned PDF pages. Recognition may contain errors; OCR sources are labelled by page."
+                : "Image and scanned PDF OCR depend on the local OCR capability status and installed language data.";
             return Results.Ok(new KnowledgeStatusDto(retriever.Mode, options.Value.Generation.Provider, options.Value.Generation.Model,
-                available, DocumentExtractor.SupportedFormats, options.Value.MaxUploadBytes,
+                available, ocrCapability.ImagesAvailable ? DocumentExtractor.FormatsWithOcr : DocumentExtractor.SupportedFormats, options.Value.MaxUploadBytes,
                 ["Semantic vectors use a bounded, expiring in-memory index; a cold index is rebuilt from authorized current documents.",
                     "Semantic service failures are explicit. Lexical search remains separately selectable.",
-                    "Scanned documents require OCR, which is not enabled.",
+                    ocrLimitation,
                     "Each question is grounded independently; previous answers are not used as evidence.",
                     "Source text is stored privately in the database. Uploaded original binaries are not retained by this ingestion endpoint."],
-                options.Value.Embedding.Model, embeddingAvailable));
+                options.Value.Embedding.Model, embeddingAvailable, ocrCapability));
         }).WithName("GetKnowledgeStatus").RequirePermission(KnowledgePermissions.Read);
 
         group.MapPost("/search", async (SearchRequest request, IKnowledgeRetriever retriever, CancellationToken ct) =>
@@ -150,8 +162,16 @@ public sealed class KnowledgeModule : IModule
             if (!Guid.TryParse(form["documentId"], out Guid parsed)) throw KnowledgeValidation.Invalid("DocumentId must be a UUID.");
             documentId = parsed;
         }
+        int? expectedVersion = null;
+        if (!string.IsNullOrWhiteSpace(form["expectedVersion"]))
+        {
+            if (!int.TryParse(form["expectedVersion"], System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out int parsed) || parsed < 1)
+                throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
+            expectedVersion = parsed;
+        }
         await using var stream = file.OpenReadStream();
-        return Results.Ok(await documents.UploadAsync(id, stream, file.FileName, form["title"], documentId, ct).ConfigureAwait(false));
+        return Results.Ok(await documents.UploadAsync(id, stream, file.FileName, form["title"], documentId, expectedVersion, ct).ConfigureAwait(false));
     }
 }
 

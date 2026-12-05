@@ -124,6 +124,7 @@ var moduleAssemblies = new Assembly[]
     typeof(BillingModule).Assembly,
     typeof(CatalogModule).Assembly,
     typeof(GhaylAI.Modules.Knowledge.KnowledgeModule).Assembly,
+    typeof(GhaylAI.Modules.Automation.AutomationModule).Assembly,
     typeof(OrganizationsModule).Assembly,
     typeof(WorkflowsModule).Assembly,
     typeof(ReportingModule).Assembly,

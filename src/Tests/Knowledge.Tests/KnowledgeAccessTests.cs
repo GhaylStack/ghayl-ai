@@ -1,3 +1,4 @@
+using System.Text;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Services;
@@ -119,6 +120,26 @@ public sealed class KnowledgeAccessTests
         await KnowledgeTestDatabase.Documents(db, owner).DeleteAsync(document, CancellationToken.None);
         (await db.Chunks.CountAsync()).ShouldBe(0);
         await Should.ThrowAsync<NotFoundException>(() => KnowledgeTestDatabase.Documents(db, owner).ReadAsync(document, null, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Matching_expected_version_publishes_next_version(bool upload)
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        await using var db = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, Evidence);
+        Guid document = await db.Documents.Select(d => d.Id).SingleAsync();
+        var documents = KnowledgeTestDatabase.Documents(db, owner);
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes("Records retention is 10 years."));
+        var updated = upload
+            ? await documents.UploadAsync(collection, input, "replacement.txt", "Current policy", document, 1, CancellationToken.None)
+            : await documents.AddTextAsync(collection, new("Current policy", "Records retention is 10 years.", document, 1), CancellationToken.None);
+        updated.Version.ShouldBe(2);
+        var detail = await documents.ReadAsync(document, 2, CancellationToken.None);
+        detail.Sections.Single().Text.ShouldBe("Records retention is 10 years.");
     }
 }
 

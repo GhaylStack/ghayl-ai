@@ -36,10 +36,14 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
         string title = KnowledgeValidation.RequiredText(request.Title, 240, "Title");
         var sections = extractor.ExtractText(request.Text);
-        return await PersistAsync(collectionId, request.DocumentId, title, "pasted-text.txt", "text/plain", sections, ct).ConfigureAwait(false);
+        return await PersistAsync(collectionId, request.DocumentId, title, "pasted-text.txt", "text/plain", sections, request.ExpectedVersion, ct).ConfigureAwait(false);
     }
 
-    public async Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId, CancellationToken ct)
+    public Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId, CancellationToken ct) =>
+        UploadAsync(collectionId, stream, fileName, title, documentId, null, ct);
+
+    public async Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId,
+        int? expectedVersion, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(fileName);
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
@@ -52,9 +56,11 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
             ".DOCX" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             ".MD" => "text/markdown",
             ".PDF" => "application/pdf",
+            ".PNG" => "image/png",
+            ".JPG" or ".JPEG" => "image/jpeg",
             _ => "text/plain",
         };
-        return await PersistAsync(collectionId, documentId, safeTitle, safeName, contentType, sections, ct).ConfigureAwait(false);
+        return await PersistAsync(collectionId, documentId, safeTitle, safeName, contentType, sections, expectedVersion, ct).ConfigureAwait(false);
     }
 
     public async Task DeleteAsync(Guid documentId, CancellationToken ct)
@@ -66,15 +72,22 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
     }
 
     private async Task<DocumentDto> PersistAsync(Guid collectionId, Guid? documentId, string title, string fileName,
-        string contentType, IReadOnlyList<ExtractedSection> sections, CancellationToken ct)
+        string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, CancellationToken ct)
     {
         // Recheck ownership after potentially expensive parsing, before any document is saved.
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
+        if (expectedVersion is < 1) throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
         KnowledgeDocument document;
         if (documentId is { } id)
         {
             document = await access.RequireDocumentAsync(id, true, ct).ConfigureAwait(false);
             if (document.CollectionId != collectionId) throw new NotFoundException();
+            // Query the current version even if this context already tracks an older document.
+            // Keep this before history erasure or any document/chunk mutation; the concurrency
+            // token still protects a publication racing with the subsequent SaveChanges.
+            if (expectedVersion is { } expected && !await access.ReadableDocuments()
+                .AnyAsync(d => d.Id == id && d.Version == expected, ct).ConfigureAwait(false))
+                throw KnowledgeValidation.Conflict("The document changed while it was being replaced. Reload it and retry.");
             await KnowledgeHistory.StageDocumentPurgeAsync(db, new HashSet<Guid> { id }, ct).ConfigureAwait(false);
             db.Chunks.RemoveRange(await db.Chunks.Where(c => c.DocumentId == id).ToListAsync(ct).ConfigureAwait(false));
             document.Version++;

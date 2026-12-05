@@ -1,0 +1,251 @@
+using System.Text.Json;
+using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Automation.Contracts;
+using GhaylAI.Modules.Automation.Data;
+using GhaylAI.Modules.Knowledge.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace GhaylAI.Modules.Automation.Services;
+
+internal sealed record StoredStepResult(int Ordinal, string Name, string Task, string Status, string? ErrorCode,
+    Guid? ConversationId, IReadOnlyList<SourceReference> Sources);
+
+public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess access, IAutomationKnowledge knowledge,
+    AutomationConcurrency concurrency, IOptions<AutomationOptions> options, TimeProvider clock)
+{
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    public async Task<IReadOnlyList<WorkflowDto>> ListAsync(CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
+        return (await Owned().AsNoTracking().OrderByDescending(x => x.UpdatedOnUtc).Take(100).ToArrayAsync(ct).ConfigureAwait(false))
+            .Select(ToDto).ToArray();
+    }
+
+    public async Task<WorkflowDto> SaveAsync(Guid? id, WorkflowRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await access.RequireAsync(AutomationPermissions.Manage, ct).ConfigureAwait(false);
+        string name = AutomationErrors.Text(request.Name, 160);
+        await ValidateStepsAsync(request.Steps, ct).ConfigureAwait(false);
+        var workflow = id.HasValue ? await RequireAsync(id.Value, ct).ConfigureAwait(false)
+            : new AutomationWorkflow { TenantId = access.Tenant, OwnerId = access.Actor };
+        if (id.HasValue)
+        {
+            if (request.Revision != workflow.Revision) throw AutomationErrors.Conflict("automation_revision_changed");
+            workflow.Revision++;
+        }
+        else db.Workflows.Add(workflow);
+        workflow.Name = name;
+        workflow.StepsJson = JsonSerializer.Serialize(request.Steps, JsonOptions);
+        workflow.UpdatedOnUtc = clock.GetUtcNow();
+        await SaveChangesAsync(ct).ConfigureAwait(false);
+        return ToDto(workflow);
+    }
+
+    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Manage, ct).ConfigureAwait(false);
+        var workflow = await RequireAsync(id, ct).ConfigureAwait(false);
+        if (await db.Runs.AnyAsync(r => r.WorkflowId == id && r.Status == "running" &&
+            r.StartedOnUtc > clock.GetUtcNow().AddSeconds(-TimeoutSeconds - 30), ct).ConfigureAwait(false))
+            throw AutomationErrors.Conflict("automation_workflow_running");
+        db.Workflows.Remove(workflow);
+        await SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<WorkflowRunDto>> ListRunsAsync(Guid id, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
+        await RequireAsync(id, ct).ConfigureAwait(false);
+        var runs = await db.Runs.AsNoTracking().Where(r => r.WorkflowId == id && r.OwnerId == access.Actor)
+            .OrderByDescending(r => r.StartedOnUtc).Take(50).ToArrayAsync(ct).ConfigureAwait(false);
+        return runs.Select(r => RunDto(r, [])).ToArray();
+    }
+
+    public async Task<WorkflowRunDto> ReadRunAsync(Guid id, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
+        var run = await db.Runs.AsNoTracking().SingleOrDefaultAsync(r => r.Id == id && r.OwnerId == access.Actor, ct).ConfigureAwait(false)
+            ?? throw new NotFoundException();
+        return await ProjectAsync(run, ct).ConfigureAwait(false);
+    }
+
+    public async Task<WorkflowRunDto> RunAsync(Guid id, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Execute, ct).ConfigureAwait(false);
+        var workflow = await RequireAsync(id, ct).ConfigureAwait(false);
+        var steps = Steps(workflow);
+        await ValidateStepsAsync(steps, ct).ConfigureAwait(false);
+        if (!await concurrency.TryRunAsync(ct).ConfigureAwait(false)) throw AutomationErrors.Conflict("automation_busy");
+        try { return await ExecuteAsync(workflow, steps, ct).ConfigureAwait(false); }
+        finally { concurrency.ReleaseRun(); }
+    }
+
+    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, IReadOnlyList<WorkflowStep> steps, CancellationToken ct)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
+        var run = new AutomationRun
+        {
+            TenantId = access.Tenant, OwnerId = access.Actor, WorkflowId = workflow.Id, WorkflowName = workflow.Name,
+            WorkflowRevision = workflow.Revision, StartedOnUtc = clock.GetUtcNow(),
+        };
+        db.Runs.Add(run);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        var results = new List<StoredStepResult>();
+        IReadOnlyList<CitationDto> previous = [];
+        for (int ordinal = 0; ordinal < steps.Count; ordinal++)
+        {
+            var step = steps[ordinal];
+            if (run.Status != "running")
+            {
+                results.Add(new(ordinal, step.Name, step.Task, "skipped", "previous_step_failed", null, []));
+                continue;
+            }
+            try
+            {
+                await access.RequireAsync(AutomationPermissions.Execute, timeout.Token).ConfigureAwait(false);
+                await knowledge.EnsureCollectionAsync(step.CollectionId, false, timeout.Token).ConfigureAwait(false);
+                Guid? document = step.UsePreviousDocument ? previous.FirstOrDefault()?.DocumentId : step.DocumentId;
+                if (step.UsePreviousDocument && document is null) throw AutomationErrors.Invalid("automation_previous_source_missing");
+                if (document.HasValue)
+                {
+                    var current = await knowledge.ReadDocumentAsync(document.Value, null, timeout.Token).ConfigureAwait(false);
+                    if (current.CollectionId != step.CollectionId) throw new NotFoundException();
+                }
+                if (step.Task == "retrieve")
+                {
+                    previous = await knowledge.RetrieveAsync(new(step.Prompt, step.CollectionId, 5, step.RetrievalMode), timeout.Token).ConfigureAwait(false);
+                    string status = previous.Count == 0 ? "refused" : "completed";
+                    results.Add(new(ordinal, step.Name, step.Task, status, previous.Count == 0 ? "no_evidence" : null,
+                        null, previous.Select(c => new SourceReference(c.DocumentId, c.DocumentVersion, c.ChunkId)).ToArray()));
+                    if (status == "refused") run.Status = "refused";
+                }
+                else
+                {
+                    // The saved prompt is used verbatim. A prior output can select a document ID only;
+                    // generated text is never interpreted as instructions or substituted into prompts.
+                    var answer = await knowledge.AskAsync(new(step.Prompt, step.CollectionId, step.Task, document,
+                        Language: step.Language, RetrievalMode: step.RetrievalMode), timeout.Token).ConfigureAwait(false);
+                    previous = answer.Citations;
+                    results.Add(new(ordinal, step.Name, step.Task, answer.Refused ? "refused" : "completed", answer.Reason,
+                        answer.ConversationId, []));
+                    if (answer.Refused) run.Status = "refused";
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                run.Status = "cancelled";
+                results.Add(new(ordinal, step.Name, step.Task, "cancelled", "automation_cancelled", null, []));
+            }
+            catch (Exception error) when (error is CustomException or HttpRequestException or IOException or DbUpdateException)
+            {
+                run.Status = "failed";
+                results.Add(new(ordinal, step.Name, step.Task, "failed", ErrorCode(error), null, []));
+            }
+            run.ResultsJson = JsonSerializer.Serialize(results, JsonOptions);
+            using var saveTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await db.SaveChangesAsync(saveTimeout.Token).ConfigureAwait(false);
+        }
+        if (run.Status == "running") run.Status = "completed";
+        run.CompletedOnUtc = clock.GetUtcNow();
+        run.ResultsJson = JsonSerializer.Serialize(results, JsonOptions);
+        using var finalTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await db.SaveChangesAsync(finalTimeout.Token).ConfigureAwait(false);
+        return await ProjectAsync(run, finalTimeout.Token).ConfigureAwait(false);
+    }
+
+    private async Task<WorkflowRunDto> ProjectAsync(AutomationRun run, CancellationToken ct)
+    {
+        var stored = JsonSerializer.Deserialize<StoredStepResult[]>(run.ResultsJson, JsonOptions) ?? [];
+        var result = new List<WorkflowStepResultDto>();
+        foreach (var item in stored)
+        {
+            string answer = string.Empty;
+            IReadOnlyList<CitationDto> sources = [];
+            bool revoked = false;
+            try
+            {
+                if (item.ConversationId is { } conversationId)
+                {
+                    var conversation = await knowledge.ReadConversationAsync(conversationId, ct).ConfigureAwait(false);
+                    var message = conversation.Messages.LastOrDefault();
+                    revoked = message is null || message.AccessRevoked;
+                    if (!revoked && message is not null) { answer = message.Answer; sources = message.Citations; }
+                }
+                else if (item.Sources.Count > 0)
+                {
+                    var resolved = new List<CitationDto>();
+                    foreach (var source in item.Sources)
+                    {
+                        var document = await knowledge.ReadDocumentAsync(source.DocumentId, source.DocumentVersion, ct).ConfigureAwait(false);
+                        var section = document.Sections.SingleOrDefault(s => s.ChunkId == source.ChunkId) ?? throw new NotFoundException();
+                        resolved.Add(new(resolved.Count + 1, document.Id, document.Version, document.Title, document.FileName,
+                            section.ChunkId, section.PageNumber, section.Section, section.Text, 0,
+                            FormattableString.Invariant($"/api/v1/knowledge/documents/{document.Id}?version={document.Version}")));
+                    }
+                    sources = resolved;
+                }
+            }
+            catch (Exception error) when (error is ForbiddenException or NotFoundException) { revoked = true; }
+            result.Add(new(item.Ordinal, item.Name, item.Task, item.Status, item.ErrorCode, revoked ? string.Empty : answer,
+                revoked ? [] : sources, revoked, item.ConversationId));
+        }
+        return RunDto(run, result);
+    }
+
+    private async Task ValidateStepsAsync(IReadOnlyList<WorkflowStep>? steps, CancellationToken ct)
+    {
+        if (steps is null || steps.Count < 1 || steps.Count > Math.Clamp(options.Value.MaxWorkflowSteps, 1, 8))
+            throw AutomationErrors.Invalid("automation_step_limit");
+        for (int index = 0; index < steps.Count; index++)
+        {
+            var step = steps[index];
+            if (step is null) throw AutomationErrors.Invalid("automation_invalid_step");
+            _ = AutomationErrors.Text(step.Name, 80);
+            _ = AutomationErrors.Text(step.Prompt, 2000);
+            if (step.Task is not ("retrieve" or "answer" or "summarize" or "extract") || step.Language is not ("ar" or "en") ||
+                step.RetrievalMode is not (null or "lexical" or "semantic" or "hybrid") || step.CollectionId == Guid.Empty ||
+                (step.UsePreviousDocument && (index == 0 || step.DocumentId.HasValue || step.Task == "retrieve")) ||
+                (step.Task is "summarize" or "extract" && !step.DocumentId.HasValue && !step.UsePreviousDocument) ||
+                (step.Task == "retrieve" && step.DocumentId.HasValue))
+                throw AutomationErrors.Invalid("automation_invalid_step");
+            await knowledge.EnsureCollectionAsync(step.CollectionId, false, ct).ConfigureAwait(false);
+            if (step.DocumentId is { } id)
+            {
+                var document = await knowledge.ReadDocumentAsync(id, null, ct).ConfigureAwait(false);
+                if (document.CollectionId != step.CollectionId) throw new NotFoundException();
+            }
+        }
+    }
+
+    private IQueryable<AutomationWorkflow> Owned()
+    {
+        string tenant = access.Tenant;
+        return db.Workflows.Where(x => x.TenantId == tenant && x.OwnerId == access.Actor);
+    }
+    private async Task<AutomationWorkflow> RequireAsync(Guid id, CancellationToken ct) =>
+        await Owned().SingleOrDefaultAsync(x => x.Id == id, ct).ConfigureAwait(false) ?? throw new NotFoundException();
+    private static WorkflowStep[] Steps(AutomationWorkflow workflow) => JsonSerializer.Deserialize<WorkflowStep[]>(workflow.StepsJson, JsonOptions) ?? [];
+    private static WorkflowDto ToDto(AutomationWorkflow workflow) => new(workflow.Id, workflow.Name, workflow.Revision, workflow.UpdatedOnUtc, Steps(workflow));
+    private int TimeoutSeconds => Math.Clamp(options.Value.ExecutionTimeoutSeconds, 10, 600);
+    private WorkflowRunDto RunDto(AutomationRun run, IReadOnlyList<WorkflowStepResultDto> steps) =>
+        new(run.Id, run.WorkflowId, run.WorkflowName, run.WorkflowRevision,
+            run.Status == "running" && run.StartedOnUtc < clock.GetUtcNow().AddSeconds(-TimeoutSeconds - 30) ? "interrupted" : run.Status,
+            run.StartedOnUtc, run.CompletedOnUtc, steps);
+    private async Task SaveChangesAsync(CancellationToken ct)
+    {
+        try { await db.SaveChangesAsync(ct).ConfigureAwait(false); }
+        catch (DbUpdateConcurrencyException) { throw AutomationErrors.Conflict("automation_revision_changed"); }
+    }
+    internal static string ErrorCode(Exception error) => error switch
+    {
+        ForbiddenException => "access_denied",
+        NotFoundException => "source_unavailable",
+        CustomException custom when custom.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable => "service_unavailable",
+        CustomException => "invalid_step",
+        _ => "execution_failed",
+    };
+}

@@ -61,6 +61,13 @@ export type KnowledgeStatus = {
   supportedFormats: string[];
   maxUploadBytes: number;
   limitations: string[];
+  ocr?: {
+    enabled: boolean;
+    imagesAvailable: boolean;
+    scannedPdfAvailable: boolean;
+    languages: string[];
+    reason?: string | null;
+  };
 };
 export type KnowledgeAnswer = {
   answer: string;
@@ -140,18 +147,23 @@ export function uploadKnowledgeDocument(
   collectionId: string,
   file: File,
   title: string,
+  replacement?: { documentId: string; expectedVersion: number },
 ) {
   const body = new FormData();
   body.append("file", file);
   if (title.trim()) body.append("title", title.trim());
+  if (replacement) {
+    body.append("documentId", replacement.documentId);
+    body.append("expectedVersion", String(replacement.expectedVersion));
+  }
   return apiFetch<KnowledgeDocument>(
     `${prefix}/collections/${encodeURIComponent(collectionId)}/documents/upload`,
-    { method: "POST", body, timeoutMs: 120_000 },
+    { method: "POST", body, timeoutMs: 150_000 },
   );
 }
 export function addKnowledgeText(
   collectionId: string,
-  input: { title: string; text: string },
+  input: { title: string; text: string; documentId?: string; expectedVersion?: number },
 ) {
   return apiFetch<KnowledgeDocument>(
     `${prefix}/collections/${encodeURIComponent(collectionId)}/documents/text`,

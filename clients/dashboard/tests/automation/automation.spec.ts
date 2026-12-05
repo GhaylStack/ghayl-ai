@@ -1,0 +1,113 @@
+import { test, expect, type Page } from "@playwright/test";
+import { installShellMocks, SHELL_PERMISSIONS } from "../helpers/shell-mocks";
+import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
+import { mockJsonResponse } from "../helpers/api-mocks";
+
+const collection = { id: "collection-1", name: "Approved policies", description: "", visibility: "private", ownerId: "u-test-1", allowedUserIds: [], canManage: true, documentCount: 1, revision: 1 };
+const citation = { number: 1, documentId: "document-1", documentVersion: 2, title: "Retention policy", fileName: "policy.txt", chunkId: "chunk-1", pageNumber: null, section: "Retention", quote: "Retain records for seven years.", score: 1, sourceUrl: "/api/v1/knowledge/documents/document-1?version=2" };
+const workflow = { id: "workflow-1", name: "Policy review", revision: 1, updatedOnUtc: "2026-12-05T10:00:00Z", steps: [{ name: "Find policy", task: "retrieve", prompt: "Retention period", collectionId: collection.id, usePreviousDocument: false, language: "en", retrievalMode: "lexical" }] };
+const run = { id: "run-1", workflowId: workflow.id, workflowName: workflow.name, workflowRevision: 1, status: "completed", startedOnUtc: "2026-12-05T10:01:00Z", completedOnUtc: "2026-12-05T10:01:10Z", steps: [{ ordinal: 0, name: "Find policy", task: "retrieve", status: "completed", errorCode: null, answer: "", citations: [citation], accessRevoked: false, conversationId: null }] };
+
+async function setup(page: Page, admin = false, locale = "en-US") {
+  await seedAuthedSession(page, TEST_USER);
+  await page.addInitScript(language => { localStorage.setItem("fsh.dashboard.lng", language); localStorage.setItem("fsh.theme", "dark"); }, locale);
+  await installShellMocks(page);
+  await mockJsonResponse(page, "**/api/v1/identity/permissions", [...SHELL_PERMISSIONS, "Permissions.Knowledge.Read", "Permissions.Knowledge.Manage", "Permissions.Knowledge.Ask", "Permissions.Automation.Read", "Permissions.Automation.Manage", "Permissions.Automation.Execute", ...(admin ? ["Permissions.Automation.Connectors"] : [])]);
+  await mockJsonResponse(page, "**/api/v1/knowledge/collections", [collection]);
+  await mockJsonResponse(page, "**/api/v1/knowledge/collections/collection-1/documents", [{ id: "document-1", collectionId: collection.id, title: citation.title, fileName: citation.fileName, version: 2 }]);
+  await mockJsonResponse(page, "**/api/v1/automation/workflows", [workflow]);
+  await mockJsonResponse(page, "**/api/v1/automation/workflows/workflow-1/runs", [run]);
+  await mockJsonResponse(page, "**/api/v1/automation/runs/run-1", run);
+  await mockJsonResponse(page, "**/api/v1/knowledge/documents/document-1?version=2", { id: "document-1", title: citation.title, version: 2, sections: [{ chunkId: citation.chunkId, text: citation.quote, section: citation.section, ordinal: 0, pageNumber: null }] });
+  if (admin) {
+    await mockJsonResponse(page, "**/api/v1/automation/sources", [{ id: "approved", label: "Approved local folder" }]);
+    await mockJsonResponse(page, "**/api/v1/automation/connectors", []);
+  }
+}
+
+test("saves explicit ordered steps, runs them, and opens a current authorized source", async ({ page }) => {
+  await setup(page);
+  let saved: Record<string, unknown> | undefined;
+  let workflows: unknown[] = [];
+  await page.route("**/api/v1/automation/workflows", route => {
+    if (route.request().method() === "POST") {
+      saved = route.request().postDataJSON();
+      workflows = [{ ...workflow, ...saved }];
+      return route.fulfill({ json: workflows[0] });
+    }
+    return route.fulfill({ json: workflows });
+  });
+  let executed = false;
+  await page.route("**/api/v1/automation/workflows/workflow-1/runs", route => {
+    if (route.request().method() === "POST") { executed = true; expect(route.request().headers().tenant).toBe("acme"); return route.fulfill({ json: run }); }
+    return route.fulfill({ json: executed ? [run] : [] });
+  });
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: "New workflow", exact: true }).click();
+  await page.getByLabel("Workflow name", { exact: true }).fill("Find and summarize policy");
+  await page.getByRole("group", { name: "Step 1", exact: true }).getByLabel("Knowledge collection", { exact: true }).selectOption(collection.id);
+  await page.getByRole("group", { name: "Step 1", exact: true }).getByLabel("Instructions for this step").fill("Find the approved retention policy.");
+  await page.getByRole("button", { name: "Add step", exact: true }).click();
+  const second = page.getByRole("group", { name: "Step 2", exact: true });
+  await second.getByLabel("Task", { exact: true }).selectOption("summarize");
+  await second.getByLabel("Use the first source from the previous step").check();
+  await second.getByLabel("Instructions for this step").fill("Summarize its retention rules.");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Find and summarize policy" })).toBeVisible();
+  expect(saved).toMatchObject({ name: "Find and summarize policy", steps: [{ task: "retrieve", prompt: "Find the approved retention policy.", collectionId: collection.id }, { task: "summarize", prompt: "Summarize its retention rules.", collectionId: collection.id, usePreviousDocument: true, documentId: null }] });
+  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Run results" })).toBeVisible();
+  expect(executed).toBe(true);
+  await page.getByRole("button", { name: /Retention policy/ }).click();
+  await expect(page.getByRole("dialog")).toContainText(citation.quote);
+});
+
+test("revoked history hides copied answer and source content", async ({ page }) => {
+  await setup(page);
+  await mockJsonResponse(page, "**/api/v1/automation/runs/run-1", { ...run, steps: [{ ...run.steps[0], accessRevoked: true, answer: "MUST NOT BE DISPLAYED", citations: [citation] }] });
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: /Policy review/ }).click();
+  await page.locator(".automation-history button").first().click();
+  await expect(page.getByText("This result is hidden because a source or its access changed.")).toBeVisible();
+  await expect(page.getByText("MUST NOT BE DISPLAYED")).toHaveCount(0);
+  await expect(page.getByText(citation.quote)).toHaveCount(0);
+});
+
+test("connector creation submits only a configured source ID and sync displays real returned counts", async ({ page }) => {
+  await setup(page, true);
+  let body: Record<string, unknown> | undefined;
+  let connected: unknown[] = [];
+  await page.route("**/api/v1/automation/connectors", route => {
+    if (route.request().method() === "POST") { body = route.request().postDataJSON(); connected = [{ ...body, id: "connector-1", revision: 1, lastStatus: "never", lastSyncedOnUtc: null }]; return route.fulfill({ json: connected[0] }); }
+    return route.fulfill({ json: connected });
+  });
+  const sync = { id: "sync-1", connectorId: "connector-1", status: "completed", startedOnUtc: "2026-12-05T10:00:00Z", completedOnUtc: "2026-12-05T10:00:01Z", imported: 2, updated: 1, unchanged: 3, missing: 0, errorCode: null };
+  let synced = false;
+  await page.route("**/api/v1/automation/connectors/connector-1/sync", route => { synced = true; return route.fulfill({ json: sync }); });
+  await page.route("**/api/v1/automation/connectors/connector-1/syncs", route => route.fulfill({ json: synced ? [sync] : [] }));
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: "Document sources", exact: true }).click();
+  await page.getByRole("button", { name: "Add connector", exact: true }).click();
+  await page.getByLabel("Connector name").fill("Approved policies import");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Approved policies import" })).toBeVisible();
+  expect(body).toEqual({ name: "Approved policies import", sourceId: "approved", collectionId: collection.id });
+  await page.getByRole("button", { name: "Sync now", exact: true }).click();
+  await expect(page.locator(".automation-sync")).toBeVisible();
+  await expect(page.locator(".automation-sync dd")).toHaveText(["2", "1", "3", "0"]);
+});
+
+test("Arabic mobile workflow editor is usable and non-admins never query connector sources", async ({ page }) => {
+  await setup(page, false, "ar-OM");
+  await page.setViewportSize({ width: 390, height: 844 });
+  let sourceRequests = 0;
+  page.on("request", request => { if (request.url().includes("/automation/sources")) sourceRequests++; });
+  await page.goto("/knowledge/automation");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByRole("button", { name: "مسار جديد", exact: true }).click();
+  await expect(page.getByLabel("اسم المسار", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "مصادر المستندات", exact: true })).toHaveCount(0);
+  expect(sourceRequests).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/automation-ar-mobile-dark.png", fullPage: true });
+});

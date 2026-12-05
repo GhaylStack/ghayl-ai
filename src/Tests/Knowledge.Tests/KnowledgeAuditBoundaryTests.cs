@@ -30,13 +30,16 @@ public sealed class KnowledgeAuditBoundaryTests
         builder.Services.AddApiVersioning();
         builder.Services.AddAuthorization();
         builder.Services.AddOptions<KnowledgeOptions>();
+        builder.Services.AddOptions<MeetingOptions>();
         builder.Services.AddScoped<KnowledgeAccess>();
         builder.Services.AddScoped<KnowledgeCollections>();
         builder.Services.AddScoped<KnowledgeDocuments>();
         builder.Services.AddScoped<KnowledgeAssistant>();
+        builder.Services.AddScoped<KnowledgeMeetings>();
         builder.Services.AddScoped<LocalModelChatClient>();
         builder.Services.AddScoped<IKnowledgeEmbeddingClient, LocalEmbeddingClient>();
         builder.Services.AddScoped<IKnowledgeRetriever, LexicalKnowledgeRetriever>();
+        builder.Services.AddSingleton<ILocalOcrService, LocalOcrService>();
         await using var app = builder.Build();
         new KnowledgeModule().MapEndpoints(app);
         var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints).ToArray();

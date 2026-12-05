@@ -37,8 +37,19 @@ def main() -> int:
     parser.add_argument('--fresh-database', action='store_true',
                         help='Initialize an isolated database inside this run directory; useful after an interrupted run.')
     parser.add_argument('--skip-evaluation', action='store_true')
+    parser.add_argument('--with-features', action='store_true', help='Exercise real OCR, recording ingestion and configured-folder/workflow APIs.')
+    parser.add_argument('--feature-generation', action='store_true', help='Also exercise the local answer model through meeting and workflow tasks.')
+    media = ROOT / '.data/meetings'
+    whisper_source = media / 'whisper.cpp-96ec4d9823e9d0211944172da35f9f29134af990'
+    parser.add_argument('--whisper-cli', default=str(whisper_source / 'build/bin/whisper-cli'))
+    parser.add_argument('--whisper-model', default=str(media / 'ggml-base.bin'))
+    parser.add_argument('--meeting-fixture', default=str(whisper_source / 'samples/jfk.wav'))
+    parser.add_argument('--tessdata-directory', default=str(ROOT / '.data/ocr/tessdata'))
     parser.add_argument('--output', default=str(ROOT / 'validation/native-acceptance.json'))
     args = parser.parse_args()
+    if args.feature_generation and not args.with_features:
+        parser.error('--feature-generation requires --with-features.')
+    needs_generation = args.with_ui or args.feature_generation or (not args.skip_evaluation and args.generation != 'off')
     if os.environ.get('GHAYL_AI_TEST_ALLOW_MUTATIONS') != '1':
         parser.error('Set GHAYL_AI_TEST_ALLOW_MUTATIONS=1 to create local synthetic acceptance data.')
     dotnet, npm = shutil.which('dotnet'), shutil.which('npm')
@@ -49,6 +60,11 @@ def main() -> int:
                  Path(args.llama_server), Path(args.chat_model), Path(args.embedding_model)]:
         if not item.is_file():
             parser.error(f'Required local file is missing: {item}')
+    if args.with_features:
+        for item in [Path(args.whisper_cli), Path(args.whisper_model), Path(args.meeting_fixture),
+                     Path(args.tessdata_directory) / 'ara.traineddata', Path(args.tessdata_directory) / 'eng.traineddata']:
+            if not item.is_file():
+                parser.error(f'Required local feature artifact is missing: {item}')
 
     state = ROOT / '.data/acceptance'
     state.mkdir(parents=True, exist_ok=True)
@@ -67,6 +83,7 @@ def main() -> int:
         'DOTNET_ENVIRONMENT':'Development', 'ASPNETCORE_ENVIRONMENT':'Development',
         'DOTNET_CLI_TELEMETRY_OPTOUT':'true', 'DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE':'true',
         'DOTNET_CLI_USE_MSBUILD_SERVER':'0', 'MSBUILDDISABLENODEREUSE':'1',
+        'DOTNET_PROCESSOR_COUNT':'2',
         'AWS_EC2_METADATA_DISABLED':'true', 'AZURE_TOKEN_CREDENTIALS':'EnvironmentCredential',
         'ASPNETCORE_URLS':'http://127.0.0.1:5080',
         'DatabaseOptions__ConnectionString':f"Host=127.0.0.1;Port=55433;Database=ghaylai;Username=ghaylai;Password={credentials['database']};GSS Encryption Mode=Disable",
@@ -78,6 +95,8 @@ def main() -> int:
         'Knowledge__Retrieval__Mode':args.retrieval_mode,
         'Knowledge__Embedding__Endpoint':'http://127.0.0.1:8100/v1', 'Knowledge__Embedding__Model':'ghayl-embed',
         'Knowledge__Embedding__Dimensions':str(args.embedding_dimensions),
+        'GHAYL_AI_TEST_CHAT_CONTEXT_TOKENS':'8192', 'GHAYL_AI_TEST_KV_CACHE_TYPE':'q8_0',
+        'GHAYL_AI_TEST_FLASH_ATTENTION':'on', 'GHAYL_AI_TEST_PROMPT_CACHE_RAM_MIB':'0',
         'FrontendOptions__DefaultOrigin':'http://localhost:5174',
         'CorsOptions__AllowAll':'false', 'CorsOptions__AllowedOrigins__0':'http://localhost:5174',
         'MailOptions__Smtp__Host':'127.0.0.1', 'MailOptions__Smtp__Port':'1025',
@@ -89,6 +108,23 @@ def main() -> int:
         'GHAYL_AI_E2E_EMAIL':'admin@acme.com', 'GHAYL_AI_E2E_PASSWORD':credentials['demo'],
         'GHAYL_AI_E2E_TENANT':'acme', 'GHAYL_AI_E2E_START_VITE':'true',
     })
+    if args.with_features:
+        source_directory = logs / 'approved-source'
+        source_directory.mkdir(mode=0o700)
+        env.update({
+            'Knowledge__Ocr__Enabled':'true',
+            'Knowledge__Ocr__TessdataDirectory':str(Path(args.tessdata_directory).resolve()),
+            'Knowledge__Meetings__Enabled':'true',
+            'Knowledge__Meetings__WhisperCliPath':str(Path(args.whisper_cli).resolve()),
+            'Knowledge__Meetings__ModelPath':str(Path(args.whisper_model).resolve()),
+            'Knowledge__Meetings__FfmpegPath':shutil.which('ffmpeg') or '',
+            'Automation__AllowedRoots__0':str(source_directory.resolve()),
+            'Automation__LocalSources__0__Id':'acceptance-source',
+            'Automation__LocalSources__0__Label':'Synthetic acceptance folder',
+            'Automation__LocalSources__0__Path':str(source_directory.resolve()),
+            'Automation__LocalSources__0__TenantIds__0':env.get('GHAYL_AI_TEST_TENANT_A', 'acme'),
+            'GHAYL_AUTOMATION_TEST_SOURCE_DIRECTORY':str(source_directory.resolve()),
+        })
     for name, supplied_path in [('CHAT', args.chat_model), ('EMBEDDING', args.embedding_model)]:
         artifact = Path(supplied_path)
         env[f'GHAYL_AI_TEST_{name}_ARTIFACT'] = artifact.name
@@ -165,10 +201,12 @@ def main() -> int:
         migration_scope = 'fresh database migration' if fresh_database else 'existing database migration'
         print(f'PASS: {migration_scope}, seed, and repeated migration', flush=True)
 
-        model = launch('model', [args.llama_server, '-m', args.chat_model, '--host', '127.0.0.1', '--port', '8099',
-            '--alias', 'ghayl-local', '-c', '8192', '-t', '4', '-np', '1', '--cache-ram', '0', '--no-webui',
-            '--chat-template-kwargs', '{"enable_thinking":false}'])
-        ready('http://127.0.0.1:8099/health', model)
+        if needs_generation:
+            model = launch('model', [args.llama_server, '-m', args.chat_model, '--host', '127.0.0.1', '--port', '8099',
+                '--alias', 'ghayl-local', '-c', '8192', '-t', '4', '-np', '1', '--cache-ram', '0',
+                '--cache-type-k', 'q8_0', '--cache-type-v', 'q8_0', '--flash-attn', 'on', '--no-webui',
+                '--chat-template-kwargs', '{"enable_thinking":false}'])
+            ready('http://127.0.0.1:8099/health', model)
         embedding = launch('embedding', [args.llama_server, '-m', args.embedding_model, '--host', '127.0.0.1',
             '--port', '8100', '--alias', 'ghayl-embed', '--embedding', '--pooling', 'mean', '-c', '512',
             '-b', '512', '-ub', '512', '-t', '2', '-np', '1', '--no-webui'])
@@ -176,9 +214,30 @@ def main() -> int:
         api = launch('api', [dotnet, str(ROOT/'src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll')],
                      ROOT/'src/Host/GhaylAI.Api')
         ready('http://127.0.0.1:5080/health/live', api)
-        print('PASS: PostgreSQL, local chat, local embeddings and API are ready', flush=True)
+        print('PASS: PostgreSQL, local embeddings and API are ready; chat service ' +
+              ('ready' if needs_generation else 'not started because no selected check requires generation'), flush=True)
 
         codes = []
+        if args.with_features:
+            execute('ocr-api', [sys.executable, str(ROOT / 'validation/ocr_api_acceptance.py')], timeout=300)
+            # Acquire the ephemeral test token in memory; do not put it in an argument or report.
+            from knowledge_api_acceptance import Client
+            tenant = env.get('GHAYL_AI_TEST_TENANT_A', 'acme')
+            test_client = Client('http://127.0.0.1:5080', tenant).login(
+                env.get('GHAYL_AI_TEST_ADMIN_EMAIL_A', f'admin@{tenant}.com'), credentials['demo'])
+            env['GHAYL_MEETING_TEST_TOKEN'] = test_client.token
+            env['GHAYL_MEETING_TEST_TENANT'] = tenant
+            try:
+                meeting_command = [sys.executable, str(ROOT / 'validation/meeting_api_acceptance.py'), '--fixture', args.meeting_fixture]
+                if args.feature_generation:
+                    meeting_command.append('--exercise-assistant')
+                execute('meeting-api', meeting_command, timeout=1500)
+            finally:
+                env.pop('GHAYL_MEETING_TEST_TOKEN', None)
+            automation_command = [sys.executable, str(ROOT / 'validation/automation_api_acceptance.py')]
+            if args.feature_generation:
+                automation_command.append('--with-generation')
+            execute('automation-api', automation_command, timeout=900)
         if not args.skip_evaluation:
             result = subprocess.run([sys.executable, str(ROOT/'validation/knowledge_api_acceptance.py'),
                 '--generation', args.generation, '--retrieval-mode', args.retrieval_mode,

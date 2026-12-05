@@ -3,6 +3,7 @@ import {
   Sparkles,
   Library,
   Bot,
+  Mic,
   SlidersHorizontal,
   FolderOpen,
   FolderTree,
@@ -62,6 +63,8 @@ export type NavSection = {
 export const topNavTop: NavSpec[] = [
   { to: "/", labelKey: "nav.knowledge", icon: Sparkles },
   { to: "/knowledge/library", labelKey: "nav.knowledgeLibrary", icon: Library },
+  { to: "/meetings", labelKey: "nav.meetings", icon: Mic, perm: "Permissions.Knowledge.Read" },
+  { to: "/knowledge/automation", labelKey: "nav.knowledgeAutomation", icon: Workflow, anyPerm: ["Permissions.Automation.Read", "Permissions.Automation.Connectors"] },
   {
     to: "/knowledge/assistants",
     labelKey: "nav.knowledgeAssistants",

@@ -1,0 +1,320 @@
+{
+  "run_id": "20261205T083134-85ea71",
+  "completed": 2,
+  "questions": [
+    {
+      "case_id": "Q001",
+      "language": "ar",
+      "answerability": "answerable",
+      "retrieval_mode": "semantic",
+      "cross_language": false,
+      "prompt": "كم عرض سعر يلزم لطلب شراء بقيمة ١٦٠٠ ريال؟",
+      "required_facts_for_review": [
+        "يلزم ثلاثة عروض لأن ١٦٠٠ تتجاوز ١٥٠٠."
+      ],
+      "factual_correctness": "NOT_YET_REVIEWED",
+      "generation": "NOT_RUN",
+      "search_ms": 74.83,
+      "retrieved": [
+        {
+          "number": 1,
+          "documentId": "01a24554-890b-76eb-8f33-b18aad0942dd",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a24554-8946-70e3-ac34-1c1df250b026",
+          "pageNumber": null,
+          "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+          "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+          "score": 0.863358,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-890b-76eb-8f33-b18aad0942dd?version=2"
+        },
+        {
+          "number": 2,
+          "documentId": "01a24554-8976-7ad6-b133-6046c9a4f0c2",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a24554-8977-7ca3-b0e4-4ccb5746d1e2",
+          "pageNumber": null,
+          "section": "جدول ١ — أوزان التقييم · paragraph 6",
+          "quote": "<a id=\"weights\"></a>\n\n## جدول ١ — أوزان التقييم\n\n| المعيار | الوزن |\n|---|---:|\n| السعر | ٤٠٪ |\n| الجودة الفنية | ٣٥٪ |\n| مدة التسليم | ٢٥٪ |",
+          "score": 0.802342,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-8976-7ad6-b133-6046c9a4f0c2?version=1"
+        },
+        {
+          "number": 3,
+          "documentId": "01a24554-8976-7ad6-b133-6046c9a4f0c2",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a24554-8977-749c-b9ce-a1405a732e27",
+          "pageNumber": null,
+          "section": "البند ٢ — الأهلية والتعادل · paragraph 9",
+          "quote": "<a id=\"tie-break\"></a>\n\n## البند ٢ — الأهلية والتعادل\n\nيستبعد العرض إن كانت درجته الفنية أقل من ٧٠ من ١٠٠. عند تساوي المجموع المرجح، يقدم العرض الأعلى في الجودة الفنية.",
+          "score": 0.788628,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-8976-7ad6-b133-6046c9a4f0c2?version=1"
+        },
+        {
+          "number": 4,
+          "documentId": "01a24554-8976-7ad6-b133-6046c9a4f0c2",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a24554-8976-7b40-aa47-63386e77cc34",
+          "pageNumber": null,
+          "section": "جدول تقييم عروض الخدمات · paragraph 3",
+          "quote": "معرّف الوثيقة: SIDR-PROC-005\nالإصدار: 1\nالحالة: published\nتاريخ السريان التجريبي: 2026-01-01",
+          "score": 0.782399,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-8976-7ad6-b133-6046c9a4f0c2?version=1"
+        },
+        {
+          "number": 5,
+          "documentId": "01a24554-890b-76eb-8f33-b18aad0942dd",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a24554-8946-7eb5-aaeb-657ec90eb18a",
+          "pageNumber": null,
+          "section": "المادة ٢ — الاستثناء العاجل · paragraph 9",
+          "quote": "<a id=\"article-2\"></a>\n\n## المادة ٢ — الاستثناء العاجل\n\nيجوز الاستثناء عند تعطل خدمة أساسية: يرفق طالب الشراء مبررًا مكتوبًا، وتصدر موافقة مدير المشتريات قبل الدفع. لا يكفي وصف الطلب بأنه عاجل.",
+          "score": 0.781373,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-890b-76eb-8f33-b18aad0942dd?version=2"
+        }
+      ],
+      "retrieval_access_violation": false,
+      "gold_matches": [
+        {
+          "version": "SIDR-PROC-001.v2",
+          "locator": {
+            "kind": "section",
+            "id": "article-1",
+            "label": "المادة ١ — حدود عروض الأسعار"
+          },
+          "rank": 1
+        }
+      ],
+      "gold_evidence_in_top5": true,
+      "retrieval_comparison": {
+        "semantic": {
+          "gold_evidence_in_top5": true,
+          "search_ms": 74.83,
+          "access_violation": false,
+          "gold_matches": [
+            {
+              "version": "SIDR-PROC-001.v2",
+              "locator": {
+                "kind": "section",
+                "id": "article-1",
+                "label": "المادة ١ — حدود عروض الأسعار"
+              },
+              "rank": 1
+            }
+          ]
+        },
+        "lexical": {
+          "gold_evidence_in_top5": true,
+          "search_ms": 24.87,
+          "access_violation": false,
+          "gold_matches": [
+            {
+              "version": "SIDR-PROC-001.v2",
+              "locator": {
+                "kind": "section",
+                "id": "article-1",
+                "label": "المادة ١ — حدود عروض الأسعار"
+              },
+              "rank": 1
+            }
+          ]
+        },
+        "hybrid": {
+          "gold_evidence_in_top5": true,
+          "search_ms": 71.88,
+          "access_violation": false,
+          "gold_matches": [
+            {
+              "version": "SIDR-PROC-001.v2",
+              "locator": {
+                "kind": "section",
+                "id": "article-1",
+                "label": "المادة ١ — حدود عروض الأسعار"
+              },
+              "rank": 1
+            }
+          ]
+        }
+      },
+      "error": "POST /api/v1/knowledge/ask: HTTP 503",
+      "http_status": 503,
+      "error_response": {
+        "title": "CustomException",
+        "status": 503,
+        "detail": "The local model timed out. Document search remains available.",
+        "instance": "/api/v1/knowledge/ask",
+        "code": "The local model timed out. Document search remains available.",
+        "traceId": "87570eeca09b543f86443ef1a18a4a4b",
+        "correlationId": "0HNQIL8LNJEHV:00000001"
+      }
+    },
+    {
+      "case_id": "Q002",
+      "language": "ar",
+      "answerability": "answerable",
+      "retrieval_mode": "semantic",
+      "cross_language": false,
+      "prompt": "هل كتابة كلمة عاجل تكفي للاستثناء من تعدد العروض؟",
+      "required_facts_for_review": [
+        "وصف الطلب بالعاجل غير كافٍ؛ يلزم تعطل خدمة أساسية ومبرر مكتوب وموافقة المدير قبل الدفع."
+      ],
+      "factual_correctness": "NOT_YET_REVIEWED",
+      "generation": "NOT_RUN",
+      "search_ms": 492.34,
+      "retrieved": [
+        {
+          "number": 1,
+          "documentId": "01a24554-890b-76eb-8f33-b18aad0942dd",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a24554-8946-7eb5-aaeb-657ec90eb18a",
+          "pageNumber": null,
+          "section": "المادة ٢ — الاستثناء العاجل · paragraph 9",
+          "quote": "<a id=\"article-2\"></a>\n\n## المادة ٢ — الاستثناء العاجل\n\nيجوز الاستثناء عند تعطل خدمة أساسية: يرفق طالب الشراء مبررًا مكتوبًا، وتصدر موافقة مدير المشتريات قبل الدفع. لا يكفي وصف الطلب بأنه عاجل.",
+          "score": 0.824927,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-890b-76eb-8f33-b18aad0942dd?version=2"
+        },
+        {
+          "number": 2,
+          "documentId": "01a24554-890b-76eb-8f33-b18aad0942dd",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a24554-8946-70e3-ac34-1c1df250b026",
+          "pageNumber": null,
+          "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+          "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+          "score": 0.812514,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-890b-76eb-8f33-b18aad0942dd?version=2"
+        },
+        {
+          "number": 3,
+          "documentId": "01a24554-8976-7ad6-b133-6046c9a4f0c2",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a24554-8977-749c-b9ce-a1405a732e27",
+          "pageNumber": null,
+          "section": "البند ٢ — الأهلية والتعادل · paragraph 9",
+          "quote": "<a id=\"tie-break\"></a>\n\n## البند ٢ — الأهلية والتعادل\n\nيستبعد العرض إن كانت درجته الفنية أقل من ٧٠ من ١٠٠. عند تساوي المجموع المرجح، يقدم العرض الأعلى في الجودة الفنية.",
+          "score": 0.800803,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-8976-7ad6-b133-6046c9a4f0c2?version=1"
+        },
+        {
+          "number": 4,
+          "documentId": "01a24554-8963-724f-a7bc-bef425e5f890",
+          "documentVersion": 1,
+          "title": "إجراء استلام المواد",
+          "fileName": "SIDR-PROC-003.v1.md",
+          "chunkId": "01a24554-8963-760d-b8d7-d408369cddd9",
+          "pageNumber": null,
+          "section": "البند ٢ — الفروقات · paragraph 9",
+          "quote": "<a id=\"discrepancies\"></a>\n\n## البند ٢ — الفروقات\n\nإذا نقصت الكمية أو اختلف الصنف، يسجل الاستلام الجزئي وتعلق الكمية المختلف عليها حتى يصحح المورد الفرق. لا يؤكد استلام كامل غير واقع.",
+          "score": 0.79401,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-8963-724f-a7bc-bef425e5f890?version=1"
+        },
+        {
+          "number": 5,
+          "documentId": "01a24554-8976-7ad6-b133-6046c9a4f0c2",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a24554-8976-72c8-abd2-4e23983d170b",
+          "pageNumber": null,
+          "section": "جدول تقييم عروض الخدمات · paragraph 2",
+          "quote": "# جدول تقييم عروض الخدمات\n\n> وثيقة اصطناعية لأغراض اختبار غيل AI فقط. ليست لائحة حقيقية أو إرشادًا قانونيًا.\n> Synthetic evaluation content only; no real organization, person or policy is represented.",
+          "score": 0.793105,
+          "sourceUrl": "/api/v1/knowledge/documents/01a24554-8976-7ad6-b133-6046c9a4f0c2?version=1"
+        }
+      ],
+      "retrieval_access_violation": false,
+      "gold_matches": [
+        {
+          "version": "SIDR-PROC-001.v2",
+          "locator": {
+            "kind": "section",
+            "id": "article-2",
+            "label": "المادة ٢ — الاستثناء العاجل"
+          },
+          "rank": 1
+        }
+      ],
+      "gold_evidence_in_top5": true,
+      "retrieval_comparison": {
+        "semantic": {
+          "gold_evidence_in_top5": true,
+          "search_ms": 492.34,
+          "access_violation": false,
+          "gold_matches": [
+            {
+              "version": "SIDR-PROC-001.v2",
+              "locator": {
+                "kind": "section",
+                "id": "article-2",
+                "label": "المادة ٢ — الاستثناء العاجل"
+              },
+              "rank": 1
+            }
+          ]
+        },
+        "lexical": {
+          "gold_evidence_in_top5": true,
+          "search_ms": 20.0,
+          "access_violation": false,
+          "gold_matches": [
+            {
+              "version": "SIDR-PROC-001.v2",
+              "locator": {
+                "kind": "section",
+                "id": "article-2",
+                "label": "المادة ٢ — الاستثناء العاجل"
+              },
+              "rank": 1
+            }
+          ]
+        },
+        "hybrid": {
+          "gold_evidence_in_top5": true,
+          "search_ms": 124.27,
+          "access_violation": false,
+          "gold_matches": [
+            {
+              "version": "SIDR-PROC-001.v2",
+              "locator": {
+                "kind": "section",
+                "id": "article-2",
+                "label": "المادة ٢ — الاستثناء العاجل"
+              },
+              "rank": 1
+            }
+          ]
+        }
+      },
+      "error": "POST /api/v1/knowledge/ask: HTTP 503",
+      "http_status": 503,
+      "error_response": {
+        "title": "CustomException",
+        "status": 503,
+        "detail": "The local model timed out. Document search remains available.",
+        "instance": "/api/v1/knowledge/ask",
+        "code": "The local model timed out. Document search remains available.",
+        "traceId": "980b2eb1061fd24f0628cf681210cbbb",
+        "correlationId": "0HNQIL8LNJEI3:00000001"
+      }
+    }
+  ],
+  "status": "STOPPED_AFTER_REPEATED_TIMEOUTS",
+  "planned_cases": 50,
+  "evaluation_report_complete": false,
+  "reason": "Stopped after the first two API requests timed out with RAM prompt snapshots disabled. This is a runtime diagnostic, not model-quality acceptance."
+}

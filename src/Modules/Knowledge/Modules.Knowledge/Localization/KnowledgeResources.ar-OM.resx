@@ -186,4 +186,136 @@
   <data name="The local embedding service returned an oversized response." xml:space="preserve">
     <value>تجاوزت استجابة خدمة البحث الدلالي المحلية الحد المسموح.</value>
   </data>
+  <data name="Supported files are UTF-8 TXT, Markdown, DOCX, PDF, PNG and JPEG. Images and scanned pages require local OCR." xml:space="preserve">
+    <value>الملفات المدعومة هي TXT بترميز UTF-8 وMarkdown وDOCX وPDF وPNG وJPEG. تحتاج الصور والصفحات الممسوحة إلى التعرّف الضوئي المحلي.</value>
+  </data>
+  <data name="Document text exceeds the configured extraction limit." xml:space="preserve">
+    <value>يتجاوز نص المستند الحد المسموح للاستخراج.</value>
+  </data>
+  <data name="Local OCR is disabled. Enable it to upload images or scanned PDF pages." xml:space="preserve">
+    <value>التعرّف الضوئي المحلي معطل. فعّله لرفع الصور أو صفحات PDF الممسوحة.</value>
+  </data>
+  <data name="The local OCR tool could not start." xml:space="preserve">
+    <value>تعذر تشغيل أداة التعرّف الضوئي المحلية.</value>
+  </data>
+  <data name="The local OCR tool is unavailable. Install the configured OCR dependencies." xml:space="preserve">
+    <value>أداة التعرّف الضوئي المحلية غير متاحة. ثبّت اعتمادياتها المحددة في الإعدادات.</value>
+  </data>
+  <data name="Local OCR timed out. Try fewer pages or a smaller image." xml:space="preserve">
+    <value>انتهت مهلة التعرّف الضوئي المحلي. جرّب عددًا أقل من الصفحات أو صورة أصغر.</value>
+  </data>
+  <data name="Local OCR output exceeds the configured extraction limit." xml:space="preserve">
+    <value>يتجاوز النص الناتج من التعرّف الضوئي المحلي الحد المسموح للاستخراج.</value>
+  </data>
+  <data name="The rendered OCR page exceeds the configured file limit." xml:space="preserve">
+    <value>تتجاوز صورة الصفحة المحوّلة للتعرّف الضوئي حد حجم الملف المسموح.</value>
+  </data>
+  <data name="The local OCR process could not be stopped." xml:space="preserve">
+    <value>تعذر إيقاف عملية التعرّف الضوئي المحلية.</value>
+  </data>
+  <data name="The image exceeds the configured OCR dimension or pixel limit." xml:space="preserve">
+    <value>تتجاوز أبعاد الصورة أو عدد بكسلاتها الحدود المحددة للتعرّف الضوئي.</value>
+  </data>
+  <data name="The uploaded image is not a supported PNG or JPEG." xml:space="preserve">
+    <value>الصورة المرفوعة ليست ملف PNG أو JPEG مدعومًا.</value>
+  </data>
+  <data name="Animated images are not supported by local OCR." xml:space="preserve">
+    <value>لا يدعم التعرّف الضوئي المحلي الصور المتحركة.</value>
+  </data>
+  <data name="The PDF exceeds the configured OCR page limit." xml:space="preserve">
+    <value>يتجاوز ملف PDF عدد الصفحات المسموح للتعرّف الضوئي.</value>
+  </data>
+  <data name="Local OCR is unavailable. Check the configured tools and language data in the service status." xml:space="preserve">
+    <value>التعرّف الضوئي المحلي غير متاح. راجع حالة الأدوات وبيانات اللغات في حالة الخدمة.</value>
+  </data>
+  <data name="The PDF page could not be rendered for local OCR." xml:space="preserve">
+    <value>تعذر تحويل صفحة PDF إلى صورة للتعرّف الضوئي المحلي.</value>
+  </data>
+  <data name="The image could not be read by local OCR." xml:space="preserve">
+    <value>تعذرت قراءة الصورة بالتعرّف الضوئي المحلي.</value>
+  </data>
+  <data name="Local OCR found no readable text on a scanned page or image." xml:space="preserve">
+    <value>لم يعثر التعرّف الضوئي المحلي على نص مقروء في إحدى الصفحات الممسوحة أو الصورة.</value>
+  </data>
+  <data name="Local OCR temporary storage is unavailable." xml:space="preserve">
+    <value>التخزين المؤقت للتعرّف الضوئي المحلي غير متاح.</value>
+  </data>
+  <data name="The PDF page dimensions are invalid or exceed the OCR limit." xml:space="preserve">
+    <value>أبعاد صفحة PDF غير صالحة أو تتجاوز الحد المسموح للتعرّف الضوئي.</value>
+  </data>
+  <data name="ExpectedVersion must be a positive integer." xml:space="preserve">
+    <value>يجب أن يكون رقم الإصدار المتوقع عددًا صحيحًا موجبًا.</value>
+  </data>
+  <data name="Another recording is being transcribed. Retry when it finishes." xml:space="preserve">
+    <value>يجري تفريغ تسجيل آخر. أعد المحاولة بعد انتهائه.</value>
+  </data>
+  <data name="Choose Arabic, English, or automatic language detection." xml:space="preserve">
+    <value>اختر العربية أو الإنجليزية أو اكتشاف اللغة تلقائيًا.</value>
+  </data>
+  <data name="Choose a supported audio file format." xml:space="preserve">
+    <value>اختر ملفًا صوتيًا بإحدى الصيغ المدعومة.</value>
+  </data>
+  <data name="Install local ffmpeg to transcribe this audio format, or upload PCM 16-bit mono 16 kHz WAV." xml:space="preserve">
+    <value>ثبّت ffmpeg محليًا لتفريغ هذه الصيغة، أو ارفع WAV أحادي القناة بتنسيق PCM ‏16 بت وتردد 16 كيلوهرتز.</value>
+  </data>
+  <data name="Local audio processing exceeded its time or output limit. Use a shorter recording." xml:space="preserve">
+    <value>تجاوزت معالجة الصوت المحلية مهلة التشغيل أو حد المخرجات. استخدم تسجيلًا أقصر.</value>
+  </data>
+  <data name="Local transcription is unavailable. Check meeting status and install the configured tool and model." xml:space="preserve">
+    <value>التفريغ المحلي غير متاح. راجع حالة الاجتماعات وثبّت الأداة والنموذج المحددين في الإعدادات.</value>
+  </data>
+  <data name="No speech was transcribed from this recording." xml:space="preserve">
+    <value>لم تُستخرج كلمات من هذا التسجيل.</value>
+  </data>
+  <data name="Temporary audio cleanup failed. Contact the administrator." xml:space="preserve">
+    <value>تعذر حذف ملفات الصوت المؤقتة. تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="The audio exceeds the configured duration limit." xml:space="preserve">
+    <value>تتجاوز مدة التسجيل الحد المحدد في الإعدادات.</value>
+  </data>
+  <data name="The audio file is malformed or truncated." xml:space="preserve">
+    <value>ملف الصوت غير صالح أو غير مكتمل.</value>
+  </data>
+  <data name="The audio tool output exceeds the configured limit." xml:space="preserve">
+    <value>تتجاوز مخرجات أداة الصوت الحد المحدد في الإعدادات.</value>
+  </data>
+  <data name="The audio upload form is malformed or exceeds its size limit." xml:space="preserve">
+    <value>طلب رفع الصوت غير صالح أو يتجاوز حد الحجم المسموح.</value>
+  </data>
+  <data name="The audio upload form is malformed." xml:space="preserve">
+    <value>طلب رفع الصوت غير صالح.</value>
+  </data>
+  <data name="The detected language is not the requested Arabic or English language." xml:space="preserve">
+    <value>اللغة المكتشفة لا تطابق العربية أو الإنجليزية المطلوبة.</value>
+  </data>
+  <data name="The local audio tool could not be started. Check its installation." xml:space="preserve">
+    <value>تعذر بدء أداة الصوت المحلية. تحقق من تثبيتها.</value>
+  </data>
+  <data name="The local audio tool did not create a valid output file." xml:space="preserve">
+    <value>لم تُنشئ أداة الصوت المحلية ملف نتائج صالحًا.</value>
+  </data>
+  <data name="The local audio tool failed. Check the audio format and installed model." xml:space="preserve">
+    <value>فشلت أداة الصوت المحلية. تحقق من صيغة التسجيل والنموذج المثبت.</value>
+  </data>
+  <data name="The transcript exceeds the configured segment or text limit." xml:space="preserve">
+    <value>يتجاوز التفريغ حد المقاطع أو النص المحدد في الإعدادات.</value>
+  </data>
+  <data name="The transcription tool returned invalid JSON output." xml:space="preserve">
+    <value>أعادت أداة التفريغ مخرجات JSON غير صالحة.</value>
+  </data>
+  <data name="The transcription tool returned invalid timestamps or text." xml:space="preserve">
+    <value>أعادت أداة التفريغ توقيتات أو نصًا غير صالح.</value>
+  </data>
+  <data name="Upload one audio file within the configured size limit." xml:space="preserve">
+    <value>ارفع ملفًا صوتيًا واحدًا ضمن حد الحجم المحدد في الإعدادات.</value>
+  </data>
+  <data name="Use a valid PCM 16-bit mono 16 kHz WAV file, or enable local ffmpeg conversion." xml:space="preserve">
+    <value>استخدم WAV صالحًا أحادي القناة بتنسيق PCM ‏16 بت وتردد 16 كيلوهرتز، أو فعّل التحويل المحلي بواسطة ffmpeg.</value>
+  </data>
+  <data name="The audio file is malformed or unsupported by the local decoder." xml:space="preserve">
+    <value>ملف الصوت غير صالح أو غير مدعوم بواسطة أداة فك الصوت المحلية.</value>
+  </data>
+  <data name="The local audio process did not stop within its termination limit. Contact the administrator." xml:space="preserve">
+    <value>لم تتوقف عملية الصوت المحلية ضمن مهلة الإنهاء. تواصل مع مسؤول النظام.</value>
+  </data>
 </root>

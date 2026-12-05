@@ -17,6 +17,7 @@
 	  <ProjectReference Include="..\..\Modules\Billing\Modules.Billing\Modules.Billing.csproj" />
 	  <ProjectReference Include="..\..\Modules\Catalog\Modules.Catalog\Modules.Catalog.csproj" />
     <ProjectReference Include="../../Modules/Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
+    <ProjectReference Include="../../Modules/Automation/Modules.Automation/Modules.Automation.csproj" />
 	  <ProjectReference Include="..\..\Modules\Organizations\Modules.Organizations\Modules.Organizations.csproj" />
 	  <ProjectReference Include="..\..\Modules\Workflows\Modules.Workflows\Modules.Workflows.csproj" />
 	  <ProjectReference Include="..\..\Modules\Tickets\Modules.Tickets\Modules.Tickets.csproj" />

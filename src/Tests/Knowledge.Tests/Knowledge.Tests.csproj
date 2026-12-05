@@ -9,6 +9,7 @@
     <NoWarn>$(NoWarn);CA1515;CA1861;CA1707</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="Fixtures/Ocr/*.png;Fixtures/Ocr/*.jpg;Fixtures/Ocr/*.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="NSubstitute" />

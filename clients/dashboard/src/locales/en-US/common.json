@@ -164,8 +164,10 @@
   "regional.mixedCurrencies": "Multiple currencies; amounts cannot be combined.",
   "regional.currencyUnavailable": "Top-up is unavailable for this currency until server currency support is verified.",
   "nav.knowledge": "Ask Ghayl",
+  "nav.meetings": "Meetings",
   "nav.knowledgeLibrary": "Knowledge library",
   "nav.knowledgeAssistants": "Assistants",
   "nav.knowledgeSettings": "Model & services",
+  "nav.knowledgeAutomation": "Knowledge workflows",
   "brand.aiVersion": "v0.1 · Ghayl AI"
 }

@@ -70,6 +70,16 @@ def main() -> None:
         "MailOptions__Smtp__Host": "127.0.0.1", "MailOptions__Smtp__Port": "1025",
         "MailOptions__Smtp__Security": "None",
     })
+    # Operators can override each optional local service without changing source files.
+    media_root = ROOT / ".data/meetings"
+    whisper_cli = media_root / "whisper.cpp-96ec4d9823e9d0211944172da35f9f29134af990/build/bin/whisper-cli"
+    env.setdefault("DOTNET_PROCESSOR_COUNT", "2")
+    env.setdefault("Knowledge__Ocr__Enabled", "true")
+    env.setdefault("Knowledge__Ocr__TessdataDirectory", str(ROOT / ".data/ocr/tessdata"))
+    env.setdefault("Knowledge__Meetings__Enabled", "true")
+    env.setdefault("Knowledge__Meetings__WhisperCliPath", str(whisper_cli))
+    env.setdefault("Knowledge__Meetings__ModelPath", str(media_root / "ggml-base.bin"))
+    env.setdefault("Knowledge__Meetings__FfmpegPath", shutil.which("ffmpeg") or "ffmpeg")
 
     def execute(command, cwd=ROOT):
         subprocess.run(command, cwd=cwd, env=env, check=True)
@@ -115,7 +125,8 @@ def main() -> None:
     try:
         model = launch("model", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.model).resolve()),
             "--host", "127.0.0.1", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4",
-            "-np", "1", "--cache-ram", "0", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":false}'])
+            "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
+            "--flash-attn", "on", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":false}'])
         ready("http://127.0.0.1:8099/health", model)
         if args.retrieval_mode != "lexical":
             embedding = launch("embedding", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.embedding_model).resolve()),

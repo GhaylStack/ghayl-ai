@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text;
 using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Knowledge;
@@ -198,6 +200,48 @@ public sealed class KnowledgeAssistantTests
         history.Messages.Single().AccessRevoked.ShouldBeTrue();
         history.Messages.Single().Answer.ShouldBeEmpty();
         history.Messages.Single().Citations.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Stale_expected_version_preserves_document_chunks_and_copied_history(bool upload)
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        await using var current = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(current, owner, "Records retention is 7 years.");
+        Guid documentId = await current.Documents.Select(d => d.Id).SingleAsync();
+
+        // A caller has version 1 tracked while another request publishes version 2.
+        await using var stale = database.Create("tenant-a");
+        await KnowledgeTestDatabase.Documents(stale, owner).ReadAsync(documentId, 1, CancellationToken.None);
+        await KnowledgeTestDatabase.Documents(current, owner).AddTextAsync(collection,
+            new("Current policy", "Records retention is 10 years.", documentId), CancellationToken.None);
+        var assistant = Create(current, owner, ReturningModel("Records retention is 10 years. [1]"));
+        var answer = await assistant.AskAsync(new("records retention", collection), CancellationToken.None);
+        answer.Refused.ShouldBeFalse();
+        string documentBefore = JsonSerializer.Serialize(await current.Documents.AsNoTracking().SingleAsync());
+        string chunksBefore = JsonSerializer.Serialize(await current.Chunks.AsNoTracking().OrderBy(c => c.Ordinal).ToArrayAsync());
+        string historyBefore = JsonSerializer.Serialize(await current.Messages.AsNoTracking().SingleAsync());
+
+        var documents = KnowledgeTestDatabase.Documents(stale, owner);
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes("Stale replacement must never be published."));
+        var failure = await Should.ThrowAsync<CustomException>(() => upload
+            ? documents.UploadAsync(collection, input, "replacement.txt", "Stale policy", documentId, 1, CancellationToken.None)
+            : documents.AddTextAsync(collection, new("Stale policy", "Stale replacement must never be published.", documentId, 1), CancellationToken.None));
+        failure.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        stale.ChangeTracker.HasChanges().ShouldBeFalse();
+        // Even a caller saving after catching the conflict must have no staged erasure to commit.
+        (await stale.SaveChangesAsync()).ShouldBe(0);
+
+        await using var verification = database.Create("tenant-a");
+        JsonSerializer.Serialize(await verification.Documents.AsNoTracking().SingleAsync()).ShouldBe(documentBefore);
+        JsonSerializer.Serialize(await verification.Chunks.AsNoTracking().OrderBy(c => c.Ordinal).ToArrayAsync()).ShouldBe(chunksBefore);
+        JsonSerializer.Serialize(await verification.Messages.AsNoTracking().SingleAsync()).ShouldBe(historyBefore);
+        var history = await assistant.ReadConversationAsync(answer.ConversationId, CancellationToken.None);
+        history.Messages.Single().AccessRevoked.ShouldBeFalse();
+        history.Messages.Single().Answer.ShouldBe("Records retention is 10 years. [1]");
     }
 
     [Theory]

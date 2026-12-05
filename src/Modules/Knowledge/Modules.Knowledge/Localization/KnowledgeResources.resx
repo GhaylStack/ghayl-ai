@@ -186,4 +186,136 @@
   <data name="The local embedding service returned an oversized response." xml:space="preserve">
     <value>The local embedding service returned an oversized response.</value>
   </data>
+  <data name="Supported files are UTF-8 TXT, Markdown, DOCX, PDF, PNG and JPEG. Images and scanned pages require local OCR." xml:space="preserve">
+    <value>Supported files are UTF-8 TXT, Markdown, DOCX, PDF, PNG and JPEG. Images and scanned pages require local OCR.</value>
+  </data>
+  <data name="Document text exceeds the configured extraction limit." xml:space="preserve">
+    <value>Document text exceeds the configured extraction limit.</value>
+  </data>
+  <data name="Local OCR is disabled. Enable it to upload images or scanned PDF pages." xml:space="preserve">
+    <value>Local OCR is disabled. Enable it to upload images or scanned PDF pages.</value>
+  </data>
+  <data name="The local OCR tool could not start." xml:space="preserve">
+    <value>The local OCR tool could not start.</value>
+  </data>
+  <data name="The local OCR tool is unavailable. Install the configured OCR dependencies." xml:space="preserve">
+    <value>The local OCR tool is unavailable. Install the configured OCR dependencies.</value>
+  </data>
+  <data name="Local OCR timed out. Try fewer pages or a smaller image." xml:space="preserve">
+    <value>Local OCR timed out. Try fewer pages or a smaller image.</value>
+  </data>
+  <data name="Local OCR output exceeds the configured extraction limit." xml:space="preserve">
+    <value>Local OCR output exceeds the configured extraction limit.</value>
+  </data>
+  <data name="The rendered OCR page exceeds the configured file limit." xml:space="preserve">
+    <value>The rendered OCR page exceeds the configured file limit.</value>
+  </data>
+  <data name="The local OCR process could not be stopped." xml:space="preserve">
+    <value>The local OCR process could not be stopped.</value>
+  </data>
+  <data name="The image exceeds the configured OCR dimension or pixel limit." xml:space="preserve">
+    <value>The image exceeds the configured OCR dimension or pixel limit.</value>
+  </data>
+  <data name="The uploaded image is not a supported PNG or JPEG." xml:space="preserve">
+    <value>The uploaded image is not a supported PNG or JPEG.</value>
+  </data>
+  <data name="Animated images are not supported by local OCR." xml:space="preserve">
+    <value>Animated images are not supported by local OCR.</value>
+  </data>
+  <data name="The PDF exceeds the configured OCR page limit." xml:space="preserve">
+    <value>The PDF exceeds the configured OCR page limit.</value>
+  </data>
+  <data name="Local OCR is unavailable. Check the configured tools and language data in the service status." xml:space="preserve">
+    <value>Local OCR is unavailable. Check the configured tools and language data in the service status.</value>
+  </data>
+  <data name="The PDF page could not be rendered for local OCR." xml:space="preserve">
+    <value>The PDF page could not be rendered for local OCR.</value>
+  </data>
+  <data name="The image could not be read by local OCR." xml:space="preserve">
+    <value>The image could not be read by local OCR.</value>
+  </data>
+  <data name="Local OCR found no readable text on a scanned page or image." xml:space="preserve">
+    <value>Local OCR found no readable text on a scanned page or image.</value>
+  </data>
+  <data name="Local OCR temporary storage is unavailable." xml:space="preserve">
+    <value>Local OCR temporary storage is unavailable.</value>
+  </data>
+  <data name="The PDF page dimensions are invalid or exceed the OCR limit." xml:space="preserve">
+    <value>The PDF page dimensions are invalid or exceed the OCR limit.</value>
+  </data>
+  <data name="ExpectedVersion must be a positive integer." xml:space="preserve">
+    <value>ExpectedVersion must be a positive integer.</value>
+  </data>
+  <data name="Another recording is being transcribed. Retry when it finishes." xml:space="preserve">
+    <value>Another recording is being transcribed. Retry when it finishes.</value>
+  </data>
+  <data name="Choose Arabic, English, or automatic language detection." xml:space="preserve">
+    <value>Choose Arabic, English, or automatic language detection.</value>
+  </data>
+  <data name="Choose a supported audio file format." xml:space="preserve">
+    <value>Choose a supported audio file format.</value>
+  </data>
+  <data name="Install local ffmpeg to transcribe this audio format, or upload PCM 16-bit mono 16 kHz WAV." xml:space="preserve">
+    <value>Install local ffmpeg to transcribe this audio format, or upload PCM 16-bit mono 16 kHz WAV.</value>
+  </data>
+  <data name="Local audio processing exceeded its time or output limit. Use a shorter recording." xml:space="preserve">
+    <value>Local audio processing exceeded its time or output limit. Use a shorter recording.</value>
+  </data>
+  <data name="Local transcription is unavailable. Check meeting status and install the configured tool and model." xml:space="preserve">
+    <value>Local transcription is unavailable. Check meeting status and install the configured tool and model.</value>
+  </data>
+  <data name="No speech was transcribed from this recording." xml:space="preserve">
+    <value>No speech was transcribed from this recording.</value>
+  </data>
+  <data name="Temporary audio cleanup failed. Contact the administrator." xml:space="preserve">
+    <value>Temporary audio cleanup failed. Contact the administrator.</value>
+  </data>
+  <data name="The audio exceeds the configured duration limit." xml:space="preserve">
+    <value>The audio exceeds the configured duration limit.</value>
+  </data>
+  <data name="The audio file is malformed or truncated." xml:space="preserve">
+    <value>The audio file is malformed or truncated.</value>
+  </data>
+  <data name="The audio tool output exceeds the configured limit." xml:space="preserve">
+    <value>The audio tool output exceeds the configured limit.</value>
+  </data>
+  <data name="The audio upload form is malformed or exceeds its size limit." xml:space="preserve">
+    <value>The audio upload form is malformed or exceeds its size limit.</value>
+  </data>
+  <data name="The audio upload form is malformed." xml:space="preserve">
+    <value>The audio upload form is malformed.</value>
+  </data>
+  <data name="The detected language is not the requested Arabic or English language." xml:space="preserve">
+    <value>The detected language is not the requested Arabic or English language.</value>
+  </data>
+  <data name="The local audio tool could not be started. Check its installation." xml:space="preserve">
+    <value>The local audio tool could not be started. Check its installation.</value>
+  </data>
+  <data name="The local audio tool did not create a valid output file." xml:space="preserve">
+    <value>The local audio tool did not create a valid output file.</value>
+  </data>
+  <data name="The local audio tool failed. Check the audio format and installed model." xml:space="preserve">
+    <value>The local audio tool failed. Check the audio format and installed model.</value>
+  </data>
+  <data name="The transcript exceeds the configured segment or text limit." xml:space="preserve">
+    <value>The transcript exceeds the configured segment or text limit.</value>
+  </data>
+  <data name="The transcription tool returned invalid JSON output." xml:space="preserve">
+    <value>The transcription tool returned invalid JSON output.</value>
+  </data>
+  <data name="The transcription tool returned invalid timestamps or text." xml:space="preserve">
+    <value>The transcription tool returned invalid timestamps or text.</value>
+  </data>
+  <data name="Upload one audio file within the configured size limit." xml:space="preserve">
+    <value>Upload one audio file within the configured size limit.</value>
+  </data>
+  <data name="Use a valid PCM 16-bit mono 16 kHz WAV file, or enable local ffmpeg conversion." xml:space="preserve">
+    <value>Use a valid PCM 16-bit mono 16 kHz WAV file, or enable local ffmpeg conversion.</value>
+  </data>
+  <data name="The audio file is malformed or unsupported by the local decoder." xml:space="preserve">
+    <value>The audio file is malformed or unsupported by the local decoder.</value>
+  </data>
+  <data name="The local audio process did not stop within its termination limit. Contact the administrator." xml:space="preserve">
+    <value>The local audio process did not stop within its termination limit. Contact the administrator.</value>
+  </data>
 </root>

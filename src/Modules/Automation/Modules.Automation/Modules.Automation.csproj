@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>GhaylAI.Modules.Automation</RootNamespace>
+    <AssemblyName>GhaylAI.Modules.Automation</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Automation.Tests" />
+  </ItemGroup>
+</Project>

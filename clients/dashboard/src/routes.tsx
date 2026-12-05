@@ -50,6 +50,8 @@ const ConfirmEmailPage = lazyNamed(
   "ConfirmEmailPage",
 );
 const KnowledgePage = lazyNamed(() => import("@/pages/knowledge/knowledge-page"), "KnowledgePage", ["knowledge", "tickets"]);
+const MeetingsPage = lazyNamed(() => import("@/pages/meetings/meetings-page"), "MeetingsPage", ["meetings", "knowledge"]);
+const AutomationPage = lazyNamed(() => import("@/pages/automation/automation-page"), "AutomationPage", ["automation"]);
 const ActivityPage = lazyNamed(() => import("@/pages/activity"), "ActivityPage", ["activity", "audits"]);
 const BrandsPage = lazyNamed(() => import("@/pages/catalog/brands"), "BrandsPage", ["catalog"]);
 const WorkflowsPage = lazyNamed(() => import("@/pages/workflows/page"), "WorkflowsPage", ["workflows", "tickets", "files"]);
@@ -174,7 +176,9 @@ export const router = createBrowserRouter([
         errorElement: <RouteError />,
         children: [
           { index: true, element: withSuspense(<KnowledgePage />) },
+          { path: "knowledge/automation", element: withSuspense(<AutomationPage />) },
           { path: "knowledge/*", element: withSuspense(<KnowledgePage />) },
+          { path: "meetings", element: withSuspense(<MeetingsPage />) },
           { path: "overview", element: <Navigate to="/" replace /> },
           { path: "activity", element: withSuspense(<ActivityPage />) },
           { path: "system/health", element: withSuspense(<HealthPage />) },

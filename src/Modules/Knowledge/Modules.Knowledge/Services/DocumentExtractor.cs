@@ -14,19 +14,23 @@ namespace GhaylAI.Modules.Knowledge.Services;
 
 public sealed record ExtractedSection(string Text, int? PageNumber, string Section);
 
-public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options)
+public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options, ILocalOcrService? ocr = null)
 {
     private static readonly string[] Formats = ["txt", "md", "docx", "pdf"];
+    private static readonly string[] ImageFormats = ["png", "jpg", "jpeg"];
+    private static readonly string[] AllFormats = [.. Formats, .. ImageFormats];
     private static readonly XNamespace WordNamespace = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     public static IReadOnlyList<string> SupportedFormats => Formats;
+    public static IReadOnlyList<string> FormatsWithOcr => AllFormats;
 
     public async Task<IReadOnlyList<ExtractedSection>> ExtractAsync(Stream input, string fileName, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(fileName);
         string extension = Path.GetExtension(fileName);
-        if (!Formats.Contains(extension.TrimStart('.'), StringComparer.OrdinalIgnoreCase))
-            throw KnowledgeValidation.Invalid("Supported files are UTF-8 TXT, Markdown, DOCX and text PDF. Scanned documents require OCR and are not supported by this extraction path.");
+        bool image = ImageFormats.Contains(extension.TrimStart('.'), StringComparer.OrdinalIgnoreCase);
+        if (!image && !Formats.Contains(extension.TrimStart('.'), StringComparer.OrdinalIgnoreCase))
+            throw KnowledgeValidation.Invalid("Supported files are UTF-8 TXT, Markdown, DOCX, PDF, PNG and JPEG. Images and scanned pages require local OCR.");
         using var memory = new MemoryStream();
         var buffer = new byte[81920];
         int read;
@@ -41,7 +45,13 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
         try
         {
             if (extension.Equals(".docx", StringComparison.OrdinalIgnoreCase)) return ExtractWord(memory, ct);
-            if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return ExtractPdf(memory, ct);
+            if (extension.Equals(".pdf", StringComparison.OrdinalIgnoreCase)) return await ExtractPdfAsync(memory, ct).ConfigureAwait(false);
+            if (image)
+            {
+                string recognized = await RequireOcr().ExtractImageAsync(memory.ToArray(), extension, ct).ConfigureAwait(false);
+                ValidateText(recognized);
+                return SplitSection(recognized, 1, $"Image 1 · OCR ({string.Join('+', options.Value.Ocr.Languages)})").ToArray();
+            }
             using var reader = new StreamReader(memory, new UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
             string text = await reader.ReadToEndAsync(ct).ConfigureAwait(false);
             ValidateText(text);
@@ -81,24 +91,42 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
         _ = KnowledgeValidation.RequiredText(text, options.Value.MaxExtractedCharacters, "Document text");
     }
 
-    private List<ExtractedSection> ExtractPdf(Stream stream, CancellationToken ct)
+    private async Task<List<ExtractedSection>> ExtractPdfAsync(MemoryStream stream, CancellationToken ct)
     {
         using var document = PdfDocument.Open(stream);
         if (document.NumberOfPages > options.Value.MaxDocumentPages)
             throw KnowledgeValidation.Invalid("The PDF exceeds the configured page limit.");
         var sections = new List<ExtractedSection>();
+        var scanned = new List<OcrPdfPage>();
+        int characters = 0;
         foreach (var page in document.GetPages())
         {
             ct.ThrowIfCancellationRequested();
             string text = ContentOrderTextExtractor.GetText(page);
             if (string.IsNullOrWhiteSpace(text) && page.NumberOfImages > 0)
-                throw KnowledgeValidation.Invalid("This PDF contains scanned pages. OCR is not enabled; upload a searchable text PDF or DOCX.");
+                scanned.Add(new(page.Number, page.Width, page.Height));
             if (!string.IsNullOrWhiteSpace(text))
+            {
+                characters += text.Length;
+                if (characters > options.Value.MaxExtractedCharacters)
+                    throw KnowledgeValidation.Invalid("Document text exceeds the configured extraction limit.");
                 sections.AddRange(SplitSection(text, page.Number, $"Page {page.Number.ToString(CultureInfo.InvariantCulture)}"));
+            }
+        }
+        if (scanned.Count > 0)
+        {
+            var recognized = await RequireOcr().ExtractPdfPagesAsync(stream.ToArray(), scanned, ct).ConfigureAwait(false);
+            foreach (var page in recognized)
+                sections.AddRange(SplitSection(page.Text, page.PageNumber,
+                    $"Page {page.PageNumber.ToString(CultureInfo.InvariantCulture)} · OCR ({string.Join('+', options.Value.Ocr.Languages)})"));
+            sections = sections.OrderBy(section => section.PageNumber).ToList();
         }
         ValidateText(string.Join('\n', sections.Select(s => s.Text)));
         return sections;
     }
+
+    private ILocalOcrService RequireOcr() => ocr ??
+        throw KnowledgeValidation.Invalid("Local OCR is disabled. Enable it to upload images or scanned PDF pages.");
 
     private List<ExtractedSection> ExtractWord(Stream stream, CancellationToken ct)
     {
