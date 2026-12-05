@@ -21,6 +21,8 @@ import sys
 import time
 import urllib.request
 
+from runtime_monitor import RuntimeMonitor
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -95,8 +97,8 @@ def main() -> int:
         with os.fdopen(os.open(private, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'w') as stream:
             json.dump(credentials, stream)
     credentials = json.loads(private.read_text())
-    logs = state / datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')
-    logs.mkdir(parents=True, exist_ok=True)
+    logs = state / (datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + secrets.token_hex(4))
+    logs.mkdir(mode=0o700, exist_ok=False)
     execution = {
         'started_at_utc': datetime.now(timezone.utc).isoformat(),
         'run_directory_name': logs.name, 'installation_path': 'native',
@@ -192,6 +194,7 @@ def main() -> int:
         with artifact.open('rb') as stream:
             env[f'GHAYL_AI_TEST_{name}_SHA256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
     processes, streams = [], []
+    monitor = None
 
     def redact(text: str) -> str:
         for secret in credentials.values():
@@ -238,14 +241,22 @@ def main() -> int:
         raise TimeoutError('Local service readiness timed out: '+url)
 
     try:
+        try:
+            monitor = RuntimeMonitor(logs, processes)
+            monitor.start()
+        except Exception as error:
+            monitor = None
+            execution['runtime_resource_monitor_error'] = type(error).__name__
         data = logs/'pgdata' if args.fresh_database else state/'pgdata'
         if not (data/'PG_VERSION').exists():
-            password_file = state/'database-password'
+            password_file = logs/'database-password'
             with os.fdopen(os.open(password_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as stream:
                 stream.write(credentials['database']+'\n')
-            execute('initdb', [str(pg/'initdb'), '-D', str(data), '-U', 'ghaylai', '--pwfile='+str(password_file),
-                               '--auth-host=scram-sha-256', '--auth-local=scram-sha-256', '--encoding=UTF8', '--locale=C.UTF-8'])
-            password_file.unlink()
+            try:
+                execute('initdb', [str(pg/'initdb'), '-D', str(data), '-U', 'ghaylai', '--pwfile='+str(password_file),
+                                   '--auth-host=scram-sha-256', '--auth-local=scram-sha-256', '--encoding=UTF8', '--locale=C.UTF-8'])
+            finally:
+                password_file.unlink(missing_ok=True)
         postgres = launch('postgres', [str(pg/'postgres'), '-D', str(data), '-h', '127.0.0.1', '-p', '55433', '-k', ''])
         for _ in range(120):
             check = subprocess.run([str(pg/'pg_isready'), '-h', '127.0.0.1', '-p', '55433'], stdout=subprocess.DEVNULL,
@@ -347,6 +358,15 @@ def main() -> int:
                 print(name+': '+redact((logs/(name+'.log')).read_text(errors='replace')[-7000:]), file=sys.stderr)
         return 1
     finally:
+        if monitor is not None:
+            try:
+                execution['runtime_resource_monitor'] = monitor.finish()
+                samples = logs / 'runtime-resource-samples.jsonl'
+                if samples.is_file():
+                    with samples.open('rb') as stream:
+                        execution['runtime_resource_monitor']['sample_file_sha256'] = hashlib.file_digest(stream, 'sha256').hexdigest()
+            except Exception as error:
+                execution['runtime_resource_monitor_error'] = type(error).__name__
         execution['service_exit_codes_before_shutdown'] = {name: process.poll() for name, process in processes}
         for _, process in reversed(processes):
             if process.poll() is None:
