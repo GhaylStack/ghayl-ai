@@ -107,6 +107,43 @@ public sealed class WorkflowTests
     }
 
     [Fact]
+    public async Task Aborted_worker_leaves_last_started_step_in_durable_run_history()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        Guid owner = Guid.NewGuid();
+        var knowledge = Knowledge();
+        knowledge.AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<AnswerDto>(new InvalidOperationException("Simulated worker interruption")));
+        var startedAt = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
+        var options = Options.Create(new AutomationOptions { ExecutionTimeoutSeconds = 10 });
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, owner), knowledge, gates, options,
+            new FixedTimeProvider(startedAt));
+        var workflow = await service.SaveAsync(null, new("Interrupted run", [Step("retrieve"), Step(), Step()]), CancellationToken.None);
+
+        await Should.ThrowAsync<InvalidOperationException>(() => service.RunAsync(workflow.Id, CancellationToken.None));
+
+        await using var reader = store.Create("tenant-a");
+        var persisted = await reader.Runs.AsNoTracking().SingleAsync();
+        var readerAccess = AutomationTestDatabase.Access(reader, owner);
+        var liveService = new KnowledgeWorkflows(reader, readerAccess, knowledge, gates, options, new FixedTimeProvider(startedAt));
+        var live = await liveService.ReadRunAsync(persisted.Id, CancellationToken.None);
+        live.Status.ShouldBe("running");
+        live.Steps.Select(s => s.Status).ShouldBe(["completed", "running"]);
+
+        var staleService = new KnowledgeWorkflows(reader, readerAccess, knowledge, gates, options, new FixedTimeProvider(startedAt.AddSeconds(41)));
+        var interrupted = await staleService.ReadRunAsync(persisted.Id, CancellationToken.None);
+        interrupted.WorkflowRevision.ShouldBe(workflow.Revision);
+        interrupted.Status.ShouldBe("interrupted");
+        interrupted.CompletedOnUtc.ShouldBeNull();
+        interrupted.Steps.Select(s => s.Status).ShouldBe(["completed", "interrupted"]);
+        interrupted.Steps[1].Task.ShouldBe("answer");
+        interrupted.Steps[1].Citations.ShouldBeEmpty();
+        await knowledge.Received(1).AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task History_does_not_copy_answers_and_redacts_after_source_revocation()
     {
         using var store = new AutomationTestDatabase();
@@ -164,5 +201,10 @@ public sealed class WorkflowTests
         run.Steps.Select(s => s.Status).ShouldBe(["completed", "failed", "skipped"]);
         run.Steps[1].ErrorCode.ShouldBe("access_denied");
         await knowledge.DidNotReceive().AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
     }
 }
