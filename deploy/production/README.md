@@ -84,6 +84,39 @@ After a successful bootstrap, start the application.
 
 Verify the root operator can sign in and rotate the bootstrap password. Updates use the migrator's apply command without seed. Back up and stop API writers before changing image versions, then run the staged migration and restart only after it succeeds. Never remove existing volumes as part of an upgrade.
 
+## Opt in to versioned Knowledge indexing
+
+The default Compose configuration keeps ordinary Knowledge retrieval. The optional `compose.knowledge-index.yml` overlay configures two pinned Qwen3 embedding profiles for tenant-by-tenant activation. Use matching API and DbMigrator images built from the integrated source containing `20261211090000_VersionedKnowledgeIndex`. Apply the normal upgrade before serving traffic. The migration adds index storage without starting or activating a generation. Existing installations do not need reseeding.
+
+Supply these values in the private environment file. Compare each file's SHA-256 with its approved model receipt before startup. Use absolute file paths and keep the approved files immutable for the activation and rollback window.
+
+| Environment value | Purpose |
+| --- | --- |
+| `GHAYL_INDEX_PRIMARY_GGUF` | Verified primary Qwen3 GGUF file |
+| `GHAYL_INDEX_PRIMARY_SHA256` | Full lowercase SHA-256 of the primary file |
+| `GHAYL_INDEX_CANDIDATE_GGUF` | Verified candidate Qwen3 GGUF file |
+| `GHAYL_INDEX_CANDIDATE_SHA256` | Full lowercase SHA-256 of the candidate file |
+
+Both processes reuse the prepared llama.cpp image. Each advertises `ghayl-embed-<full SHA-256>` for its own read-only model file. The overlay uses 1024 dimensions, a 2049-token context, and 2048 for the API input limit and llama.cpp batch and microbatch sizes. Confirm that the approved profiles use these settings and that the host can run both instances together. The application checks the advertised alias and response dimensions. The operator verifies the model bytes before launch.
+
+The embedding containers share the API container's network namespace and listen on its loopback ports 8100 and 8101 with no published ports. The embedding processes share the API container's network reachability. The API still waits for the migrator, PostgreSQL, Valkey and Chat. The embedding containers start once the API container exists, so API readiness alone cannot establish that both embedding profiles are ready.
+
+Use a Compose version that supports the `!override` and `!reset` merge tags. Set `GHAYL_PROD_PROJECT` in the invoking shell. Use a unique project, dedicated files and host ports for an isolated pilot. Use the existing project and storage only for an authorized upgrade. After the backup and migration steps above, keep ingress drained while starting and checking the services.
+
+```sh
+index_compose() {
+  docker compose -f deploy/production/compose.yml \
+    -f deploy/production/compose.knowledge-index.yml \
+    --env-file "$GHAYL_PROD_ENV_FILE" -p "$GHAYL_PROD_PROJECT" "$@"
+}
+
+index_compose config --quiet
+index_compose up -d --no-build --wait api embedding embedding-candidate
+index_compose ps api embedding embedding-candidate
+```
+
+Check API readiness and both embedding services' health before reopening ingress. Verify the primary profile with the authenticated Knowledge status endpoint. Sign in as the tenant administrator and follow the [Knowledge indexing runbook](../../docs/features/knowledge-versioned-index.md) to stage the candidate, build it and switch or roll back. Recreate both embedding containers when replacing the API container and repeat the health checks. Retain matching loopback profiles for active generations and rollback.
+
 ## Acceptance and recovery
 
 The named database and key-ring volumes and the three file directories contain persistent state. Valkey's persistent `/data` includes the API Data Protection keys. Keep the JWT signing material and sensitive operator configuration separately escrowed.
