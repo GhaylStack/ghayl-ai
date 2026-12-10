@@ -1,9 +1,13 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 using Finbuckle.MultiTenant;
 using Finbuckle.MultiTenant.Abstractions;
 using GhaylAI.Framework.Shared.Multitenancy;
+using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
 using GhaylAI.Modules.Identity.Domain;
 using GhaylAI.Modules.Notifications.Contracts.v1.DTOs;
+using GhaylAI.Modules.Notifications.Data;
+using GhaylAI.Modules.Notifications.Domain;
 using Integration.Tests.Infrastructure;
 using Integration.Tests.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Identity;
@@ -29,7 +33,7 @@ public sealed class MentionAndNotificationTests
     }
 
     [Fact]
-    public async Task SendingMessage_With_AtMention_Should_Persist_Notification_For_Mentioned_User()
+    public async Task SendingMessage_With_AtMention_Should_Expose_Only_A_Generic_Notification_And_Authorized_Link()
     {
         using var adminClient = await _auth.CreateRootAdminClientAsync();
 
@@ -41,38 +45,100 @@ public sealed class MentionAndNotificationTests
         var channelId = await CreateChannelAsync(adminClient, $"chan-{Guid.NewGuid().ToString("N")[..8]}");
         await AddMemberAsync(adminClient, channelId, alice.Id);
 
-        await SendMessageAsync(adminClient, channelId, $"hey @{alice.UserName} take a look");
+        var messageId = await SendMessageAsync(adminClient, channelId, $"hey @{alice.UserName} take a look");
 
         // Verify a notification row was written for Alice via her own /notifications list endpoint.
         using var aliceClient = await _auth.CreateAuthenticatedClientAsync(alice.Email, alice.Password);
         var inbox = await ReadInboxAsync(aliceClient);
         var mention = inbox.FirstOrDefault(n => n.Type == "chat.mention");
         mention.ShouldNotBeNull("Expected a chat.mention notification to land in Alice's inbox");
-        mention.Body.ShouldNotBeNullOrEmpty();
-        mention.Body.ShouldContain("take a look");
-        mention.Link.ShouldNotBeNull();
-        mention.Link.ShouldStartWith($"/chat/{channelId}");
+        AssertGenericMention(mention);
+        mention.Link.ShouldBe($"/chat/{channelId:D}?messageId={messageId:D}");
         mention.ReadAtUtc.ShouldBeNull();
     }
 
     [Fact]
-    public async Task SendingMessage_With_AtMention_Should_Push_NotificationCreated_Over_SignalR()
+    public async Task SendingMessage_With_AtMention_Should_Push_Only_A_Generic_Notification_Over_SignalR()
     {
         using var adminClient = await _auth.CreateRootAdminClientAsync();
         var (bob, bobToken, _) = await RegisterUserAsync(adminClient, "bob");
 
-        var channelId = await CreateChannelAsync(adminClient, $"chan-{Guid.NewGuid().ToString("N")[..8]}");
+        var channelName = $"chan-{Guid.NewGuid().ToString("N")[..8]}";
+        var channelId = await CreateChannelAsync(adminClient, channelName);
         await AddMemberAsync(adminClient, channelId, bob.Id);
 
         await using var bobHub = await ConnectAsync(bobToken);
-        using var inbox = new EventInbox<NotificationPayload>(bobHub, "NotificationCreated");
+        using var inbox = new EventInbox<JsonElement>(bobHub, "NotificationCreated");
 
-        await SendMessageAsync(adminClient, channelId, $"@{bob.UserName} you up?");
+        var messageId = await SendMessageAsync(adminClient, channelId, $"@{bob.UserName} private message text");
 
-        var received = await inbox.WaitForFirstAsync(p => p.Type == "chat.mention", EventTimeout);
-        received.ShouldNotBeNull("Expected NotificationCreated to fire on Bob's hub connection");
-        received.Title.ShouldNotBeNullOrWhiteSpace();
-        received.Link.ShouldStartWith($"/chat/{channelId}");
+        var received = await inbox.WaitForFirstAsync(
+            p => p.TryGetProperty("type", out var type) && type.GetString() == "chat.mention", EventTimeout);
+        received.ValueKind.ShouldBe(JsonValueKind.Object);
+        received.GetProperty("title").GetString().ShouldBe("You were mentioned in a conversation");
+        received.GetProperty("metadataJson").GetString().ShouldBe("{}");
+        (!received.TryGetProperty("body", out var body) || body.ValueKind == JsonValueKind.Null).ShouldBeTrue();
+        (!received.TryGetProperty("link", out var link) || link.ValueKind == JsonValueKind.Null).ShouldBeTrue();
+        string payload = received.GetRawText();
+        payload.ShouldNotContain(channelName);
+        payload.ShouldNotContain(channelId.ToString("D"));
+        payload.ShouldNotContain(messageId.ToString("D"));
+        payload.ShouldNotContain("private message text");
+    }
+
+    [Fact]
+    public async Task SendingMessage_With_AtMention_Does_Not_Notify_A_Nonmember()
+    {
+        using var admin = await _auth.CreateRootAdminClientAsync();
+        var (recipient, _, _) = await RegisterUserAsync(admin, "outsider");
+        var channelId = await CreateChannelAsync(admin, $"private-{Guid.NewGuid():N}", isPrivate: true);
+
+        await SendMessageAsync(admin, channelId, $"@{recipient.UserName} private message");
+
+        using var client = await _auth.CreateAuthenticatedClientAsync(recipient.Email, recipient.Password);
+        (await ReadInboxAsync(client)).ShouldNotContain(n => n.Type == "chat.mention");
+    }
+
+    [Fact]
+    public async Task Legacy_Mentions_Are_Generic_And_Revocation_Removes_Existing_Links()
+    {
+        using var admin = await _auth.CreateRootAdminClientAsync();
+        var (recipient, _, _) = await RegisterUserAsync(admin, "revoked");
+        var channelId = await CreateChannelAsync(admin, $"private-{Guid.NewGuid():N}", isPrivate: true);
+        await AddMemberAsync(admin, channelId, recipient.Id);
+        var messageId = await SendMessageAsync(admin, channelId, $"@{recipient.UserName} private message");
+
+        string link = $"/chat/{channelId:D}?messageId={messageId:D}";
+        var legacy = Notification.Create(recipient.Id, "chat.mention", "#Private channel", "Legacy private body",
+            link, "Chat", new { channelId, messageId, channelName = "Private channel" });
+        var malformed = Notification.Create(recipient.Id, "chat.mention", "#Private channel", "Legacy private body",
+            link + "&extra=1", "Chat", new { channelId });
+        var other = Notification.Create(recipient.Id, "test.other", "Other title", "Other body", "/other", "Test", null);
+        await SeedNotificationsAsync(legacy, malformed, other);
+
+        using var client = await _auth.CreateAuthenticatedClientAsync(recipient.Email, recipient.Password);
+        var before = await ReadInboxAsync(client);
+        var oldMention = before.Single(n => n.Id == legacy.Id);
+        AssertGenericMention(oldMention);
+        oldMention.Link.ShouldBe(link);
+        before.Single(n => n.Id == malformed.Id).Link.ShouldBeNull();
+
+        using var removed = await admin.DeleteAsync($"{ChatBasePath}/channels/{channelId}/members/{recipient.Id}");
+        removed.StatusCode.ShouldBe(System.Net.HttpStatusCode.NoContent);
+        await SendMessageAsync(admin, channelId, $"@{recipient.UserName} after removal");
+
+        var after = await ReadInboxAsync(client);
+        var mentions = after.Where(n => n.Type == "chat.mention").ToArray();
+        mentions.Length.ShouldBe(3);
+        foreach (var mention in mentions)
+        {
+            AssertGenericMention(mention);
+            mention.Link.ShouldBeNull();
+        }
+        var untouched = after.Single(n => n.Id == other.Id);
+        untouched.Title.ShouldBe("Other title");
+        untouched.Body.ShouldBe("Other body");
+        untouched.Link.ShouldBe("/other");
     }
 
     [Fact]
@@ -113,13 +179,13 @@ public sealed class MentionAndNotificationTests
         return connection;
     }
 
-    private static async Task<Guid> CreateChannelAsync(HttpClient client, string name)
+    private static async Task<Guid> CreateChannelAsync(HttpClient client, string name, bool isPrivate = false)
     {
         using var response = await client.PostAsJsonAsync($"{ChatBasePath}/channels", new
         {
             name,
             description = (string?)null,
-            isPrivate = false,
+            isPrivate,
         });
         return await response.DeserializeAsync<Guid>();
     }
@@ -134,18 +200,38 @@ public sealed class MentionAndNotificationTests
         response.StatusCode.ShouldBe(System.Net.HttpStatusCode.NoContent);
     }
 
-    private static async Task SendMessageAsync(HttpClient client, Guid channelId, string body)
+    private static async Task<Guid> SendMessageAsync(HttpClient client, Guid channelId, string body)
     {
         using var response = await client.PostAsJsonAsync(
             $"{ChatBasePath}/channels/{channelId}/messages",
             new { body, parentMessageId = (Guid?)null, attachments = Array.Empty<object>() });
         response.StatusCode.ShouldBe(System.Net.HttpStatusCode.OK);
+        return (await response.DeserializeAsync<MessageDto>()).Id;
     }
 
     private static async Task<IReadOnlyList<NotificationDto>> ReadInboxAsync(HttpClient client)
     {
         using var response = await client.GetAsync($"{NotificationsBasePath}/?pageSize=100");
         return await response.DeserializeAsync<IReadOnlyList<NotificationDto>>();
+    }
+
+    private static void AssertGenericMention(NotificationDto mention)
+    {
+        mention.Title.ShouldBe("You were mentioned in a conversation");
+        mention.Body.ShouldBeNull();
+        mention.MetadataJson.ShouldBe("{}");
+    }
+
+    private async Task SeedNotificationsAsync(params Notification[] notifications)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>();
+        var tenant = await store.GetAsync(TestConstants.RootTenantId);
+        scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
+            new MultiTenantContext<AppTenantInfo>(tenant);
+        var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
+        db.Notifications.AddRange(notifications);
+        await db.SaveChangesAsync();
     }
 
     private async Task<(UserCredentials user, string accessToken, string refreshToken)> RegisterUserAsync(
@@ -195,15 +281,6 @@ public sealed class MentionAndNotificationTests
     }
 
     private sealed record UserCredentials(string Id, string UserName, string Email, string Password);
-
-    private sealed record NotificationPayload(
-        Guid Id,
-        string Type,
-        string Title,
-        string? Body,
-        string? Link,
-        string Source,
-        DateTime CreatedAtUtc);
 
     private sealed class EventInbox<T> : IDisposable
     {

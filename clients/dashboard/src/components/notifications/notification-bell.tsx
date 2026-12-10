@@ -25,9 +25,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Bell icon + dropdown inbox. Calm header + scrollable list with a
- * "Mark all read" affordance. When the inbox is open and a
- * NotificationCreated event lands, we patch cache so the badge updates
- * without a refetch.
+ * "Mark all read" affordance. Chat mentions refresh the authorized inbox.
  */
 // GET /notifications/unread-count requires this; without it every poll is a 403.
 const INBOX_VIEW_PERMISSION = "Permissions.Notifications.Inbox.View";
@@ -51,14 +49,16 @@ export function NotificationBell() {
   const inboxQuery = useQuery({
     queryKey: ["notifications", "inbox"],
     queryFn: () => listNotifications({ pageSize: 30 }),
-    enabled: open,
+    enabled: canViewInbox && open,
     staleTime: 0,
   });
 
-  // Live patch — increment badge count + prepend row when the realtime
-  // event fires. We don't depend on `open` here because the badge needs
-  // to keep updating regardless.
   useRealtimeEvent<NotificationDto>("NotificationCreated", (payload) => {
+    if (payload.type === "chat.mention") {
+      if (canViewInbox) void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      return;
+    }
+
     queryClient.setQueryData<number | undefined>(
       ["notifications", "unread-count"],
       (prev) => (typeof prev === "number" ? prev + 1 : 1),
