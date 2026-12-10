@@ -147,16 +147,23 @@ test.describe("files — preview metadata", () => {
 
   test("the created date is formatted in the app language, not the browser's", async ({ page }) => {
     await mockJsonResponse(page, "**/api/v1/files/mine**", [FILE_REPORT]);
-    await mockJsonResponse(page, `**/api/v1/files/${FILE_REPORT.id}/url**`, {
-      url: "about:blank",
-      expiresAtUtc: "2026-05-10T11:00:00Z",
-    });
+    const contentPath = `/api/v1/files/${FILE_REPORT.id}/content`;
+    await page.route(`**${contentPath}**`, (route) =>
+      route.fulfill({ status: 200, contentType: "application/pdf", body: "%PDF-1.4\n%%EOF\n" }),
+    );
     await mockJsonResponse(page, `**/api/v1/files/${FILE_REPORT.id}`, FILE_REPORT);
 
     await page.goto("/files?culture=pt-BR");
+    const protectedRead = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return request.method() === "GET" && url.pathname === contentPath && url.searchParams.get("inline") === "true";
+    });
     await page.getByText("quarterly-report.pdf").last().click();
 
+    const request = await protectedRead;
+    expect(await request.headerValue("authorization")).toMatch(/^Bearer /);
     const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("iframe")).toHaveAttribute("src", /^blob:/);
     await expect(dialog.getByText("Criado")).toBeVisible();
     await expect(dialog.getByText(/MAI/)).toBeVisible();
   });
