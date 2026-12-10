@@ -694,6 +694,13 @@
           "Serilog.Sinks.OpenTelemetry": "[4.3.0, )"
         }
       },
+      "GhaylAI.Modules.Auditing.Contracts": {
+        "type": "Project",
+        "dependencies": {
+          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "Mediator.Abstractions": "[3.0.2, )"
+        }
+      },
       "GhaylAI.Modules.Files.Contracts": {
         "type": "Project",
         "dependencies": {
