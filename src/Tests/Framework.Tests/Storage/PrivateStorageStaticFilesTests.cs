@@ -30,6 +30,7 @@ public sealed class PrivateStorageStaticFilesTests
             environment.WebRootPath.Returns(path);
             environment.WebRootFileProvider.Returns(original);
             var services = new ServiceCollection();
+            services.AddOptions();
             services.AddSingleton(environment);
             services.AddHeroLocalFileStorage();
             using var provider = services.BuildServiceProvider();
