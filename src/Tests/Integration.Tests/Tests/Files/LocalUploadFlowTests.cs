@@ -65,7 +65,7 @@ public sealed class LocalUploadFlowTests(FshWebApplicationFactory factory)
             var asset = await finalized.DeserializeAsync<FileAssetDto>();
             asset.Status.ShouldBe(FileAssetStatus.Available);
             asset.PublicUrl.ShouldNotBeNull();
-            asset.PublicUrl!.ShouldStartWith("/public/");
+            asset.PublicUrl.ShouldStartWith("/public/");
             (await client.GetByteArrayAsync(asset.PublicUrl, ct)).ShouldBe(bytes);
         }
         finally
