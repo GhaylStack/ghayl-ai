@@ -3,7 +3,6 @@ using System.Net;
 using GhaylAI.Framework.Core.Context;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Framework.Eventing.Abstractions;
-using GhaylAI.Framework.Web.Realtime;
 using GhaylAI.Modules.Chat.Authorization;
 using GhaylAI.Modules.Chat.Contracts.Events;
 using GhaylAI.Modules.Chat.Contracts.v1.Commands;
@@ -16,7 +15,6 @@ using GhaylAI.Modules.Chat.Services;
 using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using GhaylAI.Modules.Files.Contracts.v1.Queries;
 using Mediator;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Chat.Features.v1.Messages.SendMessage;
@@ -24,7 +22,7 @@ namespace GhaylAI.Modules.Chat.Features.v1.Messages.SendMessage;
 public sealed class SendMessageCommandHandler(
     ChatDbContext db,
     ICurrentUser currentUser,
-    IHubContext<AppHub> hub,
+    ChatMessageRealtime realtime,
     IMentionResolver mentionResolver,
     IEventBus eventBus,
     IMediator mediator)
@@ -103,9 +101,7 @@ public sealed class SendMessageCommandHandler(
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
         var dto = message.ToDto();
-        await hub.Clients.Group($"channel:{channel.Id}")
-            .SendAsync("ChatMessageCreated", dto, cancellationToken)
-            .ConfigureAwait(false);
+        await realtime.PublishAsync(channel.Id, cancellationToken).ConfigureAwait(false);
 
         // One integration event per distinct mentioned user. Notifications module subscribes.
         //

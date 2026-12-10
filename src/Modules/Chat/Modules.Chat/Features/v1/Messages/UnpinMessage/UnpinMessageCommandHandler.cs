@@ -1,12 +1,11 @@
 using GhaylAI.Framework.Core.Context;
 using GhaylAI.Framework.Core.Exceptions;
-using GhaylAI.Framework.Web.Realtime;
 using GhaylAI.Modules.Chat.Contracts.v1.Commands;
 using GhaylAI.Modules.Chat.Data;
 using GhaylAI.Modules.Chat.Features.v1.Internal;
 using GhaylAI.Modules.Chat.Localization;
+using GhaylAI.Modules.Chat.Services;
 using Mediator;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Chat.Features.v1.Messages.UnpinMessage;
@@ -14,7 +13,7 @@ namespace GhaylAI.Modules.Chat.Features.v1.Messages.UnpinMessage;
 public sealed class UnpinMessageCommandHandler(
     ChatDbContext db,
     ICurrentUser currentUser,
-    IHubContext<AppHub> hub)
+    ChatMessageRealtime realtime)
     : ICommandHandler<UnpinMessageCommand, Unit>
 {
     public async ValueTask<Unit> Handle(UnpinMessageCommand cmd, CancellationToken cancellationToken)
@@ -36,9 +35,7 @@ public sealed class UnpinMessageCommandHandler(
         message.Unpin(currentUserId);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        await hub.Clients.Group($"channel:{channel.Id}")
-            .SendAsync("ChatMessageUnpinned", message.ToDto(), cancellationToken)
-            .ConfigureAwait(false);
+        await realtime.PublishAsync(channel.Id, cancellationToken).ConfigureAwait(false);
         return Unit.Value;
     }
 }

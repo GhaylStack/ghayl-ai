@@ -139,6 +139,7 @@ export function markChannelRead(channelId: string, messageId: string): Promise<v
 export function listChannelMessages(
   channelId: string,
   params: { before?: string; pageSize?: number } = {},
+  signal?: AbortSignal,
 ): Promise<MessageDto[]> {
   const qs = new URLSearchParams();
   if (params.before) qs.set("before", params.before);
@@ -146,6 +147,7 @@ export function listChannelMessages(
   const q = qs.toString();
   return apiFetch<MessageDto[]>(
     `/api/v1/chat/channels/${encodeURIComponent(channelId)}/messages${q ? `?${q}` : ""}`,
+    { signal },
   );
 }
 

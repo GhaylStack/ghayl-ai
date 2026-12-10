@@ -425,6 +425,55 @@ export const MessageList = forwardRef<
     overscan: 8,
   });
 
+  const refreshTimer = useRef<number | undefined>(undefined);
+  const refreshRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    window.clearTimeout(refreshTimer.current);
+    refreshTimer.current = undefined;
+    refreshRequest.current?.abort();
+  }, [channelId]);
+
+  // The hub signals only that authorized data may have changed. Read the latest page,
+  // an older visible page when needed, and the currently visible threads through HTTP.
+  useRealtimeEvent("ChatMessagesChanged", () => {
+    if (refreshTimer.current !== undefined) return;
+    refreshTimer.current = window.setTimeout(() => {
+      refreshTimer.current = undefined;
+      refreshRequest.current?.abort();
+      const request = new AbortController();
+      refreshRequest.current = request;
+      const visibleParents = new Set<string>();
+      for (const item of virtualizer.getVirtualItems()) {
+        const row = rows[item.index];
+        if (row?.kind === "message")
+          visibleParents.add(row.message.parentMessageId ?? row.message.id);
+      }
+      const cached = queryClient.getQueryData<MessageDto[]>(queryKey) ?? [];
+      const saved = cached.filter(message => !message.id.startsWith("temp:"));
+      const visibleIndex = saved.findIndex((message, index) => index >= 100 && visibleParents.has(message.id));
+      const before = visibleIndex >= 0 ? saved[visibleIndex - 1].id : undefined;
+      void Promise.all([
+        listChannelMessages(channelId, { pageSize: 100 }, request.signal),
+        before ? listChannelMessages(channelId, { before, pageSize: 50 }, request.signal) : [],
+      ]).then(([recent, visible]) => {
+        if (request.signal.aborted) return;
+        const recentIds = new Set(recent.map(message => message.id));
+        const visibleById = new Map(visible.map(message => [message.id, message]));
+        queryClient.setQueryData<MessageDto[]>(queryKey, current => {
+          const prior = current ?? [];
+          const pending = prior.filter(message => message.id.startsWith("temp:"));
+          const older = prior.filter(message => !message.id.startsWith("temp:") && !recentIds.has(message.id));
+          return [...pending, ...recent, ...older.map(message => visibleById.get(message.id) ?? message)];
+        });
+      }, () => undefined);
+
+      for (const parentId of [...visibleParents].slice(0, 12))
+        void queryClient.invalidateQueries({ queryKey: ["chat", "replies", parentId], exact: true });
+      void queryClient.invalidateQueries({ queryKey: ["chat", "pinned", channelId], exact: true });
+    }, 200);
+  }, [channelId, queryClient, queryKey, rows, virtualizer]);
+
   // Jump-to-bottom pill state. Unseen counter only ticks when a new message
   // lands while the user is scrolled away from the bottom.
   const [unseenCount, setUnseenCount] = useState(0);

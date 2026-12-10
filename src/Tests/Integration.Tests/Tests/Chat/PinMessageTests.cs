@@ -180,7 +180,7 @@ public sealed class PinMessageTests
     // ─── Realtime ────────────────────────────────────────────────────
 
     [Fact]
-    public async Task PinMessage_Should_Broadcast_ChatMessagePinned_On_Channel_Group()
+    public async Task PinMessage_Signals_Channel_Members_To_Refresh_The_Pin()
     {
         using var adminClient = await _auth.CreateRootAdminClientAsync();
         var (bob, bobToken, _) = await RegisterUserAsync(adminClient, "bob");
@@ -190,19 +190,20 @@ public sealed class PinMessageTests
         var messageId = await SendMessageAsync(adminClient, channelId, "broadcast on pin");
 
         await using var bobHub = await ConnectHubAsync(bobToken);
-        using var inbox = new EventInbox<MessageDto>(bobHub, "ChatMessagePinned");
+        using var inbox = new ChatRefreshInbox(bobHub);
 
         using var pin = await adminClient.PostAsync($"{ChatBasePath}/messages/{messageId}/pin", null);
         pin.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-        var received = await inbox.WaitForFirstAsync(p => p.Id == messageId, EventTimeout);
-        received.ShouldNotBeNull("Expected ChatMessagePinned to fire on Bob's hub connection");
-        received.IsPinned.ShouldBeTrue();
-        received.PinnedByUserId.ShouldNotBeNullOrEmpty();
+        (await inbox.ReceiveAsync(EventTimeout)).ShouldBeTrue();
+        using var memberClient = await _auth.CreateAuthenticatedClientAsync(bob.Email, bob.Password);
+        var current = await FindInChannelAsync(memberClient, channelId, messageId);
+        current.IsPinned.ShouldBeTrue();
+        current.PinnedByUserId.ShouldNotBeNullOrEmpty();
     }
 
     [Fact]
-    public async Task UnpinMessage_Should_Broadcast_ChatMessageUnpinned_On_Channel_Group()
+    public async Task UnpinMessage_Signals_Channel_Members_To_Refresh_The_Pin()
     {
         using var adminClient = await _auth.CreateRootAdminClientAsync();
         var (carol, carolToken, _) = await RegisterUserAsync(adminClient, "carol");
@@ -213,14 +214,15 @@ public sealed class PinMessageTests
         await adminClient.PostAsync($"{ChatBasePath}/messages/{messageId}/pin", null);
 
         await using var carolHub = await ConnectHubAsync(carolToken);
-        using var inbox = new EventInbox<MessageDto>(carolHub, "ChatMessageUnpinned");
+        using var inbox = new ChatRefreshInbox(carolHub);
 
         using var unpin = await adminClient.DeleteAsync($"{ChatBasePath}/messages/{messageId}/pin");
         unpin.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
-        var received = await inbox.WaitForFirstAsync(p => p.Id == messageId, EventTimeout);
-        received.ShouldNotBeNull("Expected ChatMessageUnpinned to fire on Carol's hub connection");
-        received.IsPinned.ShouldBeFalse();
+        (await inbox.ReceiveAsync(EventTimeout)).ShouldBeTrue();
+        using var memberClient = await _auth.CreateAuthenticatedClientAsync(carol.Email, carol.Password);
+        var current = await FindInChannelAsync(memberClient, channelId, messageId);
+        current.IsPinned.ShouldBeFalse();
     }
 
     // ─── helpers (lifted from MentionAndNotificationTests pattern) ───
@@ -327,42 +329,4 @@ public sealed class PinMessageTests
     }
 
     private sealed record UserCredentials(string Id, string UserName, string Email, string Password);
-
-    private sealed class EventInbox<T> : IDisposable
-    {
-        private readonly System.Collections.Concurrent.ConcurrentQueue<T> _items = new();
-        private readonly System.Threading.SemaphoreSlim _signal = new(0);
-        private readonly IDisposable _subscription;
-
-        public EventInbox(HubConnection connection, string eventName)
-        {
-            _subscription = connection.On<T>(eventName, payload =>
-            {
-                _items.Enqueue(payload);
-                _signal.Release();
-            });
-        }
-
-        public async Task<T?> WaitForFirstAsync(Func<T, bool> predicate, TimeSpan timeout)
-        {
-            var deadline = DateTime.UtcNow + timeout;
-            while (DateTime.UtcNow < deadline)
-            {
-                while (_items.TryDequeue(out var item))
-                {
-                    if (predicate(item)) return item;
-                }
-                var remaining = deadline - DateTime.UtcNow;
-                if (remaining <= TimeSpan.Zero) break;
-                await _signal.WaitAsync(remaining);
-            }
-            return default;
-        }
-
-        public void Dispose()
-        {
-            _subscription.Dispose();
-            _signal.Dispose();
-        }
-    }
 }

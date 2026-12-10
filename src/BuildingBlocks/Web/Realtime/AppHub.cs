@@ -15,8 +15,8 @@ namespace GhaylAI.Framework.Web.Realtime;
 /// <list type="bullet">
 ///   <item><c>user:{userId}</c> — every connection a user has open. Used for cross-channel pushes
 ///   (notifications, channel-added, etc.).</item>
-///   <item><c>channel:{channelId}</c> — every connection of every member of that channel. Used
-///   for chat message broadcasts.</item>
+///   <item><c>tenant-user:{tenantId}:{userId}</c> — the user's connections in one tenant.</item>
+///   <item><c>channel:{channelId}</c> — connections joined for channel events such as typing.</item>
 /// </list>
 /// </summary>
 [Authorize]
@@ -74,6 +74,8 @@ public sealed class AppHub : Hub
             ?? user.FindFirstValue("tenantId");
     }
 
+    public static string TenantUserGroup(string tenantId, Guid userId) => $"tenant-user:{tenantId}:{userId:D}";
+
     public override async Task OnConnectedAsync()
     {
         try
@@ -95,6 +97,9 @@ public sealed class AppHub : Hub
             {
                 await Groups.AddToGroupAsync(Context.ConnectionId, $"tenant:{tenantId}", Context.ConnectionAborted)
                     .ConfigureAwait(false);
+                if (Guid.TryParse(userId, out var actor) && actor != Guid.Empty)
+                    await Groups.AddToGroupAsync(Context.ConnectionId, TenantUserGroup(tenantId, actor), Context.ConnectionAborted)
+                        .ConfigureAwait(false);
             }
 
             var channelIds = await _channels

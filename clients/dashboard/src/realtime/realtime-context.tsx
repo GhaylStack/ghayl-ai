@@ -138,6 +138,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       // Pre-register every known server event so subscribers added before any
       // payload arrives don't miss the first message.
       for (const event of [
+        "ChatMessagesChanged",
         "ChatMessageCreated",
         "ChatMessageEdited",
         "ChatMessageDeleted",
