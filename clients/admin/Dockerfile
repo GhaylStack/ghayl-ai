@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.29.0
 
 # Stage 1: build the SPA bundle
-FROM node:26.14.0-alpine AS build
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS build
 # Install distribution fixes for the build tools covered by the image audit.
 RUN apk upgrade --no-cache busybox busybox-binsh libcrypto3 libssl3 ssl_client tar
 WORKDIR /app
@@ -15,7 +15,7 @@ COPY clients/admin/ .
 RUN npm run build
 
 # Stage 2: serve via nginx
-FROM nginx:1.30.8-alpine AS runtime
+FROM nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3 AS runtime
 WORKDIR /usr/share/nginx/html
 
 # nginx alpine images need `envsubst` from gettext (it ships busybox without it).
