@@ -41,12 +41,30 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
         if (request.Revision is null || request.Revision != item.Revision)
             throw KnowledgeValidation.Conflict("The collection changed. Reload it before saving access changes.");
         var memberIds = await ValidateAsync(request, ct).ConfigureAwait(false);
+        var existingMembers = await db.Members.Where(m => m.CollectionId == id).ToListAsync(ct).ConfigureAwait(false);
+        var removed = existingMembers.Where(m => !memberIds.Contains(m.UserId)).ToArray();
+        if (request.Visibility == "private" && (item.Visibility == "tenant" || removed.Length > 0))
+        {
+            // A tenant-wide grant can cover readers who never had an explicit membership.
+            var denied = db.Conversations.Where(c => c.OwnerId != item.OwnerId);
+            if (item.Visibility == "tenant")
+            {
+                if (memberIds.Length > 0) denied = denied.Where(c => !memberIds.Contains(c.OwnerId));
+            }
+            else
+            {
+                var removedIds = removed.Select(m => m.UserId).ToArray();
+                denied = denied.Where(c => removedIds.Contains(c.OwnerId));
+            }
+
+            await KnowledgeHistory.StageAccessPurgeAsync(db, id, denied.Select(c => c.Id), ct).ConfigureAwait(false);
+        }
+
         item.Name = request.Name.Trim();
         item.Description = request.Description?.Trim() ?? string.Empty;
         item.Visibility = request.Visibility;
         item.Revision++;
-        var existingMembers = await db.Members.Where(m => m.CollectionId == id).ToListAsync(ct).ConfigureAwait(false);
-        db.Members.RemoveRange(existingMembers.Where(m => !memberIds.Contains(m.UserId)));
+        db.Members.RemoveRange(removed);
         AddMembers(item, memberIds.Except(existingMembers.Select(m => m.UserId)));
         try
         {

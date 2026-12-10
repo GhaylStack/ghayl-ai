@@ -176,6 +176,49 @@ public sealed class KnowledgeAssistantTests
             .ReadConversationAsync(answer.ConversationId, CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData("private")]
+    [InlineData("tenant")]
+    public async Task Access_reduction_erases_only_newly_denied_dependent_copies_across_regrant(string visibility)
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid retained = Guid.NewGuid();
+        var ct = TestContext.Current.CancellationToken;
+        await using var db = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Records retention is 7 years.",
+            visibility, visibility == "private" ? reader : null);
+        Guid independent = await KnowledgeTestDatabase.SeedAsync(db, owner, "Records retention is 11 years.", reader: reader);
+        var collections = KnowledgeTestDatabase.Collections(db, owner);
+        await collections.UpdateAsync(collection, new("Policies", Visibility: visibility,
+            AllowedUserIds: visibility == "private" ? [reader, retained] : [retained], Revision: 1), ct);
+
+        const string answer = "Records retention is 7 years. [1]";
+        using var model = ReturningModel(answer);
+        var assistant = Create(db, reader, model);
+        var affected = await assistant.AskAsync(new("records retention", collection), ct);
+        var ownerTurn = await Create(db, owner, model).AskAsync(new("records retention", collection), ct);
+        var memberTurn = await Create(db, retained, model).AskAsync(new("records retention", collection), ct);
+        using var otherModel = ReturningModel("Records retention is 11 years. [1]");
+        var unrelated = await Create(db, reader, otherModel).AskAsync(new("records retention", independent), ct);
+
+        await collections.UpdateAsync(collection, new("Policies", AllowedUserIds: [retained], Revision: 2), ct);
+        await using var persisted = database.Create("tenant-a");
+        var erased = await persisted.Messages.AsNoTracking().SingleAsync(m => m.ConversationId == affected.ConversationId, ct);
+        erased.Answer.ShouldBeEmpty();
+        erased.CitationsJson.ShouldBe("[]");
+        erased.EvidenceDependenciesJson.ShouldContain(affected.Citations.Single().DocumentId.ToString());
+
+        await collections.UpdateAsync(collection, new("Policies", AllowedUserIds: [reader, retained], Revision: 3), ct);
+        var history = await assistant.ReadConversationAsync(affected.ConversationId, ct);
+        history.Messages.Single().Answer.ShouldBeEmpty();
+        history.Messages.Single().Citations.ShouldBeEmpty();
+        (await Create(db, owner, model).ReadConversationAsync(ownerTurn.ConversationId, ct)).Messages.Single().Answer.ShouldBe(answer);
+        (await Create(db, retained, model).ReadConversationAsync(memberTurn.ConversationId, ct)).Messages.Single().Answer.ShouldBe(answer);
+        (await assistant.ReadConversationAsync(unrelated.ConversationId, ct)).Messages.Single().Answer.ShouldBe("Records retention is 11 years. [1]");
+    }
+
     [Fact]
     public async Task History_revalidates_all_model_evidence_even_when_the_model_omits_a_citation()
     {
@@ -200,6 +243,9 @@ public sealed class KnowledgeAssistantTests
         history.Messages.Single().AccessRevoked.ShouldBeTrue();
         history.Messages.Single().Answer.ShouldBeEmpty();
         history.Messages.Single().Citations.ShouldBeEmpty();
+        var erased = await db.Messages.AsNoTracking().SingleAsync(m => m.ConversationId == answer.ConversationId);
+        erased.Answer.ShouldBeEmpty();
+        erased.CitationsJson.ShouldBe("[]");
     }
 
     [Theory]

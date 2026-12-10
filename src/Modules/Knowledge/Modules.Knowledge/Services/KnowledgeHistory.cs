@@ -1,6 +1,7 @@
 using System.Text.Json;
 using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
+using GhaylAI.Modules.Knowledge.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Knowledge.Services;
@@ -12,12 +13,23 @@ internal static class KnowledgeHistory
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <summary>Stages copied-text erasure in the same SaveChanges transaction as the source mutation.</summary>
-    internal static async Task StageDocumentPurgeAsync(KnowledgeDbContext db, IReadOnlySet<Guid> documentIds, CancellationToken ct)
+    internal static Task StageDocumentPurgeAsync(KnowledgeDbContext db, IReadOnlySet<Guid> documentIds, CancellationToken ct)
+        => StagePurgeAsync(db.Messages, documentIds, ct);
+
+    internal static async Task StageAccessPurgeAsync(KnowledgeDbContext db, Guid collectionId,
+        IQueryable<Guid> deniedConversations, CancellationToken ct)
+    {
+        // Conversation scope can be empty or span collections. Match actual evidence, including uncited pages.
+        var documents = await db.Documents.Where(d => d.CollectionId == collectionId)
+            .Select(d => d.Id).ToArrayAsync(ct).ConfigureAwait(false);
+        await StagePurgeAsync(db.Messages.Where(m => deniedConversations.Contains(m.ConversationId)),
+            documents.ToHashSet(), ct).ConfigureAwait(false);
+    }
+
+    private static async Task StagePurgeAsync(IQueryable<KnowledgeMessage> messages, IReadOnlySet<Guid> documentIds, CancellationToken ct)
     {
         if (documentIds.Count == 0) return;
-        // BaseDbContext applies the current tenant filter. All owners' dependent turns must be purged,
-        // including evidence the model received but did not include in its final citation list.
-        await foreach (var message in db.Messages.Where(m => m.Answer != string.Empty || m.CitationsJson != "[]")
+        await foreach (var message in messages.Where(m => m.Answer != string.Empty || m.CitationsJson != "[]")
             .AsAsyncEnumerable().WithCancellation(ct).ConfigureAwait(false))
         {
             var dependencies = JsonSerializer.Deserialize<KnowledgeSourceDependency[]>(message.EvidenceDependenciesJson, JsonOptions) ?? [];
