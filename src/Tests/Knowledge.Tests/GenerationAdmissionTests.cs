@@ -30,24 +30,29 @@ public sealed class GenerationAdmissionTests
         using var secondHttp = new HttpClient(immediate, disposeHandler: false);
         using var second = new LocalModelChatClient(secondHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
-        var pending = Ask(first, ct);
-        try
-        {
-            await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            var error = await Should.ThrowAsync<CustomException>(() => Ask(second, ct));
-            error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
-            error.MessageKey.ShouldBe(Busy);
-            immediate.PostCount.ShouldBe(0);
-            (await second.IsAvailableAsync(ct)).ShouldBeTrue();
-            immediate.PostCount.ShouldBe(0);
-        }
-        finally
-        {
-            blocked.Release.TrySetResult(true);
-            await pending;
-        }
+        await VerifyOverloadAsync(first);
         (await Ask(second, ct)).Text.ShouldBe(Answer);
         immediate.PostCount.ShouldBe(1);
+
+        async Task VerifyOverloadAsync(LocalModelChatClient activeClient)
+        {
+            var pending = Ask(activeClient, ct);
+            try
+            {
+                await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+                var error = await Should.ThrowAsync<CustomException>(() => Ask(second, ct));
+                error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+                error.MessageKey.ShouldBe(Busy);
+                immediate.PostCount.ShouldBe(0);
+                (await second.IsAvailableAsync(ct)).ShouldBeTrue();
+                immediate.PostCount.ShouldBe(0);
+            }
+            finally
+            {
+                blocked.Release.TrySetResult(true);
+                await pending;
+            }
+        }
     }
 
     [Fact]
@@ -63,27 +68,32 @@ public sealed class GenerationAdmissionTests
         using var second = new LocalModelChatClient(secondHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var pending = Ask(first, cancel.Token);
-        try
-        {
-            await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            await cancel.CancelAsync();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
-        }
-        finally
-        {
-            await cancel.CancelAsync();
-            blocked.Release.TrySetResult(true);
-            // Drain the operation before disposing its resources, even if the entry wait failed.
-            try { await pending; }
-            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
-            {
-                // Cancellation is the expected terminal state during cleanup.
-            }
-        }
+        await VerifyCancellationAsync(first);
         (await Ask(second, ct)).Text.ShouldBe(Answer);
         blocked.PostCount.ShouldBe(1);
         immediate.PostCount.ShouldBe(1);
+
+        async Task VerifyCancellationAsync(LocalModelChatClient activeClient)
+        {
+            var pending = Ask(activeClient, cancel.Token);
+            try
+            {
+                await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+                await cancel.CancelAsync();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
+            }
+            finally
+            {
+                await cancel.CancelAsync();
+                blocked.Release.TrySetResult(true);
+                // Drain the operation before disposing its resources, even if the entry wait failed.
+                try { await pending; }
+                catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+                {
+                    // Cancellation is the expected terminal state during cleanup.
+                }
+            }
+        }
     }
 
     [Theory]

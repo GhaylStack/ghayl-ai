@@ -126,29 +126,33 @@ public sealed class BoundedModelResponseTests
         using var client = new LocalModelChatClient(clientHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var pending = Ask(client, cancel.Token);
-        try
-        {
-            await stream.Reading.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            await cancel.CancelAsync();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
-        }
-        finally
-        {
-            await cancel.CancelAsync();
-            // Drain the operation before disposing its resources, even if the entry wait failed.
-            try { await pending; }
-            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
-            {
-                // Cancellation is the expected terminal state during cleanup.
-            }
-        }
-
+        await VerifyCancellationAsync(client);
         using var nextStream = new TrackingStream(Encoding.UTF8.GetBytes(AnswerEnvelope("OpenAICompatible")));
         using var nextHandler = new ModelHandler(nextStream);
         using var nextHttp = new HttpClient(nextHandler, disposeHandler: false);
         using var next = new LocalModelChatClient(nextHttp, options, admission);
         (await Ask(next, ct)).Text.ShouldBe(Answer);
+
+        async Task VerifyCancellationAsync(LocalModelChatClient activeClient)
+        {
+            var pending = Ask(activeClient, cancel.Token);
+            try
+            {
+                await stream.Reading.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+                await cancel.CancelAsync();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
+            }
+            finally
+            {
+                await cancel.CancelAsync();
+                // Drain the operation before disposing its resources, even if the entry wait failed.
+                try { await pending; }
+                catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+                {
+                    // Cancellation is the expected terminal state during cleanup.
+                }
+            }
+        }
     }
 
     private static Task<ChatResponse> Ask(LocalModelChatClient client, CancellationToken ct) =>
