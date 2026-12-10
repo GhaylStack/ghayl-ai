@@ -65,8 +65,11 @@ public sealed class AutomationModule : IModule
             await service.DeleteAsync(id, ct).ConfigureAwait(false);
             return Results.NoContent();
         }).RequirePermission(AutomationPermissions.Manage);
-        group.MapPost("/workflows/{id:guid}/runs", async (Guid id, KnowledgeWorkflows service, CancellationToken ct) =>
-            Results.Ok(await service.RunAsync(id, ct).ConfigureAwait(false))).RequirePermission(AutomationPermissions.Execute);
+        group.MapGet("/workflows/{id:guid}/preview", async (Guid id, KnowledgeWorkflows service, CancellationToken ct) =>
+            Results.Ok(await service.PreviewAsync(id, ct).ConfigureAwait(false)))
+            .RequirePermission(AutomationPermissions.Read, AutomationPermissions.Execute);
+        group.MapPost("/workflows/{id:guid}/runs", async (Guid id, [FromQuery] int? expectedRevision, KnowledgeWorkflows service, CancellationToken ct) =>
+            Results.Ok(await service.RunAsync(id, expectedRevision, ct).ConfigureAwait(false))).RequirePermission(AutomationPermissions.Execute);
         group.MapGet("/workflows/{id:guid}/runs", async (Guid id, KnowledgeWorkflows service, CancellationToken ct) =>
             Results.Ok(await service.ListRunsAsync(id, ct).ConfigureAwait(false))).RequirePermission(AutomationPermissions.Read);
         group.MapGet("/runs/{id:guid}", async (Guid id, KnowledgeWorkflows service, CancellationToken ct) =>

@@ -1,7 +1,10 @@
+using System.Net;
+using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation;
 using GhaylAI.Modules.Automation.Contracts;
 using GhaylAI.Modules.Automation.Services;
+using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -43,9 +46,93 @@ public sealed class WorkflowTests
         await Should.ThrowAsync<CustomException>(() => service.SaveAsync(saved.Id, new("Changed", [Step()], 0), CancellationToken.None));
         var stranger = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, Guid.NewGuid()), Knowledge(), gates, Options.Create(new AutomationOptions()), TimeProvider.System);
         (await stranger.ListAsync(CancellationToken.None)).ShouldBeEmpty();
+        await Should.ThrowAsync<NotFoundException>(() => stranger.PreviewAsync(saved.Id, CancellationToken.None));
         await Should.ThrowAsync<NotFoundException>(() => stranger.RunAsync(saved.Id, CancellationToken.None));
         await using var other = store.Create("tenant-b");
         (await other.Workflows.ToListAsync()).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Preview_returns_authorized_plan_metadata_without_text_or_execution()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        var knowledge = Knowledge();
+        var permissions = AutomationTestDatabase.Permissions();
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, Guid.NewGuid(), permissions), knowledge, gates,
+            Options.Create(new AutomationOptions()), TimeProvider.System);
+        Guid parent = Guid.NewGuid();
+        var root = Step("summarize") with { NodeId = parent, DocumentId = Document, Prompt = "Private instruction" };
+        var child = Step() with { NodeId = Guid.NewGuid(), SourceNodeId = parent, DependsOn = [parent], When = new(parent, "completed") };
+        var saved = await service.SaveAsync(null, new("Private label", [child, root]), CancellationToken.None);
+
+        var preview = await service.PreviewAsync(saved.Id, CancellationToken.None);
+        preview.WorkflowId.ShouldBe(saved.Id);
+        preview.WorkflowRevision.ShouldBe(saved.Revision);
+        preview.IsGraph.ShouldBeTrue();
+        preview.Steps.Select(s => s.Ordinal).ShouldBe([1, 0]);
+        preview.Steps[0].NodeId.ShouldBe(parent);
+        preview.Steps[0].CollectionId.ShouldBe(Collection);
+        preview.Steps[0].DocumentId.ShouldBe(Document);
+        preview.Steps[0].ObservedDocumentVersion.ShouldBe(1);
+        preview.Steps[1].ObservedDocumentVersion.ShouldBeNull();
+        preview.Steps[1].DependsOn.ShouldBe([parent]);
+        preview.Steps[1].SourceNodeId.ShouldBe(parent);
+        preview.Steps[1].When.ShouldBe(child.When);
+        string json = JsonSerializer.Serialize(preview, JsonSerializerOptions.Web);
+        foreach (string text in new[] { saved.Name, root.Name, root.Prompt, child.Prompt, "Seven days.", "policy.txt", "token" })
+            json.ShouldNotContain(text);
+
+        permissions.HasPermissionAsync(Arg.Any<string>(), KnowledgePermissions.Ask, Arg.Any<CancellationToken>()).Returns(false);
+        await Should.ThrowAsync<ForbiddenException>(() => service.PreviewAsync(saved.Id, CancellationToken.None));
+        permissions.HasPermissionAsync(Arg.Any<string>(), KnowledgePermissions.Ask, Arg.Any<CancellationToken>()).Returns(true);
+        knowledge.ReadDocumentAsync(Document, null, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<DocumentDetailDto>(new NotFoundException()));
+        await Should.ThrowAsync<NotFoundException>(() => service.PreviewAsync(saved.Id, CancellationToken.None));
+        (await db.Runs.AnyAsync()).ShouldBeFalse();
+        await knowledge.DidNotReceive().AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
+        await knowledge.DidNotReceive().RetrieveAsync(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Reviewed_run_rejects_edits_during_validation_and_accepts_a_fresh_sequence_preview()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        await using var editing = store.Create("tenant-a");
+        var owner = Guid.NewGuid();
+        var options = Options.Create(new AutomationOptions());
+        var knowledge = Knowledge();
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, owner), knowledge, gates, options, TimeProvider.System);
+        var editor = new KnowledgeWorkflows(editing, AutomationTestDatabase.Access(editing, owner), Knowledge(), gates, options, TimeProvider.System);
+        var saved = await service.SaveAsync(null, new("Original", [Step("retrieve")]), CancellationToken.None);
+        var preview = await service.PreviewAsync(saved.Id, CancellationToken.None);
+        preview.IsGraph.ShouldBeFalse();
+        preview.Steps.Single().NodeId.ShouldBeNull();
+
+        bool editPending = true;
+        async Task EditOnceAsync()
+        {
+            if (!editPending) return;
+            editPending = false;
+            await editor.SaveAsync(saved.Id, new("Updated", [Step("retrieve") with { Prompt = "Updated query" }], saved.Revision), CancellationToken.None);
+        }
+        knowledge.EnsureCollectionAsync(Collection, false, Arg.Any<CancellationToken>()).Returns(_ => EditOnceAsync());
+        var during = await Should.ThrowAsync<CustomException>(() => service.RunAsync(saved.Id, preview.WorkflowRevision, CancellationToken.None));
+        during.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        var stale = await Should.ThrowAsync<CustomException>(() => service.RunAsync(saved.Id, preview.WorkflowRevision, CancellationToken.None));
+        stale.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await db.Runs.AnyAsync()).ShouldBeFalse();
+        await knowledge.DidNotReceive().RetrieveAsync(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>());
+
+        var updated = await service.PreviewAsync(saved.Id, CancellationToken.None);
+        updated.WorkflowRevision.ShouldBe(saved.Revision + 1);
+        var run = await service.RunAsync(saved.Id, updated.WorkflowRevision, CancellationToken.None);
+        run.WorkflowRevision.ShouldBe(updated.WorkflowRevision);
+        run.Status.ShouldBe("completed");
+        await knowledge.Received(1).RetrieveAsync(Arg.Is<SearchRequest>(q => q.Query == "Updated query"), Arg.Any<CancellationToken>());
     }
 
     [Theory]

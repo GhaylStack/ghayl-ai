@@ -3,6 +3,7 @@ using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation.Contracts;
 using GhaylAI.Modules.Automation.Data;
+using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -30,7 +31,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         ArgumentNullException.ThrowIfNull(request);
         await access.RequireAsync(AutomationPermissions.Manage, ct).ConfigureAwait(false);
         string name = AutomationErrors.Text(request.Name, 160);
-        await ValidateStepsAsync(request.Steps, ct).ConfigureAwait(false);
+        await ValidateStepsAsync(request.Steps, null, ct).ConfigureAwait(false);
         var workflow = id.HasValue ? await RequireAsync(id.Value, ct).ConfigureAwait(false)
             : new AutomationWorkflow { TenantId = access.RequireTenant(), OwnerId = access.Actor };
         if (id.HasValue)
@@ -79,14 +80,45 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         return await ProjectAsync(run, ct).ConfigureAwait(false);
     }
 
-    public async Task<WorkflowRunDto> RunAsync(Guid id, CancellationToken ct)
+    public async Task<WorkflowPreviewDto> PreviewAsync(Guid id, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
+        await access.RequireAsync(AutomationPermissions.Execute, ct).ConfigureAwait(false);
+        var workflow = await ReadDefinitionAsync(id, ct).ConfigureAwait(false);
+        var steps = Steps(workflow);
+        var versions = new int?[steps.Length];
+        var plan = await ValidateStepsAsync(steps, versions, ct).ConfigureAwait(false);
+        if (steps.Any(step => step.Task != "retrieve"))
+            await access.RequireAsync(KnowledgePermissions.Ask, ct).ConfigureAwait(false);
+
+        // Only allowlisted fields leave the preview. Names and prompts may contain private text.
+        return new(workflow.Id, workflow.Revision, plan.IsGraph, plan.Order.Select(ordinal =>
+        {
+            var step = steps[ordinal];
+            return new WorkflowPreviewStepDto(ordinal, step.NodeId, step.Task, step.Language, step.RetrievalMode,
+                step.CollectionId, step.DocumentId, versions[ordinal], step.UsePreviousDocument,
+                step.DependsOn ?? [], step.SourceNodeId, step.When);
+        }).ToArray());
+    }
+
+    public Task<WorkflowRunDto> RunAsync(Guid id, CancellationToken ct) => RunAsync(id, null, ct);
+
+    public async Task<WorkflowRunDto> RunAsync(Guid id, int? expectedRevision, CancellationToken ct)
     {
         await access.RequireAsync(AutomationPermissions.Execute, ct).ConfigureAwait(false);
-        var workflow = await RequireAsync(id, ct).ConfigureAwait(false);
+        var workflow = await ReadDefinitionAsync(id, ct).ConfigureAwait(false);
+        if (expectedRevision.HasValue && workflow.Revision != expectedRevision.Value)
+            throw AutomationErrors.Conflict("automation_revision_changed");
         var steps = Steps(workflow);
-        var plan = await ValidateStepsAsync(steps, ct).ConfigureAwait(false);
+        var plan = await ValidateStepsAsync(steps, null, ct).ConfigureAwait(false);
         if (!await concurrency.TryRunAsync(ct).ConfigureAwait(false)) throw AutomationErrors.Conflict("automation_busy");
-        try { return await ExecuteAsync(workflow, steps, plan, ct).ConfigureAwait(false); }
+        try
+        {
+            // Validation may take time. Check again at admission, then run only the detached revision above.
+            if (expectedRevision.HasValue && !await Owned().AnyAsync(w => w.Id == id && w.Revision == workflow.Revision, ct).ConfigureAwait(false))
+                throw AutomationErrors.Conflict("automation_revision_changed");
+            return await ExecuteAsync(workflow, steps, plan, ct).ConfigureAwait(false);
+        }
         finally { concurrency.ReleaseRun(); }
     }
 
@@ -249,7 +281,8 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         return RunDto(run, result, stored, status);
     }
 
-    private async Task<WorkflowExecutionPlan> ValidateStepsAsync(IReadOnlyList<WorkflowStep>? steps, CancellationToken ct)
+    private async Task<WorkflowExecutionPlan> ValidateStepsAsync(IReadOnlyList<WorkflowStep>? steps,
+        int?[]? observedVersions, CancellationToken ct)
     {
         if (steps is null || steps.Count < 1 || steps.Count > Math.Clamp(options.Value.MaxWorkflowSteps, 1, 8))
             throw AutomationErrors.Invalid("automation_step_limit");
@@ -270,7 +303,8 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             if (step.DocumentId is { } id)
             {
                 var document = await knowledge.ReadDocumentAsync(id, null, ct).ConfigureAwait(false);
-                if (document.CollectionId != step.CollectionId) throw new NotFoundException();
+                if (document.Id != id || document.CollectionId != step.CollectionId) throw new NotFoundException();
+                if (observedVersions is not null) observedVersions[index] = document.Version;
             }
         }
         return WorkflowExecutionPlan.Create(steps);
@@ -291,6 +325,8 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         string tenant = access.RequireTenant();
         return db.Workflows.Where(x => x.TenantId == tenant && x.OwnerId == access.Actor);
     }
+    private async Task<AutomationWorkflow> ReadDefinitionAsync(Guid id, CancellationToken ct) =>
+        await Owned().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct).ConfigureAwait(false) ?? throw new NotFoundException();
     private async Task<AutomationWorkflow> RequireAsync(Guid id, CancellationToken ct) =>
         await Owned().SingleOrDefaultAsync(x => x.Id == id, ct).ConfigureAwait(false) ?? throw new NotFoundException();
     private static WorkflowStep[] Steps(AutomationWorkflow workflow) => JsonSerializer.Deserialize<WorkflowStep[]>(workflow.StepsJson, JsonOptions) ?? [];

@@ -15,6 +15,14 @@ A workflow belongs to its creator in one tenant. It contains one to eight explic
 | `summarize` | Saved instructions and a selected document | Grounded document summary |
 | `extract` | Saved field instructions and a selected document | Grounded extraction response |
 
+### Reviewing a saved plan
+
+`GET /api/v1/automation/workflows/{id}/preview` requires the owner, Automation read and execute permissions, current Knowledge access to the collections and explicit documents, and Knowledge ask permission for generation. It creates no run and performs no retrieval or generation. The response gives the workflow ID, revision and validated execution order. Each step retains its zero-based definition ordinal, task settings, collection and document selectors, graph dependencies and condition. Names, prompts, source text, answers and credentials are omitted. A branch may still be skipped. An explicit document version is an observation at preview time. Dynamic sources are resolved during execution.
+
+Pass the returned revision as `expectedRevision` on `POST /api/v1/automation/workflows/{id}/runs`. A changed definition returns HTTP 409 before a run starts. Review the new plan before submitting again. The final revision check follows source validation. Edits after admission cannot replace the selected steps. Existing callers may omit the parameter. Knowledge access is rechecked during execution. The preview grants no write approval, freezes no document contents and provides no automatic retry.
+
+### Execution and history
+
 The builder persists order, names, instructions, collection, document selection, response language and retrieval mode. A step after the first may select the first source document returned by the preceding step. Only that document identifier passes between steps: generated text and source text are never interpreted as new workflow instructions or automatically substituted into later prompts. The selected document is checked against the step's collection before execution.
 
 The dashboard can convert a sequence into a dependency graph while preserving its predecessor relationships. Each graph node has a stable ID and explicit dependencies. The service rejects duplicate IDs, circular dependencies and references to unknown nodes. Independent steps use their definition order as a tie-breaker. A step can require a dependency to complete or to refuse because evidence is unavailable. A source-dependent step uses the first cited document at its recorded revision and checks current access before generation.
