@@ -20,6 +20,33 @@ namespace Knowledge.Tests;
 
 public sealed class KnowledgeVersionedIndexTests
 {
+    [Theory]
+    [InlineData('c', 2)]
+    [InlineData('a', 3)]
+    public async Task Staging_rejects_a_changed_reviewed_slot_before_contacting_the_provider(char previousArtifact, int previousDimensions)
+    {
+        using var fixture = new KnowledgeTestDatabase();
+        using var db = fixture.Create("tenant-a");
+        Guid owner = Guid.NewGuid();
+        using var previous = new IndexRuntime(previousArtifact, previousDimensions);
+        var reviewed = (await previous.Operations(db, owner).StatusAsync(CancellationToken.None))
+            .ConfiguredProfiles.Single(profile => profile.Slot == "primary");
+        using var current = new IndexRuntime();
+        var operations = current.Operations(db, owner);
+        var stale = await Should.ThrowAsync<CustomException>(() => operations.BeginAsync(
+            reviewed.Slot, reviewed.ArtifactSha256, reviewed.Dimensions, CancellationToken.None));
+        stale.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        current.Handler.RequestCount.ShouldBe(0);
+        (await db.IndexGenerations.AnyAsync()).ShouldBeFalse();
+
+        var refreshed = (await operations.StatusAsync(CancellationToken.None))
+            .ConfiguredProfiles.Single(profile => profile.Slot == "primary");
+        var id = await operations.BeginAsync(refreshed.Slot, refreshed.ArtifactSha256, refreshed.Dimensions, CancellationToken.None);
+        var staged = await db.IndexGenerations.SingleAsync(row => row.Id == id);
+        staged.ArtifactSha256.ShouldBe(refreshed.ArtifactSha256);
+        staged.Dimensions.ShouldBe(refreshed.Dimensions);
+    }
+
     [Fact]
     public async Task Stage_activate_and_rollback_keep_distinct_embedding_spaces_and_current_sources()
     {
@@ -263,7 +290,7 @@ public sealed class KnowledgeVersionedIndexTests
         private readonly KnowledgeIndexAdmission _admission = new();
         private readonly IOptions<KnowledgeOptions> _options;
 
-        internal IndexRuntime()
+        internal IndexRuntime(char primaryArtifact = 'a', int primaryDimensions = 2)
         {
             _http = new HttpClient(Handler);
             var factory = Substitute.For<IHttpClientFactory>();
@@ -271,7 +298,7 @@ public sealed class KnowledgeVersionedIndexTests
             _options = Options.Create(new KnowledgeOptions
             {
                 Retrieval = new RetrievalOptions { Mode = "semantic" },
-                Embedding = Profile(8101, 'a', 2),
+                Embedding = Profile(8101, primaryArtifact, primaryDimensions),
                 IndexCandidateEmbedding = Profile(8102, 'b', 3),
             });
             _profiles = new KnowledgeIndexProfiles(factory, _options);
@@ -316,6 +343,8 @@ public sealed class KnowledgeVersionedIndexTests
     private sealed class IndexHandler : HttpMessageHandler
     {
         private int _modelProbes;
+        private int _requestCount;
+        internal int RequestCount => Volatile.Read(ref _requestCount);
 
         internal Func<CancellationToken, Task>? OnPassage { get; set; }
         internal bool ModelMismatch { get; set; }
@@ -325,6 +354,7 @@ public sealed class KnowledgeVersionedIndexTests
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            Interlocked.Increment(ref _requestCount);
             var endpoint = request.RequestUri!;
             bool primary = endpoint.Port == 8101;
             string alias = "ghayl-embed-" + new string(primary ? 'a' : 'b', 64);

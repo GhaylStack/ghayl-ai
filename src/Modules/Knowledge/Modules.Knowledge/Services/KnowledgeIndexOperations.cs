@@ -31,10 +31,14 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
             new IndexSlotStatus(pair.Key, pair.Value.ArtifactSha256, pair.Value.Dimensions)).ToArray());
     }
 
-    internal async Task<Guid> BeginAsync(string profileSlot, CancellationToken ct)
+    internal Task<Guid> BeginAsync(string profileSlot, CancellationToken ct)
+        => BeginAsync(profileSlot, null, null, ct);
+
+    internal async Task<Guid> BeginAsync(string profileSlot, string? expectedArtifactSha256, int? expectedDimensions, CancellationToken ct)
     {
         string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
-        var profile = profiles.Get(profileSlot);
+        // Probe and persist the same resolved profile that was checked against the operator's review.
+        var profile = profiles.ForStaging(profileSlot, expectedArtifactSha256, expectedDimensions);
         await RequireProviderAsync(profile, ct).ConfigureAwait(false);
         _ = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         return await KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>

@@ -29,6 +29,26 @@ public sealed class KnowledgeIndexProfiles(IHttpClientFactory http, IOptions<Kno
         return new IndexProfile(client, client.CacheIdentity, sha, settings.Dimensions);
     }
 
+    internal IndexProfile ForStaging(string slot, string? expectedArtifactSha256, int? expectedDimensions)
+    {
+        if (expectedArtifactSha256 is null && expectedDimensions is null) return Get(slot);
+        const string changed = "The index profile changed. Refresh status before staging.";
+        IndexProfile profile;
+        try
+        {
+            profile = Get(slot);
+        }
+        catch (CustomException ex) when (ex.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+        {
+            // A reviewed slot that is no longer configured is also stale.
+            throw KnowledgeValidation.Conflict(changed);
+        }
+        if (!string.Equals(profile.ArtifactSha256, expectedArtifactSha256, StringComparison.Ordinal) ||
+            profile.Dimensions != expectedDimensions)
+            throw KnowledgeValidation.Conflict(changed);
+        return profile;
+    }
+
     // Reuse the exact local configuration checks without contacting either model.
     internal Dictionary<string, IndexProfile> Configured()
     {

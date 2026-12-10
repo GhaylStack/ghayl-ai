@@ -69,7 +69,7 @@ test("one batch, first activation conflict, fresh rollback and confirmed inactiv
   await page.getByRole("dialog").getByRole("button", { name: "Remove generation" }).click();
   await expect(row).toHaveCount(0);
   expect(writes).toEqual([
-    ["POST", "", { profile: "primary" }],
+    ["POST", "", { profile: "primary", expectedArtifactSha256: profile.artifactSha256, expectedDimensions: profile.dimensions }],
     ["POST", "/" + generation.id + "/advance", null],
     ["POST", "/" + generation.id + "/activate", { expectedActiveGenerationId: null }],
     ["POST", "/" + retained.id + "/rollback", { expectedActiveGenerationId: current.id }],

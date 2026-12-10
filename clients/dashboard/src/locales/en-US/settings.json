@@ -8,7 +8,7 @@
   "index.refresh": "Refresh status",
   "index.working": "Processing the request and checking progress…",
   "index.done": "Request completed.",
-  "index.conflict": "The operation conflicted with the current index state. Refresh status and review the active generation before trying again.",
+  "index.conflict": "The operation conflicted with the current index state. Refresh status and review the model profile and active generation before trying again.",
   "index.unavailable": "Could not read current status. Refresh before taking another action.",
   "index.uncertain": "Could not confirm completion. Refresh and check progress before trying again.",
   "index.chunks": "Current source chunks · {{value}}",

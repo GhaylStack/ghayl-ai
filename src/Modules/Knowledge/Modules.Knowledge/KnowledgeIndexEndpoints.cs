@@ -17,7 +17,8 @@ internal static class KnowledgeIndexEndpoints
         group.MapGet("/", async (KnowledgeIndexOperations index, CancellationToken ct) =>
             Results.Ok(await index.StatusAsync(ct).ConfigureAwait(false))).WithName("GetKnowledgeIndex");
         group.MapPost("/generations", async (BeginIndexRequest request, KnowledgeIndexOperations index, CancellationToken ct) =>
-            Results.Ok(new { Id = await index.BeginAsync(request.Profile, ct).ConfigureAwait(false) }))
+            Results.Ok(new { Id = await index.BeginAsync(request.Profile, request.ExpectedArtifactSha256,
+                request.ExpectedDimensions, ct).ConfigureAwait(false) }))
             .WithName("StageKnowledgeIndex");
         group.MapPost("/generations/{id:guid}/advance", async (Guid id, KnowledgeIndexOperations index, CancellationToken ct) =>
             Results.Ok(new { IndexedChunks = await index.AdvanceAsync(id, ct).ConfigureAwait(false) }))
@@ -39,6 +40,6 @@ internal static class KnowledgeIndexEndpoints
         }).WithName("DeleteInactiveKnowledgeIndex");
     }
 
-    internal sealed record BeginIndexRequest(string Profile);
+    internal sealed record BeginIndexRequest(string Profile, string? ExpectedArtifactSha256 = null, int? ExpectedDimensions = null);
     internal sealed record SwitchIndexRequest(Guid? ExpectedActiveGenerationId);
 }

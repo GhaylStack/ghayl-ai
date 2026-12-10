@@ -23,7 +23,7 @@ type Status = {
   })[];
 };
 type Action =
-  | { kind: "stage"; profile: string }
+  | { kind: "stage"; profile: Status["configuredProfiles"][number] }
   | { kind: "advance" | "remove"; id: string }
   | { kind: "activate" | "rollback"; id: string; expectedActiveGenerationId: string | null };
 
@@ -33,7 +33,12 @@ function apply(action: Action) {
   const base = indexUrl + "/generations";
   const options = { replayAfterRefresh: false, timeoutMs: 120_000, redirect: "error" as const };
   if (action.kind === "stage") {
-    return apiFetch(base, { ...options, method: "POST", body: JSON.stringify({ profile: action.profile }) });
+    const { slot, artifactSha256, dimensions } = action.profile;
+    return apiFetch(base, {
+      ...options,
+      method: "POST",
+      body: JSON.stringify({ profile: slot, expectedArtifactSha256: artifactSha256, expectedDimensions: dimensions }),
+    });
   }
   const target = base + "/" + encodeURIComponent(action.id);
   if (action.kind === "remove") return apiFetch(target, { ...options, method: "DELETE" });
@@ -104,7 +109,7 @@ function IndexPanel({ scope }: { scope: (string | undefined)[] }) {
           {!data.configuredProfiles.length && <p>{t("index.noProfiles")}</p>}
           {data.configuredProfiles.map(profile => (
             <div key={profile.slot} className="space-y-2">
-              <Button disabled={busy || !canStage} onClick={() => action.mutate({ kind: "stage", profile: profile.slot })}>
+              <Button disabled={busy || !canStage} onClick={() => action.mutate({ kind: "stage", profile })}>
                 {profile.slot === "primary" ? t("index.primary") : t("index.candidate")}
               </Button>
               {fingerprint(profile)}
