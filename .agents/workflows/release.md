@@ -1,0 +1,7 @@
+# Prepare a private release candidate
+
+1. Pin the reviewed commit and version. Use a clean checkout to restore dependencies, inspect resolved versions and advisories, inventory components and licenses, and check model, font, media and redistribution rights. Preserve LICENSE, NOTICE and applicable third-party terms.
+2. Prepare an explicit file allowlist. Inspect the actual archive, package or image for secrets, private history, raw evidence, weights and accidental demo settings. Verify installation, upgrade, backup restoration, rollback and relevant live journeys from the packaged candidate. Keep developer seeding and credentials out of production.
+3. Reconcile bilingual guides, limitations and release notes with measured results. Record hashes, compatibility, failures and independent review. Recheck affected evidence when bytes change.
+4. Keep application source private. Prepare only reviewed static files for a separate site destination. Preserve the guard in `website/assets/release.json`. Run `python3 website/scripts/validate.py --require-release` for a release and investigate any rejection. Check the exported site independently under its intended base path.
+5. Present the exact source SHA, site SHA where applicable, version, artifact hashes, destinations, visibility and rollback plan to the owner. Keep drafts private pending explicit approval. Publish only approved items, verify deployed links and hashes, and record discrepancies and rollback actions.
