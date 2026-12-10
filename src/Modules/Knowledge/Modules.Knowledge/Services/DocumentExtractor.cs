@@ -115,10 +115,20 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
         }
         if (scanned.Count > 0)
         {
+            // A mixed PDF must not appear complete if OCR omitted or misidentified a scanned page.
+            var pending = scanned.Select(page => page.Number).ToHashSet();
             var recognized = await RequireOcr().ExtractPdfPagesAsync(stream.ToArray(), scanned, ct).ConfigureAwait(false);
+            const string inconsistentPages = "Local OCR is unavailable. Check the configured tools and language data in the service status.";
+            if (recognized.Count != pending.Count) throw KnowledgeValidation.Unavailable(inconsistentPages);
             foreach (var page in recognized)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!pending.Remove(page.PageNumber)) throw KnowledgeValidation.Unavailable(inconsistentPages);
+                if (string.IsNullOrWhiteSpace(page.Text))
+                    throw KnowledgeValidation.Invalid("Local OCR found no readable text on a scanned page or image.");
                 sections.AddRange(SplitSection(page.Text, page.PageNumber,
                     $"Page {page.PageNumber.ToString(CultureInfo.InvariantCulture)} · OCR ({string.Join('+', options.Value.Ocr.Languages)})"));
+            }
             sections = sections.OrderBy(section => section.PageNumber).ToList();
         }
         ValidateText(string.Join('\n', sections.Select(s => s.Text)));

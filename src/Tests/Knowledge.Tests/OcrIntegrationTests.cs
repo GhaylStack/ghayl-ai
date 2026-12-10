@@ -1,6 +1,7 @@
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.EntityFrameworkCore;
+using NSubstitute;
 using Shouldly;
 using UglyToad.PdfPig.Core;
 using UglyToad.PdfPig.Fonts.Standard14Fonts;
@@ -34,6 +35,57 @@ public sealed class OcrIntegrationTests
         var render = runner.Commands.Single(c => c.OutputFile is not null);
         render.Arguments.Take(4).ShouldBe(new[] { "-f", "3", "-l", "3" });
         runner.RecognitionCount.ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("duplicate")]
+    [InlineData("embedded")]
+    [InlineData("blank")]
+    public async Task Mixed_PDF_rejects_incomplete_or_misattributed_OCR_pages(string result)
+    {
+        OcrPageText first = new(2, "Second page");
+        IReadOnlyList<OcrPageText> pages = result switch
+        {
+            "missing" => [first],
+            "duplicate" => [first, new(2, "Third page")],
+            "embedded" => [first, new(1, "Third page")],
+            "blank" => [first, new(3, "  ")],
+            _ => throw new ArgumentOutOfRangeException(nameof(result)),
+        };
+
+        var error = await Should.ThrowAsync<CustomException>(() => ExtractMixedPagesAsync(pages));
+        error.StatusCode.ShouldBe(result == "blank"
+            ? System.Net.HttpStatusCode.BadRequest : System.Net.HttpStatusCode.ServiceUnavailable);
+    }
+
+    [Fact]
+    public async Task Mixed_PDF_orders_complete_OCR_results_by_original_page()
+    {
+        var sections = await ExtractMixedPagesAsync([new(3, "الصفحة الثالثة"), new(2, "Second page")]);
+        sections.Count.ShouldBe(3);
+        sections[0].PageNumber.ShouldBe(1);
+        sections[0].Text.ShouldBe("Embedded");
+        sections[1].PageNumber.ShouldBe(2);
+        sections[1].Text.ShouldBe("Second page");
+        sections[2].PageNumber.ShouldBe(3);
+        sections[2].Text.ShouldBe("الصفحة الثالثة");
+    }
+
+    private static async Task<IReadOnlyList<ExtractedSection>> ExtractMixedPagesAsync(IReadOnlyList<OcrPageText> pages)
+    {
+        using var builder = new PdfDocumentBuilder();
+        var font = builder.AddStandard14Font(Standard14Font.Helvetica);
+        builder.AddPage(595, 842).AddText("Embedded", 12, new PdfPoint(30, 700), font);
+        for (int i = 0; i < 2; i++)
+            builder.AddPage(595, 842).AddPng(OcrServiceTests.PixelPng(), new PdfRectangle(10, 10, 100, 100));
+
+        var service = Substitute.For<ILocalOcrService>();
+        service.ExtractPdfPagesAsync(Arg.Any<ReadOnlyMemory<byte>>(), Arg.Any<IReadOnlyList<OcrPdfPage>>(),
+            Arg.Any<CancellationToken>()).Returns(Task.FromResult(pages));
+        using var input = new MemoryStream(builder.Build());
+        return await new DocumentExtractor(OcrServiceTests.Settings(), service)
+            .ExtractAsync(input, "mixed.pdf", TestContext.Current.CancellationToken);
     }
 
     [Theory]
