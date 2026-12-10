@@ -201,6 +201,12 @@ public sealed class KnowledgeVersionedIndexTests
         results.Count(won => won).ShouldBe(1);
         var status = await setup.StatusAsync(CancellationToken.None);
         status.ActiveGenerationId.ShouldBe(results[0] ? staged : first);
+
+        using var cache = new KnowledgeEmbeddingCache();
+        runtime.Handler.Passages.Clear();
+        var matches = await runtime.Retriever(setupDb, owner, cache).RetrieveAsync(new("concurrent switch"), CancellationToken.None);
+        matches.Single().Quote.ShouldContain("concurrent switch");
+        runtime.Handler.Passages.ShouldBeEmpty();
     }
 
     private static async Task<bool> TrySwitchAsync(KnowledgeIndexOperations operations, Guid target, Guid active, bool rollback)

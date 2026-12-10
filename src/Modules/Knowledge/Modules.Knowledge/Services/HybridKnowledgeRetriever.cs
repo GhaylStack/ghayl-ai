@@ -14,6 +14,8 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
     IKnowledgeEmbeddingClient embeddings, KnowledgeEmbeddingCache cache, IOptions<KnowledgeOptions> options,
     KnowledgeIndexProfiles? indexProfiles = null) : IKnowledgeRetriever
 {
+    private const int IndexedReadBatchSize = 16;
+
     public string Mode => ResolveMode(null, options.Value.Retrieval.Mode);
 
     public async Task<IReadOnlyList<CitationDto>> RetrieveAsync(SearchRequest request, CancellationToken cancellationToken)
@@ -67,17 +69,25 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         var queryVector = await queryClient.EmbedQueryAsync(query, cancellationToken).ConfigureAwait(false);
         var terms = LexicalKnowledgeRetriever.Tokens(query).ToHashSet(StringComparer.Ordinal);
         var ranked = new List<RankedCandidate>(candidates.Length);
-        foreach (var candidate in candidates)
+        // Bound stored vector bytes in memory while avoiding one database lookup per candidate.
+        // Each batch comes exclusively from the actor's authorized current source selection.
+        foreach (var batch in candidates.Chunk(IndexedReadBatchSize))
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var vectors = generation is null
-                ? await GetVectorsAsync(tenant, candidate, cancellationToken).ConfigureAwait(false)
-                : await ReadIndexedVectorsAsync(generation, candidate, queryClient, cancellationToken).ConfigureAwait(false);
-            cancellationToken.ThrowIfCancellationRequested();
-            double semantic = vectors.Max(vector => Cosine(queryVector, vector));
-            double lexical = mode == "hybrid" ? LexicalKnowledgeRetriever.Score(terms, candidate.Text, candidate.Title) : 0;
-            if (semantic >= settings.MinimumSemanticScore || lexical > 0)
-                ranked.Add(new(candidate, semantic, lexical));
+            (int Dimensions, Dictionary<Guid, byte[]> Vectors)? indexed = generation is null
+                ? null
+                : (generation.Dimensions, await ReadIndexedVectorsAsync(generation, batch, cancellationToken).ConfigureAwait(false));
+            foreach (var candidate in batch)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var vectors = indexed is { } persisted
+                    ? await GetGenerationVectorsAsync(persisted.Dimensions, persisted.Vectors, candidate, queryClient, cancellationToken).ConfigureAwait(false)
+                    : await GetVectorsAsync(tenant, candidate, cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                double semantic = vectors.Max(vector => Cosine(queryVector, vector));
+                double lexical = mode == "hybrid" ? LexicalKnowledgeRetriever.Score(terms, candidate.Text, candidate.Title) : 0;
+                if (semantic >= settings.MinimumSemanticScore || lexical > 0)
+                    ranked.Add(new(candidate, semantic, lexical));
+            }
         }
         var selected = Rank(ranked, mode).Take(request.Limit).ToArray();
         var result = new List<CitationDto>(selected.Length);
@@ -91,13 +101,20 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         return result;
     }
 
-    private async Task<IReadOnlyList<float[]>> ReadIndexedVectorsAsync(KnowledgeIndexGeneration generation, Candidate candidate,
-        IKnowledgeEmbeddingClient client, CancellationToken ct)
+    private Task<Dictionary<Guid, byte[]>> ReadIndexedVectorsAsync(KnowledgeIndexGeneration generation,
+        Candidate[] batch, CancellationToken ct)
     {
-        var bytes = await db.IndexPassages.AsNoTracking()
-            .Where(row => row.TenantId == generation.TenantId && row.GenerationId == generation.Id && row.ChunkId == candidate.Id)
-            .Select(row => row.Vectors).SingleOrDefaultAsync(ct).ConfigureAwait(false);
-        if (bytes is not null) return KnowledgeIndexVectors.Unpack(bytes, generation.Dimensions);
+        Guid[] chunkIds = batch.Select(candidate => candidate.Id).ToArray();
+        return db.IndexPassages.AsNoTracking()
+            .Where(row => row.TenantId == generation.TenantId && row.GenerationId == generation.Id && chunkIds.Contains(row.ChunkId))
+            .Select(row => new { row.ChunkId, row.Vectors })
+            .ToDictionaryAsync(row => row.ChunkId, row => row.Vectors, ct);
+    }
+
+    private static async Task<IReadOnlyList<float[]>> GetGenerationVectorsAsync(int dimensions,
+        Dictionary<Guid, byte[]> indexed, Candidate candidate, IKnowledgeEmbeddingClient client, CancellationToken ct)
+    {
+        if (indexed.TryGetValue(candidate.Id, out var bytes)) return KnowledgeIndexVectors.Unpack(bytes, dimensions);
         // Newly published sources can be searched before the operator persists their vectors.
         // Embed only in the already selected generation's exact profile. Never use the legacy cache here.
         return await client.EmbedPassageAsync(Passage(candidate), ct).ConfigureAwait(false);
