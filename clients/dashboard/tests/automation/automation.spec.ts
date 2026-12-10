@@ -8,6 +8,10 @@ const citation = { number: 1, documentId: "document-1", documentVersion: 2, titl
 const workflow = { id: "workflow-1", name: "Policy review", revision: 1, updatedOnUtc: "2026-12-05T10:00:00Z", steps: [{ name: "Find policy", task: "retrieve", prompt: "Retention period", collectionId: collection.id, usePreviousDocument: false, language: "en", retrievalMode: "lexical" }] };
 const run = { id: "run-1", workflowId: workflow.id, workflowName: workflow.name, workflowRevision: 1, status: "completed", startedOnUtc: "2026-12-05T10:01:00Z", completedOnUtc: "2026-12-05T10:01:10Z", steps: [{ ordinal: 0, name: "Find policy", task: "retrieve", status: "completed", errorCode: null, answer: "", citations: [citation], accessRevoked: false, conversationId: null }] };
 
+const previewStep = { ordinal: 0, task: "retrieve", collectionId: collection.id, usePreviousDocument: false,
+  language: "en", retrievalMode: "lexical", dependsOn: [] };
+const preview = { workflowId: workflow.id, workflowRevision: workflow.revision, isGraph: false, steps: [previewStep] };
+
 async function setup(page: Page, admin = false, locale = "en-US") {
   await seedAuthedSession(page, TEST_USER);
   await page.addInitScript(language => { localStorage.setItem("fsh.dashboard.lng", language); localStorage.setItem("fsh.theme", "dark"); }, locale);
@@ -38,8 +42,17 @@ test("saves explicit ordered steps, runs them, and opens a current authorized so
     return route.fulfill({ json: workflows });
   });
   let executed = false;
-  await page.route("**/api/v1/automation/workflows/workflow-1/runs", route => {
-    if (route.request().method() === "POST") { executed = true; expect(route.request().headers().tenant).toBe("acme"); return route.fulfill({ json: run }); }
+  await mockJsonResponse(page, "**/api/v1/automation/workflows/workflow-1/preview", { ...preview, steps: [
+    { ...previewStep, retrievalMode: null },
+    { ...previewStep, ordinal: 1, task: "summarize", retrievalMode: null, usePreviousDocument: true },
+  ] });
+  await page.route("**/api/v1/automation/workflows/workflow-1/runs*", route => {
+    if (route.request().method() === "POST") {
+      executed = true;
+      expect(route.request().headers().tenant).toBe("acme");
+      expect(new URL(route.request().url()).searchParams.get("expectedRevision")).toBe("1");
+      return route.fulfill({ json: run });
+    }
     return route.fulfill({ json: executed ? [run] : [] });
   });
   await page.goto("/knowledge/automation");
@@ -56,10 +69,70 @@ test("saves explicit ordered steps, runs them, and opens a current authorized so
   await expect(page.getByRole("heading", { name: "Find and summarize policy" })).toBeVisible();
   expect(saved).toMatchObject({ name: "Find and summarize policy", steps: [{ task: "retrieve", prompt: "Find the approved retention policy.", collectionId: collection.id }, { task: "summarize", prompt: "Summarize its retention rules.", collectionId: collection.id, usePreviousDocument: true, documentId: null }] });
   await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  const review = page.getByRole("dialog", { name: "Review this workflow run" });
+  await expect(review).toContainText("Revision 1");
+  await expect(review).toContainText("Summarize a document");
+  await expect(review).toContainText("Use the first source from the previous step");
+  expect(executed).toBe(false);
+  await review.getByRole("button", { name: "Confirm run" }).click();
   await expect(page.getByRole("region", { name: "Run results" })).toBeVisible();
   expect(executed).toBe(true);
   await page.getByRole("button", { name: /Retention policy/ }).click();
   await expect(page.getByRole("dialog")).toContainText(citation.quote);
+});
+
+test("Arabic cancellation and unavailable or changed previews keep history without starting a run", async ({ page }) => {
+  await setup(page, false, "ar-OM");
+  let response: "current" | "changed" | "denied" = "current";
+  let starts = 0;
+  await page.route("**/api/v1/automation/workflows/workflow-1/preview", route => {
+    if (response === "current") return route.fulfill({ json: preview });
+    if (response === "changed") return route.fulfill({ json: { ...preview, workflowRevision: 2 } });
+    return route.fulfill({ status: 403, json: {} });
+  });
+  await page.route("**/api/v1/automation/workflows/workflow-1/runs*", route => {
+    if (route.request().method() === "POST") starts++;
+    return route.fulfill({ json: [run] });
+  });
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: /Policy review/ }).click();
+  await page.locator(".automation-history button").click();
+  await expect(page.getByText(citation.quote)).toBeVisible();
+  const open = page.getByRole("button", { name: "تشغيل المسار", exact: true });
+  const dialog = page.getByRole("dialog", { name: "مراجعة تشغيل المسار" });
+  const confirm = dialog.getByRole("button", { name: "تأكيد التشغيل" });
+  await open.click();
+  await expect(confirm).toBeEnabled();
+  await dialog.getByRole("button", { name: "إلغاء" }).click();
+  for (const state of ["changed", "denied"] as const) {
+    response = state;
+    await open.click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(confirm).toBeDisabled();
+    await page.keyboard.press("Escape");
+  }
+  await expect(page.getByText(citation.quote)).toBeVisible();
+  expect(starts).toBe(0);
+});
+
+test("a revision conflict preserves the selected run and never resubmits", async ({ page }) => {
+  await setup(page);
+  await mockJsonResponse(page, "**/api/v1/automation/workflows/workflow-1/preview", preview);
+  const attempts: string[] = [];
+  await page.route("**/api/v1/automation/workflows/workflow-1/runs*", route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: [run] });
+    attempts.push(new URL(route.request().url()).search);
+    return route.fulfill({ status: 409, json: { status: 409 } });
+  });
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: /Policy review/ }).click();
+  await page.locator(".automation-history button").click();
+  await expect(page.getByText(citation.quote)).toBeVisible();
+  await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirm run" }).click();
+  await expect(page.getByText(/The item changed or is already running/)).toBeVisible();
+  await expect(page.getByText(citation.quote)).toBeVisible();
+  expect(attempts).toEqual(["?expectedRevision=1"]);
 });
 
 for (const [locale, review, revision, hint] of [
@@ -74,7 +147,7 @@ for (const [locale, review, revision, hint] of [
     await mockJsonResponse(page, "**/api/v1/automation/workflows", [{ ...workflow, revision: 2 }]);
     await mockJsonResponse(page, "**/api/v1/automation/runs/run-1", pending);
     let starts = 0;
-    await page.route("**/api/v1/automation/workflows/workflow-1/runs", route => {
+    await page.route("**/api/v1/automation/workflows/workflow-1/runs*", route => {
       if (route.request().method() === "POST") starts++;
       return route.fulfill({ json: [{ ...pending, steps: [] }] });
     });

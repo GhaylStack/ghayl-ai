@@ -230,10 +230,16 @@ test.describe("feature live automation", () => {
     expect(workflow.steps).toHaveLength(1);
     await expect(page.getByRole("heading", { name: workflowName, exact: true })).toBeVisible();
 
+    await page.getByRole("button", { name: "Run workflow", exact: true }).click();
+    const review = page.getByRole("dialog", { name: "Review this workflow run" });
+    await expect(review).toContainText(workflow.id);
+    await expect(review).toContainText(`Revision ${workflow.revision}`);
+    await expect(review).toContainText("Find the synthetic retention rule");
     const [runResponse] = await Promise.all([
       page.waitForResponse(response => matchesApi(response, `${paths.workflow}/${workflow.id}/runs`, "POST")),
-      page.getByRole("button", { name: "Run workflow", exact: true }).click(),
+      review.getByRole("button", { name: "Confirm run", exact: true }).click(),
     ]);
+    expect(new URL(runResponse.url()).searchParams.get("expectedRevision")).toBe(String(workflow.revision));
     expect(runResponse.ok()).toBe(true);
     const run = await runResponse.json() as WorkflowRun;
     expect(run.status).toBe("completed");

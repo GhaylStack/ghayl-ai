@@ -12,6 +12,13 @@ export type WorkflowStep = {
 };
 export type WorkflowInput = { name: string; steps: WorkflowStep[]; revision?: number };
 export type KnowledgeWorkflow = WorkflowInput & { id: string; revision: number; updatedOnUtc: string };
+export type WorkflowPreview = {
+  workflowId: string; workflowRevision: number; isGraph: boolean;
+  steps: (Omit<WorkflowStep, "name" | "prompt" | "dependsOn"> & {
+    ordinal: number; observedDocumentVersion?: number | null; dependsOn: string[];
+  })[];
+};
+export type ReviewedRun = Pick<WorkflowPreview, "workflowId" | "workflowRevision">;
 export type StepResult = {
   ordinal: number; name: string; task: AutomationTask; status: string; errorCode: string | null;
   answer: string; citations: Citation[]; accessRevoked: boolean; conversationId: string | null;
@@ -32,7 +39,10 @@ export type ConnectorSync = {
 export const listWorkflows = (signal?: AbortSignal) => apiFetch<KnowledgeWorkflow[]>(`${prefix}/workflows`, { signal });
 export const saveWorkflow = (id: string | undefined, input: WorkflowInput) => apiFetch<KnowledgeWorkflow>(`${prefix}/workflows${id ? `/${encodeURIComponent(id)}` : ""}`, { method: id ? "PUT" : "POST", body: JSON.stringify({ name: input.name, steps: input.steps, revision: input.revision }) });
 export const deleteWorkflow = (id: string) => apiFetch<void>(`${prefix}/workflows/${encodeURIComponent(id)}`, { method: "DELETE" });
-export const runWorkflow = (id: string) => apiFetch<WorkflowRun>(`${prefix}/workflows/${encodeURIComponent(id)}/runs`, { method: "POST", timeoutMs: 630_000 });
+export const previewWorkflow = (id: string, signal: AbortSignal) =>
+  apiFetch<WorkflowPreview>(`${prefix}/workflows/${encodeURIComponent(id)}/preview`, { signal });
+export const runWorkflow = ({ workflowId, workflowRevision }: ReviewedRun) =>
+  apiFetch<WorkflowRun>(`${prefix}/workflows/${encodeURIComponent(workflowId)}/runs?expectedRevision=${workflowRevision}`, { method: "POST", timeoutMs: 630_000 });
 export const listWorkflowRuns = (id: string, signal?: AbortSignal) => apiFetch<WorkflowRun[]>(`${prefix}/workflows/${encodeURIComponent(id)}/runs`, { signal });
 export const readWorkflowRun = (id: string, signal?: AbortSignal) => apiFetch<WorkflowRun>(`${prefix}/runs/${encodeURIComponent(id)}`, { signal });
 export const listSources = (signal?: AbortSignal) => apiFetch<Source[]>(`${prefix}/sources`, { signal });

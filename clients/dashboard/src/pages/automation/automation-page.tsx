@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, FolderSync, History, Loader2, Play, Plus, RefreshCw, Route, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, FolderSync, History, Loader2, Plus, RefreshCw, Route, Trash2 } from "lucide-react";
 import { useAuth } from "@/auth/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import { listWorkflows, saveWorkflow, deleteWorkflow, runWorkflow, listWorkflowR
   type Connector, type ConnectorInput, type WorkflowRun } from "@/api/automation";
 import { WorkflowDependencies, WorkflowParentLabels } from "./workflow-graph";
 import { enableWorkflowGraph, removeWorkflowStep } from "./workflow-graph-model";
+import { ReviewRunButton } from "./review-run-button";
 import "./automation.css";
 
 const tasks: AutomationTask[] = ["retrieve", "answer", "summarize", "extract"];
@@ -79,7 +80,12 @@ function AutomationWorkspace() {
   const graph = draft?.steps.some(step => !!step.nodeId) ?? false;
   const defaultStep = (): WorkflowStep => ({ name: t("stepNumber", { number: 1 }), task: "retrieve", prompt: "", collectionId: collections.data?.[0]?.id ?? "", usePreviousDocument: false, language: i18n.language.startsWith("ar") ? "ar" : "en" });
   const save = useMutation({ mutationFn: (value: Draft) => saveWorkflow(value.id, value), onSuccess: value => { setSelectedId(value.id); setDraft(null); void client.invalidateQueries({ queryKey: [...root, "workflows"] }); } });
-  const execute = useMutation({ mutationFn: runWorkflow, onSuccess: value => { setRunId(value.id); client.setQueryData([...root, "run", value.id], value); void client.invalidateQueries({ queryKey: [...root, "history", value.workflowId] }); } });
+  const execute = useMutation({ mutationFn: runWorkflow, retry: false,
+    onError: () => {
+      void client.invalidateQueries({ queryKey: [...root, "workflows"] });
+      void client.invalidateQueries({ queryKey: [...root, "history"] });
+    },
+    onSuccess: value => { setRunId(value.id); client.setQueryData([...root, "run", value.id], value); void client.invalidateQueries({ queryKey: [...root, "history", value.workflowId] }); } });
   const connectorSave = useMutation({ mutationFn: (value: ConnectorDraft) => saveConnector(value.id, value), onSuccess: value => { setConnectorId(value.id); setConnectorDraft(null); void client.invalidateQueries({ queryKey: [...root, "connectors"] }); } });
   const sync = useMutation({ mutationFn: syncConnector, onSuccess: value => { setConnectorId(value.connectorId); void client.invalidateQueries({ queryKey: [...root, "syncs", value.connectorId] }); void client.invalidateQueries({ queryKey: [...root, "connectors"] }); void client.invalidateQueries({ queryKey: [...root, "collections"] }); void client.invalidateQueries({ queryKey: ["knowledge", user?.tenant, user?.id] }); } });
   const remove = useMutation({ mutationFn: (value: DeleteTarget) => value.kind === "workflow" ? deleteWorkflow(value.id) : deleteConnector(value.id), onSuccess: (_, value) => { setDeleting(null); if (value.kind === "workflow") { setSelectedId(""); setRunId(""); } else setConnectorId(""); void client.invalidateQueries({ queryKey: root }); } });
@@ -93,7 +99,7 @@ function AutomationWorkspace() {
       {canRead && <Button variant={view === "workflows" ? "default" : "ghost"} onClick={() => setView("workflows")}>{t("workflows")}</Button>}
       {canConnect && <Button variant={view === "connectors" ? "default" : "ghost"} onClick={() => setView("connectors")}><FolderSync />{t("connectors")}</Button>}
     </nav>
-    {mutationError && <p className="automation-error" role="alert">{labels.error(mutationError)}</p>}
+    {mutationError && <p className="automation-error" role="alert">{mutationError === execute.error && !(execute.error instanceof ApiRequestError && [400, 403, 404, 409].includes(execute.error.status)) ? t("runUncertain") : labels.error(mutationError)}</p>}
     {collections.isError && <p className="automation-error" role="alert">{labels.error(collections.error)}</p>}
     {view === "workflows" ? <div className="automation-layout">
       <aside className="automation-panel automation-list">
@@ -111,7 +117,9 @@ function AutomationWorkspace() {
           <div className="automation-toolbar"><Button type="button" variant="outline" disabled={draft.steps.length >= 8} onClick={() => setDraft({ ...draft, steps: [...draft.steps, { ...defaultStep(), name: t("stepNumber", { number: draft.steps.length + 1 }),
             nodeId: graph ? crypto.randomUUID() : undefined }] })}><Plus />{t("addStep")}</Button><div><Button type="button" variant="ghost" onClick={() => setDraft(null)}>{t("cancel")}</Button><Button type="submit" disabled={save.isPending || !collections.data?.length}>{save.isPending && <Loader2 className="animate-spin" />}{t("save")}</Button></div></div>
         </form> : selected ? <>
-          <div className="automation-toolbar"><div><h2>{selected.name}</h2><small>{t("version", { number: selected.revision })}</small></div><div className="automation-actions">{canManage && <><Button variant="outline" onClick={() => { save.reset(); setDraft({ ...selected, steps: selected.steps.map(s => ({ ...s })) }); }}>{t("edit")}</Button><Button variant="ghost" aria-label={t("delete")} onClick={() => setDeleting({ kind: "workflow", id: selected.id })}><Trash2 /></Button></>}<Button disabled={execute.isPending || !can("Permissions.Automation.Execute")} onClick={() => { setRunId(""); execute.mutate(selected.id); }}><Play />{t("run")}</Button></div></div>
+          <div className="automation-toolbar"><div><h2>{selected.name}</h2><small>{t("version", { number: selected.revision })}</small></div><div className="automation-actions">{canManage && <><Button variant="outline" onClick={() => { save.reset(); setDraft({ ...selected, steps: selected.steps.map(s => ({ ...s })) }); }}>{t("edit")}</Button><Button variant="ghost" aria-label={t("delete")} onClick={() => setDeleting({ kind: "workflow", id: selected.id })}><Trash2 /></Button></>}<ReviewRunButton key={`${selected.id}:${selected.revision}`} workflow={selected} queryRoot={root} collections={collections.data ?? []}
+            disabled={execute.isPending || !can("Permissions.Automation.Execute")} confirm={execute.mutate}
+            refresh={() => { void workflows.refetch(); }} /></div></div>
           <ol className="automation-sequence">{selected.steps.map((step, index) => <li key={step.nodeId ?? index}><span>{index + 1}</span><div><strong>{step.name}</strong><small>{t(step.task)} · {step.prompt}</small><WorkflowParentLabels step={step} steps={selected.steps} /></div></li>)}</ol>
           {execute.isPending && <p className="automation-notice" role="status"><Loader2 className="animate-spin" />{t("runningHint")}</p>}
           <div className="automation-toolbar"><h3><History />{t("history")}</h3><Button size="sm" variant="ghost" onClick={() => { void history.refetch(); if (runId) void run.refetch(); }}><RefreshCw />{t("refresh")}</Button></div>
