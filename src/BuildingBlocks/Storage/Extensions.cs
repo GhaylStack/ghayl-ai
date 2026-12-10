@@ -7,8 +7,10 @@ using GhaylAI.Framework.Shared.Multitenancy;
 using GhaylAI.Framework.Storage.Local;
 using GhaylAI.Framework.Storage.S3;
 using GhaylAI.Framework.Storage.Services;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -18,6 +20,7 @@ public static class Extensions
 {
     public static IServiceCollection AddHeroLocalFileStorage(this IServiceCollection services)
     {
+        ProtectPrivateStaticFiles(services);
         services.AddScoped<IStorageService, LocalStorageService>();
         return services;
     }
@@ -27,6 +30,7 @@ public static class Extensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
+        ProtectPrivateStaticFiles(services);
         var provider = configuration["Storage:Provider"]?.ToLowerInvariant();
         var quotaEnabled = configuration
             .GetSection(nameof(QuotaOptions))
@@ -73,6 +77,9 @@ public static class Extensions
 
         return services;
     }
+
+    private static void ProtectPrivateStaticFiles(IServiceCollection services) =>
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IPostConfigureOptions<StaticFileOptions>, PrivateStorageStaticFiles>());
 
     private static AmazonS3Client CreateS3Client(S3StorageOptions options, string? serviceUrl)
     {

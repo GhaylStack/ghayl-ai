@@ -133,6 +133,27 @@ public sealed class FileVisibilityAndSharingTests
     }
 
     [Fact]
+    public async Task Private_Content_Path_Checks_The_Reader_At_Delivery()
+    {
+        using var ownerClient = await _auth.CreateRootAdminClientAsync();
+        var fileId = await UploadAndFinalizeAsync(ownerClient, "protected.pdf", "application/pdf", 256, visibility: 1);
+        using var descriptor = await ownerClient.GetAsync($"{FilesBasePath}/{fileId}/url");
+        var download = await descriptor.DeserializeAsync<PresignedDownloadResponse>();
+        download.RequiresAuthorization.ShouldBeTrue();
+
+        using var allowed = await ownerClient.GetAsync(download.Url);
+        allowed.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var otherClient = await RegisterAndLoginAsync("protected-content-reader");
+        using var denied = await otherClient.GetAsync(download.Url);
+        denied.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        using var anonymous = _factory.CreateClient();
+        using var unauthenticated = await anonymous.GetAsync(download.Url);
+        unauthenticated.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task ListShared_Should_Include_Public_File_For_NonOwner()
     {
         // Arrange — the /shared surface lists Public, Available MyFiles/User files tenant-wide.

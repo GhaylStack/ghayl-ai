@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { workflowIcons } from "@/components/workflow-icons";
 import { useAuth } from "@/auth/use-auth";
-import { getFileDownloadUrl, getFileMetadata, Visibility } from "@/api/files";
+import { downloadFile, getFileMetadata, Visibility } from "@/api/files";
 import type { Action, Definition, Details, Grant, RequestRow } from "@/api/workflows";
 import { EntityListCard, EntityPageHeader, ErrorBand, Field } from "@/components/list";
 import { FileDropzone } from "@/components/file/file-dropzone";
@@ -61,8 +61,10 @@ function Requests({ tasks }: { tasks: boolean }) {
 
 function Attachment({ id }: { id: string }) {
   const file = useQuery({ queryKey: ["workflow-file", id], queryFn: () => getFileMetadata(id) });
-  const download = useMutation({ mutationFn: (fileId: string) => getFileDownloadUrl(fileId),
-    onSuccess: result => window.location.assign(result.url) });
+  const download = useMutation({
+    mutationFn: (fileId: string) => downloadFile(fileId, file.data?.originalFileName ?? fileId,
+      file.data?.visibility === Visibility.Public ? file.data.publicUrl : null),
+  });
   return <><Button variant="link" disabled={download.isPending} onClick={() => download.mutate(id)}>{file.data?.originalFileName ?? id}</Button>
     {download.error && <ErrorBand message={describe(download.error)} />}</>;
 }

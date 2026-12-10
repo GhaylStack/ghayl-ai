@@ -24,7 +24,8 @@ public sealed class SendMessageCommandValidator : AbstractValidator<SendMessageC
             .When(x => x.Attachments is not null);
         RuleForEach(x => x.Attachments).ChildRules(att =>
         {
-            att.RuleFor(a => a.Url).NotEmpty().MaximumLength(2048);
+            att.RuleFor(a => a.Url).MaximumLength(2048);
+            att.RuleFor(a => a.FileAssetId).Must(id => id is { } assetId && assetId != Guid.Empty);
             att.RuleFor(a => a.ContentType).NotEmpty().MaximumLength(255);
             att.RuleFor(a => a.FileName).NotEmpty().MaximumLength(512);
             att.RuleFor(a => a.SizeBytes).GreaterThanOrEqualTo(0);

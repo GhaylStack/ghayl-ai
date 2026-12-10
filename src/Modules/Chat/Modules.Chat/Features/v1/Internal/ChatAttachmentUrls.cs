@@ -1,20 +1,11 @@
-using System.Net;
-using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
+using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using GhaylAI.Modules.Files.Contracts.v1.Queries;
 using Mediator;
 
 namespace GhaylAI.Modules.Chat.Features.v1.Internal;
 
-/// <summary>
-/// Resolves message attachment URLs at <b>read</b> time. Chat files are uploaded Private, so the URL
-/// persisted on a <see cref="MessageAttachmentDto"/> is a short-lived presigned URL captured at send
-/// time — it expires, breaking historical images. For every attachment that carries a
-/// <c>FileAssetId</c> we mint a fresh presigned URL via <see cref="GetFileDownloadUrlQuery"/> (which
-/// also enforces the file's access policy), so the link is always valid when the page is fetched.
-/// An explicit missing or denied file is returned without a link. Other lookup failures keep
-/// the existing best-effort fallback.
-/// </summary>
+/// <summary>Resolves current attachment access for history, without returning stored links.</summary>
 internal static class ChatAttachmentUrls
 {
     public static async Task<List<MessageDto>> ResolveAsync(
@@ -25,51 +16,33 @@ internal static class ChatAttachmentUrls
         ArgumentNullException.ThrowIfNull(messages);
         ArgumentNullException.ThrowIfNull(mediator);
 
-        var ids = messages
-            .SelectMany(m => m.Attachments)
-            .Where(a => a.FileAssetId is { } id && id != Guid.Empty)
-            .Select(a => a.FileAssetId!.Value)
+        var ids = messages.SelectMany(m => m.Attachments)
+            .Select(a => a.FileAssetId.GetValueOrDefault())
+            .Where(id => id != Guid.Empty)
             .Distinct()
             .ToList();
+        var resolved = new Dictionary<Guid, PresignedDownloadResponse>(ids.Count);
 
-        if (ids.Count == 0)
-        {
-            return [.. messages];
-        }
-
-        // Sequential by design: each Send resolves through the Files module's scoped DbContext, so
-        // firing them concurrently would race that single context. The set is small (images per page).
-        var resolved = new Dictionary<Guid, string>(ids.Count);
+        // Each lookup uses the same scoped Files DbContext.
         foreach (var id in ids)
         {
             try
             {
-                var presigned = await mediator
-                    .Send(new GetFileDownloadUrlQuery(id, Inline: true), cancellationToken)
+                resolved[id] = await mediator.Send(new GetFileDownloadUrlQuery(id, Inline: true), cancellationToken)
                     .ConfigureAwait(false);
-                resolved[id] = presigned.Url.ToString();
             }
-            catch (CustomException exception) when (exception.StatusCode is
-                HttpStatusCode.NotFound or HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                // Files uses NotFound for both missing assets and failed read policies.
-                // An empty URL renders as a disabled attachment in the dashboard.
-                resolved[id] = string.Empty;
-            }
-#pragma warning disable CA1031 // a transient lookup failure must not break the whole message page
-            catch (Exception ex) when (ex is not OperationCanceledException)
-#pragma warning restore CA1031
-            {
-                // Keep the stored URL for other lookup failures.
+                // A stale or unresolved attachment must not fall back to a stored URL.
             }
         }
 
         return [.. messages.Select(m => m with
         {
             Attachments = [.. m.Attachments.Select(a =>
-                a.FileAssetId is { } fid && resolved.TryGetValue(fid, out var url)
-                    ? a with { Url = url }
-                    : a)],
+                a.FileAssetId is { } id && resolved.TryGetValue(id, out var file)
+                    ? a with { Url = file.Url.ToString(), RequiresAuthorization = file.RequiresAuthorization }
+                    : a with { Url = string.Empty, RequiresAuthorization = false })],
         })];
     }
 }

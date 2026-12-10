@@ -48,7 +48,8 @@ export type PresignedUploadResponse = {
 
 export type PresignedDownloadResponse = {
   url: string;
-  expiresAt: string;
+  expiresAt: string | null;
+  requiresAuthorization?: boolean;
 };
 
 export type RequestUploadUrlInput = {

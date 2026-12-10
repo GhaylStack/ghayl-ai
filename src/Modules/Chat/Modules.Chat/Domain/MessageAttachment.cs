@@ -21,7 +21,8 @@ public sealed class MessageAttachment : BaseEntity<Guid>
         string fileName,
         long sizeBytes)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(url);
+        var hasAsset = fileAssetId is { } id && id != Guid.Empty;
+        if (!hasAsset) ArgumentException.ThrowIfNullOrWhiteSpace(url);
         ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
         return new MessageAttachment
@@ -29,7 +30,7 @@ public sealed class MessageAttachment : BaseEntity<Guid>
             Id = Guid.CreateVersion7(),
             MessageId = messageId,
             FileAssetId = fileAssetId,
-            Url = url,
+            Url = hasAsset ? string.Empty : url,
             ContentType = contentType,
             OriginalFileName = fileName,
             SizeBytes = sizeBytes,

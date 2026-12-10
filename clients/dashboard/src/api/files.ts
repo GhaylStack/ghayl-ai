@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
+import { env } from "@/env";
 import type { PagedResponse } from "@/api/catalog";
 
 // Mirrors GhaylAI.Modules.Files.Contracts.v1.DTOs.Visibility. The API serializes enums as
@@ -47,7 +48,8 @@ export type PresignedUploadResponse = {
 
 export type PresignedDownloadResponse = {
   url: string;
-  expiresAt: string;
+  expiresAt: string | null;
+  requiresAuthorization?: boolean;
 };
 
 export type RequestUploadUrlInput = {
@@ -86,6 +88,31 @@ export function getFileDownloadUrl(
   return apiFetch<PresignedDownloadResponse>(
     `/api/v1/files/${encodeURIComponent(fileAssetId)}/url${qs}`,
   );
+}
+
+export function getFileContent(fileAssetId: string, inline = false, signal?: AbortSignal): Promise<Blob> {
+  const query = inline ? "?inline=true" : "";
+  return apiFetch<Blob>(`/api/v1/files/${encodeURIComponent(fileAssetId)}/content${query}`, {
+    responseType: "blob",
+    cache: "no-store",
+    signal,
+  });
+}
+
+export async function downloadFile(fileAssetId: string, name: string, publicUrl?: string | null): Promise<void> {
+  const resolved = publicUrl ? { url: publicUrl, requiresAuthorization: false } : await getFileDownloadUrl(fileAssetId);
+  if (!resolved.requiresAuthorization) {
+    const origin = new URL(env.apiBase || "/", window.location.origin);
+    window.open(new URL(resolved.url, origin).href, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  const blobUrl = URL.createObjectURL(await getFileContent(fileAssetId));
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1_000);
 }
 
 export function listMyFiles(page = 1, pageSize = 20): Promise<FileAssetDto[]> {

@@ -743,7 +743,7 @@ public sealed class StorageVisibilityRootTests
         var download = await urlResp.DeserializeAsync<PresignedDownloadResponse>();
 
         using var raw = new HttpClient();
-        using var getResp = await raw.GetAsync(download.Url);
+        using var getResp = await (download.RequiresAuthorization ? client : raw).GetAsync(download.Url);
         getResp.StatusCode.ShouldBe(HttpStatusCode.OK);
         return await getResp.Content.ReadAsByteArrayAsync();
     }

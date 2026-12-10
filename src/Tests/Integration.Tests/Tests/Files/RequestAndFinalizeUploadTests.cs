@@ -64,7 +64,7 @@ public sealed class RequestAndFinalizeUploadTests
     }
 
     [Fact]
-    public async Task GetDownloadUrl_Should_Issue_Presigned_Get_Url_For_Available_File()
+    public async Task GetDownloadUrl_Should_Issue_Authenticated_Path_For_Private_File()
     {
         using var client = await _auth.CreateRootAdminClientAsync();
         var id = await UploadAndFinalizeAsync(client, "download.pdf", "application/pdf", 256, "Document");
@@ -74,7 +74,8 @@ public sealed class RequestAndFinalizeUploadTests
 
         var download = await response.DeserializeAsync<PresignedDownloadResponse>();
         download.Url.ShouldNotBeNull();
-        download.Url.AbsoluteUri.ShouldContain("X-Amz-Signature");
+        download.RequiresAuthorization.ShouldBeTrue();
+        download.Url.OriginalString.ShouldBe($"{FilesBasePath}/{id}/content");
     }
 
     [Fact]

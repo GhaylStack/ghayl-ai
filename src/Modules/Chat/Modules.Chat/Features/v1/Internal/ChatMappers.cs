@@ -1,5 +1,6 @@
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
 using GhaylAI.Modules.Chat.Domain;
+using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 
 namespace GhaylAI.Modules.Chat.Features.v1.Internal;
 
@@ -23,8 +24,17 @@ internal static class ChatMappers
             unreadCount,
             c.Members.Select(m => m.ToDto()).ToList());
 
-    public static MessageAttachmentDto ToDto(this MessageAttachment a) =>
-        new(a.Id, a.FileAssetId, a.Url, a.ContentType, a.OriginalFileName, a.SizeBytes);
+    public static MessageAttachmentDto ToDto(this MessageAttachment a)
+    {
+        // Realtime and send responses carry only an asset route. Delivery rechecks the reader.
+        var assetId = a.FileAssetId.GetValueOrDefault();
+        var url = assetId == Guid.Empty ? string.Empty
+            : PresignedDownloadResponse.AuthenticatedContentUrl(assetId, inline: true).ToString();
+        return new(a.Id, a.FileAssetId, url, a.ContentType, a.OriginalFileName, a.SizeBytes)
+        {
+            RequiresAuthorization = assetId != Guid.Empty,
+        };
+    }
 
     public static MessageReactionDto ToDto(this MessageReaction r) =>
         new(r.Id, r.MessageId, r.UserId, r.Emoji, r.CreatedAtUtc);

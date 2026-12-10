@@ -39,7 +39,8 @@ public sealed partial class WorkflowTests
         await PostAsync(admin, "requests/attachments", new { id = request, fileId = signed.FileAssetId });
         (await DetailsAsync(admin, request)).Attachments.ShouldContain(signed.FileAssetId);
         var url = await admin.GetFromJsonAsync<PresignedDownloadResponse>($"/api/v1/files/{signed.FileAssetId}/url");
-        (await raw.GetByteArrayAsync(url!.Url)).ShouldBe(bytes);
+        url!.RequiresAuthorization.ShouldBeTrue();
+        (await admin.GetByteArrayAsync(url.Url)).ShouldBe(bytes);
         (await ActAsync(admin, request, 1, "Submit")).EnsureSuccessStatusCode();
         (await ActAsync(reviewer, request, 3, "Approve")).EnsureSuccessStatusCode();
         (await admin.PostAsync($"/api/v1/organizations/units/{unit}/memberships/{member}/end", null)).EnsureSuccessStatusCode();

@@ -13,7 +13,7 @@ public static class GetFileDownloadUrlEndpoint
                 async (Guid id, bool? inline, IMediator mediator, CancellationToken cancellationToken) =>
                     Results.Ok(await mediator.Send(new GetFileDownloadUrlQuery(id, inline ?? false), cancellationToken)))
             .WithName("GetFileDownloadUrl")
-            .WithSummary("Mint a short-lived presigned download URL")
-            .WithDescription("Default disposition is attachment (click-to-save). Pass ?inline=true to get an inline disposition for browser preview (PDF viewer, image render, etc.).")
+            .WithSummary("Resolve a file download path")
+            .WithDescription("Private files require an authenticated request to the returned API path. Public files may use a storage URL. Pass ?inline=true to request a supported inline preview.")
             .RequireAuthorization();
 }

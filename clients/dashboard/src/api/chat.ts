@@ -43,6 +43,7 @@ export type MessageAttachmentDto = {
   id: string;
   fileAssetId?: string | null;
   url: string;
+  requiresAuthorization?: boolean;
   contentType: string;
   originalFileName: string;
   sizeBytes: number;

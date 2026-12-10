@@ -94,6 +94,7 @@ public sealed class FilesModule : IModule
 
         group.MapFinalizeUploadEndpoint();           // POST  /{id}/finalize
         group.MapGetFileDownloadUrlEndpoint();       // GET   /{id}/url
+        group.MapGetFileContentEndpoint();           // GET   /{id}/content
         group.MapChangeFileVisibilityEndpoint();     // PATCH /{id}/visibility
         group.MapGetFileMetadataEndpoint();          // GET   /{id}
         group.MapDeleteFileEndpoint();               // DELETE /{id}

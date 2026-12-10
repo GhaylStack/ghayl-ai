@@ -6,4 +6,7 @@ public sealed record MessageAttachmentDto(
     string Url,
     string ContentType,
     string OriginalFileName,
-    long SizeBytes);
+    long SizeBytes)
+{
+    public bool RequiresAuthorization { get; init; }
+}

@@ -6,11 +6,8 @@ using Integration.Tests.Infrastructure.Extensions;
 namespace Integration.Tests.Tests.Files;
 
 /// <summary>
-/// Exercises more of the S3 storage surface (S3StorageService) end-to-end through the Files
-/// endpoints: presigned-GET disposition overrides (inline vs attachment + original filename echo)
-/// and a real round-trip download that proves the bytes uploaded via the presigned PUT are served
-/// back intact by the presigned GET. Does not duplicate the existing finalize / soft-delete /
-/// visibility scenarios — it focuses on the download path and storage byte fidelity.
+/// Exercises private S3 object delivery through the authorized Files content endpoint,
+/// including attachment/inline disposition, cache behavior and round-trip byte fidelity.
 /// </summary>
 [Collection(FshCollectionDefinition.Name)]
 public sealed class StorageFlowTests
@@ -34,15 +31,18 @@ public sealed class StorageFlowTests
         RandomNumberGenerator.Fill(bytes);
         var id = await UploadAndFinalizeAsync(client, "roundtrip.pdf", "application/pdf", bytes);
 
-        // Act — mint a presigned GET and fetch the bytes straight from RustFS.
+        // Resolve the stable API path and fetch through the authenticated client.
         using var urlResp = await client.GetAsync($"{FilesBasePath}/{id}/url");
         urlResp.StatusCode.ShouldBe(HttpStatusCode.OK);
         var download = await urlResp.DeserializeAsync<PresignedDownloadResponse>();
 
-        using var raw = new HttpClient();
-        using var getResp = await raw.GetAsync(download.Url);
+        using var getResp = await client.GetAsync(download.Url);
 
-        // Assert — the bytes match exactly (presigned GET serves what the presigned PUT stored).
+        download.RequiresAuthorization.ShouldBeTrue();
+        download.ExpiresAt.ShouldBeNull();
+        download.Url.IsAbsoluteUri.ShouldBeFalse();
+        (getResp.Headers.CacheControl?.NoStore is true).ShouldBeTrue();
+        // The API streams the exact bytes stored by the presigned PUT.
         getResp.StatusCode.ShouldBe(HttpStatusCode.OK);
         var fetched = await getResp.Content.ReadAsByteArrayAsync();
         fetched.ShouldBe(bytes);
@@ -54,12 +54,11 @@ public sealed class StorageFlowTests
         using var client = await _auth.CreateRootAdminClientAsync();
         var id = await UploadAndFinalizeAsync(client, "report-final.pdf", "application/pdf", RandomBytes(512));
 
-        // Default (no ?inline) → S3 echoes Content-Disposition: attachment; filename="report-final.pdf".
+        // The protected endpoint defaults to attachment and preserves the filename.
         using var urlResp = await client.GetAsync($"{FilesBasePath}/{id}/url");
         var download = await urlResp.DeserializeAsync<PresignedDownloadResponse>();
 
-        using var raw = new HttpClient();
-        using var getResp = await raw.GetAsync(download.Url);
+        using var getResp = await client.GetAsync(download.Url);
         getResp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var disposition = getResp.Content.Headers.ContentDisposition;
@@ -79,13 +78,30 @@ public sealed class StorageFlowTests
         urlResp.StatusCode.ShouldBe(HttpStatusCode.OK);
         var download = await urlResp.DeserializeAsync<PresignedDownloadResponse>();
 
-        using var raw = new HttpClient();
-        using var getResp = await raw.GetAsync(download.Url);
+        using var getResp = await client.GetAsync(download.Url);
         getResp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var disposition = getResp.Content.Headers.ContentDisposition;
         disposition.ShouldNotBeNull();
         disposition.DispositionType.ShouldBe("inline");
+    }
+
+
+    [Fact]
+    public async Task Private_Content_Path_Does_Not_Authorize_A_Request_After_Deletion()
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var id = await UploadAndFinalizeAsync(client, "retired.pdf", "application/pdf", RandomBytes(128));
+        using var descriptor = await client.GetAsync($"{FilesBasePath}/{id}/url");
+        var download = await descriptor.DeserializeAsync<PresignedDownloadResponse>();
+
+        using var initial = await client.GetAsync(download.Url);
+        initial.StatusCode.ShouldBe(HttpStatusCode.OK);
+        using var removal = await client.DeleteAsync($"{FilesBasePath}/{id}");
+        removal.EnsureSuccessStatusCode();
+
+        using var denied = await client.GetAsync(download.Url);
+        denied.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     #endregion

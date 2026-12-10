@@ -87,6 +87,7 @@ public class MessageTests
 
         m.Attachments.ShouldHaveSingleItem();
         m.Attachments[0].ShouldBe(att);
+        att.Url.ShouldBeEmpty();
     }
 
     #endregion

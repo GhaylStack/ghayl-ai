@@ -31,7 +31,7 @@ import {
   Visibility,
   changeFileVisibility,
   deleteFile,
-  getFileDownloadUrl,
+  downloadFile,
   getFileMetadata,
   type FileAssetDto,
   type FileAssetStatusValue,
@@ -39,6 +39,7 @@ import {
 import { useAuth } from "@/auth/use-auth";
 import { useUserDisplay } from "@/lib/use-user-display";
 import { ApiRequestError } from "@/lib/api-client";
+import { usePrivateFilePreview } from "./use-private-file-preview";
 import { formatBytes } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/cn";
 import { formatDateTimeMono } from "@/lib/list-helpers";
@@ -132,20 +133,10 @@ export function FilePreviewDialog({ fileAssetId, initial, onClose, onDeleted }: 
     !!user?.id &&
     metaQuery.data.createdByUserId === user.id;
 
-  // Private files need a presigned GET to render — fetch lazily once we know visibility.
-  // Ask for ?inline=true so the URL carries Content-Disposition: inline, letting the
-  // browser PDF viewer / image renderer show the file in place instead of downloading.
-  //
-  // staleTime: 0 + gcTime: 0 force a fresh URL on every modal open. The presigned URL has
-  // a TTL of its own (see Files:DownloadUrlTtlMinutes); reusing a cached URL from a previous
-  // open across sessions risks serving an expired URL that the <img> fails on silently.
-  const downloadQuery = useQuery({
-    queryKey: ["files", "download", fileAssetId, "inline"],
-    queryFn: () => getFileDownloadUrl(fileAssetId!, { inline: true }),
-    enabled: open && metaQuery.data?.visibility === Visibility.Private,
-    staleTime: 0,
-    gcTime: 0,
-  });
+  const privatePreview = usePrivateFilePreview(
+    open && metaQuery.data?.visibility === Visibility.Private
+      && metaQuery.data.status === FileAssetStatus.Available ? fileAssetId : null,
+  );
 
   return (
     <Dialog open={open} onOpenChange={(o) => (o ? undefined : onClose())}>
@@ -175,11 +166,18 @@ export function FilePreviewDialog({ fileAssetId, initial, onClose, onDeleted }: 
             <PreviewSkeleton />
           ) : (
             <>
-              <Preview
-                file={metaQuery.data}
-                downloadUrl={downloadQuery.data?.url}
-                onUrlError={() => void downloadQuery.refetch()}
-              />
+              {privatePreview.error ? (
+                <div className="space-y-2">
+                  <ErrorBand message={t("preview.fetchFailed")} />
+                  <Button size="sm" variant="outline" onClick={privatePreview.retry}>{t("preview.retry")}</Button>
+                </div>
+              ) : (
+                <Preview
+                  file={metaQuery.data}
+                  downloadUrl={privatePreview.url}
+                  onUrlError={privatePreview.retry}
+                />
+              )}
               <MetadataPanel
                 file={metaQuery.data}
                 isUploader={isUploader}
@@ -264,8 +262,7 @@ function Preview({
   onUrlError: () => void;
 }) {
   const { t } = useTranslation("files");
-  // For private files we need the presigned URL; for public we use the durable URL.
-  const url = file.publicUrl ?? downloadUrl ?? null;
+  const url = (file.visibility === Visibility.Public ? file.publicUrl : downloadUrl) ?? null;
   const isAvailable = file.status === FileAssetStatus.Available;
   const [errored, setErrored] = useState(false);
 
@@ -473,32 +470,30 @@ function MetadataPanel({
   );
 }
 
-// Click-to-download. Mints a fresh attachment-disposition presigned URL each click for
-// private files so we don't reuse the inline URL the iframe is consuming. For public
-// files there's no inline/attachment distinction — both buttons use the same publicUrl.
 function DownloadButton({ file }: { file: FileAssetDto }) {
   const { t } = useTranslation("files");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const handle = async () => {
     if (busy) return;
     setBusy(true);
+    setFailed(false);
     try {
-      const url = file.visibility === Visibility.Public && file.publicUrl
-        ? file.publicUrl
-        : (await getFileDownloadUrl(file.id, { inline: false })).url;
-      // Triggering navigation in a new tab; the response carries
-      // Content-Disposition: attachment for private files, so the browser saves rather
-      // than navigates. For public files we just open in a new tab.
-      window.open(url, "_blank", "noopener,noreferrer");
+      await downloadFile(file.id, file.originalFileName, file.visibility === Visibility.Public ? file.publicUrl : null);
+    } catch {
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   };
   return (
-    <Button size="sm" variant="outline" onClick={handle} disabled={busy}>
-      {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-      {t("preview.download")}
-    </Button>
+    <>
+      {failed && <span role="alert" className="text-xs">{t("preview.fetchFailed")}</span>}
+      <Button size="sm" variant="outline" onClick={handle} disabled={busy}>
+        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+        {t("preview.download")}
+      </Button>
+    </>
   );
 }
 

@@ -18,6 +18,8 @@ import {
 } from "@/api/chat";
 import { formatBytes } from "@/hooks/use-file-upload";
 import { useAuth } from "@/auth/use-auth";
+import { FilePreviewDialog } from "@/components/file/file-preview-dialog";
+import { usePrivateFilePreview } from "@/components/file/use-private-file-preview";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -442,12 +444,27 @@ function MessageAttachments({
 
 function AttachmentTile({ attachment }: { attachment: MessageAttachmentDto }) {
   const isImage = attachment.contentType.startsWith("image/");
-  const canOpen = Boolean(attachment.url);
+  const fileAssetId = attachment.requiresAuthorization && attachment.url ? attachment.fileAssetId ?? null : null;
+  const tile = useRef<HTMLAnchorElement>(null);
+  const [inView, setInView] = useState(false);
+  const [open, setOpen] = useState(false);
+  const privatePreview = usePrivateFilePreview(isImage && inView ? fileAssetId : null);
+  const url = attachment.requiresAuthorization ? privatePreview.url : attachment.url;
+  const canOpen = Boolean(fileAssetId || url);
+  useEffect(() => {
+    const element = tile.current;
+    if (!isImage || !fileAssetId || !element || inView) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setInView(true);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [isImage, fileAssetId, inView]);
 
-  if (isImage && attachment.url) {
+  if (isImage && url) {
     return (
       <a
-        href={attachment.url}
+        href={url}
         target="_blank"
         rel="noreferrer noopener"
         className={cn(
@@ -459,7 +476,7 @@ function AttachmentTile({ attachment }: { attachment: MessageAttachmentDto }) {
         title={attachment.originalFileName}
       >
         <img
-          src={attachment.url}
+          src={url}
           alt={attachment.originalFileName}
           className="block h-auto max-h-[260px] w-full object-cover"
           loading="lazy"
@@ -481,44 +498,49 @@ function AttachmentTile({ attachment }: { attachment: MessageAttachmentDto }) {
   }
 
   return (
-    <a
-      href={canOpen ? attachment.url : undefined}
-      target="_blank"
-      rel="noreferrer noopener"
-      aria-disabled={!canOpen}
-      className={cn(
-        "flex items-center gap-2.5 rounded-lg border px-3 py-2 max-w-[320px]",
-        "border-[var(--color-border)] bg-[var(--color-card)]",
-        "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
-        canOpen && "hover:border-[var(--color-primary)] hover:bg-[var(--color-muted)]",
-        !canOpen && "pointer-events-none opacity-70",
-      )}
-      title={attachment.originalFileName}
-    >
-      <span
-        aria-hidden
+    <>
+      <a
+        ref={tile}
+        href={fileAssetId ? "#" : url || undefined}
+        onClick={fileAssetId ? (event) => { event.preventDefault(); setOpen(true); } : undefined}
+        target={fileAssetId ? undefined : "_blank"}
+        rel="noreferrer noopener"
+        aria-disabled={!canOpen}
         className={cn(
-          "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
-          "bg-[var(--color-muted)] text-[var(--color-muted-foreground)]",
+          "flex items-center gap-2.5 rounded-lg border px-3 py-2 max-w-[320px]",
+          "border-[var(--color-border)] bg-[var(--color-card)]",
+          "transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
+          canOpen && "hover:border-[var(--color-primary)] hover:bg-[var(--color-muted)]",
+          !canOpen && "pointer-events-none opacity-70",
         )}
+        title={attachment.originalFileName}
       >
-        <Paperclip className="h-4 w-4" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[12.5px] font-medium text-[var(--color-foreground)]">
-          {attachment.originalFileName}
-        </p>
-        <p className="text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
-          {formatBytes(attachment.sizeBytes)}
-        </p>
-      </div>
-      {canOpen && (
-        <Download
-          className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-foreground)]"
+        <span
           aria-hidden
-        />
-      )}
-    </a>
+          className={cn(
+            "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
+            "bg-[var(--color-muted)] text-[var(--color-muted-foreground)]",
+          )}
+        >
+          <Paperclip className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[12.5px] font-medium text-[var(--color-foreground)]">
+            {attachment.originalFileName}
+          </p>
+          <p className="text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
+            {formatBytes(attachment.sizeBytes)}
+          </p>
+        </div>
+        {canOpen && (
+          <Download
+            className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-foreground)]"
+            aria-hidden
+          />
+        )}
+      </a>
+      {open && fileAssetId && <FilePreviewDialog fileAssetId={fileAssetId} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
