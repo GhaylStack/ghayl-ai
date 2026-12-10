@@ -96,7 +96,8 @@ public sealed class ChatChannelFileAccessTests
         var tombstone = historyAfterDelete.Single(m => m.Id == message.Id);
         tombstone.DeletedAtUtc.ShouldNotBeNull();
         tombstone.Attachments.ShouldBeEmpty();
-        historyAfterDelete.Single(m => m.Id == secondMessage.Id).Attachments.Single().ShouldBe(attachment);
+        historyAfterDelete.Single(m => m.Id == secondMessage.Id).Attachments.Single()
+            .ShouldBe(secondMessage.Attachments.Single());
         using var liveContent = await client.GetAsync(attachment.Url);
         liveContent.EnsureSuccessStatusCode();
         (await liveContent.Content.ReadAsByteArrayAsync()).ShouldBe(bytes);
