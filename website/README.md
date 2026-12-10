@@ -2,7 +2,7 @@
 
 This directory is a standalone, public-content candidate for **GhaylStack/ghayl-ai-site**, served under **`/ghayl-ai-site/`**. It contains the product site and seven practical documentation topics, each with complete Arabic and English HTML. It does not contain the private application source, configuration secrets, evaluation corpus or model weights.
 
-**The website is not published. Application acceptance has not passed at the recorded checkpoint.** The user has authorized publication after readiness; the checks below enforce readiness and do not introduce an additional permission request. The current `assets/release.json` has `publicationAllowed: false` and no accepted application release. There is no active deployment workflow.
+**The website is not published. Application acceptance has not passed at the recorded checkpoint.** Publication requires passing the release checks and explicit owner approval of the full application source SHA, full site candidate SHA, release version and publication destination. The current `assets/release.json` has `publicationAllowed: false` and no accepted application release. There is no active deployment workflow.
 
 ## Structure
 
@@ -134,7 +134,7 @@ A native pass does not imply a container pass. Fifty attempted questions do not 
 
 ## Export and deployment
 
-After the application's documented gates and final public-content review have passed, regenerate and validate the site, including `--require-release`. Export only this directory to the separate public-site repository. Preserve local fonts and notices. Do not include the application Git history, environment, source tree, corpus, user data, runtime binaries or models.
+After the application's documented gates and final public-content review have passed, regenerate and validate the site, including `--require-release`. Prepare the export from this directory and record its full site candidate SHA. Before publication, obtain explicit owner approval of that SHA, the full application source SHA, the release version and the destination. Preserve local fonts and notices. Do not include the application Git history, environment, source tree, corpus, user data, runtime binaries or models.
 
 There is intentionally no active Pages workflow in this private application snapshot. The eventual site can use a reviewed static-root Pages source, as GhaylStack does, or a deployment workflow that runs this guard before uploading only the site artifact. Neither option is activated by these scripts. Ordinary application CI should run static validation without `--require-release`; readiness for publication is a separate gate.
 
