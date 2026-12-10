@@ -36,7 +36,7 @@ public sealed class PrivateStorageStaticFilesTests
 
             var files = provider.GetRequiredService<IOptions<StaticFileOptions>>().Value.FileProvider;
             files.ShouldNotBeNull();
-            files!.GetFileInfo("/private/sample.txt").Exists.ShouldBeFalse();
+            files.GetFileInfo("/private/sample.txt").Exists.ShouldBeFalse();
             files.GetFileInfo("/public/sample.txt").Exists.ShouldBeTrue();
             files.GetFileInfo("/uploads/sample.txt").Exists.ShouldBeTrue();
             files.GetFileInfo("/health.txt").Exists.ShouldBeTrue();

@@ -49,7 +49,7 @@ public sealed class LocalPendingUploadTests : IDisposable
         var storage = CreateStorage();
 
         await Should.ThrowAsync<OperationCanceledException>(() => storage.StorePendingUploadAsync(Key, body, 3,
-            _ => { cancellation.Cancel(); return Task.CompletedTask; }, cancellation.Token));
+            _ => cancellation.CancelAsync(), cancellation.Token));
         Directory.EnumerateFiles(_root.FullName, "*", SearchOption.AllDirectories).ShouldBeEmpty();
     }
 
