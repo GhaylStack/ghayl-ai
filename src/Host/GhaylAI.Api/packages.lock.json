@@ -653,6 +653,7 @@
           "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
           "GhaylAI.Framework.Storage": "[0.1.0-preview.1, )",
           "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[0.1.0-preview.1, )",
           "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )"
         }
       },
