@@ -78,13 +78,13 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         await access.RequireAsync(AutomationPermissions.Execute, ct).ConfigureAwait(false);
         var workflow = await RequireAsync(id, ct).ConfigureAwait(false);
         var steps = Steps(workflow);
-        await ValidateStepsAsync(steps, ct).ConfigureAwait(false);
+        var plan = await ValidateStepsAsync(steps, ct).ConfigureAwait(false);
         if (!await concurrency.TryRunAsync(ct).ConfigureAwait(false)) throw AutomationErrors.Conflict("automation_busy");
-        try { return await ExecuteAsync(workflow, steps, ct).ConfigureAwait(false); }
+        try { return await ExecuteAsync(workflow, steps, plan, ct).ConfigureAwait(false); }
         finally { concurrency.ReleaseRun(); }
     }
 
-    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, WorkflowStep[] steps, CancellationToken ct)
+    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, WorkflowStep[] steps, WorkflowExecutionPlan plan, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
@@ -97,15 +97,19 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         var results = new List<StoredStepResult>();
         IReadOnlyList<CitationDto> previous = [];
-        for (int ordinal = 0; ordinal < steps.Length; ordinal++)
+        var completedNodes = new Dictionary<Guid, (string Status, IReadOnlyList<CitationDto> Sources)>();
+        foreach (int ordinal in plan.Order)
         {
             var step = steps[ordinal];
-            if (run.Status != "running")
+            string? skipReason = run.Status == "running" ? SkipReason(step, completedNodes) : "previous_step_failed";
+            if (skipReason is not null)
             {
-                results.Add(new(ordinal, step.Name, step.Task, "skipped", "previous_step_failed", null, []));
+                results.Add(new(ordinal, step.Name, step.Task, "skipped", skipReason, null, []));
+                if (step.NodeId is { } skippedNode) completedNodes.Add(skippedNode, ("skipped", []));
                 continue;
             }
             // Record that the worker reached this step before invoking Knowledge. The result replaces this marker.
+            int resultIndex = results.Count;
             results.Add(new(ordinal, step.Name, step.Task, "running", null, null, []));
             using (var checkpointTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
                 await CheckpointAsync(run, results, checkpointTimeout.Token).ConfigureAwait(false);
@@ -113,52 +117,62 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             {
                 await access.RequireAsync(AutomationPermissions.Execute, timeout.Token).ConfigureAwait(false);
                 await knowledge.EnsureCollectionAsync(step.CollectionId, false, timeout.Token).ConfigureAwait(false);
-                Guid? previousDocument = previous.Count > 0 ? previous[0].DocumentId : null;
-                Guid? document = step.UsePreviousDocument ? previousDocument : step.DocumentId;
-                if (step.UsePreviousDocument && document is null) throw AutomationErrors.Invalid("automation_previous_source_missing");
+                var source = step.SourceNodeId is { } sourceNode ? completedNodes[sourceNode].Sources.FirstOrDefault()
+                    : step.UsePreviousDocument ? previous.FirstOrDefault() : null;
+                Guid? document = source?.DocumentId ?? step.DocumentId;
+                if ((step.SourceNodeId.HasValue || step.UsePreviousDocument) && source is null)
+                    throw AutomationErrors.Invalid("automation_previous_source_missing");
                 if (document.HasValue)
                 {
-                    var current = await knowledge.ReadDocumentAsync(document.Value, null, timeout.Token).ConfigureAwait(false);
+                    var current = await knowledge.ReadDocumentAsync(document.Value,
+                        plan.IsGraph ? source?.DocumentVersion : null, timeout.Token).ConfigureAwait(false);
                     if (current.CollectionId != step.CollectionId) throw new NotFoundException();
                 }
                 if (step.Task == "retrieve")
                 {
                     previous = await knowledge.RetrieveAsync(new(step.Prompt, step.CollectionId, 5, step.RetrievalMode), timeout.Token).ConfigureAwait(false);
                     string status = previous.Count == 0 ? "refused" : "completed";
-                    results[ordinal] = new(ordinal, step.Name, step.Task, status, previous.Count == 0 ? "no_evidence" : null,
+                    results[resultIndex] = new(ordinal, step.Name, step.Task, status, previous.Count == 0 ? "no_evidence" : null,
                         null, previous.Select(c => new SourceReference(c.DocumentId, c.DocumentVersion, c.ChunkId)).ToArray());
-                    if (status == "refused") run.Status = "refused";
+                    if (!plan.IsGraph && status == "refused") run.Status = "refused";
                 }
                 else
                 {
                     // The saved prompt is used verbatim. A prior output can select a document ID only;
                     // generated text is never interpreted as instructions or substituted into prompts.
                     var answer = await knowledge.AskAsync(new(step.Prompt, step.CollectionId, step.Task, document,
-                        Language: step.Language, RetrievalMode: step.RetrievalMode), timeout.Token).ConfigureAwait(false);
+                        Language: step.Language, RetrievalMode: step.RetrievalMode,
+                        ExpectedDocumentVersion: plan.IsGraph ? source?.DocumentVersion : null), timeout.Token).ConfigureAwait(false);
                     // Every step starts a fresh conversation. Bind the run to its original message so
                     // continuing that conversation later cannot replace this historical result.
                     var conversation = await knowledge.ReadConversationAsync(answer.ConversationId, timeout.Token).ConfigureAwait(false);
                     var message = conversation.Messages.Count > 0 ? conversation.Messages[0] : throw new NotFoundException();
                     previous = answer.Citations;
-                    results[ordinal] = new(ordinal, step.Name, step.Task, answer.Refused ? "refused" : "completed", answer.Reason,
+                    results[resultIndex] = new(ordinal, step.Name, step.Task, answer.Refused ? "refused" : "completed", answer.Reason,
                         answer.ConversationId, [], message.Id);
-                    if (answer.Refused) run.Status = "refused";
+                    if (!plan.IsGraph && answer.Refused) run.Status = "refused";
                 }
             }
             catch (OperationCanceledException)
             {
                 run.Status = "cancelled";
-                results[ordinal] = new(ordinal, step.Name, step.Task, "cancelled", "automation_cancelled", null, []);
+                results[resultIndex] = new(ordinal, step.Name, step.Task, "cancelled", "automation_cancelled", null, []);
             }
             catch (Exception error) when (error is CustomException or HttpRequestException or IOException or DbUpdateException)
             {
                 run.Status = "failed";
-                results[ordinal] = new(ordinal, step.Name, step.Task, "failed", ErrorCode(error), null, []);
+                results[resultIndex] = new(ordinal, step.Name, step.Task, "failed", ErrorCode(error), null, []);
+            }
+            if (step.NodeId is { } node)
+            {
+                string stepStatus = results[resultIndex].Status;
+                completedNodes.Add(node, (stepStatus, stepStatus == "completed" ? previous : []));
             }
             using var saveTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             await CheckpointAsync(run, results, saveTimeout.Token).ConfigureAwait(false);
         }
-        if (run.Status == "running") run.Status = "completed";
+        if (run.Status == "running")
+            run.Status = results.Exists(step => step.Status == "refused") ? "refused" : "completed";
         run.CompletedOnUtc = clock.GetUtcNow();
         using var finalTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         await CheckpointAsync(run, results, finalTimeout.Token).ConfigureAwait(false);
@@ -176,7 +190,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         string status = RunStatus(run);
         var stored = JsonSerializer.Deserialize<StoredStepResult[]>(run.ResultsJson, JsonOptions) ?? [];
         var result = new List<WorkflowStepResultDto>();
-        foreach (var item in stored)
+        foreach (var item in stored.OrderBy(item => item.Ordinal))
         {
             string answer = string.Empty;
             IReadOnlyList<CitationDto> sources = [];
@@ -212,7 +226,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         return RunDto(run, result, status);
     }
 
-    private async Task ValidateStepsAsync(IReadOnlyList<WorkflowStep>? steps, CancellationToken ct)
+    private async Task<WorkflowExecutionPlan> ValidateStepsAsync(IReadOnlyList<WorkflowStep>? steps, CancellationToken ct)
     {
         if (steps is null || steps.Count < 1 || steps.Count > Math.Clamp(options.Value.MaxWorkflowSteps, 1, 8))
             throw AutomationErrors.Invalid("automation_step_limit");
@@ -225,7 +239,8 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             if (step.Task is not ("retrieve" or "answer" or "summarize" or "extract") || step.Language is not ("ar" or "en") ||
                 step.RetrievalMode is not (null or "lexical" or "semantic" or "hybrid") || step.CollectionId == Guid.Empty ||
                 (step.UsePreviousDocument && (index == 0 || step.DocumentId.HasValue || step.Task == "retrieve")) ||
-                (step.Task is "summarize" or "extract" && !step.DocumentId.HasValue && !step.UsePreviousDocument) ||
+                (step.SourceNodeId.HasValue && (step.Task == "retrieve" || step.DocumentId.HasValue || step.UsePreviousDocument)) ||
+                (step.Task is "summarize" or "extract" && !step.DocumentId.HasValue && !step.UsePreviousDocument && !step.SourceNodeId.HasValue) ||
                 (step.Task == "retrieve" && step.DocumentId.HasValue))
                 throw AutomationErrors.Invalid("automation_invalid_step");
             await knowledge.EnsureCollectionAsync(step.CollectionId, false, ct).ConfigureAwait(false);
@@ -235,6 +250,17 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 if (document.CollectionId != step.CollectionId) throw new NotFoundException();
             }
         }
+        return WorkflowExecutionPlan.Create(steps);
+    }
+
+    private static string? SkipReason(WorkflowStep step,
+        Dictionary<Guid, (string Status, IReadOnlyList<CitationDto> Sources)> completedNodes)
+    {
+        if (step.When is { } condition && completedNodes[condition.NodeId].Status != condition.Outcome)
+            return "condition_not_met";
+        if (step.DependsOn?.Any(parent => parent != step.When?.NodeId && completedNodes[parent].Status != "completed") == true)
+            return "dependency_unavailable";
+        return null;
     }
 
     private IQueryable<AutomationWorkflow> Owned()

@@ -62,6 +62,44 @@ test("saves explicit ordered steps, runs them, and opens a current authorized so
   await expect(page.getByRole("dialog")).toContainText(citation.quote);
 });
 
+test("saves graph dependencies and a conditional branch", async ({ page }) => {
+  await setup(page);
+  let saved: { steps: Record<string, unknown>[] } | undefined;
+  let workflows: unknown[] = [];
+  await page.route("**/api/v1/automation/workflows", route => {
+    if (route.request().method() === "POST") {
+      const value = route.request().postDataJSON();
+      saved = value;
+      workflows = [{ ...workflow, ...value }];
+      return route.fulfill({ json: workflows[0] });
+    }
+    return route.fulfill({ json: workflows });
+  });
+
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: "New workflow", exact: true }).click();
+  await page.getByLabel("Workflow name", { exact: true }).fill("Fallback policy");
+  const first = page.getByRole("group", { name: "Step 1", exact: true });
+  await first.getByLabel("Step name").fill("Primary lookup");
+  await first.getByLabel("Knowledge collection", { exact: true }).selectOption(collection.id);
+  await first.getByLabel("Instructions for this step").fill("Find the primary policy.");
+  await page.getByRole("button", { name: "Edit step dependencies" }).click();
+  await page.getByRole("button", { name: "Add step", exact: true }).click();
+  const second = page.getByRole("group", { name: "Step 2", exact: true });
+  await second.getByLabel("Knowledge collection", { exact: true }).selectOption(collection.id);
+  await second.getByLabel("Instructions for this step").fill("Find the fallback policy.");
+  await second.getByLabel("Primary lookup", { exact: true }).check();
+  await second.getByLabel("Run based on").selectOption({ label: "Primary lookup" });
+  await second.getByLabel("Required outcome").selectOption("refused");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  await expect(page.getByText("Depends on Primary lookup")).toBeVisible();
+  const root = saved?.steps[0]?.nodeId;
+  expect(root).toEqual(expect.any(String));
+  expect(saved?.steps[1]).toMatchObject({ nodeId: expect.any(String), dependsOn: [root],
+    when: { nodeId: root, outcome: "refused" }, usePreviousDocument: false });
+});
+
 test("revoked history hides copied answer and source content", async ({ page }) => {
   await setup(page);
   await mockJsonResponse(page, "**/api/v1/automation/runs/run-1", { ...run, steps: [{ ...run.steps[0], accessRevoked: true, answer: "MUST NOT BE DISPLAYED", citations: [citation] }] });

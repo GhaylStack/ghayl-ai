@@ -89,5 +89,16 @@
   "status.cancelled": "ملغى",
   "status.skipped": "لم تُنفّذ",
   "status.interrupted": "توقف التشغيل",
-  "failedFile": "الملف الذي تعذر استيراده"
+  "failedFile": "الملف الذي تعذر استيراده",
+  "enableDependencies": "تحرير تبعيات الخطوات",
+  "dependencies": "الخطوات المطلوبة",
+  "noDependencies": "يمكن تشغيل هذه الخطوة دون خطوة سابقة.",
+  "conditionParent": "شرط التشغيل",
+  "alwaysAfterParents": "اكتمال جميع الخطوات المطلوبة",
+  "conditionOutcome": "النتيجة المطلوبة",
+  "sourceParent": "المستند من",
+  "boundSourceHelp": "يُستخدم إصدار المستند الذي استشهدت به الخطوة المحددة.",
+  "conditionNotMet": "لم تتحقق النتيجة المطلوبة.",
+  "dependencyUnavailable": "لم تكتمل إحدى الخطوات المطلوبة.",
+  "parentSummary": "تعتمد على {{steps}}"
 }

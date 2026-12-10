@@ -89,5 +89,16 @@
   "status.cancelled": "Cancelled",
   "status.skipped": "Skipped",
   "status.interrupted": "Interrupted",
-  "failedFile": "File that could not be imported"
+  "failedFile": "File that could not be imported",
+  "enableDependencies": "Edit step dependencies",
+  "dependencies": "Dependencies",
+  "noDependencies": "This step can run without a preceding step.",
+  "conditionParent": "Run based on",
+  "alwaysAfterParents": "All dependencies complete",
+  "conditionOutcome": "Required outcome",
+  "sourceParent": "Document from",
+  "boundSourceHelp": "Uses the source revision cited by the selected step.",
+  "conditionNotMet": "The required outcome did not occur.",
+  "dependencyUnavailable": "A required step did not complete.",
+  "parentSummary": "Depends on {{steps}}"
 }

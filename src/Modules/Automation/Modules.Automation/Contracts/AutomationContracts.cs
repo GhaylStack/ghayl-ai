@@ -3,7 +3,9 @@ using GhaylAI.Modules.Knowledge.Contracts;
 namespace GhaylAI.Modules.Automation.Contracts;
 
 public sealed record WorkflowStep(string Name, string Task, string Prompt, Guid CollectionId,
-    Guid? DocumentId = null, bool UsePreviousDocument = false, string Language = "ar", string? RetrievalMode = null);
+    Guid? DocumentId = null, bool UsePreviousDocument = false, string Language = "ar", string? RetrievalMode = null,
+    Guid? NodeId = null, IReadOnlyList<Guid>? DependsOn = null, Guid? SourceNodeId = null, WorkflowCondition? When = null);
+public sealed record WorkflowCondition(Guid NodeId, string Outcome);
 public sealed record WorkflowRequest(string Name, IReadOnlyList<WorkflowStep> Steps, int? Revision = null);
 public sealed record WorkflowDto(Guid Id, string Name, int Revision, DateTimeOffset UpdatedOnUtc, IReadOnlyList<WorkflowStep> Steps);
 public sealed record WorkflowRunDto(Guid Id, Guid WorkflowId, string WorkflowName, int WorkflowRevision, string Status,

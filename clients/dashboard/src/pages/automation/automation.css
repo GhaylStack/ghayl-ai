@@ -54,5 +54,6 @@
 .automation-source-section { margin: 16px 0; }
 .automation-source-section p { white-space: pre-wrap; line-height: 1.9; overflow-wrap: anywhere; }
 .automation-message { padding: 32px; }
+.automation-dependencies { border-inline-start: 2px solid var(--color-border); padding-inline-start: 12px; }
 @media (max-width: 900px) { .automation-layout { grid-template-columns: 1fr; } .automation-page { padding: 18px; } }
 @media (max-width: 520px) { .automation-page { padding: 12px; } .automation-panel { padding: 14px; } .automation-fields { grid-template-columns: 1fr; gap: 0; } .automation-heading { align-items: start; } .automation-heading h1 { font-size: 1.35rem; } .automation-mark { width: 38px; height: 38px; } .automation-sync dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

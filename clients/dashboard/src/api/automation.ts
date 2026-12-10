@@ -7,6 +7,8 @@ export type WorkflowStep = {
   name: string; task: AutomationTask; prompt: string; collectionId: string;
   documentId?: string | null; usePreviousDocument: boolean; language: "ar" | "en";
   retrievalMode?: RetrievalMode | null;
+  nodeId?: string | null; dependsOn?: string[] | null; sourceNodeId?: string | null;
+  when?: { nodeId: string; outcome: "completed" | "refused" } | null;
 };
 export type WorkflowInput = { name: string; steps: WorkflowStep[]; revision?: number };
 export type KnowledgeWorkflow = WorkflowInput & { id: string; revision: number; updatedOnUtc: string };

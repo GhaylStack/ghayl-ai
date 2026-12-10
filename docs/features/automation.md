@@ -6,7 +6,7 @@ This feature adds the `Automation` module and the dashboard page `/knowledge/aut
 
 ## Saved knowledge workflows
 
-A workflow belongs to its creator in one tenant. It contains one to eight explicitly configured steps, executed in order:
+A workflow belongs to its creator in one tenant. It contains one to eight explicitly configured steps, arranged in a sequence or a dependency graph:
 
 | Step | Input | Result |
 | --- | --- | --- |
@@ -17,7 +17,9 @@ A workflow belongs to its creator in one tenant. It contains one to eight explic
 
 The builder persists order, names, instructions, collection, document selection, response language and retrieval mode. A step after the first may select the first source document returned by the preceding step. Only that document identifier passes between steps: generated text and source text are never interpreted as new workflow instructions or automatically substituted into later prompts. The selected document is checked against the step's collection before execution.
 
-Execution is manual and synchronous. A refusal, missing evidence, permission change, provider failure or cancellation stops subsequent steps; remaining steps are recorded as skipped. There are no arbitrary tools, scripts, outbound messages, web requests, loops, triggers or background schedules. The process permits two simultaneous workflow executions, with a configurable timeout capped at 600 seconds. Each step uses the existing Knowledge services through dependency injection, including their current-document, citation and model safeguards. It does not send a user JWT to a loopback endpoint.
+The dashboard can convert a sequence into a dependency graph while preserving its predecessor relationships. Each graph node has a stable ID and explicit dependencies. The service rejects duplicate IDs, circular dependencies and references to unknown nodes. Independent steps use their definition order as a tie-breaker. A step can require a dependency to complete or to refuse because evidence is unavailable. A source-dependent step uses the first cited document at its recorded revision and checks current access before generation.
+
+Execution is manual and synchronous. In sequences, a refusal stops the remaining steps. In graphs, an explicit refusal branch can run while steps with unmet dependencies are skipped. Cancellation, provider failure or an authorization error stops further execution. There are no arbitrary tools, scripts, outbound messages, web requests, loops, triggers or background schedules. The process permits two simultaneous workflow executions, with a configurable timeout capped at 600 seconds. Each step uses the existing Knowledge services through dependency injection, including their current-document, citation and model safeguards. It does not send a user JWT to a loopback endpoint.
 
 ### Permissions and history
 

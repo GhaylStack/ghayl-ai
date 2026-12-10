@@ -62,6 +62,62 @@ public sealed class WorkflowTests
         (await db.Workflows.CountAsync()).ShouldBe(0);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Graph_executes_dependencies_in_order_and_only_runs_the_matching_branch(bool hasEvidence)
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        var knowledge = Knowledge();
+        knowledge.RetrieveAsync(Arg.Is<SearchRequest>(request => request.Query == "root"), Arg.Any<CancellationToken>())
+            .Returns(hasEvidence ? new[] { Citation() } : []);
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, Guid.NewGuid()), knowledge, gates,
+            Options.Create(new AutomationOptions()), TimeProvider.System);
+        Guid rootId = Guid.NewGuid();
+        var answer = Step() with
+        {
+            NodeId = Guid.NewGuid(), DependsOn = [rootId], SourceNodeId = rootId, When = new(rootId, "completed")
+        };
+        var fallback = Step("retrieve") with
+        {
+            NodeId = Guid.NewGuid(), DependsOn = [rootId], When = new(rootId, "refused"), Prompt = "fallback"
+        };
+        var root = Step("retrieve") with { NodeId = rootId, Prompt = "root" };
+        var saved = await service.SaveAsync(null, new("Branches", [answer, fallback, root]), CancellationToken.None);
+        var run = await service.RunAsync(saved.Id, CancellationToken.None);
+
+        run.Steps.Select(step => step.Status).ShouldBe(hasEvidence
+            ? new[] { "completed", "skipped", "completed" }
+            : new[] { "skipped", "completed", "refused" });
+        await knowledge.Received(hasEvidence ? 1 : 0).AskAsync(
+            Arg.Is<AskRequest>(request => request.DocumentId == Document && request.ExpectedDocumentVersion == 1),
+            Arg.Any<CancellationToken>());
+        await knowledge.Received(hasEvidence ? 0 : 1).RetrieveAsync(
+            Arg.Is<SearchRequest>(request => request.Query == "fallback"), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Rejects_graphs_with_unknown_or_circular_dependencies(bool cycle)
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, Guid.NewGuid()), Knowledge(), gates,
+            Options.Create(new AutomationOptions()), TimeProvider.System);
+        Guid first = Guid.NewGuid();
+        Guid second = Guid.NewGuid();
+        var firstStep = Step() with { NodeId = first, DependsOn = [cycle ? second : Guid.NewGuid()] };
+        var secondStep = Step() with { NodeId = second, DependsOn = [first] };
+
+        await Should.ThrowAsync<CustomException>(() =>
+            service.SaveAsync(null, new("Invalid graph", [firstStep, secondStep]), CancellationToken.None));
+        (await db.Workflows.CountAsync()).ShouldBe(0);
+    }
+
     [Fact]
     public async Task Rejects_null_step_items_without_creating_a_definition()
     {
