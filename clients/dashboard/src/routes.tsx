@@ -89,7 +89,7 @@ const RoleDetailPage = lazyNamed(() => import("@/pages/identity/role-detail"), "
 const GroupsPage = lazyNamed(() => import("@/pages/identity/groups"), "GroupsPage", ["identity"]);
 const GroupDetailPage = lazyNamed(() => import("@/pages/identity/group-detail"), "GroupDetailPage", ["identity"]);
 const MyFilesPage = lazyNamed(() => import("@/pages/files/my-files"), "MyFilesPage", ["files"]);
-const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat"]);
+const ChatPage = lazyNamed(() => import("@/pages/chat/chat-page"), "ChatPage", ["chat", "files"]);
 
 /**
  * RouteFallback — what shows while a lazy chunk is downloading. Mirrors

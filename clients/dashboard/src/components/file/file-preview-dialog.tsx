@@ -53,7 +53,7 @@ type Props = {
   onClose: () => void;
   /** Called after a successful delete. The parent should invalidate its list query
    *  and clear its `selectedFileId` state to dismiss the dialog. Omit to render
-   *  the dialog as read-only (no delete affordance). */
+   *  the dialog in read-only mode. */
   onDeleted?: (fileAssetId: string) => void;
 };
 
@@ -65,13 +65,13 @@ type Props = {
  *   - text/* (small) → fetched + rendered as <pre>
  *   - everything else → a download CTA
  *
- * For private files, the URL is minted on demand via /url; public files use the
- * durable publicUrl shipped on the metadata DTO.
+ * Private previews fetch content through the authenticated Files API.
+ * Public previews use the durable publicUrl from file metadata.
  */
 export function FilePreviewDialog({ fileAssetId, initial, onClose, onDeleted }: Props) {
   const { t } = useTranslation("files");
   const open = fileAssetId !== null;
-  const { user } = useAuth();
+  const { user, impersonation } = useAuth();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   // Reset the inline confirm state every time the dialog closes so the next file
@@ -96,12 +96,11 @@ export function FilePreviewDialog({ fileAssetId, initial, onClose, onDeleted }: 
     },
   });
 
-  // Re-fetch metadata each open: the list may be stale w.r.t. status/visibility, and
-  // the publicUrl/presigned URL must be current for inline rendering.
+  // Re-fetch metadata each open and scope the cache to the active identity.
   const metaQuery = useQuery({
-    queryKey: ["files", "meta", fileAssetId],
+    queryKey: ["files", "meta", fileAssetId, user?.tenant, user?.id, impersonation?.actorTenant, impersonation?.actorUserId],
     queryFn: () => getFileMetadata(fileAssetId!),
-    enabled: open,
+    enabled: open && !!user,
     initialData: initial && initial.id === fileAssetId ? initial : undefined,
   });
 
@@ -180,7 +179,7 @@ export function FilePreviewDialog({ fileAssetId, initial, onClose, onDeleted }: 
               )}
               <MetadataPanel
                 file={metaQuery.data}
-                isUploader={isUploader}
+                isUploader={Boolean(onDeleted) && isUploader}
                 onChangeVisibility={(next) => visibilityMutation.mutate(next)}
                 visibilityPending={visibilityMutation.isPending}
               />

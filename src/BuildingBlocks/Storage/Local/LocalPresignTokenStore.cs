@@ -8,7 +8,7 @@ public sealed class LocalPresignTokenStore
 {
     private const int CleanupInterval = 64;
     private const int MaximumReservations = 4096;
-    private readonly object _gate = new();
+    private readonly System.Threading.Lock _gate = new();
     private readonly Dictionary<string, LocalPresignToken> _tokens = new(StringComparer.Ordinal);
     private int _issued;
 
