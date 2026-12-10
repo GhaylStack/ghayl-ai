@@ -445,4 +445,38 @@ test("Arabic search service failures show localized guidance without provider di
   await page.locator(".knowledge-search-form").getByRole("button", { name: "بحث", exact: true }).click();
   await expect(page.getByText("خدمة البحث غير متاحة. حاول مجددًا أو اختر «بحث بالكلمات».", { exact: true })).toBeVisible();
   await expect(page.getByText("PRIVATE PROVIDER DIAGNOSTIC")).toHaveCount(0);
+
+  await page.route("**/api/v1/knowledge/search", (route) => route.fulfill({
+    status: 503,
+    json: {
+      status: 503,
+      code: "The semantic search timed out. Select a smaller collection, use lexical search, or retry.",
+      detail: "PRIVATE PROVIDER DIAGNOSTIC",
+    },
+  }));
+  await page.getByRole("button", { name: "إعادة المحاولة", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "انتهت مهلة البحث بالمعنى" })).toBeVisible();
+  await expect(page.locator("#knowledge-search")).toHaveValue("الإجازة السنوية");
+  await expect(page.getByText("PRIVATE PROVIDER DIAGNOSTIC")).toHaveCount(0);
+});
+
+test("busy generation keeps the question available for manual retry", async ({ page }) => {
+  await setup(page);
+  await page.route("**/api/v1/knowledge/ask", (route) => route.fulfill({
+    status: 503,
+    json: {
+      status: 503,
+      code: "The local model is busy. Try again shortly; document search remains available.",
+      detail: "PRIVATE PROVIDER DIAGNOSTIC",
+    },
+  }));
+  await page.goto("/");
+  const question = page.getByLabel("Your question", { exact: true });
+  const send = page.getByRole("button", { name: "Send question", exact: true });
+  await question.fill(message.question);
+  await send.click();
+  await expect(page.getByRole("alert").filter({ hasText: "The local model is busy." })).toBeVisible();
+  await expect(question).toHaveValue(message.question);
+  await expect(send).toBeEnabled();
+  await expect(page.getByText("PRIVATE PROVIDER DIAGNOSTIC")).toHaveCount(0);
 });

@@ -206,6 +206,8 @@
   "embeddingOffline": "Search model unavailable",
   "embeddingOfflineDescription": "Search by meaning is unavailable. Select Text search to continue using matching words.",
   "searchUnavailable": "The search service is unavailable. Try again or select Text search.",
+  "modelBusy": "The local model is busy. Try again shortly or use document search.",
+  "semanticTimeout": "Search by meaning timed out. Try again, choose a smaller collection or select Text search.",
   "serviceUnavailable": "An AI service is unavailable. Check Models and services, then try again. Text search remains available.",
   "lexicalLimitsDescription": "The default search matches words. Search by meaning requires an enabled local search model. OCR and transcription need their local tools and models. Folder imports and saved workflows run when you start them.",
   "ocrTitle": "Read scanned documents",

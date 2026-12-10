@@ -122,6 +122,18 @@ function validationMessage(error: unknown, fallback: string): string {
   return messages.filter(Boolean).slice(0, 3).join(" ") || fallback;
 }
 
+// Only map known ProblemDetails codes. Provider diagnostics stay private.
+function unavailableKey(error: ApiRequestError, fallback: "serviceUnavailable" | "searchUnavailable") {
+  switch (error.problem?.code) {
+    case "The local model is busy. Try again shortly; document search remains available.":
+      return "modelBusy";
+    case "The semantic search timed out. Select a smaller collection, use lexical search, or retry.":
+      return "semanticTimeout";
+    default:
+      return fallback;
+  }
+}
+
 export function KnowledgePage() {
   const { user, permissionsHydrated } = useAuth();
   const { t } = useTranslation("knowledge");
@@ -589,7 +601,7 @@ function KnowledgeWorkspace() {
                 {search.isError && (
                   <InlineError
                     text={search.error instanceof ApiRequestError && search.error.status === 503
-                      ? t("searchUnavailable")
+                      ? t(unavailableKey(search.error, "searchUnavailable"))
                       : validationMessage(search.error, t("loadError"))}
                     onRetry={() => search.mutate()}
                   />
@@ -717,7 +729,7 @@ function KnowledgeWorkspace() {
                       text={
                         ask.error instanceof ApiRequestError &&
                         ask.error.status === 503
-                          ? t("serviceUnavailable")
+                          ? t(unavailableKey(ask.error, "serviceUnavailable"))
                           : t("answerError")
                       }
                     />
