@@ -115,7 +115,6 @@ public sealed class SendMessageCommandHandler(
         {
             var correlationId = Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString();
             var tenantId = currentUser.GetTenant();
-            var preview = MakePreview(message.Body ?? string.Empty);
             foreach (var mentionedUserId in notifyUserIds)
             {
                 await eventBus.PublishAsync(
@@ -126,11 +125,11 @@ public sealed class SendMessageCommandHandler(
                         CorrelationId: correlationId,
                         Source: "Chat",
                         ChannelId: channel.Id,
-                        ChannelName: channel.Name,
+                        ChannelName: null,
                         MessageId: message.Id,
                         AuthorUserId: currentUserId,
                         MentionedUserId: mentionedUserId,
-                        BodyPreview: preview),
+                        BodyPreview: string.Empty),
                     cancellationToken)
                     .ConfigureAwait(false);
             }
@@ -167,12 +166,4 @@ public sealed class SendMessageCommandHandler(
     private static CustomException MissingAttachment()
         => new NotFoundException("Attachment unavailable.").Localized<ChatResources>("Chat.AttachmentUnavailable");
 
-    /// <summary>Truncate the body for inbox display. Keeps things to a single line, &lt;= 140 chars.</summary>
-    private static string MakePreview(string body)
-    {
-        var collapsed = body.Replace('\r', ' ').Replace('\n', ' ').Trim();
-        const int max = 140;
-        if (collapsed.Length <= max) return collapsed;
-        return string.Concat(collapsed.AsSpan(0, max - 1), "…"); // … ellipsis
-    }
 }

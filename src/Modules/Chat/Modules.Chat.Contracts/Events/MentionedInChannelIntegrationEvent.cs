@@ -4,8 +4,8 @@ namespace GhaylAI.Modules.Chat.Contracts.Events;
 
 /// <summary>
 /// One event per resolved <c>@user</c> mention inside a sent <see cref="MessageId"/>. Consumed by
-/// the Notifications module to materialize a bell-icon row + push a SignalR event to the
-/// mentioned user's connections. Owns no PII beyond the body preview (truncated upstream).
+/// the Notifications module to alert a current channel member. ChannelName and BodyPreview
+/// are retained for compatibility with older producers and must be empty on new events.
 /// </summary>
 public sealed record MentionedInChannelIntegrationEvent(
     Guid Id,
