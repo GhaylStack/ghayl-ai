@@ -115,6 +115,72 @@ public sealed class ExternalSourceSimulationTests
         (await simulation.ReadAsync("orchard", Orchard, "guide", ct)).ShouldBeNull();
     }
 
+    [Theory]
+    [InlineData(ExternalSourceProvider.SharePoint)]
+    [InlineData(ExternalSourceProvider.GoogleDrive)]
+    [InlineData(ExternalSourceProvider.Mail)]
+    public async Task Provider_fixture_updates_and_withdraws_only_the_approved_tenant_document(ExternalSourceProvider provider)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var scope = new ExternalSourceScope(provider, "orchard", "approved-fixture");
+        IExternalSourceAdapter adapter = provider switch
+        {
+            ExternalSourceProvider.SharePoint => new GraphSharePointAdapter(),
+            ExternalSourceProvider.GoogleDrive => new GoogleDriveSourceAdapter(),
+            ExternalSourceProvider.Mail => new GraphMailAdapter(),
+            _ => throw new ArgumentOutOfRangeException(nameof(provider)),
+        };
+        var fixture = new Fixture();
+        var simulation = new ExternalSourceSimulation(fixture, [adapter], [scope]);
+        fixture.Enqueue(VendorPage(scope, "first", "1", "Original fixture text", removed: false));
+        fixture.Enqueue(VendorPage(scope, "second", "2", "Updated fixture text", removed: false), "first");
+        fixture.Enqueue(new ExternalSourceFixtureResponse(scope, 401, string.Empty,
+            new Dictionary<string, string>()), "second");
+        fixture.Enqueue(VendorPage(scope, "third", "2", null, removed: true), "second");
+
+        (await simulation.SyncAsync("orchard", scope, ct)).ShouldBe(ExternalSourceSyncStatus.Synchronized);
+        (await simulation.SyncAsync("orchard", scope, ct)).ShouldBe(ExternalSourceSyncStatus.Synchronized);
+        var current = (await simulation.ReadAsync("orchard", scope, "guide", ct)).ShouldNotBeNull();
+        current.Revision.ShouldBe("2");
+        current.Text.ShouldBe("Updated fixture text");
+        (await simulation.ReadAsync("coast", scope, "guide", ct)).ShouldBeNull();
+        (await simulation.SyncAsync("orchard", scope, ct)).ShouldBe(ExternalSourceSyncStatus.AuthorizationExpired);
+        (await simulation.ReadAsync("orchard", scope, "guide", ct)).ShouldBeNull();
+        (await simulation.SyncAsync("orchard", scope, ct)).ShouldBe(ExternalSourceSyncStatus.Synchronized);
+        (await simulation.ReadAsync("orchard", scope, "guide", ct)).ShouldBeNull();
+    }
+
+    private static ExternalSourceFixtureResponse VendorPage(ExternalSourceScope scope, string checkpoint,
+        string revision, string? text, bool removed)
+    {
+        string json = scope.Provider switch
+        {
+            ExternalSourceProvider.SharePoint => JsonSerializer.Serialize(new Dictionary<string, object>
+            {
+                ["@odata.deltaLink"] = checkpoint,
+                ["value"] = new object[] { removed ? new { id = "guide", deleted = new { } } :
+                    (object)new { id = "guide", name = "Fixture", eTag = revision, file = new { } } },
+            }),
+            ExternalSourceProvider.GoogleDrive => JsonSerializer.Serialize(new
+            {
+                kind = "drive#changeList",
+                newStartPageToken = checkpoint,
+                changes = new object[] { removed ? new { changeType = "file", fileId = "guide", removed = true } :
+                    (object)new { changeType = "file", fileId = "guide", file = new { id = "guide", name = "Fixture", version = revision } } },
+            }),
+            ExternalSourceProvider.Mail => JsonSerializer.Serialize(new Dictionary<string, object>
+            {
+                ["@odata.deltaLink"] = checkpoint,
+                ["value"] = new object[] { removed ? new Dictionary<string, object>
+                    { ["id"] = "guide", ["@removed"] = new { reason = "deleted" } } :
+                    (object)new { id = "guide", subject = "Fixture", changeKey = revision } },
+            }),
+            _ => throw new ArgumentOutOfRangeException(nameof(scope)),
+        };
+        return new ExternalSourceFixtureResponse(scope, 200, json,
+            text is null ? new Dictionary<string, string>() : new Dictionary<string, string> { ["guide"] = text });
+    }
+
     private static ExternalSourceFixtureResponse Page(ExternalSourceScope scope, string revision, string? text,
         string? checkpoint, string? next = null, bool removed = false) => new(scope, 200,
         JsonSerializer.Serialize(new
