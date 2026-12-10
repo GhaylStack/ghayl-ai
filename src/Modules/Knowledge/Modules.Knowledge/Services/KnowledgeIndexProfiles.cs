@@ -1,3 +1,4 @@
+using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Knowledge.Data;
 using GhaylAI.Modules.Knowledge.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,26 @@ public sealed class KnowledgeIndexProfiles(IHttpClientFactory http, IOptions<Kno
         var client = new LocalEmbeddingClient(http.CreateClient(HttpClientName),
             Options.Create(new KnowledgeOptions { Embedding = settings }));
         return new IndexProfile(client, client.CacheIdentity, sha, settings.Dimensions);
+    }
+
+    // Reuse the exact local configuration checks without contacting either model.
+    internal Dictionary<string, IndexProfile> Configured()
+    {
+        var configured = new Dictionary<string, IndexProfile>(StringComparer.Ordinal);
+        foreach (string slot in new[] { "primary", "candidate" })
+        {
+            var settings = slot == "primary" ? options.Value.Embedding : options.Value.IndexCandidateEmbedding;
+            if (string.IsNullOrEmpty(settings?.ModelArtifactSha256)) continue;
+            try
+            {
+                configured.Add(slot, Get(slot));
+            }
+            catch (CustomException ex) when (ex.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+            {
+                // An absent or invalid slot must not hide retained generations from the operator.
+            }
+        }
+        return configured;
     }
 
     internal IndexProfile Resolve(KnowledgeIndexGeneration generation)

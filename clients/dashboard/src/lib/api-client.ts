@@ -74,6 +74,8 @@ export function isImpersonationRevokedError(error: unknown): boolean {
 
 type RequestInitEx = RequestInit & {
   skipAuth?: boolean;
+  /** Set false for writes that require a new operator decision after any failure. */
+  replayAfterRefresh?: boolean;
   /**
    * Per-request timeout in milliseconds. Browser fetch has no default timeout
    * so a permanently stalled request would hang React Query's promise forever.
@@ -193,7 +195,7 @@ export async function apiFetch<T = unknown>(
   path: string,
   init: RequestInitEx = {},
 ): Promise<T> {
-  const { skipAuth, headers, timeoutMs = DEFAULT_TIMEOUT_MS, signal, onResponse, responseType, ...rest } = init;
+  const { skipAuth, replayAfterRefresh = true, headers, timeoutMs = DEFAULT_TIMEOUT_MS, signal, onResponse, responseType, ...rest } = init;
 
   const mergedHeaders = new Headers(headers);
   if (!mergedHeaders.has("Content-Type") && rest.body && typeof rest.body === "string") {
@@ -239,7 +241,7 @@ export async function apiFetch<T = unknown>(
     initialTimer.cleanup();
   }
 
-  if (response.status === 401 && !skipAuth && tokenStore.getRefreshToken()) {
+  if (response.status === 401 && !skipAuth && replayAfterRefresh && tokenStore.getRefreshToken()) {
     const original = decodeJwt(mergedHeaders.get("Authorization")?.slice(7));
     const checkSubject = () => {
       const active = decodeJwt(tokenStore.getAccessToken());

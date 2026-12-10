@@ -17,14 +17,18 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
     internal async Task<IndexStatus> StatusAsync(CancellationToken ct)
     {
         string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
+        var configured = profiles.Configured();
+        string[] identities = configured.Values.Select(profile => profile.Identity).ToArray();
         var generations = await db.IndexGenerations.AsNoTracking().Where(row => row.TenantId == tenant)
             .OrderByDescending(row => row.CreatedOnUtc)
             .Select(row => new IndexGenerationStatus(row.Id, row.ArtifactSha256, row.Dimensions, row.CreatedOnUtc, row.Published,
+                identities.Contains(row.Identity),
                 db.IndexPassages.Count(item => item.TenantId == tenant && item.GenerationId == row.Id)))
             .ToArrayAsync(ct).ConfigureAwait(false);
         var active = await ReadHeadAsync(tenant, ct).ConfigureAwait(false);
         int current = await CurrentChunks(tenant).CountAsync(ct).ConfigureAwait(false);
-        return new(active, current, generations);
+        return new(active, current, generations, configured.Select(pair =>
+            new IndexSlotStatus(pair.Key, pair.Value.ArtifactSha256, pair.Value.Dimensions)).ToArray());
     }
 
     internal async Task<Guid> BeginAsync(string profileSlot, CancellationToken ct)
@@ -207,6 +211,8 @@ internal sealed class KnowledgeIndexAdmission : IDisposable
     public void Dispose() => Gate.Dispose();
 }
 
-internal sealed record IndexStatus(Guid? ActiveGenerationId, int CurrentChunks, IReadOnlyList<IndexGenerationStatus> Generations);
+internal sealed record IndexStatus(Guid? ActiveGenerationId, int CurrentChunks, IReadOnlyList<IndexGenerationStatus> Generations,
+    IReadOnlyList<IndexSlotStatus> ConfiguredProfiles);
+internal sealed record IndexSlotStatus(string Slot, string ArtifactSha256, int Dimensions);
 internal sealed record IndexGenerationStatus(Guid Id, string ArtifactSha256, int Dimensions, DateTimeOffset CreatedOnUtc,
-    bool PreviouslyActive, int IndexedChunks);
+    bool PreviouslyActive, bool ProfileConfigured, int IndexedChunks);
