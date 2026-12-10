@@ -1,7 +1,6 @@
 using GhaylAI.Modules.Auditing.Contracts;
 using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Domain;
-using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,20 +28,10 @@ public sealed class KnowledgeAuditBoundaryTests
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
         builder.Services.AddApiVersioning();
         builder.Services.AddAuthorization();
-        builder.Services.AddOptions<KnowledgeOptions>();
-        builder.Services.AddOptions<MeetingOptions>();
-        builder.Services.AddScoped<KnowledgeAccess>();
-        builder.Services.AddScoped<KnowledgeCollections>();
-        builder.Services.AddScoped<KnowledgeDocuments>();
-        builder.Services.AddScoped<KnowledgeAssistant>();
-        builder.Services.AddScoped<KnowledgeMeetings>();
-        builder.Services.AddSingleton<GenerationAdmission>();
-        builder.Services.AddScoped<LocalModelChatClient>();
-        builder.Services.AddScoped<IKnowledgeEmbeddingClient, LocalEmbeddingClient>();
-        builder.Services.AddScoped<IKnowledgeRetriever, LexicalKnowledgeRetriever>();
-        builder.Services.AddSingleton<ILocalOcrService, LocalOcrService>();
+        var module = new KnowledgeModule();
+        module.ConfigureServices(builder);
         await using var app = builder.Build();
-        new KnowledgeModule().MapEndpoints(app);
+        module.MapEndpoints(app);
         var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints).ToArray();
         endpoints.ShouldNotBeEmpty();
         foreach (var endpoint in endpoints)
