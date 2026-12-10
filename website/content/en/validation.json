@@ -164,6 +164,22 @@
       "text": "The development set has 40 answerable questions and 10 intended abstentions across two tenants and multiple access scopes. The release gate requires all 50 cases completed with no request, cleanup or access errors; at least 36/40 retrieval hits, 36/40 strict grounded answers and 9/10 correct abstentions; plus the real feature and UI gates. Gold answers never enter the index or model context."
     },
     {
+      "type": "heading",
+      "text": "Verify a site release candidate"
+    },
+    {
+      "type": "paragraph",
+      "text": "From the authorized application checkout, run these checks against the intended site candidate. The first checks generated pages, internal links, both locales, and the paths at the pinned source revision. The second also checks the recorded application acceptance and its evidence hashes."
+    },
+    {
+      "type": "code",
+      "text": "python3 website/scripts/validate.py --source-root .\npython3 website/scripts/validate.py --source-root . --require-release"
+    },
+    {
+      "type": "paragraph",
+      "text": "The private draft can pass static validation. The release check currently exits 1 because the application has no accepted release record. Before publishing a passing candidate, record explicit owner approval of the full application source and site candidate SHAs, release version, and publication destination."
+    },
+    {
       "type": "callout",
       "text": "No Docker, CI, full-repository backend test, production-readiness percentage or published website is claimed. Arabic OCR and speech measurements cover small fixtures; they cannot certify an institution’s complete documents or meetings."
     }
