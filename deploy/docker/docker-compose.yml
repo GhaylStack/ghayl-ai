@@ -205,7 +205,8 @@ services:
 
   admin:
     build:
-      context: ../../clients/admin
+      context: ../..
+      dockerfile: clients/admin/Dockerfile
     image: ${COMPOSE_PROJECT_NAME}/admin:local
     restart: unless-stopped
     depends_on:
@@ -222,7 +223,8 @@ services:
 
   dashboard:
     build:
-      context: ../../clients/dashboard
+      context: ../..
+      dockerfile: clients/dashboard/Dockerfile
     image: ${COMPOSE_PROJECT_NAME}/dashboard:local
     restart: unless-stopped
     depends_on:

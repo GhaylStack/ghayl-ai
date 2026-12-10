@@ -11,6 +11,8 @@
 **/coverage
 **/playwright-report
 **/test-results
+clients/*/tests/
+clients/*/**/*.log
 
 # Test projects (not needed in any runtime image)
 src/Tests/
@@ -21,7 +23,9 @@ src/Tests/
 .idea
 .vscode
 *.md
-LICENSE
+!THIRD-PARTY-NOTICES.md
+!licenses/packages/**/*.md
+!src/ThirdParty/Finbuckle/PROVENANCE.md
 **/.env
 **/.env.*
 !**/.env.example

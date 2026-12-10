@@ -23,7 +23,7 @@ WORKDIR /src
 COPY global.json NuGet.Config ./
 COPY src/ ./src/
 
-RUN dotnet restore src/Host/GhaylAI.Api/GhaylAI.Api.csproj
+RUN dotnet restore src/Host/GhaylAI.Api/GhaylAI.Api.csproj --locked-mode
 RUN dotnet publish src/Host/GhaylAI.Api/GhaylAI.Api.csproj \
     -c Release \
     --no-restore \
@@ -47,6 +47,11 @@ RUN --mount=type=bind,from=build,source=/publish/.playwright,target=/app/.playwr
     chmod -R a+rX "$PLAYWRIGHT_BROWSERS_PATH"; \
     rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/80-ghayl-build
 COPY --from=build /publish .
+COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/ghaylai/
+COPY licenses/nuget-licenses.csv licenses/legacy-licenses.json /usr/share/doc/ghaylai/licenses/
+COPY licenses/packages/ /usr/share/doc/ghaylai/licenses/packages/
+COPY src/ThirdParty/Finbuckle/LICENSE src/ThirdParty/Finbuckle/PROVENANCE.md /usr/share/doc/ghaylai/src/ThirdParty/Finbuckle/
+COPY licenses/Tajawal-OFL.txt /usr/share/doc/ghaylai/licenses/
 COPY --from=whisper-build /whisper/build/bin/whisper-cli /opt/whisper/whisper-cli
 COPY --from=whisper-build /whisper/LICENSE /opt/whisper/LICENSE
 

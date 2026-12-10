@@ -16,6 +16,12 @@ Use a Linux x86-64 host for the existing llama.cpp image recipe. Obtain the arti
 | GHAYL_PROD_ADMIN_IMAGE | clients/admin/Dockerfile |
 | GHAYL_PROD_DASHBOARD_IMAGE | clients/dashboard/Dockerfile |
 
+Build the web images from the repository root with `docker build -f clients/admin/Dockerfile .`
+and `docker build -f clients/dashboard/Dockerfile .`. The build context supplies the
+curated license and notice files, which the images store under `/usr/share/doc/ghaylai/`
+outside their web roots. Build the API and DbMigrator from the integrated source
+revision containing their committed NuGet lockfiles.
+
 Use distinct verified image references for each version. The existing image recipes resolve dependencies while building. Stage images and assets on an authorized preparation host and verify the artifact manifest before transferring or starting services.
 
 Set GHAYL_PROD_ASSETS to an absolute directory with this layout. The runtime flags reuse the local preview profile and still require workload acceptance on the target host.
