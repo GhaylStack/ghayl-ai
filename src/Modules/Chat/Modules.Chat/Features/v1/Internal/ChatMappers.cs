@@ -50,7 +50,7 @@ internal static class ChatMappers
             m.EditedAtUtc,
             m.DeletedAtUtc,
             m.CreatedAtUtc,
-            m.Attachments.Select(a => a.ToDto()).ToList(),
+            m.DeletedAtUtc is null ? m.Attachments.Select(a => a.ToDto()).ToList() : [],
             m.Reactions.Select(r => r.ToDto()).ToList(),
             m.IsPinned,
             m.PinnedByUserId,

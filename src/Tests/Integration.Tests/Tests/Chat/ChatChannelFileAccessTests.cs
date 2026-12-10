@@ -73,7 +73,8 @@ public sealed class ChatChannelFileAccessTests
 
         using var sent = await client.PostAsJsonAsync(path, payload);
         sent.EnsureSuccessStatusCode();
-        var attachment = (await sent.DeserializeAsync<MessageDto>()).Attachments.Single();
+        var message = await sent.DeserializeAsync<MessageDto>();
+        var attachment = message.Attachments.Single();
         attachment.FileAssetId.ShouldBe(upload.FileAssetId);
         attachment.OriginalFileName.ShouldBe("note.txt");
         attachment.ContentType.ShouldBe("text/plain");
@@ -83,6 +84,27 @@ public sealed class ChatChannelFileAccessTests
         using var history = await client.GetAsync(path);
         var saved = (await history.DeserializeAsync<IReadOnlyList<MessageDto>>()).Single().Attachments.Single();
         saved.ShouldBe(attachment);
+
+        using var secondSend = await client.PostAsJsonAsync(path, payload);
+        secondSend.EnsureSuccessStatusCode();
+        var secondMessage = await secondSend.DeserializeAsync<MessageDto>();
+        using var firstDelete = await client.DeleteAsync($"{ChatBasePath}/messages/{message.Id}");
+        firstDelete.EnsureSuccessStatusCode();
+
+        using var afterFirstDelete = await client.GetAsync(path);
+        var historyAfterDelete = await afterFirstDelete.DeserializeAsync<IReadOnlyList<MessageDto>>();
+        var tombstone = historyAfterDelete.Single(m => m.Id == message.Id);
+        tombstone.DeletedAtUtc.ShouldNotBeNull();
+        tombstone.Attachments.ShouldBeEmpty();
+        historyAfterDelete.Single(m => m.Id == secondMessage.Id).Attachments.Single().ShouldBe(attachment);
+        using var liveContent = await client.GetAsync(attachment.Url);
+        liveContent.EnsureSuccessStatusCode();
+        (await liveContent.Content.ReadAsByteArrayAsync()).ShouldBe(bytes);
+
+        using var lastDelete = await client.DeleteAsync($"{ChatBasePath}/messages/{secondMessage.Id}");
+        lastDelete.EnsureSuccessStatusCode();
+        using var removedContent = await client.GetAsync(attachment.Url);
+        removedContent.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Fact]
