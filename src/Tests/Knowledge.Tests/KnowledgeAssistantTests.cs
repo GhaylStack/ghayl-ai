@@ -261,7 +261,7 @@ public sealed class KnowledgeAssistantTests
 
         // A caller has version 1 tracked while another request publishes version 2.
         await using var stale = database.Create("tenant-a");
-        await KnowledgeTestDatabase.Documents(stale, owner).ReadAsync(documentId, 1, CancellationToken.None);
+        (await stale.Documents.SingleAsync(document => document.Id == documentId)).Version.ShouldBe(1);
         await KnowledgeTestDatabase.Documents(current, owner).AddTextAsync(collection,
             new("Current policy", "Records retention is 10 years.", documentId), CancellationToken.None);
         var assistant = Create(current, owner, ReturningModel("Records retention is 10 years. [1]"));

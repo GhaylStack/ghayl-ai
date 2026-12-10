@@ -95,11 +95,16 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         try
         {
             var files = sources.Scan(access.RequireTenant(), connector.SourceId, timeout.Token);
-            var known = new Dictionary<string, ConnectorFile>(StringComparer.OrdinalIgnoreCase);
-            foreach (var mapping in await db.ConnectorFiles.Where(f => f.ConnectorId == connector.Id).ToListAsync(timeout.Token).ConfigureAwait(false))
+            var mappings = await db.ConnectorFiles.Where(f => f.ConnectorId == connector.Id)
+                .ToArrayAsync(timeout.Token).ConfigureAwait(false);
+            Dictionary<string, ConnectorFile> known;
+            try
             {
-                if (!known.TryAdd(mapping.RelativePath, mapping))
-                    throw AutomationErrors.Conflict("automation_source_duplicate_path");
+                known = mappings.ToDictionary(mapping => mapping.RelativePath, StringComparer.OrdinalIgnoreCase);
+            }
+            catch (ArgumentException)
+            {
+                throw AutomationErrors.Conflict("automation_source_duplicate_path");
             }
             var present = files.Select(f => f.RelativePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
             sync.Missing = known.Keys.Count(path => !present.Contains(path));

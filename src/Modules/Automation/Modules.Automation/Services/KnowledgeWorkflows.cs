@@ -165,7 +165,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         return await ProjectAsync(run, finalTimeout.Token).ConfigureAwait(false);
     }
 
-    private Task CheckpointAsync(AutomationRun run, List<StoredStepResult> results, CancellationToken ct)
+    private Task<int> CheckpointAsync(AutomationRun run, List<StoredStepResult> results, CancellationToken ct)
     {
         run.ResultsJson = JsonSerializer.Serialize(results, JsonOptions);
         return db.SaveChangesAsync(ct);
