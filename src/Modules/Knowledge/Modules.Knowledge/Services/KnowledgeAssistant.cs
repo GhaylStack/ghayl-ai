@@ -135,15 +135,12 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             if (request.Task != "answer") throw KnowledgeValidation.Invalid("Choose a document for summarization or structured extraction.");
             return await retriever.RetrieveAsync(new(request.Question, request.CollectionId, 5, request.RetrievalMode), ct).ConfigureAwait(false);
         }
-        var document = await access.RequireDocumentAsync(documentId, false, ct).ConfigureAwait(false);
-        if (request.CollectionId is not null && document.CollectionId != request.CollectionId)
-            throw new GhaylAI.Framework.Core.Exceptions.NotFoundException();
-        var chunks = await db.Chunks.AsNoTracking().Where(c => c.DocumentId == documentId && c.DocumentVersion == document.Version)
-            .OrderBy(c => c.Ordinal).ToArrayAsync(ct).ConfigureAwait(false);
+        var document = await access.ReadSourceAsync(documentId, null, request.CollectionId, ct).ConfigureAwait(false);
+        var chunks = document.Sections;
         if (chunks.Sum(c => c.Text.Length) > MaximumDocumentContextCharacters)
             throw KnowledgeValidation.Invalid("This document exceeds the full-document context limit. Ask a focused question using collection search.");
         return chunks.Select((c, i) => new CitationDto(i + 1, document.Id, document.Version, document.Title, document.FileName,
-            c.Id, c.PageNumber, c.Section, c.Text, 1,
+            c.ChunkId, c.PageNumber, c.Section, c.Text, 1,
             $"/api/v1/knowledge/documents/{document.Id}?version={document.Version.ToString(CultureInfo.InvariantCulture)}")).ToArray();
     }
 

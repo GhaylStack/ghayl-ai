@@ -19,16 +19,8 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
             .ToArrayAsync(ct).ConfigureAwait(false);
     }
 
-    public async Task<DocumentDetailDto> ReadAsync(Guid documentId, int? version, CancellationToken ct)
-    {
-        var document = await access.RequireDocumentAsync(documentId, false, ct).ConfigureAwait(false);
-        if (version is not null && version != document.Version) throw new NotFoundException();
-        var sections = await db.Chunks.AsNoTracking().Where(c => c.DocumentId == documentId && c.DocumentVersion == document.Version)
-            .OrderBy(c => c.Ordinal).Select(c => new SectionDto(c.Id, c.Text, c.PageNumber, c.Section, c.Ordinal))
-            .ToArrayAsync(ct).ConfigureAwait(false);
-        return new(document.Id, document.CollectionId, document.Title, document.FileName, document.ContentType,
-            document.Version, "ready", sections.Length, document.CreatedOnUtc, sections);
-    }
+    public Task<DocumentDetailDto> ReadAsync(Guid documentId, int? version, CancellationToken ct)
+        => access.ReadSourceAsync(documentId, version, null, ct);
 
     public async Task<DocumentDto> AddTextAsync(Guid collectionId, TextDocumentRequest request, CancellationToken ct)
     {

@@ -1,5 +1,6 @@
 using GhaylAI.Framework.Core.Context;
 using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
 using GhaylAI.Modules.Knowledge.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -44,11 +45,30 @@ public sealed class KnowledgeAccess(KnowledgeDbContext db, ICurrentUser caller)
         return document;
     }
 
-    internal async Task<bool> CanReadCitationAsync(Guid documentId, int version, Guid chunkId, CancellationToken ct)
+    // Read the current grant, revision, metadata and ordered sections in one statement.
+    // A tracked document from an earlier workflow step may describe an obsolete revision.
+    internal async Task<DocumentDetailDto> ReadSourceAsync(Guid documentId, int? version, Guid? collectionId, CancellationToken ct)
     {
-        return await ReadableDocuments().AnyAsync(d => d.Id == documentId && d.Version == version, ct).ConfigureAwait(false) &&
-            await db.Chunks.AnyAsync(c => c.Id == chunkId && c.DocumentId == documentId && c.DocumentVersion == version, ct)
-                .ConfigureAwait(false);
+        var documents = ReadableDocuments().AsNoTracking().Where(d => d.Id == documentId);
+        if (version is { } requestedVersion) documents = documents.Where(d => d.Version == requestedVersion);
+        if (collectionId is { } requestedCollection) documents = documents.Where(d => d.CollectionId == requestedCollection);
+
+        var source = await documents.AsSingleQuery().Select(d => new
+        {
+            d.Id, d.CollectionId, d.Title, d.FileName, d.ContentType, d.Version, d.CreatedOnUtc,
+            Sections = db.Chunks.Where(c => c.DocumentId == d.Id && c.DocumentVersion == d.Version)
+                .OrderBy(c => c.Ordinal)
+                .Select(c => new SectionDto(c.Id, c.Text, c.PageNumber, c.Section, c.Ordinal)).ToArray(),
+        }).SingleOrDefaultAsync(ct).ConfigureAwait(false) ?? throw new NotFoundException();
+
+        return new(source.Id, source.CollectionId, source.Title, source.FileName, source.ContentType,
+            source.Version, "ready", source.Sections.Length, source.CreatedOnUtc, source.Sections);
+    }
+
+    internal Task<bool> CanReadCitationAsync(Guid documentId, int version, Guid chunkId, CancellationToken ct)
+    {
+        return ReadableDocuments().AnyAsync(d => d.Id == documentId && d.Version == version &&
+            db.Chunks.Any(c => c.Id == chunkId && c.DocumentId == d.Id && c.DocumentVersion == d.Version), ct);
     }
 }
 
