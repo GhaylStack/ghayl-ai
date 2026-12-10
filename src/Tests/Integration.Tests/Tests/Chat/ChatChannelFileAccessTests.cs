@@ -62,6 +62,9 @@ public sealed class ChatChannelFileAccessTests
         put.EnsureSuccessStatusCode();
         using var finalized = await client.PostAsync($"{FilesBasePath}/{upload.FileAssetId}/finalize", null);
         finalized.EnsureSuccessStatusCode();
+        using var publish = await client.PatchAsJsonAsync($"{FilesBasePath}/{upload.FileAssetId}/visibility",
+            new { visibility = Visibility.Public });
+        publish.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         using var denied = await client.PostAsJsonAsync($"{ChatBasePath}/channels/{other}/messages", payload);
         denied.StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -80,6 +83,19 @@ public sealed class ChatChannelFileAccessTests
         using var history = await client.GetAsync(path);
         var saved = (await history.DeserializeAsync<IReadOnlyList<MessageDto>>()).Single().Attachments.Single();
         saved.ShouldBe(attachment);
+    }
+
+    [Fact]
+    public async Task RequestUploadUrl_For_ChatChannel_Should_Reject_Public_Visibility()
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var channelId = await CreateChannelAsync(client, Unique("PrivateFiles"));
+        using var response = await client.PostAsJsonAsync($"{FilesBasePath}/upload-url", new
+        {
+            ownerType = "ChatChannel", ownerId = channelId, fileName = "note.txt", contentType = "text/plain",
+            sizeBytes = 32, visibility = Visibility.Public, category = "Document",
+        });
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
     [Fact]

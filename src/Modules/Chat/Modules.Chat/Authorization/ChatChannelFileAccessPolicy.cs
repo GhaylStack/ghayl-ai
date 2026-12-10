@@ -1,5 +1,6 @@
 using GhaylAI.Modules.Chat.Data;
 using GhaylAI.Modules.Files.Contracts;
+using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Chat.Authorization;
@@ -21,6 +22,10 @@ public sealed class ChatChannelFileAccessPolicy(ChatDbContext db) : IFileAccessP
     public const string OwnerTypeName = "ChatChannel";
 
     public string OwnerType => OwnerTypeName;
+    public bool RequiresPrivateFiles => true;
+
+    public Task<bool> CanChangeVisibilityAsync(FileAccessContext context, string currentUserId, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
 
     public async Task<bool> CanAttachAsync(Guid? ownerId, string currentUserId, CancellationToken cancellationToken)
     {
@@ -35,7 +40,7 @@ public sealed class ChatChannelFileAccessPolicy(ChatDbContext db) : IFileAccessP
     {
         ArgumentNullException.ThrowIfNull(context);
         if (string.IsNullOrEmpty(currentUserId)) return false;
-        if (context.OwnerId is not { } channelId) return false;
+        if (context.Visibility != (int)Visibility.Private || context.OwnerId is not { } channelId) return false;
         return await db.Channels.AsNoTracking()
             .AnyAsync(c => c.Id == channelId && c.Members.Any(m => m.UserId == currentUserId), cancellationToken)
             .ConfigureAwait(false);

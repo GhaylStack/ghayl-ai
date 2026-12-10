@@ -161,7 +161,7 @@ public sealed class SendMessageCommandHandler(
         {
             throw new NotFoundException("Attachment unavailable.", error).Localized<ChatResources>("Chat.AttachmentUnavailable");
         }
-        if (asset.Id != id || asset.Status != FileAssetStatus.Available || asset.DeletedOnUtc.HasValue ||
+        if (asset.Id != id || asset.Visibility != Visibility.Private || asset.Status != FileAssetStatus.Available || asset.DeletedOnUtc.HasValue ||
             !string.Equals(asset.OwnerType, ChatChannelFileAccessPolicy.OwnerTypeName, StringComparison.OrdinalIgnoreCase) ||
             asset.OwnerId != channelId)
             throw MissingAttachment();
