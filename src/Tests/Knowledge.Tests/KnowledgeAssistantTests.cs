@@ -133,6 +133,30 @@ public sealed class KnowledgeAssistantTests
     }
 
     [Fact]
+    public async Task Document_bound_questions_require_the_requested_revision_before_generation()
+    {
+        using var database = new KnowledgeTestDatabase();
+        await using var db = database.Create("tenant-a");
+        var ct = TestContext.Current.CancellationToken;
+        Guid owner = Guid.NewGuid();
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Records retention is 7 years.");
+        Guid document = await db.Documents.Select(d => d.Id).SingleAsync(ct);
+        await KnowledgeTestDatabase.Documents(db, owner).AddTextAsync(collection,
+            new("Policy", "Records retention is 8 years.", document, 1), ct);
+        using var model = ReturningModel("Records retention is 8 years. [1]");
+        var assistant = Create(db, owner, model);
+        var request = new AskRequest("records retention", collection, DocumentId: document, ExpectedDocumentVersion: 1);
+        await Should.ThrowAsync<NotFoundException>(() => assistant.AskAsync(request, ct));
+        (await Should.ThrowAsync<CustomException>(() => assistant.AskAsync(request with { DocumentId = null }, ct)))
+            .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await Should.ThrowAsync<CustomException>(() => assistant.AskAsync(request with { ExpectedDocumentVersion = 0 }, ct)))
+            .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        await model.DidNotReceiveWithAnyArgs().GetResponseAsync(default!, default, default);
+        var answer = await assistant.AskAsync(request with { ExpectedDocumentVersion = 2 }, ct);
+        answer.Citations.Single().DocumentVersion.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task Revocation_while_model_runs_prevents_answer_delivery()
     {
         using var database = new KnowledgeTestDatabase();

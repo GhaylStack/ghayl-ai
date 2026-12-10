@@ -22,7 +22,8 @@ public sealed record CitationDto(int Number, Guid DocumentId, int DocumentVersio
     Guid ChunkId, int? PageNumber, string Section, string Quote, double Score, string SourceUrl);
 
 public sealed record AskRequest(string Question, Guid? CollectionId = null, string Task = "answer",
-    Guid? DocumentId = null, Guid? ConversationId = null, string Language = "ar", string? RetrievalMode = null);
+    Guid? DocumentId = null, Guid? ConversationId = null, string Language = "ar", string? RetrievalMode = null,
+    int? ExpectedDocumentVersion = null);
 
 public sealed record AnswerDto(string Answer, bool Refused, string? Reason, IReadOnlyList<CitationDto> Citations,
     Guid ConversationId, string Model, string GenerationMode, string RetrievalMode = "lexical");

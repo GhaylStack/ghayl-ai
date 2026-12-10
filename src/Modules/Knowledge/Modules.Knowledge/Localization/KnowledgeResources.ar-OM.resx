@@ -324,4 +324,7 @@
   <data name="The local model is busy. Try again shortly; document search remains available." xml:space="preserve">
     <value>النموذج المحلي مشغول حاليًا. أعد المحاولة بعد قليل؛ يظل البحث في المستندات متاحًا.</value>
   </data>
+  <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
+    <value>عند تحديد الإصدار المتوقع، اختر مستندًا وأدخل رقم إصدار موجبًا.</value>
+  </data>
 </root>

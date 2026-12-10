@@ -37,6 +37,8 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
     {
         ArgumentNullException.ThrowIfNull(request);
         _ = access.RequireTenant();
+        if (request.ExpectedDocumentVersion is { } version && (request.DocumentId is null || version < 1))
+            throw KnowledgeValidation.Invalid("An expected document version requires a document and a positive version number.");
         string question = KnowledgeValidation.RequiredText(request.Question, 2000, "Question");
         if (request.Task is not ("answer" or "summarize" or "extract") || request.Language is not ("ar" or "en"))
             throw KnowledgeValidation.Invalid("Task must be answer, summarize or extract; language must be ar or en.");
@@ -135,7 +137,7 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             if (request.Task != "answer") throw KnowledgeValidation.Invalid("Choose a document for summarization or structured extraction.");
             return await retriever.RetrieveAsync(new(request.Question, request.CollectionId, 5, request.RetrievalMode), ct).ConfigureAwait(false);
         }
-        var document = await access.ReadSourceAsync(documentId, null, request.CollectionId, ct).ConfigureAwait(false);
+        var document = await access.ReadSourceAsync(documentId, request.ExpectedDocumentVersion, request.CollectionId, ct).ConfigureAwait(false);
         var chunks = document.Sections;
         if (chunks.Sum(c => c.Text.Length) > MaximumDocumentContextCharacters)
             throw KnowledgeValidation.Invalid("This document exceeds the full-document context limit. Ask a focused question using collection search.");

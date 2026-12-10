@@ -324,4 +324,7 @@
   <data name="The local model is busy. Try again shortly; document search remains available." xml:space="preserve">
     <value>The local model is busy. Try again shortly; document search remains available.</value>
   </data>
+  <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
+    <value>An expected document version requires a document and a positive version number.</value>
+  </data>
 </root>
