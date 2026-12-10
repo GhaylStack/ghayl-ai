@@ -75,6 +75,11 @@ public sealed class AutomationModule : IModule
             Results.Ok(await service.ListRunsAsync(id, ct).ConfigureAwait(false))).RequirePermission(AutomationPermissions.Read);
         group.MapGet("/runs/{id:guid}", async (Guid id, KnowledgeWorkflows service, CancellationToken ct) =>
             Results.Ok(await service.ReadRunAsync(id, ct).ConfigureAwait(false))).RequirePermission(AutomationPermissions.Read);
+        group.MapPost("/runs/{id:guid}/cancel", async (Guid id, KnowledgeWorkflows service, CancellationToken ct) =>
+        {
+            await service.CancelRunAsync(id, ct).ConfigureAwait(false);
+            return Results.Accepted();
+        }).RequirePermission(AutomationPermissions.Execute);
     }
 
     private static void MapConnectors(RouteGroupBuilder group)

@@ -24,6 +24,9 @@
   <data name="automation_preview_changed" xml:space="preserve">
     <value>The workflow preview changed. Review it before running again.</value>
   </data>
+  <data name="automation_run_not_running" xml:space="preserve">
+    <value>This run has already finished or needs review.</value>
+  </data>
   <data name="automation_workflow_running" xml:space="preserve">
     <value>This workflow is still running.</value>
   </data>

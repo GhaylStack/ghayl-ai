@@ -20,6 +20,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     AutomationConcurrency concurrency, IOptions<AutomationOptions> options, TimeProvider clock)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private const string Cancelling = "cancelling";
 
     public async Task<IReadOnlyList<WorkflowDto>> ListAsync(CancellationToken ct)
     {
@@ -55,10 +56,11 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         var workflow = await RequireAsync(id, ct).ConfigureAwait(false);
         // Include every possible live deadline, even if settings changed since the run started.
         var cutoff = clock.GetUtcNow().AddSeconds(-MaximumTimeoutSeconds - ReviewGraceSeconds);
-        var recent = db.Runs.AsNoTracking().Where(r => r.WorkflowId == id && r.Status == "running" && r.StartedOnUtc >= cutoff);
+        var recent = db.Runs.AsNoTracking()
+            .Where(r => r.WorkflowId == id && (r.Status == "running" || r.Status == Cancelling) && r.StartedOnUtc >= cutoff);
         await foreach (var run in recent.AsAsyncEnumerable().WithCancellation(ct).ConfigureAwait(false))
         {
-            if (RunStatus(run, StoredResults(run)) == "running")
+            if (IsActive(RunStatus(run, StoredResults(run))))
                 throw AutomationErrors.Conflict("automation_workflow_running");
         }
         db.Workflows.Remove(workflow);
@@ -77,9 +79,26 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     public async Task<WorkflowRunDto> ReadRunAsync(Guid id, CancellationToken ct)
     {
         await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
-        var run = await db.Runs.AsNoTracking().SingleOrDefaultAsync(r => r.Id == id && r.OwnerId == access.Actor, ct).ConfigureAwait(false)
-            ?? throw new NotFoundException();
+        var run = await RequireRunAsync(id, ct).ConfigureAwait(false);
         return await ProjectAsync(run, ct).ConfigureAwait(false);
+    }
+
+    public async Task CancelRunAsync(Guid id, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Execute, ct).ConfigureAwait(false);
+        var run = await RequireRunAsync(id, ct).ConfigureAwait(false);
+        if (run.Status is Cancelling or "cancelled") return;
+        if (RunStatus(run, StoredResults(run)) != "running")
+            throw AutomationErrors.Conflict("automation_run_not_running");
+
+        int updated = await RunningRun(id).ExecuteUpdateAsync(
+            setters => setters.SetProperty(candidate => candidate.Status, Cancelling), ct).ConfigureAwait(false);
+        if (updated == 0)
+        {
+            run = await RequireRunAsync(id, ct).ConfigureAwait(false);
+            if (run.Status is not (Cancelling or "cancelled"))
+                throw AutomationErrors.Conflict("automation_run_not_running");
+        }
     }
 
     public async Task<WorkflowPreviewDto> PreviewAsync(Guid id, CancellationToken ct)
@@ -180,13 +199,21 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         return (new Guid(hash.AsSpan(0, 16), bigEndian: true), fingerprint);
     }
 
-    private Task<AutomationRun?> FindClaimAsync(Guid claimId, Guid workflowId, CancellationToken ct)
+    private IQueryable<AutomationRun> OwnedRun(Guid id)
     {
         string tenant = access.RequireTenant();
         Guid actor = access.Actor;
-        return db.Runs.AsNoTracking().SingleOrDefaultAsync(
-            r => r.Id == claimId && r.WorkflowId == workflowId && r.TenantId == tenant && r.OwnerId == actor, ct);
+        return db.Runs.Where(r => r.Id == id && r.TenantId == tenant && r.OwnerId == actor);
     }
+
+    private IQueryable<AutomationRun> RunningRun(Guid id) =>
+        OwnedRun(id).Where(r => r.Status == "running" && r.CompletedOnUtc == null);
+
+    private async Task<AutomationRun> RequireRunAsync(Guid id, CancellationToken ct) =>
+        await OwnedRun(id).AsNoTracking().SingleOrDefaultAsync(ct).ConfigureAwait(false) ?? throw new NotFoundException();
+
+    private Task<AutomationRun?> FindClaimAsync(Guid claimId, Guid workflowId, CancellationToken ct) =>
+        OwnedRun(claimId).AsNoTracking().SingleOrDefaultAsync(r => r.WorkflowId == workflowId, ct);
 
     private async Task<WorkflowRunDto> ReplayAsync(AutomationRun run, int? expectedRevision, CancellationToken ct)
     {
@@ -229,6 +256,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             if (existing is null) throw;
             return await ReplayAsync(existing, workflow.Revision, ct).ConfigureAwait(false);
         }
+        db.Entry(run).State = EntityState.Detached;
         var results = new List<StoredStepResult>();
         IReadOnlyList<CitationDto> previous = [];
         var completedNodes = new Dictionary<Guid, (string Status, IReadOnlyList<CitationDto> Sources)>();
@@ -242,14 +270,18 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 if (step.NodeId is { } skippedNode) completedNodes.Add(skippedNode, ("skipped", []));
                 continue;
             }
-            // Record that the worker reached this step before invoking Knowledge. The result replaces this marker.
+            // This committed checkpoint admits one step. Cancellation can stop later admissions,
+            // while the already-admitted action may still finish.
             int resultIndex = results.Count;
             var marker = new StoredStepResult(ordinal, step.Name, step.Task, "running", null, null, [],
                 NodeId: step.NodeId, ReviewAfterUtc: reviewAfter);
             results.Add(marker);
             bool askStarted = false;
-            using (var checkpointTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
-                await CheckpointAsync(run, results, checkpointTimeout.Token).ConfigureAwait(false);
+            if (!await CheckpointAsync(run, results).ConfigureAwait(false))
+            {
+                results.RemoveAt(resultIndex);
+                return await CompleteCancellationAsync(run.Id, steps, plan, results).ConfigureAwait(false);
+            }
             try
             {
                 await access.RequireAsync(AutomationPermissions.Execute, timeout.Token).ConfigureAwait(false);
@@ -317,21 +349,48 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 string stepStatus = results[resultIndex].Status;
                 completedNodes.Add(node, (stepStatus, stepStatus == "completed" ? previous : []));
             }
-            using var saveTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-            await CheckpointAsync(run, results, saveTimeout.Token).ConfigureAwait(false);
+            if (!await CheckpointAsync(run, results).ConfigureAwait(false))
+                return await CompleteCancellationAsync(run.Id, steps, plan, results).ConfigureAwait(false);
         }
         if (run.Status == "running")
             run.Status = results.Exists(step => step.Status == "refused") ? "refused" : "completed";
         run.CompletedOnUtc = clock.GetUtcNow();
+        if (!await CheckpointAsync(run, results).ConfigureAwait(false))
+            return await CompleteCancellationAsync(run.Id, steps, plan, results).ConfigureAwait(false);
         using var finalTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        await CheckpointAsync(run, results, finalTimeout.Token).ConfigureAwait(false);
         return await ProjectAsync(run, finalTimeout.Token).ConfigureAwait(false);
     }
 
-    private Task<int> CheckpointAsync(AutomationRun run, List<StoredStepResult> results, CancellationToken ct)
+    private async Task<bool> CheckpointAsync(AutomationRun run, List<StoredStepResult> results)
     {
         run.ResultsJson = JsonSerializer.Serialize(results, JsonOptions);
-        return db.SaveChangesAsync(ct);
+        string status = run.CompletedOnUtc.HasValue ? run.Status : "running";
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        int updated = await RunningRun(run.Id).ExecuteUpdateAsync(setters => setters
+            .SetProperty(candidate => candidate.ResultsJson, run.ResultsJson)
+            .SetProperty(candidate => candidate.Status, status)
+            .SetProperty(candidate => candidate.CompletedOnUtc, run.CompletedOnUtc), timeout.Token).ConfigureAwait(false);
+        return updated == 1;
+    }
+
+    private async Task<WorkflowRunDto> CompleteCancellationAsync(Guid id, WorkflowStep[] steps, WorkflowExecutionPlan plan,
+        List<StoredStepResult> results)
+    {
+        foreach (int ordinal in plan.Order.Skip(results.Count))
+        {
+            var step = steps[ordinal];
+            results.Add(new(ordinal, step.Name, step.Task, "skipped", "automation_cancelled", null, [], NodeId: step.NodeId));
+        }
+        string json = JsonSerializer.Serialize(results, JsonOptions);
+        var completedAt = clock.GetUtcNow();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await OwnedRun(id).Where(run => run.Status == Cancelling && run.CompletedOnUtc == null)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(run => run.ResultsJson, json)
+                .SetProperty(run => run.Status, "cancelled")
+                .SetProperty(run => run.CompletedOnUtc, completedAt), timeout.Token).ConfigureAwait(false);
+        var current = await RequireRunAsync(id, timeout.Token).ConfigureAwait(false);
+        return await ProjectAsync(current, timeout.Token).ConfigureAwait(false);
     }
 
     private async Task<WorkflowRunDto> ProjectAsync(AutomationRun run, CancellationToken ct)
@@ -432,11 +491,13 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     private static StoredStepResult[] StoredResults(AutomationRun run) =>
         JsonSerializer.Deserialize<StoredStepResult[]>(run.ResultsJson, JsonOptions) ?? [];
 
+    private static bool IsActive(string status) => status is "running" or Cancelling;
+
     private string RunStatus(AutomationRun run, StoredStepResult[] stored)
     {
         // A stale checkpoint calls for human review. It cannot prove the worker stopped or authorize replay.
         var deadline = (stored.Length == 0 ? null : stored[0].ReviewAfterUtc) ?? run.StartedOnUtc.AddSeconds(TimeoutSeconds + ReviewGraceSeconds);
-        return run.Status == "running" && deadline < clock.GetUtcNow() ? "interrupted" : run.Status;
+        return IsActive(run.Status) && deadline < clock.GetUtcNow() ? "interrupted" : run.Status;
     }
 
     private WorkflowRunDto RunDto(AutomationRun run, IReadOnlyList<WorkflowStepResultDto> steps,

@@ -228,6 +228,78 @@ public sealed class WorkflowTests
             Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Durable_operator_cancellation_stops_a_second_context_at_the_next_admission(bool unknownOutcome)
+    {
+        using var store = new AutomationTestDatabase();
+        using var workerGate = new AutomationConcurrency();
+        using var operatorGate = new AutomationConcurrency();
+        await using var workerDb = store.Create("tenant-a");
+        await using var operatorDb = store.Create("tenant-a");
+        await using var otherTenantDb = store.Create("tenant-b");
+        var owner = Guid.NewGuid();
+        var options = Options.Create(new AutomationOptions());
+        var knowledge = Knowledge();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var outcome = new TaskCompletionSource<AnswerDto>(TaskCreationOptions.RunContinuationsAsynchronously);
+        knowledge.AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            entered.TrySetResult();
+            return outcome.Task;
+        });
+        var worker = new KnowledgeWorkflows(workerDb, AutomationTestDatabase.Access(workerDb, owner), knowledge, workerGate, options, TimeProvider.System);
+        var operatorService = new KnowledgeWorkflows(operatorDb, AutomationTestDatabase.Access(operatorDb, owner), knowledge, operatorGate, options, TimeProvider.System);
+        var workflow = await worker.SaveAsync(null, new("Cancellable", [Step(), Step("retrieve")]), CancellationToken.None);
+        var preview = await worker.PreviewAsync(workflow.Id, CancellationToken.None);
+        string key = RunKey(preview);
+        var execution = worker.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+        Guid runId;
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var admitted = await operatorDb.Runs.AsNoTracking().SingleAsync();
+            runId = admitted.Id;
+            var stranger = new KnowledgeWorkflows(operatorDb, AutomationTestDatabase.Access(operatorDb, Guid.NewGuid()),
+                knowledge, operatorGate, options, TimeProvider.System);
+            await Should.ThrowAsync<NotFoundException>(() => stranger.CancelRunAsync(runId, CancellationToken.None));
+            var otherTenant = new KnowledgeWorkflows(otherTenantDb, AutomationTestDatabase.Access(otherTenantDb, owner),
+                knowledge, operatorGate, options, TimeProvider.System);
+            await Should.ThrowAsync<NotFoundException>(() => otherTenant.CancelRunAsync(runId, CancellationToken.None));
+            var permissions = AutomationTestDatabase.Permissions();
+            permissions.HasPermissionAsync(Arg.Any<string>(), AutomationPermissions.Execute, Arg.Any<CancellationToken>()).Returns(false);
+            var denied = new KnowledgeWorkflows(operatorDb, AutomationTestDatabase.Access(operatorDb, owner, permissions),
+                knowledge, operatorGate, options, TimeProvider.System);
+            await Should.ThrowAsync<ForbiddenException>(() => denied.CancelRunAsync(runId, CancellationToken.None));
+
+            await operatorService.CancelRunAsync(runId, CancellationToken.None);
+            await operatorService.CancelRunAsync(runId, CancellationToken.None);
+            (await operatorDb.Runs.AsNoTracking().SingleAsync()).Status.ShouldBe("cancelling");
+            var replay = await operatorService.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+            replay.Id.ShouldBe(runId);
+            replay.Status.ShouldBe("cancelling");
+        }
+        finally
+        {
+            if (unknownOutcome) outcome.TrySetException(new IOException("Synthetic admitted action outcome unavailable."));
+            else outcome.TrySetResult(new(Answer, false, null, [Citation()], Conversation, "test", "test"));
+        }
+
+        var settled = await execution;
+        settled.Status.ShouldBe("cancelled");
+        settled.CompletedOnUtc.ShouldNotBeNull();
+        settled.Steps.Select(step => step.Status).ShouldBe([unknownOutcome ? "failed" : "completed", "skipped"]);
+        settled.RequiresReconciliation.ShouldBe(unknownOutcome);
+        settled.Steps[0].RequiresReconciliation.ShouldBe(unknownOutcome);
+        await operatorService.CancelRunAsync(runId, CancellationToken.None);
+        var finalReplay = await operatorService.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+        finalReplay.Status.ShouldBe("cancelled");
+        finalReplay.RequiresReconciliation.ShouldBe(unknownOutcome);
+        await knowledge.Received(1).AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
+        await knowledge.DidNotReceive().RetrieveAsync(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>());
+    }
+
     public static bool PostgresIdempotencyEnabled =>
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GHAYL_AUTOMATION_IDEMPOTENCY_TEST_CONNECTION"));
 

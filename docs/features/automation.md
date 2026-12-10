@@ -29,6 +29,12 @@ The dashboard can convert a sequence into a dependency graph while preserving it
 
 Execution is manual and synchronous. In sequences, a refusal stops the remaining steps. In graphs, an explicit refusal branch can run while steps with unmet dependencies are skipped. Cancellation, provider failure or an authorization error stops further execution. There are no arbitrary tools, scripts, outbound messages, web requests, loops, triggers or background schedules. The process permits two simultaneous workflow executions, with a configurable timeout capped at 600 seconds. Each step uses the existing Knowledge services through dependency injection, including their current-document, citation and model safeguards. It does not send a user JWT to a loopback endpoint.
 
+### Requesting cancellation
+
+The run owner can request cancellation through the dashboard run history or `POST /api/v1/automation/runs/{id}/cancel`. The API requires Automation execute permission in the run's tenant. HTTP 202 acknowledges that the cancellation request is recorded. The run shows `cancelling` until the worker settles it.
+
+A committed step checkpoint admits one step. That step may finish and its known result remains in history. After a cancellation request commits, the worker admits no further steps and records the remaining steps as skipped. If an admitted action ends without a known result, the run retains its reconciliation indicator. A worker that stops updating before acknowledging cancellation still appears interrupted after its checkpoint deadline. A cancellation request never restarts the run. Drain older workflow executors before exposing this control during an upgrade so every worker honors the durable transition.
+
 ### Permissions and history
 
 `Permissions.Automation.Read`, `.Manage` and `.Execute` are registered as basic permissions. They permit reading, editing and running only the caller's own tenant-scoped workflows. Knowledge collection and operation permissions are checked separately. `Knowledge.Read` is required to use a collection; generated steps also require `Knowledge.Ask`. Automation execute permission and source access are checked again before each step. Long executions clear tracked Knowledge state between operations to avoid reusing an earlier ACL/version snapshot.

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogBody, DialogFooter } from "@/components/ui/dialog";
 import { ApiRequestError } from "@/lib/api-client";
 import { getCollections, getDocuments, getDocument, type KnowledgeCollection, type Citation } from "@/api/knowledge";
-import { listWorkflows, saveWorkflow, deleteWorkflow, runWorkflow, listWorkflowRuns, readWorkflowRun,
+import { listWorkflows, saveWorkflow, deleteWorkflow, runWorkflow, listWorkflowRuns, readWorkflowRun, cancelWorkflowRun,
   listSources, listConnectors, saveConnector, deleteConnector, syncConnector, listConnectorSyncs,
   type WorkflowStep, type WorkflowInput, type KnowledgeWorkflow, type AutomationTask,
   type Connector, type ConnectorInput, type WorkflowRun } from "@/api/automation";
@@ -26,7 +26,7 @@ type DeleteTarget = { kind: "workflow" | "connector"; id: string };
 function useLabels() {
   const { t } = useTranslation("automation");
   const status = (value: string) => {
-    const values = { never: t("status.never"), running: t("status.running"), completed: t("status.completed"), refused: t("status.refused"), failed: t("status.failed"), cancelled: t("status.cancelled"), skipped: t("status.skipped"), interrupted: t("status.interrupted") };
+    const values = { never: t("status.never"), running: t("status.running"), cancelling: t("status.cancelling"), completed: t("status.completed"), refused: t("status.refused"), failed: t("status.failed"), cancelled: t("status.cancelled"), skipped: t("status.skipped"), interrupted: t("status.interrupted") };
     return values[value as keyof typeof values] ?? t("requestFailed");
   };
   const error = (value: unknown) => value instanceof ApiRequestError
@@ -75,8 +75,10 @@ function AutomationWorkspace() {
   const workflows = useQuery({ queryKey: [...root, "workflows"], queryFn: ({ signal }) => listWorkflows(signal), enabled: canRead });
   const connectors = useQuery({ queryKey: [...root, "connectors"], queryFn: ({ signal }) => listConnectors(signal), enabled: canConnect });
   const sources = useQuery({ queryKey: [...root, "sources"], queryFn: ({ signal }) => listSources(signal), enabled: canConnect });
-  const history = useQuery({ queryKey: [...root, "history", selectedId], queryFn: ({ signal }) => listWorkflowRuns(selectedId, signal), enabled: Boolean(selectedId) && canRead });
-  const run = useQuery({ queryKey: [...root, "run", runId], queryFn: ({ signal }) => readWorkflowRun(runId, signal), enabled: Boolean(runId), staleTime: 0 });
+  const run = useQuery({
+    queryKey: [...root, "run", runId], queryFn: ({ signal }) => readWorkflowRun(runId, signal), enabled: Boolean(runId), staleTime: 0,
+    refetchInterval: ({ state }) => (state.data?.status === "running" || state.data?.status === "cancelling") ? 2500 : false,
+  });
   const syncs = useQuery({ queryKey: [...root, "syncs", connectorId], queryFn: ({ signal }) => listConnectorSyncs(connectorId, signal), enabled: Boolean(connectorId) && canConnect });
   const selected = workflows.data?.find(w => w.id === selectedId);
   const graph = draft?.steps.some(step => !!step.nodeId) ?? false;
@@ -88,12 +90,20 @@ function AutomationWorkspace() {
       void client.invalidateQueries({ queryKey: [...root, "history"] });
     },
     onSuccess: value => { setRunId(value.id); client.setQueryData([...root, "run", value.id], value); void client.invalidateQueries({ queryKey: [...root, "history", value.workflowId] }); } });
+  const history = useQuery({
+    queryKey: [...root, "history", selectedId], queryFn: ({ signal }) => listWorkflowRuns(selectedId, signal),
+    enabled: Boolean(selectedId) && canRead, refetchInterval: execute.isPending ? 2500 : false,
+  });
+  const cancel = useMutation({ mutationFn: cancelWorkflowRun, retry: false, onSettled: (_data, _error, id) => {
+    void client.invalidateQueries({ queryKey: [...root, "history", selectedId] });
+    void client.invalidateQueries({ queryKey: [...root, "run", id] });
+  } });
   const connectorSave = useMutation({ mutationFn: (value: ConnectorDraft) => saveConnector(value.id, value), onSuccess: value => { setConnectorId(value.id); setConnectorDraft(null); void client.invalidateQueries({ queryKey: [...root, "connectors"] }); } });
   const sync = useMutation({ mutationFn: syncConnector, onSuccess: value => { setConnectorId(value.connectorId); void client.invalidateQueries({ queryKey: [...root, "syncs", value.connectorId] }); void client.invalidateQueries({ queryKey: [...root, "connectors"] }); void client.invalidateQueries({ queryKey: [...root, "collections"] }); void client.invalidateQueries({ queryKey: ["knowledge", user?.tenant, user?.id] }); } });
   const remove = useMutation({ mutationFn: (value: DeleteTarget) => value.kind === "workflow" ? deleteWorkflow(value.id) : deleteConnector(value.id), onSuccess: (_, value) => { setDeleting(null); if (value.kind === "workflow") { setSelectedId(""); setRunId(""); } else setConnectorId(""); void client.invalidateQueries({ queryKey: root }); } });
-  const chooseWorkflow = (workflow: KnowledgeWorkflow) => { setSelectedId(workflow.id); setDraft(null); setRunId(""); execute.reset(); save.reset(); };
+  const chooseWorkflow = (workflow: KnowledgeWorkflow) => { setSelectedId(workflow.id); setDraft(null); setRunId(""); execute.reset(); cancel.reset(); save.reset(); };
   const chooseRun = (value: WorkflowRun) => { setRunId(value.id); void client.invalidateQueries({ queryKey: [...root, "run", value.id] }); };
-  const mutationError = [save.error, execute.error, connectorSave.error, sync.error, remove.error].find(Boolean);
+  const mutationError = [save.error, execute.error, cancel.error, connectorSave.error, sync.error, remove.error].find(Boolean);
 
   return <main className="automation-page">
     <header className="automation-heading"><div className="automation-mark"><Route aria-hidden="true" /></div><div><h1>{t("title")}</h1><p>{t("subtitle")}</p></div></header>
@@ -128,7 +138,12 @@ function AutomationWorkspace() {
           {history.isError ? <p role="alert">{labels.error(history.error)}</p> : history.data?.length ? <div className="automation-history">{history.data.map(value => <button type="button" key={value.id} onClick={() => chooseRun(value)} aria-pressed={runId === value.id}><span>{new Date(value.startedOnUtc).toLocaleString(i18n.language)}</span><span className="automation-status" data-status={value.status}>{labels.status(value.status)}</span>
             {value.requiresReconciliation && <strong>{t("reviewNeeded")}</strong>}
           </button>)}</div> : <p>{t("noRuns")}</p>}
-          {runId && (run.isFetching ? <p role="status">{t("loading")}</p> : run.isError ? <p className="automation-error" role="alert">{labels.error(run.error)}</p> : run.data ? <RunResults run={run.data} openSource={setSource} /> : null)}
+          {runId && (run.isPending ? <p role="status">{t("loading")}</p> : run.isError ? <p className="automation-error" role="alert">{labels.error(run.error)}</p> : run.data ? <>
+            {run.data.status === "running" && can("Permissions.Automation.Execute") &&
+              <Button variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate(runId)}>{t("requestRunCancellation")}</Button>}
+            {run.data.status === "cancelling" && <p role="status">{t("runCancellingHint")}</p>}
+            <RunResults run={run.data} openSource={setSource} />
+          </> : null)}
         </> : <div className="automation-empty"><Route /><p>{t("emptyWorkflowsDescription")}</p></div>}
       </section>
     </div> : <div className="automation-layout">

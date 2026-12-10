@@ -139,15 +139,43 @@ test("a revision conflict preserves the selected run and never resubmits", async
   expect(attempts).toEqual(["?expectedRevision=1"]);
 });
 
-test("a manually retried preview reuses its key after reload until a completed receipt arrives", async ({ page }) => {
+test("the run owner can request cancellation from an active history item", async ({ page }) => {
+  await setup(page);
+  let status = "running";
+  let cancellations = 0;
+  await page.route("**/api/v1/automation/workflows/workflow-1/runs", route =>
+    route.fulfill({ json: [{ ...run, status, completedOnUtc: null, steps: [] }] }));
+  await page.route("**/api/v1/automation/runs/run-1", route =>
+    route.fulfill({ json: { ...run, status, completedOnUtc: null, steps: [] } }));
+  await page.route("**/api/v1/automation/runs/run-1/cancel", route => {
+    expect(route.request().method()).toBe("POST");
+    cancellations++;
+    status = "cancelling";
+    return route.fulfill({ status: 202 });
+  });
+
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: /Policy review/ }).click();
+  await page.locator(".automation-history button").click();
+  const cancel = page.getByRole("button", { name: "Request cancellation" });
+  await cancel.click();
+  await expect(page.getByText("The run will stop after any step that has already started.")).toBeVisible();
+  await expect(cancel).toHaveCount(0);
+  expect(cancellations).toBe(1);
+});
+
+test("a manually retried preview keeps its key through reload and pending cancellation", async ({ page }) => {
   await setup(page);
   await mockJsonResponse(page, "**/api/v1/automation/workflows/workflow-1/preview", preview);
   const attempts: string[] = [];
+  const cancelling = { ...run, status: "cancelling", completedOnUtc: null };
+  await page.route("**/api/v1/automation/runs/run-1", route =>
+    route.fulfill({ json: attempts.length === 2 ? cancelling : run }));
   await page.route("**/api/v1/automation/workflows/workflow-1/runs*", route => {
     if (route.request().method() === "GET") return route.fulfill({ json: [run] });
     attempts.push(route.request().headers()["idempotency-key"]);
     if (attempts.length === 1) return route.fulfill({ status: 503, json: { status: 503 } });
-    return route.fulfill({ json: run });
+    return route.fulfill({ json: attempts.length === 2 ? cancelling : run });
   });
   await page.goto("/knowledge/automation");
   await page.getByRole("button", { name: /Policy review/ }).click();
@@ -163,12 +191,17 @@ test("a manually retried preview reuses its key after reload until a completed r
   await page.getByRole("button", { name: /Policy review/ }).click();
   expect(attempts).toHaveLength(1);
   await confirm();
-  await expect(page.getByRole("region", { name: "Run results" })).toBeVisible();
+  const cancellationHint = page.getByText("The run will stop after any step that has already started.");
+  await expect(cancellationHint).toBeVisible();
   expect(attempts).toHaveLength(2);
   expect(attempts[1]).toBe(attempts[0]);
   await confirm();
-  await expect.poll(() => attempts.length).toBe(3);
-  expect(attempts[2]).not.toBe(attempts[0]);
+  await expect(cancellationHint).toHaveCount(0);
+  expect(attempts).toHaveLength(3);
+  expect(attempts[2]).toBe(attempts[0]);
+  await confirm();
+  await expect.poll(() => attempts.length).toBe(4);
+  expect(attempts[3]).not.toBe(attempts[0]);
 });
 
 for (const [locale, review, revision, hint] of [

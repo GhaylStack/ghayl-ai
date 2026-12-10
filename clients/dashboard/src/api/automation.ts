@@ -47,6 +47,7 @@ export const runWorkflow = ({ workflowId, workflowRevision, idempotencyKey }: Re
   });
 export const listWorkflowRuns = (id: string, signal?: AbortSignal) => apiFetch<WorkflowRun[]>(`${prefix}/workflows/${encodeURIComponent(id)}/runs`, { signal });
 export const readWorkflowRun = (id: string, signal?: AbortSignal) => apiFetch<WorkflowRun>(`${prefix}/runs/${encodeURIComponent(id)}`, { signal });
+export const cancelWorkflowRun = (id: string) => apiFetch<void>(`${prefix}/runs/${encodeURIComponent(id)}/cancel`, { method: "POST" });
 export const listSources = (signal?: AbortSignal) => apiFetch<Source[]>(`${prefix}/sources`, { signal });
 export const listConnectors = (signal?: AbortSignal) => apiFetch<Connector[]>(`${prefix}/connectors`, { signal });
 export const saveConnector = (id: string | undefined, input: ConnectorInput) => apiFetch<Connector>(`${prefix}/connectors${id ? `/${encodeURIComponent(id)}` : ""}`, { method: id ? "PUT" : "POST", body: JSON.stringify({ name: input.name, sourceId: input.sourceId, collectionId: input.collectionId, revision: input.revision }) });

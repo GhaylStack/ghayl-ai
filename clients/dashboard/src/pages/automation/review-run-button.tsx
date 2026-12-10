@@ -50,7 +50,7 @@ export function ReviewRunButton(props: Props) {
     const current = props.pendingRuns.begin(plan);
     setOpen(false);
     void props.confirm(current).then(result => {
-      if (result.status !== "running") props.pendingRuns.finish(current);
+      if (result.status !== "running" && result.status !== "cancelling") props.pendingRuns.finish(current);
     }, () => undefined);
   };
   return <Dialog open={open} onOpenChange={value => value ? setOpen(true) : close()}>

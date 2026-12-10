@@ -24,6 +24,9 @@
   <data name="automation_preview_changed" xml:space="preserve">
     <value>تغيّرت معاينة المسار. راجعها قبل إعادة التشغيل.</value>
   </data>
+  <data name="automation_run_not_running" xml:space="preserve">
+    <value>انتهى هذا التشغيل أو يحتاج إلى مراجعة.</value>
+  </data>
   <data name="automation_workflow_running" xml:space="preserve">
     <value>لا يزال هذا المسار قيد التشغيل.</value>
   </data>
