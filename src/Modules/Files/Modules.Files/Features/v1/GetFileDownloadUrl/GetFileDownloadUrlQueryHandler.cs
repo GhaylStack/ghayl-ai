@@ -3,6 +3,7 @@ using GhaylAI.Framework.Storage.Services;
 using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using GhaylAI.Modules.Files.Contracts.v1.Queries;
 using GhaylAI.Modules.Files.Data;
+using GhaylAI.Modules.Files.Features.v1.Internal;
 using GhaylAI.Modules.Files.Services;
 using Mediator;
 using Microsoft.Extensions.Options;
@@ -23,7 +24,7 @@ public sealed class GetFileDownloadUrlQueryHandler(
 
         var asset = await FileReadAccess.RequireAvailableAsync(db, policies, currentUser, q.FileAssetId, cancellationToken)
             .ConfigureAwait(false);
-        if (asset.Visibility != Visibility.Public)
+        if (!FileAssetMapper.HasPublishedAddress(asset))
         {
             return new(PresignedDownloadResponse.AuthenticatedContentUrl(asset.Id, q.Inline), null)
             {

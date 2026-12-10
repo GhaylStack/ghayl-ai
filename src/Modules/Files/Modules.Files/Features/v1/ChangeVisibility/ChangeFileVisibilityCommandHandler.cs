@@ -67,9 +67,7 @@ public sealed class ChangeFileVisibilityCommandHandler(
         }, cancellationToken).ConfigureAwait(false);
         f = changed ?? throw new NotFoundException("file not found").Localized<FilesResources>("Files.FileNotFound");
 
-        var publicUrl = f.Visibility == Visibility.Public
-            ? storage.BuildPublicUrl(f.StorageKey)
-            : null;
+        var publicUrl = FileAssetMapper.PublishedUrl(f, storage);
         return FileAssetMapper.ToDto(f, publicUrl);
     }
 }

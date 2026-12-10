@@ -43,9 +43,7 @@ public sealed class GetFileMetadataQueryHandler(
 
         // Public files get a durable URL safe to persist long-term, while private files mint a
         // short-lived presigned GET on demand via the auth-gated url endpoint.
-        var publicUrl = f.Visibility == Visibility.Public
-            ? storage.BuildPublicUrl(f.StorageKey)
-            : null;
+        var publicUrl = FileAssetMapper.PublishedUrl(f, storage);
 
         return FileAssetMapper.ToDto(f, publicUrl);
     }

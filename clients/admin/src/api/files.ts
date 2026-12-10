@@ -44,6 +44,7 @@ export type PresignedUploadResponse = {
   uploadUrl: string;
   requiredHeaders: Record<string, string>;
   expiresAt: string;
+  requiresAuthorization?: boolean;
 };
 
 export type PresignedDownloadResponse = {

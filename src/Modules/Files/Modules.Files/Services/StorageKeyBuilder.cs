@@ -16,6 +16,9 @@ namespace GhaylAI.Modules.Files.Services;
 /// </summary>
 public static partial class StorageKeyBuilder
 {
+    internal const string LocalPendingPublicRoot = StorageVisibilityRoot.Private + "pending-public/";
+
+    internal static string StageLocalPublic(string storageKey) => LocalPendingPublicRoot + StripVisibilityRoot(storageKey);
     [GeneratedRegex(@"[^a-zA-Z0-9_\.-]")]
     private static partial Regex UnsafeChars();
 
@@ -73,6 +76,9 @@ public static partial class StorageKeyBuilder
 
     private static string StripVisibilityRoot(string storageKey)
     {
+        if (storageKey.StartsWith(LocalPendingPublicRoot, StringComparison.Ordinal))
+            return storageKey[LocalPendingPublicRoot.Length..];
+
         if (storageKey.StartsWith(StorageVisibilityRoot.Public, StringComparison.Ordinal))
         {
             return storageKey[StorageVisibilityRoot.Public.Length..];

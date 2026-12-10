@@ -48,9 +48,13 @@ public sealed partial class FinalizeUploadCommandHandler(
         {
             throw new ForbiddenException("not your pending file").Localized<FilesResources>("Files.NotYourPendingFile");
         }
-        if (policies?.Resolve(asset.OwnerType) is { RequiresPrivateFiles: true } policy &&
-            !await policy.CanAttachAsync(asset.OwnerId, userId, cancellationToken).ConfigureAwait(false))
-            throw new ForbiddenException();
+        await RequireCurrentAttachAsync(asset, userId, cancellationToken).ConfigureAwait(false);
+        if (asset.Status == FileAssetStatus.Available && asset.Visibility == Visibility.Public &&
+            storage.UsesLocalUpload && asset.StorageKey.StartsWith(StorageKeyBuilder.LocalPendingPublicRoot, StringComparison.Ordinal))
+        {
+            var published = await TryMoveUnderVisibilityRootAsync(asset, cancellationToken).ConfigureAwait(false);
+            return FileAssetMapper.ToDto(published, FileAssetMapper.PublishedUrl(published, storage));
+        }
         if (asset.Status != FileAssetStatus.PendingUpload)
         {
             throw new CustomException("file already finalized", (IEnumerable<string>?)null, HttpStatusCode.Conflict)
@@ -88,6 +92,8 @@ public sealed partial class FinalizeUploadCommandHandler(
         }
 
         var scanResult = await scanner.ScanAsync(asset.StorageKey, cancellationToken).ConfigureAwait(false);
+        if (storage.UsesLocalUpload)
+            await RequireCurrentAttachAsync(asset, userId, cancellationToken).ConfigureAwait(false);
         asset.MarkAvailable(head.SizeBytes, scanResult);
 
         // Debit quota with the actual bytes. Refunded on hard purge by PurgeDeletedFilesJob.
@@ -112,21 +118,29 @@ public sealed partial class FinalizeUploadCommandHandler(
             SizeBytes: asset.SizeBytes,
             FinalStatus: (int)asset.Status), cancellationToken).ConfigureAwait(false);
 
-        // Uploads presigned before visibility lived in the key (#1410) finalize at a key without a
-        // visibility root; move them now so a public file is actually readable under public/.
+        // Local public uploads start in private staging. Publish only after the file is Available.
+        // This also handles older pending uploads whose storage key lacks a visibility root.
         if (asset.Status == FileAssetStatus.Available
             && !StorageKeyBuilder.IsUnderVisibilityRoot(asset.StorageKey, asset.Visibility))
         {
             asset = await TryMoveUnderVisibilityRootAsync(asset, cancellationToken).ConfigureAwait(false);
         }
 
-        return FileAssetMapper.ToDto(asset);
+        return FileAssetMapper.ToDto(asset, storage.UsesLocalUpload ? FileAssetMapper.PublishedUrl(asset, storage) : null);
+    }
+
+    private async Task RequireCurrentAttachAsync(FileAsset asset, string userId, CancellationToken ct)
+    {
+        var policy = policies?.Resolve(asset.OwnerType);
+        if ((storage.UsesLocalUpload || policy?.RequiresPrivateFiles is true) &&
+            (policy is null || (policy.RequiresPrivateFiles && asset.Visibility != Visibility.Private) ||
+             !await policy.CanAttachAsync(asset.OwnerId, userId, ct).ConfigureAwait(false)))
+            throw new ForbiddenException();
     }
 
     // Best-effort: the finalize above is already committed, so a failed move must not turn into an error
-    // for a file that is Available (a retried finalize would only get 409). The file stays at its legacy
-    // key: a public one is moved by MigrateLegacyPublicFileKeysJob on its next run; a private one stays
-    // there, which is safe because no bucket policy grants anonymous read outside public/*.
+    // for a file that is Available. A local public file stays private until finalization is retried.
+    // The existing migration can still retry publication of public files with legacy unrooted keys.
     private async Task<FileAsset> TryMoveUnderVisibilityRootAsync(FileAsset asset, CancellationToken cancellationToken)
     {
         try
@@ -145,6 +159,6 @@ public sealed partial class FinalizeUploadCommandHandler(
     }
 
     [LoggerMessage(Level = LogLevel.Warning,
-        Message = "[Files] finalized file {FileAssetId} but could not move it from legacy key {StorageKey}; it stays there until the legacy-key migration moves it")]
+        Message = "[Files] finalized file {FileAssetId} but deferred the move from storage key {StorageKey}")]
     private static partial void LogMoveDeferred(ILogger logger, Exception exception, Guid fileAssetId, string storageKey);
 }

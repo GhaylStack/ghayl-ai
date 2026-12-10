@@ -4,4 +4,7 @@ public sealed record PresignedUploadResponse(
     Guid FileAssetId,
     Uri UploadUrl,
     IReadOnlyDictionary<string, string> RequiredHeaders,
-    DateTimeOffset ExpiresAt);
+    DateTimeOffset ExpiresAt)
+{
+    public bool RequiresAuthorization { get; init; }
+}

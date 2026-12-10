@@ -41,7 +41,7 @@ public sealed class ListSharedFilesQueryHandler(FilesDbContext db, IStorageServi
             .ConfigureAwait(false);
 
         return rows
-            .Select(f => FileAssetMapper.ToDto(f, storage.BuildPublicUrl(f.StorageKey)))
+            .Select(f => FileAssetMapper.ToDto(f, FileAssetMapper.PublishedUrl(f, storage)))
             .ToList()
             .AsReadOnly();
     }

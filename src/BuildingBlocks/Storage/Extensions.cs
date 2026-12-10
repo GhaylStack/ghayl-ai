@@ -21,7 +21,8 @@ public static class Extensions
     public static IServiceCollection AddHeroLocalFileStorage(this IServiceCollection services)
     {
         ProtectPrivateStaticFiles(services);
-        services.AddScoped<IStorageService, LocalStorageService>();
+        services.AddScoped<LocalStorageService>();
+        services.AddScoped<IStorageService>(sp => sp.GetRequiredService<LocalStorageService>());
         return services;
     }
 

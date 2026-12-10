@@ -87,6 +87,7 @@ public sealed class FilesModule : IModule
         // Literal routes first so they win over the /{id:guid} catch-all (matches the Catalog
         // pattern for /trash etc.).
         group.MapRequestUploadUrlEndpoint();         // POST  /upload-url
+        group.MapPutLocalUploadEndpoint();          // PUT   /{id}/upload-content
         group.MapListMyFilesEndpoint();              // GET   /mine
         group.MapListSharedFilesEndpoint();          // GET   /shared
         group.MapListTrashedFilesEndpoint();         // GET   /trash

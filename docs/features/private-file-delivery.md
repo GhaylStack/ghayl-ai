@@ -4,6 +4,14 @@ Protected Files metadata and bytes use the authenticated API. A private download
 
 Managed Chat attachments are linked by file asset ID. Historical records with only a stored URL have no verified asset identity and render without a link. Managed rows resolve against current permissions and do not fall back to a stored URL. A client opening a private file performs the authenticated content request. Revocation affects later reads and cannot recall bytes already delivered to a browser.
 
+## Local uploads
+
+The local provider returns an authenticated PUT path with a single-use If-Match reservation. Send the current Authorization and tenant headers, the supplied content type and If-Match value, and the exact declared bytes. The application checks the active tenant, uploader, owner policy, deadline and pending status before accepting a reservation and again before committing the bytes. Reservation tokens expire with the upload profile. The single-process local store holds at most 4096 reservations; a restart or a consumed token requires a new reservation.
+
+New public uploads are written privately and promoted to their canonical public path only after the existing finalization checks mark the asset available. Private staged bytes do not have a public URL. If public promotion is deferred, retry finalization to publish it without charging quota again. New public paths use the same public layout. Failed or cancelled requests discard partial files. After an abrupt host stop, review any uncommitted temporary files in private staging after confirming the uploader has stopped.
+
+Local upload needs no object store and does not introduce a database migration. Keep a local deployment on one API process while upload reservations are held in memory. S3 deployments continue to use their direct PUT contract and their own existing publication policy.
+
 ## Upgrade boundary
 
 Deploy the API and updated dashboard together. Existing local storage keys and files are retained. The private web-root namespace is excluded from application static delivery when storage services are registered. Keep reverse-proxy private-path denials in place until the exact deployment has passed private and public route checks. Keep private objects outside separately served mounts, aliases and web servers. Review old local files whose storage keys do not identify a reliable visibility namespace before running any migration.

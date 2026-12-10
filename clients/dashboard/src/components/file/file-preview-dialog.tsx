@@ -134,8 +134,8 @@ export function FilePreviewDialog({ fileAssetId, initial, onClose, onDeleted }: 
     metaQuery.data.createdByUserId === user.id;
 
   const privatePreview = usePrivateFilePreview(
-    open && metaQuery.data?.visibility === Visibility.Private
-      && metaQuery.data.status === FileAssetStatus.Available ? fileAssetId : null,
+    open && metaQuery.data?.status === FileAssetStatus.Available
+      && !metaQuery.data.publicUrl ? fileAssetId : null,
   );
 
   return (
@@ -262,7 +262,7 @@ function Preview({
   onUrlError: () => void;
 }) {
   const { t } = useTranslation("files");
-  const url = (file.visibility === Visibility.Public ? file.publicUrl : downloadUrl) ?? null;
+  const url = (file.visibility === Visibility.Public ? file.publicUrl || downloadUrl : downloadUrl) ?? null;
   const isAvailable = file.status === FileAssetStatus.Available;
   const [errored, setErrored] = useState(false);
 

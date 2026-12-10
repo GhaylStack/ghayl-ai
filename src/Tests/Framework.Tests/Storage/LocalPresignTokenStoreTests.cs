@@ -45,6 +45,18 @@ public sealed class LocalPresignTokenStoreTests
     }
 
     [Fact]
+    public void A_different_storage_key_does_not_redeem_the_token()
+    {
+        var store = new LocalPresignTokenStore();
+        const string key = "private/tenant-a/synthetic.txt";
+        var token = store.Issue(key, "text/plain", 3, TimeSpan.FromMinutes(1));
+
+        store.Consume(token, "private/tenant-b/synthetic.txt").ShouldBeNull();
+        store.Consume(token, key).ShouldNotBeNull();
+        store.Consume(token, key).ShouldBeNull();
+    }
+
+    [Fact]
     public void Consume_Should_ReturnNull_When_TokenUnknown()
     {
         // Arrange

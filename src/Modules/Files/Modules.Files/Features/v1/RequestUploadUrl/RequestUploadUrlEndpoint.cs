@@ -1,5 +1,6 @@
 using GhaylAI.Framework.Shared.Identity.Authorization;
 using GhaylAI.Framework.Web.Idempotency;
+using GhaylAI.Modules.Auditing.Contracts;
 using GhaylAI.Modules.Files.Contracts.Authorization;
 using GhaylAI.Modules.Files.Contracts.v1.Commands;
 using Mediator;
@@ -24,7 +25,8 @@ public static class RequestUploadUrlEndpoint
                 async (RequestUploadUrlCommand command, IMediator mediator, CancellationToken ct) =>
                     Results.Ok(await mediator.Send(command, ct)))
             .WithName("RequestFileUploadUrl")
-            .WithSummary("Mint a presigned PUT URL for a file upload")
+            .WithSummary("Reserve an authenticated local or presigned object-store upload")
+            .NoAuditBody()
             .RequirePermission(FilesPermissions.Upload)
             .WithIdempotency(uploadUrlTtl);
     }

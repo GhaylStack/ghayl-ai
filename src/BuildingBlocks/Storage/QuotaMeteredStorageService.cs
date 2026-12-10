@@ -156,5 +156,7 @@ internal sealed class QuotaMeteredStorageService : IStorageService
     public Task<StoredObjectMetadata?> HeadObjectAsync(string storageKey, CancellationToken cancellationToken = default)
         => _inner.HeadObjectAsync(storageKey, cancellationToken);
 
+    public bool UsesLocalUpload => _inner.UsesLocalUpload;
+
     public string BuildPublicUrl(string storageKey) => _inner.BuildPublicUrl(storageKey);
 }

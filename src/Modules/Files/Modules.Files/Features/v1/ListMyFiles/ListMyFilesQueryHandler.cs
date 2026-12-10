@@ -46,7 +46,7 @@ public sealed class ListMyFilesQueryHandler(
         return rows
             .Select(f => FileAssetMapper.ToDto(
                 f,
-                f.Visibility == Visibility.Public ? storage.BuildPublicUrl(f.StorageKey) : null))
+                FileAssetMapper.PublishedUrl(f, storage)))
             .ToList()
             .AsReadOnly();
     }

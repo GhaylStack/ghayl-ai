@@ -5,6 +5,8 @@ namespace GhaylAI.Framework.Storage.Services;
 
 public interface IStorageService
 {
+    /// <summary>Whether upload reservations use the authenticated local Files PUT.</summary>
+    bool UsesLocalUpload => false;
     Task<string> UploadAsync<T>(
         FileUploadRequest request,
         FileType fileType,

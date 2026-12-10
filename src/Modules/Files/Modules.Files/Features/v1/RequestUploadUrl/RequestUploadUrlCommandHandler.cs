@@ -92,6 +92,8 @@ public sealed class RequestUploadUrlCommandHandler(
         // Generate id + storage key + presigned URL.
         var id = Guid.CreateVersion7();
         var storageKey = StorageKeyBuilder.Build(tenantId, cmd.OwnerType, id, cmd.FileName, DateTimeOffset.UtcNow, cmd.Visibility);
+        if (storage.UsesLocalUpload && cmd.Visibility == Visibility.Public)
+            storageKey = StorageKeyBuilder.StageLocalPublic(storageKey);
         var ttl = TimeSpan.FromMinutes(options.Value.UploadUrlTtlMinutes);
         // The presigned PUT is signed for this Content-Type and the object is served with it, so it comes
         // from the validated extension, never from the client: "photo.png" declared as text/html would
@@ -116,6 +118,15 @@ public sealed class RequestUploadUrlCommandHandler(
         db.FileAssets.Add(asset);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        return new PresignedUploadResponse(asset.Id, presigned.Url, presigned.RequiredHeaders, presigned.ExpiresAt);
+        if (!string.Equals(presigned.Url.Scheme, "local", StringComparison.Ordinal))
+            return new PresignedUploadResponse(asset.Id, presigned.Url, presigned.RequiredHeaders, presigned.ExpiresAt);
+
+        var headers = new Dictionary<string, string>(presigned.RequiredHeaders, StringComparer.OrdinalIgnoreCase)
+        {
+            // The upload reservation is a request precondition, not a query parameter.
+            ["If-Match"] = $"\"{presigned.Url.AbsolutePath.TrimStart('/')}\"",
+        };
+        var uploadPath = new Uri($"/api/v1/files/{asset.Id:D}/upload-content", UriKind.Relative);
+        return new PresignedUploadResponse(asset.Id, uploadPath, headers, presigned.ExpiresAt) { RequiresAuthorization = true };
     }
 }

@@ -10,6 +10,8 @@ import {
   type VisibilityValue,
 } from "@/api/files";
 import { ApiRequestError } from "@/lib/api-client";
+import { tokenStore } from "@/auth/token-store";
+import { env } from "@/env";
 
 export type UploadOptions = {
   ownerType?: string;
@@ -188,7 +190,17 @@ export function useFileUpload(options: UploadOptions): UseFileUploadResult {
 
       // ── Step 2 — PUT bytes via XHR for progress events ──────────
       try {
-        await xhrPut(presigned.uploadUrl, file, presigned.requiredHeaders, (loaded, total) => {
+        let url = presigned.uploadUrl;
+        let headers = presigned.requiredHeaders;
+        if (presigned.requiresAuthorization) {
+          const token = tokenStore.getAccessToken();
+          if (!token) throw new ApiRequestError(401, "Not signed in");
+          const tenant = tokenStore.getTenant() ?? env.defaultTenant;
+          // Keep authorization on the configured API and its own upload route.
+          url = `${env.apiBase}/api/v1/files/${encodeURIComponent(presigned.fileAssetId)}/upload-content`;
+          headers = { ...headers, Authorization: `Bearer ${token}`, ...(tenant ? { tenant } : {}) };
+        }
+        await xhrPut(url, file, headers, (loaded, total) => {
           const t = total || file.size;
           setProgress((p) =>
             p

@@ -24,6 +24,8 @@ public sealed class LocalStorageService : IStorageService
     private readonly string _rootPath;
     private readonly FileExtensionContentTypeProvider _contentTypeProvider;
 
+    public bool UsesLocalUpload => true;
+
     public LocalStorageService(IWebHostEnvironment environment)
     {
         ArgumentNullException.ThrowIfNull(environment);
@@ -187,8 +189,52 @@ public sealed class LocalStorageService : IStorageService
         return true;
     }
 
-    // Dev-only presigning fallback when Storage:Provider != s3 (prod uses S3StorageService). Token
-    // store is process-static so the dev middleware can consume the token without re-resolving DI.
+    /// <summary>Writes an exact-size pending upload to private storage. The final key appears atomically after authorization.</summary>
+    public async Task<bool> StorePendingUploadAsync(string storageKey, Stream input, long expectedBytes,
+        Func<CancellationToken, Task> authorizeCommit, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(authorizeCommit);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(expectedBytes);
+        if (!storageKey.StartsWith(StorageVisibilityRoot.Private, StringComparison.Ordinal))
+            throw new ArgumentException("Local pending uploads require a private storage key.", nameof(storageKey));
+
+        var path = ResolveOrThrow(storageKey);
+        var directory = Path.GetDirectoryName(path)!;
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, $".upload-{Guid.NewGuid():N}.tmp");
+        try
+        {
+            const int bufferSize = 64 * 1024;
+            var buffer = new byte[bufferSize];
+            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                bufferSize, FileOptions.Asynchronous))
+            {
+                long remaining = expectedBytes;
+                while (remaining > 0)
+                {
+                    int count = await input.ReadAsync(buffer.AsMemory(0, (int)Math.Min(remaining, buffer.Length)),
+                        cancellationToken).ConfigureAwait(false);
+                    if (count == 0) return false;
+                    await output.WriteAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+                    remaining -= count;
+                }
+                if (await input.ReadAsync(buffer.AsMemory(0, 1), cancellationToken).ConfigureAwait(false) != 0)
+                    return false;
+            }
+
+            await authorizeCommit(cancellationToken).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporary, path, overwrite: false);
+            return true;
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    // The authenticated Files PUT consumes these process-local upload tokens.
     private static LocalPresignTokenStore? _staticTokenStore;
     public static LocalPresignTokenStore SharedTokenStore => LazyInitializer.EnsureInitialized(ref _staticTokenStore);
 
