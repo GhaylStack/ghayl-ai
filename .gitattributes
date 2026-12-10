@@ -15,6 +15,10 @@ clients/*/docker/** text eol=lf
 docs/engineering/ENGINEERING-MASTER-PLAN.md text eol=lf
 docs/engineering/EXECUTION-RULES.md text eol=lf
 
+# Keep the canonical acceptance fixtures and verifier byte-identical in Git exports.
+/evals/** text eol=lf
+/validation/** text eol=lf
+
 # Keep these version-specific NuGet license texts and notices identical to the signed archives.
 licenses/packages/Microsoft.NETCore.Platforms/1.1.0/*.txt -text
 licenses/packages/NETStandard.Library/1.6.1/*.txt -text
