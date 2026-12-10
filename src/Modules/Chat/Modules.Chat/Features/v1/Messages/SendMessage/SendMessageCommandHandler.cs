@@ -90,15 +90,13 @@ public sealed class SendMessageCommandHandler(
             message.AddAttachment(asset.Id, string.Empty, asset.ContentType, asset.OriginalFileName, asset.SizeBytes);
         }
 
-        db.Messages.Add(message);
-
-        if (parent is not null)
+        await ChatMessageWriteTransaction.PersistAsync(db, channel.Id, currentUserId, async ct =>
         {
-            parent.IncrementReplyCount();
-        }
-        channel.TouchLastMessage(DateTime.UtcNow);
-
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            db.Messages.Add(message);
+            parent?.IncrementReplyCount();
+            channel.TouchLastMessage(DateTime.UtcNow);
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }, cancellationToken).ConfigureAwait(false);
 
         var dto = message.ToDto();
         await realtime.PublishAsync(channel.Id, cancellationToken).ConfigureAwait(false);

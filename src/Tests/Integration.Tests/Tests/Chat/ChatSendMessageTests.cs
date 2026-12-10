@@ -1,8 +1,11 @@
 using System.Net.Http.Json;
 using Finbuckle.MultiTenant;
 using Finbuckle.MultiTenant.Abstractions;
+using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Framework.Shared.Multitenancy;
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
+using GhaylAI.Modules.Chat.Data;
+using GhaylAI.Modules.Chat.Services;
 using GhaylAI.Modules.Identity.Domain;
 using Integration.Tests.Infrastructure;
 using Integration.Tests.Infrastructure.Extensions;
@@ -315,6 +318,44 @@ public sealed class ChatSendMessageTests
             new { body = "back from the dead", parentMessageId = (Guid?)null, attachments = Array.Empty<object>() });
 
         send.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task SendMessage_Rechecks_Channel_Before_Replaying_An_Existing_Send()
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var channelId = await CreateChannelAsync(client, UniqueName("ArchivedReplay"));
+        var key = Guid.NewGuid().ToString();
+        using var initial = await client.SendAsync(BuildSendRequest(channelId, "archived message", key));
+        initial.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var archive = await client.DeleteAsync($"{ChatBasePath}/channels/{channelId}");
+        archive.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        using var afterward = await client.SendAsync(BuildSendRequest(channelId, "archived message", key));
+        afterward.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        afterward.Headers.Contains(ReplayedHeader).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task SendMessage_Finalization_Uses_Current_Channel_And_Not_The_Tracked_Snapshot()
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var channelId = await CreateChannelAsync(client, UniqueName("Finalization"));
+        using var scope = _factory.Services.CreateScope();
+        var tenantStore = scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>();
+        var tenant = await tenantStore.GetAsync(TestConstants.RootTenantId);
+        scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
+            new MultiTenantContext<AppTenantInfo>(tenant);
+        var db = scope.ServiceProvider.GetRequiredService<ChatDbContext>();
+        var observed = await db.Channels.SingleAsync(channel => channel.Id == channelId);
+        observed.IsDeleted.ShouldBeFalse();
+
+        using var archive = await client.DeleteAsync($"{ChatBasePath}/channels/{channelId}");
+        archive.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        var writeInvoked = false;
+        await Should.ThrowAsync<NotFoundException>(() => ChatMessageWriteTransaction.PersistAsync(db, channelId,
+            observed.CreatedByUserId, _ => { writeInvoked = true; return Task.CompletedTask; }, CancellationToken.None));
+        writeInvoked.ShouldBeFalse();
     }
 
     // ─── helpers ─────────────────────────────────────────────────────
