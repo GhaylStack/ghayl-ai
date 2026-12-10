@@ -171,16 +171,41 @@ public sealed class ConnectorTests : IDisposable
         imported.Version.ShouldBe(1);
         var unchanged = await service.SyncAsync(connector.Id, CancellationToken.None);
         unchanged.Unchanged.ShouldBe(1); unchanged.Updated.ShouldBe(0);
-        await File.WriteAllTextAsync(path, "The approved retention period is eight years.");
+
+        string temporaryPath = Path.Combine(_root, "rename.tmp");
+        string renamedPath = Path.Combine(_root, "Policy.txt");
+        File.Move(path, temporaryPath);
+        File.Move(temporaryPath, renamedPath);
+        var renamed = await service.SyncAsync(connector.Id, CancellationToken.None);
+        renamed.Status.ShouldBe("completed");
+        renamed.Unchanged.ShouldBe(1);
+        renamed.Imported.ShouldBe(0);
+        renamed.Missing.ShouldBe(0);
+        (await documents.ListAsync(collection.Id, CancellationToken.None)).Single().Id.ShouldBe(imported.Id);
+
+        await File.WriteAllTextAsync(renamedPath, "The approved retention period is eight years.");
         var changed = await service.SyncAsync(connector.Id, CancellationToken.None);
         changed.Status.ShouldBe("completed"); changed.Updated.ShouldBe(1);
         var current = (await documents.ListAsync(collection.Id, CancellationToken.None)).Single();
         current.Id.ShouldBe(imported.Id); current.Version.ShouldBe(2);
-        File.Delete(path);
+        File.Delete(renamedPath);
         var missing = await service.SyncAsync(connector.Id, CancellationToken.None);
         missing.Missing.ShouldBe(1);
         (await documents.ListAsync(collection.Id, CancellationToken.None)).Count.ShouldBe(1);
         (await db.ConnectorFiles.CountAsync()).ShouldBe(1);
+
+        await documents.DeleteAsync(current.Id, CancellationToken.None);
+        await File.WriteAllTextAsync(path, "The approved retention period is nine years.");
+        var reimported = await service.SyncAsync(connector.Id, CancellationToken.None);
+        reimported.Status.ShouldBe("completed");
+        reimported.Imported.ShouldBe(1);
+        reimported.Missing.ShouldBe(0);
+        var replacement = (await documents.ListAsync(collection.Id, CancellationToken.None)).Single();
+        replacement.Id.ShouldNotBe(current.Id);
+        var replacementMapping = await db.ConnectorFiles.SingleAsync();
+        replacementMapping.DocumentId.ShouldBe(replacement.Id);
+        replacementMapping.RelativePath.ShouldBe("policy.txt");
+
         var stranger = new LocalConnectors(db, knowledgeDb, AutomationTestDatabase.Access(db, Guid.NewGuid()), adapter, Policy(config), gates, Options.Create(config), TimeProvider.System);
         await Should.ThrowAsync<NotFoundException>(() => stranger.SyncAsync(connector.Id, CancellationToken.None));
         await service.DeleteAsync(connector.Id, CancellationToken.None);

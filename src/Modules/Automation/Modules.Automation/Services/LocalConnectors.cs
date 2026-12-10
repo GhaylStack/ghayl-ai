@@ -95,8 +95,14 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         try
         {
             var files = sources.Scan(access.RequireTenant(), connector.SourceId, timeout.Token);
-            var known = await db.ConnectorFiles.Where(f => f.ConnectorId == connector.Id).ToListAsync(timeout.Token).ConfigureAwait(false);
-            sync.Missing = known.Count(f => files.All(candidate => candidate.RelativePath != f.RelativePath));
+            var known = new Dictionary<string, ConnectorFile>(StringComparer.OrdinalIgnoreCase);
+            foreach (var mapping in await db.ConnectorFiles.Where(f => f.ConnectorId == connector.Id).ToListAsync(timeout.Token).ConfigureAwait(false))
+            {
+                if (!known.TryAdd(mapping.RelativePath, mapping))
+                    throw AutomationErrors.Conflict("automation_source_duplicate_path");
+            }
+            var present = files.Select(f => f.RelativePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            sync.Missing = known.Keys.Count(path => !present.Contains(path));
             foreach (var file in files)
             {
                 sync.FailedRelativePath = file.RelativePath;
@@ -104,7 +110,8 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
                 await knowledge.EnsureCollectionAsync(connector.CollectionId, true, timeout.Token).ConfigureAwait(false);
                 byte[] bytes = await sources.ReadAsync(access.RequireTenant(), connector.SourceId, file, timeout.Token).ConfigureAwait(false);
                 string hash = Convert.ToHexString(SHA256.HashData(bytes));
-                var mapping = known.SingleOrDefault(f => f.RelativePath == file.RelativePath);
+                known.TryGetValue(file.RelativePath, out var mapping);
+                Guid? documentId = mapping?.DocumentId;
                 bool current = false;
                 if (mapping is not null)
                 {
@@ -113,10 +120,11 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
                         var document = await knowledge.ReadDocumentAsync(mapping.DocumentId, null, timeout.Token).ConfigureAwait(false);
                         current = document.Version == mapping.DocumentVersion;
                     }
-                    catch (NotFoundException) { mapping = null; }
+                    catch (NotFoundException) { documentId = null; }
                 }
                 if (mapping is not null && mapping.ContentHash == hash && current) { sync.Unchanged++; continue; }
-                await ImportAsync(connector, file, bytes, hash, mapping, sync, timeout.Token).ConfigureAwait(false);
+                await ImportAsync(connector, file, bytes, hash, mapping, documentId, timeout.Token).ConfigureAwait(false);
+                if (documentId.HasValue) sync.Updated++; else sync.Imported++;
             }
             sync.Status = "completed";
             sync.FailedRelativePath = null;
@@ -137,7 +145,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
     }
 
     private async Task ImportAsync(LocalConnector connector, ApprovedSourceFile file, byte[] bytes, string hash,
-        ConnectorFile? mapping, ConnectorSync sync, CancellationToken ct)
+        ConnectorFile? mapping, Guid? documentId, CancellationToken ct)
     {
         // Both contexts use the platform's scoped connection. Import and source mapping commit together,
         // so retrying after a crash cannot create a second document for an already imported path.
@@ -147,23 +155,18 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         try
         {
             using var stream = new MemoryStream(bytes, false);
-            var document = await knowledge.ImportAsync(connector.CollectionId, stream, Path.GetFileName(file.FullPath), mapping?.DocumentId, ct).ConfigureAwait(false);
+            var document = await knowledge.ImportAsync(connector.CollectionId, stream, Path.GetFileName(file.FullPath), documentId, ct).ConfigureAwait(false);
             if (tracked is null)
             {
-                // A document may have been deleted manually; replace its old mapping rather than duplicating the path.
-                tracked = await db.ConnectorFiles.SingleOrDefaultAsync(f => f.ConnectorId == connector.Id && f.RelativePath == file.RelativePath, ct).ConfigureAwait(false);
-                if (tracked is null)
-                {
-                    tracked = new ConnectorFile { TenantId = access.RequireTenant(), ConnectorId = connector.Id, RelativePath = file.RelativePath };
-                    db.ConnectorFiles.Add(tracked);
-                }
+                tracked = new ConnectorFile { TenantId = access.RequireTenant(), ConnectorId = connector.Id };
+                db.ConnectorFiles.Add(tracked);
             }
+            tracked.RelativePath = file.RelativePath;
             tracked.DocumentId = document.Id;
             tracked.DocumentVersion = document.Version;
             tracked.ContentHash = hash;
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             await transaction.CommitAsync(ct).ConfigureAwait(false);
-            if (mapping is null) sync.Imported++; else sync.Updated++;
         }
         catch
         {
