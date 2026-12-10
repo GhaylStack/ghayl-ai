@@ -10,7 +10,7 @@
 		     ContainerImageTag from $(Version), which collides with ContainerImageTags). -->
 		<ContainerPort>8080</ContainerPort>
 		<ContainerUser>1654</ContainerUser>
-		<ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute</ContainerBaseImage>
+		<ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute</ContainerBaseImage>
 		<ContainerRepository>fsh-api</ContainerRepository>
 
 		<!-- The chiseled runtime image ships without ICU and sets DOTNET_SYSTEM_GLOBALIZATION_INVARIANT,
