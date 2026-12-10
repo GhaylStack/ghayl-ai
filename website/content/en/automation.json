@@ -9,15 +9,15 @@
     },
     {
       "type": "heading",
-      "text": "Build an explicit sequence"
+      "text": "Sequences and dependency graphs"
     },
     {
       "type": "paragraph",
-      "text": "A workflow contains one to eight ordered retrieve, answer, summarize or extract steps. Each step names its collection, instructions, response language and optional retrieval method. Summarization and extraction select a document directly or use the first source document from the preceding step."
+      "text": "A workflow contains one to eight retrieve, answer, summarize or extract steps. Each step names its collection, instructions, response language and optional retrieval method. Run the steps in sequence or define their dependencies in a graph. Graph branches can require a preceding step to complete or to refuse when evidence is missing."
     },
     {
       "type": "callout",
-      "text": "Only document identity passes between steps. Generated prose is never parsed as workflow instructions. A refusal or error stops later steps and is recorded honestly in the run history."
+      "text": "A graph step that uses an earlier citation checks the selected document and its recorded revision. Each step uses its saved instructions. A refusal ends a sequence. A graph can run the branch configured for a refusal. Run history shows any interruption that requires review."
     },
     {
       "type": "heading",
@@ -83,11 +83,11 @@
     },
     {
       "type": "heading",
-      "text": "Current integration checkpoint"
+      "text": "Validation checkpoints"
     },
     {
       "type": "paragraph",
-      "text": "All 18 Automation unit/SQLite tests passed. Fresh PostgreSQL migration, demo seed and repeat application passed, followed by 40 real HTTP checks for import, version changes, permissions and lexical workflow history. Actual browser journeys verified a workflow/history/source-revocation path and connector configuration; the UI case did not trigger folder sync. Generation was deliberately off, so generated answer steps and full factual quality still need their own completed run."
+      "text": "At an earlier integration checkpoint, 40 live HTTP checks covered local imports, version changes, permissions and lexical workflow history. A later Linux run passed 24 Automation tests, including dependency graphs and run history. Live model-backed workflows and the full factual evaluation remain release gates."
     }
   ]
 }

@@ -91,7 +91,9 @@ class PublicationContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='ghayl-site-link-test-')as directory:
             import shutil
             root=Path(directory)/'site';shutil.copytree(validator.SITE,root,ignore=shutil.ignore_patterns('__pycache__'))
-            page=root/'ar/index.html';page.write_text(page.read_text()+'<a href="../docs/ar/knowledge/#not-an-existing-section">Broken</a>')
+            page = root / 'ar/index.html'
+            broken_link = '<a href="../docs/ar/knowledge/#not-an-existing-section">Broken</a>'
+            page.write_text(page.read_text(encoding='utf-8') + broken_link, encoding='utf-8')
             self.assertTrue(any('missing local anchor'in error for error in validator.validate_site(root)['errors']))
 
 

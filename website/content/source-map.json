@@ -1,5 +1,5 @@
 {
-  "reviewedCommit": "e3e7e51e12e69d8c6d33c77786dc70e0d87957d3",
+  "reviewedCommit": "c8eb1783aa71f185f364e23465542055350298ce",
   "visibility": "private",
   "repository": "GhaylStack/ghayl-ai",
   "references": {
@@ -25,6 +25,7 @@
     ],
     "security": [
       "docs/security-review.md",
+      "docs/features/private-file-delivery.md",
       "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAccess.cs"
     ],
     "automation": [
