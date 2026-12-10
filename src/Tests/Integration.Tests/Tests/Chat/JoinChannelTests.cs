@@ -35,7 +35,7 @@ public sealed class JoinChannelTests
     }
 
     [Fact]
-    public async Task JoinChannel_Should_Deliver_Messages_For_A_Channel_Joined_After_Connect()
+    public async Task JoinChannel_Should_Deliver_Channel_Events_After_Connect()
     {
         using var adminClient = await _auth.CreateRootAdminClientAsync();
         var (peer, peerToken) = await RegisterAndSignInAsync(adminClient, "joiner");
@@ -44,18 +44,20 @@ public sealed class JoinChannelTests
         // does not pre-join them to channel:{id}. This is the live-conversation scenario.
         var channelId = await CreateChannelAsync(adminClient, Unique("Join"));
         await using var peerHub = await ConnectAsync(peerToken);
-        using var peerInbox = new EventInbox<MessageDto>(peerHub, "ChatMessageCreated");
+        using var peerInbox = new EventInbox<DeletedPayload>(peerHub, "ChatMessageDeleted");
 
         await AddMemberAsync(adminClient, channelId, peer.Id);
 
         // The fix: the client joins the group on demand once the channel is open.
         await peerHub.InvokeAsync("JoinChannel", channelId);
 
-        await SendMessageAsync(adminClient, channelId, "live to a late joiner");
+        var messageId = await SendMessageAsync(adminClient, channelId, "temporary fixture");
+        using var deleted = await adminClient.DeleteAsync($"{ChatBasePath}/messages/{messageId}");
+        deleted.EnsureSuccessStatusCode();
 
         var received = await peerInbox.WaitForFirstAsync(m => m.ChannelId == channelId, EventTimeout);
-        received.ShouldNotBeNull("a member that joined the channel after connecting should receive live messages");
-        received.Body.ShouldBe("live to a late joiner");
+        received.ShouldNotBeNull("a current member who joined on demand should receive channel events");
+        received.MessageId.ShouldBe(messageId);
     }
 
     [Fact]
@@ -67,16 +69,47 @@ public sealed class JoinChannelTests
         // Peer is never added as a member.
         var channelId = await CreateChannelAsync(adminClient, Unique("Guard"));
         await using var peerHub = await ConnectAsync(peerToken);
-        using var peerInbox = new EventInbox<MessageDto>(peerHub, "ChatMessageCreated");
+        using var peerInbox = new EventInbox<DeletedPayload>(peerHub, "ChatMessageDeleted");
 
         // Membership check must reject this — the connection stays out of the group.
         await peerHub.InvokeAsync("JoinChannel", channelId);
 
-        await SendMessageAsync(adminClient, channelId, "should not leak");
+        var messageId = await SendMessageAsync(adminClient, channelId, "temporary fixture");
+        using var deleted = await adminClient.DeleteAsync($"{ChatBasePath}/messages/{messageId}");
+        deleted.EnsureSuccessStatusCode();
 
         var received = await peerInbox.WaitForFirstAsync(m => m.ChannelId == channelId, TimeSpan.FromSeconds(2));
         received.ShouldBeNull("a non-member must not be added to the channel group by JoinChannel");
     }
+
+    [Fact]
+    public async Task Current_Membership_Controls_Refresh_On_An_Existing_Connection()
+    {
+        using var adminClient = await _auth.CreateRootAdminClientAsync();
+        var (peer, peerToken) = await RegisterAndSignInAsync(adminClient, "viewer");
+        var channelId = await CreateChannelAsync(adminClient, Unique("Refresh"));
+        await AddMemberAsync(adminClient, channelId, peer.Id);
+        await using var peerHub = await ConnectAsync(peerToken);
+
+        using (var current = new ChatRefreshInbox(peerHub))
+        {
+            await SendMessageAsync(adminClient, channelId, "authorized fixture");
+            (await current.ReceiveAsync(EventTimeout)).ShouldBeTrue();
+        }
+
+        using var removed = await adminClient.DeleteAsync($"{ChatBasePath}/channels/{channelId}/members/{peer.Id}");
+        removed.EnsureSuccessStatusCode();
+
+        using var former = new ChatRefreshInbox(peerHub);
+        var adminToken = await _auth.GetRootAdminTokenAsync();
+        await using var adminHub = await ConnectAsync(adminToken.AccessToken);
+        using var remaining = new ChatRefreshInbox(adminHub);
+        await SendMessageAsync(adminClient, channelId, "new fixture");
+        (await remaining.ReceiveAsync(EventTimeout)).ShouldBeTrue();
+        (await former.ReceiveAsync(TimeSpan.FromSeconds(2))).ShouldBeFalse();
+    }
+
+    private sealed record DeletedPayload(Guid ChannelId, Guid MessageId);
 
     // ─── helpers ─────────────────────────────────────────────────────
 
@@ -121,12 +154,12 @@ public sealed class JoinChannelTests
         response.StatusCode.ShouldBe(System.Net.HttpStatusCode.NoContent);
     }
 
-    private static async Task SendMessageAsync(HttpClient client, Guid channelId, string body)
+    private static async Task<Guid> SendMessageAsync(HttpClient client, Guid channelId, string body)
     {
         using var response = await client.PostAsJsonAsync(
             $"{ChatBasePath}/channels/{channelId}/messages",
             new { body, parentMessageId = (Guid?)null, attachments = Array.Empty<object>() });
-        response.EnsureSuccessStatusCode();
+        return (await response.DeserializeAsync<MessageDto>()).Id;
     }
 
     private async Task<(UserCredentials user, string accessToken)> RegisterAndSignInAsync(HttpClient adminClient, string prefix)

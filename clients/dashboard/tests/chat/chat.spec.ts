@@ -133,6 +133,45 @@ test.describe("chat — active channel pane", () => {
     });
   });
 
+  test("a contentless realtime signal rereads authorized message and reply data", async ({ page }) => {
+    await mockChannelWithMessages(page, [MESSAGE_HELLO]);
+    let updated = false;
+    let notify: (() => void) | undefined;
+    const reply = {
+      ...MESSAGE_HELLO,
+      id: "00000000-0000-0000-0000-0000000d3333",
+      parentMessageId: MESSAGE_HELLO.id,
+      body: "Reply delivered by the authorized read.",
+      createdAtUtc: "2026-05-12T10:01:00Z",
+    };
+    await mockJsonResponse(page, `**/api/v1/chat/messages/${MESSAGE_HELLO.id}/replies**`, [reply]);
+    await page.route(`**/api/v1/chat/channels/${CHANNEL_ID}/messages**`, async route => {
+      expect(Boolean((await route.request().allHeaders()).authorization)).toBe(true);
+      await route.fulfill({ json: [updated
+        ? { ...MESSAGE_HELLO, body: "Edited through the authorized read.", replyCount: 1 }
+        : MESSAGE_HELLO] });
+    });
+    await mockJsonResponse(page, "**/api/v1/realtime/hub/negotiate**", {
+      negotiateVersion: 1, connectionId: "chat-test", connectionToken: "chat-test",
+      availableTransports: [{ transport: "WebSockets", transferFormats: ["Text"] }],
+    });
+    await page.routeWebSocket(/\/api\/v1\/realtime\/hub(?:\?.*)?$/, socket => {
+      socket.onMessage(frame => {
+        if (typeof frame !== "string" || !frame.includes('"protocol":"json"')) return;
+        socket.send("{}\u001e");
+        notify = () => socket.send(JSON.stringify({ type: 1, target: "ChatMessagesChanged", arguments: [] }) + "\u001e");
+      });
+    });
+
+    await page.goto(`/chat/${CHANNEL_ID}`);
+    await expect(page.getByText(MESSAGE_HELLO.body)).toBeVisible();
+    await expect.poll(() => Boolean(notify)).toBe(true);
+    updated = true;
+    notify?.();
+    await expect(page.getByText("Edited through the authorized read.")).toBeVisible();
+    await expect(page.getByText(reply.body)).toBeVisible();
+  });
+
   test("only managed attachment descriptors open by asset ID", async ({ page }) => {
     const id = "00000000-0000-0000-0000-0000000f3333";
     const managed = {

@@ -58,6 +58,7 @@ public sealed class ChatModule : IModule
         // Realtime adapters consumed by AppHub (BuildingBlocks/Web). These let the shared hub
         // verify channel membership and pre-join channel groups without depending on Chat.
         builder.Services.AddScoped<IChannelMembershipChecker, ChannelMembershipChecker>();
+        builder.Services.AddScoped<ChatMessageRealtime>();
         builder.Services.AddScoped<IUserChannelLookup, UserChannelLookup>();
 
         // @username resolution for SendMessage. Goes through Identity contracts so the user

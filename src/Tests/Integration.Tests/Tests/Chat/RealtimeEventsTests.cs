@@ -23,24 +23,24 @@ public sealed class RealtimeEventsTests
     }
 
     [Fact]
-    public async Task SendingMessage_Should_Fire_ChatMessageCreated_To_Channel_Members()
+    public async Task SendingMessage_Signals_Members_To_Read_The_Current_Message()
     {
         var token = await _auth.GetRootAdminTokenAsync();
         using var client = await _auth.CreateRootAdminClientAsync();
         var channelId = await CreateChannelAsync(client, UniqueName("Realtime"));
 
         await using var hub = await ConnectAsync(token.AccessToken);
-        using var inbox = new EventInbox<MessageDto>(hub, "ChatMessageCreated");
+        using var inbox = new ChatRefreshInbox(hub);
 
-        await SendMessageAsync(client, channelId, "live!");
-
-        var received = await inbox.WaitForFirstAsync(m => m.ChannelId == channelId, EventTimeout);
-        received.ShouldNotBeNull("Expected ChatMessageCreated for the new channel");
-        received.Body.ShouldBe("live!");
+        var messageId = await SendMessageAsync(client, channelId, "live!");
+        (await inbox.ReceiveAsync(EventTimeout)).ShouldBeTrue();
+        using var read = await client.GetAsync($"{ChatBasePath}/channels/{channelId}/messages");
+        var messages = await read.DeserializeAsync<IReadOnlyList<MessageDto>>();
+        messages.Single(message => message.Id == messageId).Body.ShouldBe("live!");
     }
 
     [Fact]
-    public async Task EditingMessage_Should_Fire_ChatMessageEdited()
+    public async Task EditingMessage_Signals_Members_To_Read_The_Current_Message()
     {
         var token = await _auth.GetRootAdminTokenAsync();
         using var client = await _auth.CreateRootAdminClientAsync();
@@ -48,14 +48,15 @@ public sealed class RealtimeEventsTests
         var messageId = await SendMessageAsync(client, channelId, "before");
 
         await using var hub = await ConnectAsync(token.AccessToken);
-        using var inbox = new EventInbox<MessageDto>(hub, "ChatMessageEdited");
+        using var inbox = new ChatRefreshInbox(hub);
 
         using var edit = await client.PutAsJsonAsync($"{ChatBasePath}/messages/{messageId}", new { body = "after" });
         edit.StatusCode.ShouldBe(System.Net.HttpStatusCode.NoContent);
 
-        var received = await inbox.WaitForFirstAsync(m => m.Id == messageId, EventTimeout);
-        received.ShouldNotBeNull();
-        received.Body.ShouldBe("after");
+        (await inbox.ReceiveAsync(EventTimeout)).ShouldBeTrue();
+        using var read = await client.GetAsync($"{ChatBasePath}/channels/{channelId}/messages");
+        var messages = await read.DeserializeAsync<IReadOnlyList<MessageDto>>();
+        messages.Single(message => message.Id == messageId).Body.ShouldBe("after");
     }
 
     [Fact]
