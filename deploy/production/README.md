@@ -117,6 +117,27 @@ index_compose ps api embedding embedding-candidate
 
 Check API readiness and both embedding services' health before reopening ingress. Verify the primary profile with the authenticated Knowledge status endpoint. Sign in as the tenant administrator and follow the [Knowledge indexing runbook](../../docs/features/knowledge-versioned-index.md) to stage the candidate, build it and switch or roll back. Recreate both embedding containers when replacing the API container and repeat the health checks. Retain matching loopback profiles for active generations and rollback.
 
+## Optional Chromium sandbox profile for PDF reports
+
+Report rendering launches Chromium as the API user with its browser sandbox enabled. Some Docker policies prevent that user from creating the Linux user namespaces Chromium needs. If the target already supports sandboxed rendering, keep the default configuration. If Chromium reports no usable sandbox, review the host policy and this opt-in overlay with the operator.
+
+The overlay replaces the Engine's default seccomp policy **for the entire API container**, including all child processes. It permits namespace operations used by Chromium. Compare the full profile against the target Engine's policy before enabling it. The API keeps its existing non-root user and capabilities. Host restrictions can still prevent launch. Keep sandboxing enabled.
+
+The [profile](playwright-sandbox/seccomp_profile.json) is an unmodified copy from [Microsoft Playwright v1.65.2 at commit be480cb](https://github.com/microsoft/playwright/blob/be480cb5adbb37990e8c7042025ae2dedfdc330a/utils/docker/seccomp_profile.json). Playwright describes its Docker profile in the [browser isolation guidance](https://playwright.dev/docs/docker). Keep the upstream [Apache 2.0 license](playwright-sandbox/LICENSE) and [notice](playwright-sandbox/NOTICE) with the profile. Review the policy and renew the digest and runtime checks when changing Playwright or the Engine.
+
+From the checkout root, verify the local file on the Compose client. Stop on any error. Use the same private environment file and project name as the intended installation.
+
+```sh
+export GHAYL_PROD_CHROMIUM_SECCOMP="$PWD/deploy/production/playwright-sandbox/seccomp_profile.json"
+printf '%s  %s\n' cc3e61cabda6bbc1e53e54d27ba4d55a9d3be829b6dd1a596f4a7b31b1cc7849 \
+  "$GHAYL_PROD_CHROMIUM_SECCOMP" | sha256sum --check || exit 1
+docker compose -f deploy/production/compose.yml \
+  -f deploy/production/compose.chromium-sandbox.yml \
+  --env-file "$GHAYL_PROD_ENV_FILE" -p "${GHAYL_PROD_PROJECT:?Set the installation project name}" config --quiet
+```
+
+When using versioned indexing, include its overlay immediately after the base file and supply its model settings. Keep the same file list for subsequent Compose operations. Recreate the API when changing policy and follow the indexing instructions for dependent services. Verify a synthetic report renders as a PDF through the application on the target host. A configuration check alone cannot establish browser compatibility. If the policy is unsuitable, remove the overlay, recreate the affected services and keep PDF rendering out of service until the sandbox works.
+
 ## Acceptance and recovery
 
 The named database and key-ring volumes and the three file directories contain persistent state. Valkey's persistent `/data` includes the API Data Protection keys. Keep the JWT signing material and sensitive operator configuration separately escrowed.
