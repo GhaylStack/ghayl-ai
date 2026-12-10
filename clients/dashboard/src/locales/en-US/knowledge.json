@@ -206,6 +206,8 @@
   "embeddingOffline": "Search model unavailable",
   "embeddingOfflineDescription": "Search by meaning is unavailable. Select Text search to continue using matching words.",
   "searchUnavailable": "The search service is unavailable. Try again or select Text search.",
+  "answerWaitExpired": "The wait for an answer timed out. Check conversation history before sending the question again.",
+  "searchWaitExpired": "The wait for search results timed out. Try again or choose a smaller collection.",
   "modelBusy": "The local model is busy. Try again shortly or use document search.",
   "semanticTimeout": "Search by meaning timed out. Try again, choose a smaller collection or select Text search.",
   "serviceUnavailable": "An AI service is unavailable. Check Models and services, then try again. Text search remains available.",

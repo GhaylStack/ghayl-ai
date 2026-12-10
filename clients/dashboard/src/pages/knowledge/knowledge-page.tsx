@@ -340,6 +340,15 @@ function KnowledgeWorkspace() {
     },
   });
 
+  // The browser deadline may expire before the server returns its own status.
+  const failureMessage = (error: unknown, action: "ask" | "search") => {
+    if (error instanceof DOMException && error.name === "TimeoutError")
+      return t(action === "ask" ? "answerWaitExpired" : "searchWaitExpired");
+    if (error instanceof ApiRequestError && error.status === 503)
+      return t(unavailableKey(error, action === "ask" ? "serviceUnavailable" : "searchUnavailable"));
+    return action === "ask" ? t("answerError") : validationMessage(error, t("loadError"));
+  };
+
   const busy = ask.isPending;
   const modelReady = statusQuery.data?.modelAvailable === true;
   const configuredRetrieval = statusQuery.data?.retrievalMode ?? "";
@@ -600,9 +609,7 @@ function KnowledgeWorkspace() {
                 </form>
                 {search.isError && (
                   <InlineError
-                    text={search.error instanceof ApiRequestError && search.error.status === 503
-                      ? t(unavailableKey(search.error, "searchUnavailable"))
-                      : validationMessage(search.error, t("loadError"))}
+                    text={failureMessage(search.error, "search")}
                     onRetry={() => search.mutate()}
                   />
                 )}
@@ -726,12 +733,7 @@ function KnowledgeWorkspace() {
                   )}
                   {ask.isError && (
                     <InlineError
-                      text={
-                        ask.error instanceof ApiRequestError &&
-                        ask.error.status === 503
-                          ? t(unavailableKey(ask.error, "serviceUnavailable"))
-                          : t("answerError")
-                      }
+                      text={failureMessage(ask.error, "ask")}
                     />
                   )}
                   <form
