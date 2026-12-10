@@ -23,7 +23,8 @@ public sealed class BoundedModelResponseTests
         var admission = new GenerationAdmission(options);
         using var stream = new TrackingStream(Encoding.UTF8.GetBytes(AnswerEnvelope("OpenAICompatible")));
         using var handler = new ModelHandler(stream, advertisedLength: Limit + 1L);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, admission);
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         var error = await Should.ThrowAsync<CustomException>(() => Ask(client, ct));
         error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
@@ -31,7 +32,8 @@ public sealed class BoundedModelResponseTests
 
         using var nextStream = new TrackingStream(Encoding.UTF8.GetBytes(AnswerEnvelope("OpenAICompatible")));
         using var nextHandler = new ModelHandler(nextStream);
-        using var next = new LocalModelChatClient(new HttpClient(nextHandler), options, admission);
+        using var nextHttp = new HttpClient(nextHandler, disposeHandler: false);
+        using var next = new LocalModelChatClient(nextHttp, options, admission);
         (await Ask(next, ct)).Text.ShouldBe(Answer);
     }
 
@@ -43,7 +45,8 @@ public sealed class BoundedModelResponseTests
         var options = Options.Create(new KnowledgeOptions { Generation = new GenerationOptions { Provider = provider } });
         using var stream = new TrackingStream(new byte[Limit + 8192]);
         using var handler = new ModelHandler(stream);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, new GenerationAdmission(options));
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, new GenerationAdmission(options));
         var error = await Should.ThrowAsync<CustomException>(() => Ask(client, TestContext.Current.CancellationToken));
         error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         error.MessageKey.ShouldBe("The local model returned an invalid response.");
@@ -60,7 +63,8 @@ public sealed class BoundedModelResponseTests
         bytes.Length.ShouldBe(Limit);
         using var stream = new TrackingStream(bytes);
         using var handler = new ModelHandler(stream);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, new GenerationAdmission(options));
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, new GenerationAdmission(options));
         (await Ask(client, TestContext.Current.CancellationToken)).Text.ShouldBe(Answer);
         stream.BytesRead.ShouldBe(Limit);
     }
@@ -71,7 +75,8 @@ public sealed class BoundedModelResponseTests
         var options = Options.Create(new KnowledgeOptions());
         using var stream = new TrackingStream(new byte[Limit + 8192]);
         using var handler = new ModelHandler(stream, status: HttpStatusCode.ServiceUnavailable);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, new GenerationAdmission(options));
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, new GenerationAdmission(options));
         var error = await Should.ThrowAsync<CustomException>(() => Ask(client, TestContext.Current.CancellationToken));
         error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         stream.BytesRead.ShouldBe(0);
@@ -85,7 +90,8 @@ public sealed class BoundedModelResponseTests
         var options = Options.Create(new KnowledgeOptions());
         using var stream = new TrackingStream(new byte[Limit + 8192]);
         using var handler = new ModelHandler(stream, advertisedLength ? Limit + 8192L : null);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, new GenerationAdmission(options));
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, new GenerationAdmission(options));
         (await client.IsAvailableAsync(TestContext.Current.CancellationToken)).ShouldBeFalse();
         stream.BytesRead.ShouldBe(advertisedLength ? 0 : Limit + 1);
     }
@@ -97,13 +103,15 @@ public sealed class BoundedModelResponseTests
         var admission = new GenerationAdmission(options);
         using var stream = new TrackingStream([], failReads: true);
         using var handler = new ModelHandler(stream);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, admission);
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         var error = await Should.ThrowAsync<CustomException>(() => Ask(client, ct));
         error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
         using var nextStream = new TrackingStream(Encoding.UTF8.GetBytes(AnswerEnvelope("OpenAICompatible")));
         using var nextHandler = new ModelHandler(nextStream);
-        using var next = new LocalModelChatClient(new HttpClient(nextHandler), options, admission);
+        using var nextHttp = new HttpClient(nextHandler, disposeHandler: false);
+        using var next = new LocalModelChatClient(nextHttp, options, admission);
         (await Ask(next, ct)).Text.ShouldBe(Answer);
     }
 
@@ -114,28 +122,36 @@ public sealed class BoundedModelResponseTests
         var admission = new GenerationAdmission(options);
         using var stream = new TrackingStream([], waitForCancellation: true);
         using var handler = new ModelHandler(stream);
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, admission);
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var pending = Ask(client, cancel.Token);
         try
         {
             await stream.Reading.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            cancel.Cancel();
+            await cancel.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
         }
         finally
         {
-            cancel.Cancel();
+            await cancel.CancelAsync();
+            // Drain the operation before disposing its resources, even if the entry wait failed.
+            try { await pending; }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+            {
+                // Cancellation is the expected terminal state during cleanup.
+            }
         }
 
         using var nextStream = new TrackingStream(Encoding.UTF8.GetBytes(AnswerEnvelope("OpenAICompatible")));
         using var nextHandler = new ModelHandler(nextStream);
-        using var next = new LocalModelChatClient(new HttpClient(nextHandler), options, admission);
+        using var nextHttp = new HttpClient(nextHandler, disposeHandler: false);
+        using var next = new LocalModelChatClient(nextHttp, options, admission);
         (await Ask(next, ct)).Text.ShouldBe(Answer);
     }
 
-    private static Task<ChatResponse> Ask(IChatClient client, CancellationToken ct) =>
+    private static Task<ChatResponse> Ask(LocalModelChatClient client, CancellationToken ct) =>
         client.GetResponseAsync([new(ChatRole.User, "Synthetic question")], cancellationToken: ct);
 
     private static string AnswerEnvelope(string provider) =>

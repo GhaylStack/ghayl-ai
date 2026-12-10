@@ -24,9 +24,11 @@ public sealed class GenerationAdmissionTests
         var options = Options.Create(new KnowledgeOptions());
         var admission = new GenerationAdmission(options);
         using var blocked = new BlockingHandler();
-        using var first = new LocalModelChatClient(new HttpClient(blocked), options, admission);
+        using var firstHttp = new HttpClient(blocked, disposeHandler: false);
+        using var first = new LocalModelChatClient(firstHttp, options, admission);
         using var immediate = new ImmediateHandler();
-        using var second = new LocalModelChatClient(new HttpClient(immediate), options, admission);
+        using var secondHttp = new HttpClient(immediate, disposeHandler: false);
+        using var second = new LocalModelChatClient(secondHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         var pending = Ask(first, ct);
         try
@@ -42,7 +44,7 @@ public sealed class GenerationAdmissionTests
         finally
         {
             blocked.Release.TrySetResult(true);
-            await pending.WaitAsync(TimeSpan.FromSeconds(5), ct);
+            await pending;
         }
         (await Ask(second, ct)).Text.ShouldBe(Answer);
         immediate.PostCount.ShouldBe(1);
@@ -54,22 +56,30 @@ public sealed class GenerationAdmissionTests
         var options = Options.Create(new KnowledgeOptions());
         var admission = new GenerationAdmission(options);
         using var blocked = new BlockingHandler();
-        using var first = new LocalModelChatClient(new HttpClient(blocked), options, admission);
+        using var firstHttp = new HttpClient(blocked, disposeHandler: false);
+        using var first = new LocalModelChatClient(firstHttp, options, admission);
         using var immediate = new ImmediateHandler();
-        using var second = new LocalModelChatClient(new HttpClient(immediate), options, admission);
+        using var secondHttp = new HttpClient(immediate, disposeHandler: false);
+        using var second = new LocalModelChatClient(secondHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var pending = Ask(first, cancel.Token);
         try
         {
             await blocked.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            cancel.Cancel();
+            await cancel.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
         }
         finally
         {
-            cancel.Cancel();
+            await cancel.CancelAsync();
             blocked.Release.TrySetResult(true);
+            // Drain the operation before disposing its resources, even if the entry wait failed.
+            try { await pending; }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+            {
+                // Cancellation is the expected terminal state during cleanup.
+            }
         }
         (await Ask(second, ct)).Text.ShouldBe(Answer);
         blocked.PostCount.ShouldBe(1);
@@ -85,9 +95,11 @@ public sealed class GenerationAdmissionTests
         var options = Options.Create(new KnowledgeOptions());
         var admission = new GenerationAdmission(options);
         using var failed = new ImmediateHandler(failure);
-        using var first = new LocalModelChatClient(new HttpClient(failed), options, admission);
+        using var firstHttp = new HttpClient(failed, disposeHandler: false);
+        using var first = new LocalModelChatClient(firstHttp, options, admission);
         using var healthy = new ImmediateHandler();
-        using var second = new LocalModelChatClient(new HttpClient(healthy), options, admission);
+        using var secondHttp = new HttpClient(healthy, disposeHandler: false);
+        using var second = new LocalModelChatClient(secondHttp, options, admission);
         var ct = TestContext.Current.CancellationToken;
         var error = await Should.ThrowAsync<CustomException>(() => Ask(first, ct));
         error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
@@ -102,7 +114,8 @@ public sealed class GenerationAdmissionTests
         var options = Options.Create(new KnowledgeOptions());
         var admission = new GenerationAdmission(options);
         using var handler = new ImmediateHandler();
-        using var client = new LocalModelChatClient(new HttpClient(handler), options, admission);
+        using var clientHttp = new HttpClient(handler, disposeHandler: false);
+        using var client = new LocalModelChatClient(clientHttp, options, admission);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Ask(client, new CancellationToken(true)));
         handler.PostCount.ShouldBe(0);
         (await Ask(client, TestContext.Current.CancellationToken)).Text.ShouldBe(Answer);
@@ -166,7 +179,7 @@ public sealed class GenerationAdmissionTests
         }
     }
 
-    private static Task<ChatResponse> Ask(IChatClient client, CancellationToken ct) =>
+    private static Task<ChatResponse> Ask(LocalModelChatClient client, CancellationToken ct) =>
         client.GetResponseAsync([new(ChatRole.User, "Synthetic question")], cancellationToken: ct);
 
     private static HttpResponseMessage JsonResponse(string payload, HttpStatusCode status = HttpStatusCode.OK) =>
@@ -202,13 +215,16 @@ public sealed class GenerationAdmissionTests
             if (request.Method == HttpMethod.Get)
                 return Task.FromResult(JsonResponse("""{"data":[{"id":"ghayl-local"}]}"""));
             PostCount++;
-            return failure switch
+            if (failure == "transport-error")
+                return Task.FromException<HttpResponseMessage>(new HttpRequestException("Synthetic transport failure"));
+
+            Func<HttpResponseMessage> createResponse = failure switch
             {
-                "http-error" => Task.FromResult(JsonResponse("{}", HttpStatusCode.ServiceUnavailable)),
-                "invalid-json" => Task.FromResult(JsonResponse("not json")),
-                "transport-error" => Task.FromException<HttpResponseMessage>(new HttpRequestException("Synthetic transport failure")),
-                _ => Task.FromResult(AnswerResponse()),
+                "http-error" => () => JsonResponse("{}", HttpStatusCode.ServiceUnavailable),
+                "invalid-json" => () => JsonResponse("not json"),
+                _ => AnswerResponse,
             };
+            return Task.FromResult(createResponse());
         }
     }
 }

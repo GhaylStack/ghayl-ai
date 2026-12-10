@@ -108,12 +108,18 @@ public sealed class EmbeddingTransportBoundaryTests
         try
         {
             await stream.Entered.Task.WaitAsync(TimeSpan.FromSeconds(2), ct);
-            cancel.Cancel();
+            await cancel.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
         }
         finally
         {
-            cancel.Cancel();
+            await cancel.CancelAsync();
+            // Drain the operation before disposing its resources, even if the entry wait failed.
+            try { await pending; }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+            {
+                // Cancellation is the expected terminal state during cleanup.
+            }
         }
     }
 

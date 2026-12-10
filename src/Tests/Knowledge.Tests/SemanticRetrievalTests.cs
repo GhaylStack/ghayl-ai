@@ -229,12 +229,18 @@ public sealed class SemanticRetrievalTests
         try
         {
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
-            cancel.Cancel();
+            await cancel.CancelAsync();
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending.WaitAsync(TimeSpan.FromSeconds(5), ct));
         }
         finally
         {
-            cancel.Cancel();
+            await cancel.CancelAsync();
+            // Drain the operation before disposing its resources, even if the entry wait failed.
+            try { await pending; }
+            catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+            {
+                // Cancellation is the expected terminal state during cleanup.
+            }
         }
         (await retriever.RetrieveAsync(new("annual leave", Mode: "lexical"), ct)).ShouldHaveSingleItem();
     }
