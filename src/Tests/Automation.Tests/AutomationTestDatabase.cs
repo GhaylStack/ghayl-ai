@@ -9,11 +9,13 @@ using GhaylAI.Modules.Identity.Contracts.Services;
 using GhaylAI.Modules.Knowledge.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using NSubstitute;
 
 namespace Automation.Tests;
@@ -33,6 +35,17 @@ internal sealed class AutomationTestDatabase : IDisposable
     internal AutomationDbContext Create(string tenant) => new(new Accessor(tenant),
         new DbContextOptionsBuilder<AutomationDbContext>().UseSqlite(_connection).ReplaceService<IModelCustomizer, UtcModelCustomizer>().Options,
         Settings(), Environment());
+    internal static AutomationDbContext CreatePostgres(string connection, SaveChangesInterceptor? interceptor = null)
+    {
+        var settings = new NpgsqlConnectionStringBuilder(connection);
+        if (settings.Host != "127.0.0.1" || settings.Database != "ghayl_automation_idempotency_test")
+            throw new InvalidOperationException("Use a disposable loopback ghayl_automation_idempotency_test database.");
+        var builder = new DbContextOptionsBuilder<AutomationDbContext>()
+            .UseNpgsql(connection, provider => provider.EnableRetryOnFailure());
+        if (interceptor is not null) builder.AddInterceptors(interceptor);
+        return new(new Accessor("tenant-a"), builder.Options, Settings(), Environment());
+    }
+
     internal KnowledgeDbContext Knowledge(string tenant) => new(new Accessor(tenant),
         new DbContextOptionsBuilder<KnowledgeDbContext>().UseSqlite(_connection).ReplaceService<IModelCustomizer, UtcModelCustomizer>().Options,
         Settings(), Environment());

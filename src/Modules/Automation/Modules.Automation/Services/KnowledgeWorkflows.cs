@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation.Contracts;
@@ -7,6 +8,7 @@ using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace GhaylAI.Modules.Automation.Services;
 
@@ -91,38 +93,111 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         if (steps.Any(step => step.Task != "retrieve"))
             await access.RequireAsync(KnowledgePermissions.Ask, ct).ConfigureAwait(false);
 
-        // Only allowlisted fields leave the preview. Names and prompts may contain private text.
-        return new(workflow.Id, workflow.Revision, plan.IsGraph, plan.Order.Select(ordinal =>
+        return CreatePreview(workflow, steps, plan, versions);
+    }
+
+    private static WorkflowPreviewDto CreatePreview(AutomationWorkflow workflow, WorkflowStep[] steps,
+        WorkflowExecutionPlan plan, int?[] versions)
+    {
+        // Only allowlisted fields leave the preview. The saved revision binds the omitted names and prompts.
+        var preview = new WorkflowPreviewDto(workflow.Id, workflow.Revision, plan.IsGraph, plan.Order.Select(ordinal =>
         {
             var step = steps[ordinal];
             return new WorkflowPreviewStepDto(ordinal, step.NodeId, step.Task, step.Language, step.RetrievalMode,
                 step.CollectionId, step.DocumentId, versions[ordinal], step.UsePreviousDocument,
                 step.DependsOn ?? [], step.SourceNodeId, step.When);
         }).ToArray());
+        return preview with
+        {
+            PreviewFingerprint = Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(preview, JsonOptions)))
+        };
     }
 
     public Task<WorkflowRunDto> RunAsync(Guid id, CancellationToken ct) => RunAsync(id, null, ct);
 
-    public async Task<WorkflowRunDto> RunAsync(Guid id, int? expectedRevision, CancellationToken ct)
+    public Task<WorkflowRunDto> RunAsync(Guid id, int? expectedRevision, CancellationToken ct) =>
+        RunAsync(id, expectedRevision, null, ct);
+
+    public async Task<WorkflowRunDto> RunAsync(Guid id, int? expectedRevision, string? idempotencyKey, CancellationToken ct)
     {
         await access.RequireAsync(AutomationPermissions.Execute, ct).ConfigureAwait(false);
+        Guid? claimId = null;
+        string? previewFingerprint = null;
+        if (idempotencyKey is not null)
+        {
+            (claimId, previewFingerprint) = ReadRunKey(id, expectedRevision, idempotencyKey);
+            var previous = await FindClaimAsync(claimId.Value, id, ct).ConfigureAwait(false);
+            if (previous is not null)
+                return await ReplayAsync(previous, expectedRevision, ct).ConfigureAwait(false);
+            await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
+        }
         var workflow = await ReadDefinitionAsync(id, ct).ConfigureAwait(false);
         if (expectedRevision.HasValue && workflow.Revision != expectedRevision.Value)
             throw AutomationErrors.Conflict("automation_revision_changed");
         var steps = Steps(workflow);
-        var plan = await ValidateStepsAsync(steps, null, ct).ConfigureAwait(false);
-        if (!await concurrency.TryRunAsync(ct).ConfigureAwait(false)) throw AutomationErrors.Conflict("automation_busy");
+        var reviewedVersions = claimId.HasValue ? new int?[steps.Length] : null;
+        var plan = await ValidateStepsAsync(steps, reviewedVersions, ct).ConfigureAwait(false);
+        if (reviewedVersions is not null &&
+            !string.Equals(CreatePreview(workflow, steps, plan, reviewedVersions).PreviewFingerprint, previewFingerprint, StringComparison.Ordinal))
+            throw AutomationErrors.Conflict("automation_preview_changed");
+
+        if (!await concurrency.TryRunAsync(ct).ConfigureAwait(false))
+        {
+            var previous = claimId.HasValue ? await FindClaimAsync(claimId.Value, id, ct).ConfigureAwait(false) : null;
+            if (previous is not null)
+                return await ReplayAsync(previous, expectedRevision, ct).ConfigureAwait(false);
+            throw AutomationErrors.Conflict("automation_busy");
+        }
         try
         {
             // Validation may take time. Check again at admission, then run only the detached revision above.
             if (expectedRevision.HasValue && !await Owned().AnyAsync(w => w.Id == id && w.Revision == workflow.Revision, ct).ConfigureAwait(false))
                 throw AutomationErrors.Conflict("automation_revision_changed");
-            return await ExecuteAsync(workflow, steps, plan, ct).ConfigureAwait(false);
+            return await ExecuteAsync(workflow, steps, plan, claimId, reviewedVersions, ct).ConfigureAwait(false);
         }
         finally { concurrency.ReleaseRun(); }
     }
 
-    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, WorkflowStep[] steps, WorkflowExecutionPlan plan, CancellationToken ct)
+    private (Guid Id, string PreviewFingerprint) ReadRunKey(Guid workflowId, int? expectedRevision, string key)
+    {
+        const int fingerprintLength = 64;
+        if (expectedRevision is null or < 1 || key.Length != fingerprintLength + 1 + 36 ||
+            key[fingerprintLength] != '.' || !Guid.TryParseExact(key.AsSpan(fingerprintLength + 1), "D", out var nonce) ||
+            nonce == Guid.Empty)
+            throw AutomationErrors.Invalid("automation_invalid_run_key");
+
+        string fingerprint = key[..fingerprintLength];
+        if (!fingerprint.All(char.IsAsciiHexDigitLower))
+            throw AutomationErrors.Invalid("automation_invalid_run_key");
+
+        byte[] hash = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
+            new { Scope = "automation-workflow-run-v1", Tenant = access.RequireTenant(), Actor = access.Actor,
+                Workflow = workflowId, Preview = fingerprint, Nonce = nonce },
+            JsonOptions));
+        // Separate deterministic claims (UUIDv8) from existing run IDs (UUIDv7).
+        hash[6] = (byte)((hash[6] & 0x0f) | 0x80);
+        hash[8] = (byte)((hash[8] & 0x3f) | 0x80);
+        return (new Guid(hash.AsSpan(0, 16), bigEndian: true), fingerprint);
+    }
+
+    private Task<AutomationRun?> FindClaimAsync(Guid claimId, Guid workflowId, CancellationToken ct)
+    {
+        string tenant = access.RequireTenant();
+        Guid actor = access.Actor;
+        return db.Runs.AsNoTracking().SingleOrDefaultAsync(
+            r => r.Id == claimId && r.WorkflowId == workflowId && r.TenantId == tenant && r.OwnerId == actor, ct);
+    }
+
+    private async Task<WorkflowRunDto> ReplayAsync(AutomationRun run, int? expectedRevision, CancellationToken ct)
+    {
+        await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
+        if (run.WorkflowRevision != expectedRevision)
+            throw AutomationErrors.Conflict("automation_revision_changed");
+        return await ProjectAsync(run, ct).ConfigureAwait(false);
+    }
+
+    private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, WorkflowStep[] steps, WorkflowExecutionPlan plan,
+        Guid? claimId, int?[]? reviewedVersions, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         int timeoutSeconds = TimeoutSeconds;
@@ -133,8 +208,27 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             WorkflowRevision = workflow.Revision, StartedOnUtc = clock.GetUtcNow(),
         };
         var reviewAfter = run.StartedOnUtc.AddSeconds(timeoutSeconds + ReviewGraceSeconds);
+        if (claimId.HasValue) run.Id = claimId.Value;
         db.Runs.Add(run);
-        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        try
+        {
+            // Only the request that inserts the durable claim may execute a step.
+            await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        }
+        catch (DbUpdateException error) when (claimId.HasValue && error.Entries.Count == 1 &&
+            ReferenceEquals(error.Entries[0].Entity, run) && error.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            SchemaName: AutomationDbContext.Schema,
+            TableName: "Runs",
+            ConstraintName: "PK_Runs"
+        })
+        {
+            db.Entry(run).State = EntityState.Detached;
+            var existing = await FindClaimAsync(claimId.Value, workflow.Id, ct).ConfigureAwait(false);
+            if (existing is null) throw;
+            return await ReplayAsync(existing, workflow.Revision, ct).ConfigureAwait(false);
+        }
         var results = new List<StoredStepResult>();
         IReadOnlyList<CitationDto> previous = [];
         var completedNodes = new Dictionary<Guid, (string Status, IReadOnlyList<CitationDto> Sources)>();
@@ -165,13 +259,14 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                     sourceCandidates = completedNodes[sourceNode].Sources;
                 CitationDto? source = sourceCandidates.Count > 0 ? sourceCandidates[0] : null;
                 Guid? document = source?.DocumentId ?? step.DocumentId;
+                int? expectedDocumentVersion = reviewedVersions?[ordinal] ?? (plan.IsGraph ? source?.DocumentVersion : null);
                 if ((step.SourceNodeId.HasValue || step.UsePreviousDocument) && source is null)
                     throw AutomationErrors.Invalid("automation_previous_source_missing");
                 if (document.HasValue)
                 {
-                    var current = await knowledge.ReadDocumentAsync(document.Value,
-                        plan.IsGraph ? source?.DocumentVersion : null, timeout.Token).ConfigureAwait(false);
-                    if (current.CollectionId != step.CollectionId) throw new NotFoundException();
+                    var current = await knowledge.ReadDocumentAsync(document.Value, expectedDocumentVersion, timeout.Token).ConfigureAwait(false);
+                    if (current.CollectionId != step.CollectionId || (expectedDocumentVersion.HasValue && current.Version != expectedDocumentVersion.Value))
+                        throw new NotFoundException();
                 }
                 if (step.Task == "retrieve")
                 {
@@ -191,7 +286,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                     askStarted = true;
                     var answer = await knowledge.AskAsync(new(step.Prompt, step.CollectionId, step.Task, document,
                         Language: step.Language, RetrievalMode: step.RetrievalMode,
-                        ExpectedDocumentVersion: plan.IsGraph ? source?.DocumentVersion : null), timeout.Token).ConfigureAwait(false);
+                        ExpectedDocumentVersion: expectedDocumentVersion), timeout.Token).ConfigureAwait(false);
                     // Every step starts a fresh conversation. Bind the run to its original message so
                     // continuing that conversation later cannot replace this historical result.
                     var conversation = await knowledge.ReadConversationAsync(answer.ConversationId, timeout.Token).ConfigureAwait(false);

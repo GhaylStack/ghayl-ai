@@ -2,16 +2,19 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Play } from "lucide-react";
-import { previewWorkflow, type KnowledgeWorkflow, type ReviewedRun, type WorkflowPreview } from "@/api/automation";
+import { previewWorkflow, type KnowledgeWorkflow, type ReviewedRun, type WorkflowPreview, type WorkflowRun } from "@/api/automation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+
+import type { ReviewedPreview, usePendingRunKeys } from "./pending-run-keys";
 
 type Props = {
   workflow: KnowledgeWorkflow;
   collections: readonly { id: string; name: string }[];
   queryRoot: readonly unknown[];
   disabled: boolean;
-  confirm: (run: ReviewedRun) => void;
+  pendingRuns: ReturnType<typeof usePendingRunKeys>;
+  confirm: (run: ReviewedRun) => Promise<WorkflowRun>;
   refresh: () => void;
 };
 
@@ -19,6 +22,7 @@ type Props = {
 function matches(workflow: KnowledgeWorkflow, plan: WorkflowPreview) {
   if (!plan || plan.workflowId !== workflow.id || plan.workflowRevision !== workflow.revision ||
       !Number.isSafeInteger(plan.workflowRevision) || plan.workflowRevision < 1 ||
+      typeof plan.previewFingerprint !== "string" || !/^[0-9a-f]{64}$/.test(plan.previewFingerprint) ||
       !Array.isArray(plan.steps) || !plan.steps.length || plan.steps.length !== workflow.steps.length ||
       plan.isGraph !== workflow.steps.some(step => !!step.nodeId)) return false;
   const seen = new Set<number>();
@@ -42,13 +46,22 @@ export function ReviewRunButton(props: Props) {
   const { t } = useTranslation("automation");
   const [open, setOpen] = useState(false);
   const close = () => { setOpen(false); props.refresh(); };
+  const confirm = (plan: ReviewedPreview) => {
+    const current = props.pendingRuns.begin(plan);
+    setOpen(false);
+    void props.confirm(current).then(result => {
+      if (result.status !== "running") props.pendingRuns.finish(current);
+    }, () => undefined);
+  };
   return <Dialog open={open} onOpenChange={value => value ? setOpen(true) : close()}>
     <DialogTrigger asChild><Button disabled={props.disabled}><Play />{t("run")}</Button></DialogTrigger>
-    {open && <ReviewPlan {...props} close={close} confirm={run => { setOpen(false); props.confirm(run); }} />}
+    {open && <ReviewPlan {...props} close={close} confirm={confirm} />}
   </Dialog>;
 }
 
-function ReviewPlan({ workflow, collections, queryRoot, disabled, confirm, close }: Props & { close: () => void }) {
+function ReviewPlan({ workflow, collections, queryRoot, disabled, confirm, close }: Omit<Props, "confirm"> & {
+  close: () => void; confirm: (plan: ReviewedPreview) => void;
+}) {
   const { t } = useTranslation("automation");
   const preview = useQuery({
     queryKey: [...queryRoot, "preview", workflow.id, workflow.revision],
@@ -81,7 +94,9 @@ function ReviewPlan({ workflow, collections, queryRoot, disabled, confirm, close
     <DialogFooter>
       <Button variant="ghost" onClick={close}>{t("cancel")}</Button>
       <Button disabled={disabled || !plan} onClick={() => {
-        if (plan && !disabled) confirm({ workflowId: plan.workflowId, workflowRevision: plan.workflowRevision });
+        if (plan && !disabled) confirm({
+          workflowId: plan.workflowId, workflowRevision: plan.workflowRevision, previewFingerprint: plan.previewFingerprint,
+        });
       }}>{t("confirmRun")}</Button>
     </DialogFooter>
   </DialogContent>;

@@ -15,6 +15,7 @@ import { listWorkflows, saveWorkflow, deleteWorkflow, runWorkflow, listWorkflowR
 import { WorkflowDependencies, WorkflowParentLabels } from "./workflow-graph";
 import { enableWorkflowGraph, removeWorkflowStep } from "./workflow-graph-model";
 import { ReviewRunButton } from "./review-run-button";
+import { usePendingRunKeys } from "./pending-run-keys";
 import "./automation.css";
 
 const tasks: AutomationTask[] = ["retrieve", "answer", "summarize", "extract"];
@@ -57,6 +58,7 @@ function AutomationWorkspace() {
   const labels = useLabels();
   const client = useQueryClient();
   const root = ["automation", user?.tenant, user?.id] as const;
+  const pendingRuns = usePendingRunKeys(user?.tenant, user?.id);
   const can = (permission: string) => user?.permissions.includes(permission) ?? false;
   const canRead = can("Permissions.Automation.Read");
   const canManage = can("Permissions.Automation.Manage");
@@ -117,8 +119,8 @@ function AutomationWorkspace() {
           <div className="automation-toolbar"><Button type="button" variant="outline" disabled={draft.steps.length >= 8} onClick={() => setDraft({ ...draft, steps: [...draft.steps, { ...defaultStep(), name: t("stepNumber", { number: draft.steps.length + 1 }),
             nodeId: graph ? crypto.randomUUID() : undefined }] })}><Plus />{t("addStep")}</Button><div><Button type="button" variant="ghost" onClick={() => setDraft(null)}>{t("cancel")}</Button><Button type="submit" disabled={save.isPending || !collections.data?.length}>{save.isPending && <Loader2 className="animate-spin" />}{t("save")}</Button></div></div>
         </form> : selected ? <>
-          <div className="automation-toolbar"><div><h2>{selected.name}</h2><small>{t("version", { number: selected.revision })}</small></div><div className="automation-actions">{canManage && <><Button variant="outline" onClick={() => { save.reset(); setDraft({ ...selected, steps: selected.steps.map(s => ({ ...s })) }); }}>{t("edit")}</Button><Button variant="ghost" aria-label={t("delete")} onClick={() => setDeleting({ kind: "workflow", id: selected.id })}><Trash2 /></Button></>}<ReviewRunButton key={`${selected.id}:${selected.revision}`} workflow={selected} queryRoot={root} collections={collections.data ?? []}
-            disabled={execute.isPending || !can("Permissions.Automation.Execute")} confirm={execute.mutate}
+          <div className="automation-toolbar"><div><h2>{selected.name}</h2><small>{t("version", { number: selected.revision })}</small></div><div className="automation-actions">{canManage && <><Button variant="outline" onClick={() => { save.reset(); setDraft({ ...selected, steps: selected.steps.map(s => ({ ...s })) }); }}>{t("edit")}</Button><Button variant="ghost" aria-label={t("delete")} onClick={() => setDeleting({ kind: "workflow", id: selected.id })}><Trash2 /></Button></>}<ReviewRunButton key={`${user?.tenant}:${user?.id}:${selected.id}:${selected.revision}`} workflow={selected} queryRoot={root} collections={collections.data ?? []}
+            disabled={execute.isPending || !can("Permissions.Automation.Execute")} pendingRuns={pendingRuns} confirm={execute.mutateAsync}
             refresh={() => { void workflows.refetch(); }} /></div></div>
           <ol className="automation-sequence">{selected.steps.map((step, index) => <li key={step.nodeId ?? index}><span>{index + 1}</span><div><strong>{step.name}</strong><small>{t(step.task)} · {step.prompt}</small><WorkflowParentLabels step={step} steps={selected.steps} /></div></li>)}</ol>
           {execute.isPending && <p className="automation-notice" role="status"><Loader2 className="animate-spin" />{t("runningHint")}</p>}

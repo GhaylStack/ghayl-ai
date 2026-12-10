@@ -10,7 +10,10 @@ const run = { id: "run-1", workflowId: workflow.id, workflowName: workflow.name,
 
 const previewStep = { ordinal: 0, task: "retrieve", collectionId: collection.id, usePreviousDocument: false,
   language: "en", retrievalMode: "lexical", dependsOn: [] };
-const preview = { workflowId: workflow.id, workflowRevision: workflow.revision, isGraph: false, steps: [previewStep] };
+const preview = {
+  workflowId: workflow.id, workflowRevision: workflow.revision, isGraph: false, steps: [previewStep],
+  previewFingerprint: "a".repeat(64),
+};
 
 async function setup(page: Page, admin = false, locale = "en-US") {
   await seedAuthedSession(page, TEST_USER);
@@ -50,6 +53,7 @@ test("saves explicit ordered steps, runs them, and opens a current authorized so
     if (route.request().method() === "POST") {
       executed = true;
       expect(route.request().headers().tenant).toBe("acme");
+      expect(route.request().headers()["idempotency-key"]).toMatch(/^a{64}\.[0-9a-f-]{36}$/);
       expect(new URL(route.request().url()).searchParams.get("expectedRevision")).toBe("1");
       return route.fulfill({ json: run });
     }
@@ -133,6 +137,38 @@ test("a revision conflict preserves the selected run and never resubmits", async
   await expect(page.getByText(/The item changed or is already running/)).toBeVisible();
   await expect(page.getByText(citation.quote)).toBeVisible();
   expect(attempts).toEqual(["?expectedRevision=1"]);
+});
+
+test("a manually retried preview reuses its key after reload until a completed receipt arrives", async ({ page }) => {
+  await setup(page);
+  await mockJsonResponse(page, "**/api/v1/automation/workflows/workflow-1/preview", preview);
+  const attempts: string[] = [];
+  await page.route("**/api/v1/automation/workflows/workflow-1/runs*", route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: [run] });
+    attempts.push(route.request().headers()["idempotency-key"]);
+    if (attempts.length === 1) return route.fulfill({ status: 503, json: { status: 503 } });
+    return route.fulfill({ json: run });
+  });
+  await page.goto("/knowledge/automation");
+  await page.getByRole("button", { name: /Policy review/ }).click();
+  const runButton = page.getByRole("button", { name: "Run workflow", exact: true });
+  const confirm = async () => {
+    await runButton.click();
+    await page.getByRole("dialog").getByRole("button", { name: "Confirm run" }).click();
+  };
+  await confirm();
+  await expect(page.getByRole("alert")).toBeVisible();
+  expect(attempts).toHaveLength(1);
+  await page.reload();
+  await page.getByRole("button", { name: /Policy review/ }).click();
+  expect(attempts).toHaveLength(1);
+  await confirm();
+  await expect(page.getByRole("region", { name: "Run results" })).toBeVisible();
+  expect(attempts).toHaveLength(2);
+  expect(attempts[1]).toBe(attempts[0]);
+  await confirm();
+  await expect.poll(() => attempts.length).toBe(3);
+  expect(attempts[2]).not.toBe(attempts[0]);
 });
 
 for (const [locale, review, revision, hint] of [
