@@ -21,6 +21,7 @@
 // listChannelMessages. Mock every load endpoint or the pane hangs.
 
 import { expect, test } from "@playwright/test";
+import type { MessageAttachmentDto } from "../../src/api/chat";
 import { mockJsonResponse } from "../helpers/api-mocks";
 import { seedAuthedSession, TEST_USER } from "../helpers/auth-seed";
 import { installShellMocks } from "../helpers/shell-mocks";
@@ -65,7 +66,7 @@ const MESSAGE_HELLO = {
   editedAtUtc: null,
   deletedAtUtc: null,
   createdAtUtc: "2026-05-12T10:00:00Z",
-  attachments: [],
+  attachments: [] as MessageAttachmentDto[],
   reactions: [],
 };
 
@@ -130,6 +131,33 @@ test.describe("chat — active channel pane", () => {
     await expect(page.getByText(/ship it when the tests are green/i)).toBeVisible({
       timeout: 8_000,
     });
+  });
+
+  test("only managed attachment descriptors open by asset ID", async ({ page }) => {
+    const id = "00000000-0000-0000-0000-0000000f3333";
+    const managed = {
+      id: "managed", fileAssetId: id, url: `/api/v1/files/${id}/content?inline=true`,
+      requiresAuthorization: true, contentType: "text/plain", originalFileName: "current.txt", sizeBytes: 8,
+    };
+    await mockChannelWithMessages(page, [{
+      ...MESSAGE_HELLO,
+      attachments: [
+        managed,
+        { ...managed, id: "legacy", fileAssetId: null, url: "/old/note.txt", originalFileName: "legacy.txt", requiresAuthorization: false },
+        { ...managed, id: "unknown", url: "file:note.txt", originalFileName: "unsupported.txt", requiresAuthorization: false },
+        { ...managed, id: "missing", url: "", originalFileName: "unavailable.txt" },
+      ],
+    }]);
+    await page.route(`**/api/v1/files/${id}`, route => route.fulfill({ status: 404, json: { status: 404 } }));
+    await page.goto(`/chat/${CHANNEL_ID}`);
+    for (const name of ["legacy.txt", "unsupported.txt", "unavailable.txt"]) {
+      await expect(page.getByRole("button", { name: new RegExp(name) })).toBeDisabled();
+    }
+    const metadata = page.waitForRequest(request => new URL(request.url()).pathname === `/api/v1/files/${id}`);
+    await page.getByRole("button", { name: /current\.txt/ }).click();
+    const headers = await (await metadata).allHeaders();
+    expect(Boolean(headers.authorization)).toBe(true);
+    await expect(page.locator('a[href="/old/note.txt"]')).toHaveCount(0);
   });
 
   test("renders the composer with its channel-scoped placeholder", async ({ page }) => {

@@ -420,12 +420,23 @@ function ReadReceipt({
   );
 }
 
-/**
- * Renders message attachments inside the bubble. Images become small inline
- * tiles (clickable to open the underlying signed URL in a new tab); other
- * file types render as a chip with a paperclip icon, file name, size, and
- * a download glyph.
- */
+// Stored links are never navigation targets. Only a managed attachment can
+// open the Files dialog, which resolves metadata with the current credentials.
+function managedAssetId(attachment: MessageAttachmentDto): string | null {
+  const id = attachment.fileAssetId;
+  if (!id || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ||
+      id === "00000000-0000-0000-0000-000000000000") return null;
+  if (attachment.requiresAuthorization === true)
+    return attachment.url === `/api/v1/files/${id}/content?inline=true` ? id : null;
+  if (attachment.requiresAuthorization !== false || !attachment.url) return null;
+  try {
+    const { protocol } = new URL(attachment.url, window.location.origin);
+    return protocol === "https:" || protocol === "http:" ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 function MessageAttachments({
   attachments,
   hasBody,
@@ -444,13 +455,12 @@ function MessageAttachments({
 
 function AttachmentTile({ attachment }: { attachment: MessageAttachmentDto }) {
   const isImage = attachment.contentType.startsWith("image/");
-  const fileAssetId = attachment.requiresAuthorization && attachment.url ? attachment.fileAssetId ?? null : null;
-  const tile = useRef<HTMLAnchorElement>(null);
+  const fileAssetId = managedAssetId(attachment);
+  const tile = useRef<HTMLButtonElement>(null);
   const [inView, setInView] = useState(false);
   const [open, setOpen] = useState(false);
-  const privatePreview = usePrivateFilePreview(isImage && inView ? fileAssetId : null);
-  const url = attachment.requiresAuthorization ? privatePreview.url : attachment.url;
-  const canOpen = Boolean(fileAssetId || url);
+  const preview = usePrivateFilePreview(isImage && inView ? fileAssetId : null);
+  const canOpen = Boolean(fileAssetId);
   useEffect(() => {
     const element = tile.current;
     if (!isImage || !fileAssetId || !element || inView) return;
@@ -461,51 +471,14 @@ function AttachmentTile({ attachment }: { attachment: MessageAttachmentDto }) {
     return () => observer.disconnect();
   }, [isImage, fileAssetId, inView]);
 
-  if (isImage && url) {
-    return (
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer noopener"
-        className={cn(
-          "group/att relative block max-w-[280px] overflow-hidden rounded-lg",
-          "ring-1 ring-[var(--color-border)]",
-          "transition-shadow duration-[var(--duration-fast)] ease-[var(--ease-out-cubic)]",
-          "hover:ring-[var(--color-primary)]",
-        )}
-        title={attachment.originalFileName}
-      >
-        <img
-          src={url}
-          alt={attachment.originalFileName}
-          className="block h-auto max-h-[260px] w-full object-cover"
-          loading="lazy"
-        />
-        <span
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-2.5 py-1.5",
-            "bg-gradient-to-t from-[oklch(0_0_0_/_0.55)] to-transparent",
-            "text-[11px] font-medium text-[var(--color-overlay-foreground)]",
-            "opacity-0 transition-opacity duration-[var(--duration-fast)] group-hover/att:opacity-100",
-          )}
-        >
-          <span className="truncate">{attachment.originalFileName}</span>
-          <span className="tabular-nums">{formatBytes(attachment.sizeBytes)}</span>
-        </span>
-      </a>
-    );
-  }
-
   return (
     <>
-      <a
+      <button
+        type="button"
         ref={tile}
-        href={fileAssetId ? "#" : url || undefined}
-        onClick={fileAssetId ? (event) => { event.preventDefault(); setOpen(true); } : undefined}
-        target={fileAssetId ? undefined : "_blank"}
-        rel="noreferrer noopener"
-        aria-disabled={!canOpen}
+        disabled={!canOpen}
+        aria-haspopup={canOpen ? "dialog" : undefined}
+        onClick={() => setOpen(true)}
         className={cn(
           "flex items-center gap-2.5 rounded-lg border px-3 py-2 max-w-[320px]",
           "border-[var(--color-border)] bg-[var(--color-card)]",
@@ -515,30 +488,39 @@ function AttachmentTile({ attachment }: { attachment: MessageAttachmentDto }) {
         )}
         title={attachment.originalFileName}
       >
-        <span
-          aria-hidden
-          className={cn(
-            "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
-            "bg-[var(--color-muted)] text-[var(--color-muted-foreground)]",
-          )}
-        >
-          <Paperclip className="h-4 w-4" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[12.5px] font-medium text-[var(--color-foreground)]">
+        {preview.url ? (
+          <img
+            src={preview.url}
+            alt=""
+            className="block max-h-[260px] max-w-[50%] rounded object-contain"
+            loading="lazy"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className={cn(
+              "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
+              "bg-[var(--color-muted)] text-[var(--color-muted-foreground)]",
+            )}
+          >
+            <Paperclip className="h-4 w-4" />
+          </span>
+        )}
+        <span className="min-w-0 flex-1 text-start">
+          <span className="block truncate text-[12.5px] font-medium text-[var(--color-foreground)]">
             {attachment.originalFileName}
-          </p>
-          <p className="text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
+          </span>
+          <span className="block text-[11px] tabular-nums text-[var(--color-muted-foreground)]">
             {formatBytes(attachment.sizeBytes)}
-          </p>
-        </div>
+          </span>
+        </span>
         {canOpen && (
           <Download
             className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted-foreground)]"
             aria-hidden
           />
         )}
-      </a>
+      </button>
       {open && fileAssetId && <FilePreviewDialog fileAssetId={fileAssetId} onClose={() => setOpen(false)} />}
     </>
   );

@@ -1,27 +1,37 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getFileContent } from "@/api/files";
+import { useAuth } from "@/auth/use-auth";
 
 export function usePrivateFilePreview(fileAssetId: string | null) {
+  const { user, impersonation } = useAuth();
   const [attempt, setAttempt] = useState(0);
+  const subject = user?.tenant && user.id
+    ? JSON.stringify([user.tenant, user.id, impersonation?.actorTenant, impersonation?.actorUserId])
+    : null;
+  // A new request identity prevents reusing a revoked blob when a tile reopens
+  // or when the same asset ID is encountered in a different signed-in session.
+  const request = useMemo(
+    () => ({ fileAssetId, subject, attempt }),
+    [fileAssetId, subject, attempt],
+  );
   const [loaded, setLoaded] = useState<{
-    id: string;
-    attempt: number;
+    request: typeof request;
     url?: string;
     error?: unknown;
   }>();
 
   useEffect(() => {
-    if (!fileAssetId) return;
+    if (!request.fileAssetId || !request.subject) return;
     const abort = new AbortController();
     let url: string | undefined;
-    getFileContent(fileAssetId, true, abort.signal).then(
+    getFileContent(request.fileAssetId, true, abort.signal).then(
       (blob) => {
         if (abort.signal.aborted) return;
         url = URL.createObjectURL(blob);
-        setLoaded({ id: fileAssetId, attempt, url });
+        setLoaded({ request, url });
       },
       (error: unknown) => {
-        if (!abort.signal.aborted) setLoaded({ id: fileAssetId, attempt, error });
+        if (!abort.signal.aborted) setLoaded({ request, error });
       },
     );
 
@@ -29,8 +39,8 @@ export function usePrivateFilePreview(fileAssetId: string | null) {
       abort.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [fileAssetId, attempt]);
+  }, [request]);
 
-  const current = loaded && loaded.id === fileAssetId && loaded.attempt === attempt ? loaded : undefined;
+  const current = loaded?.request === request ? loaded : undefined;
   return { url: current?.url, error: current?.error, retry: () => setAttempt((value) => value + 1) };
 }

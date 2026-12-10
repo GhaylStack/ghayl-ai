@@ -4,6 +4,7 @@ using GhaylAI.Framework.Core.Context;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Framework.Eventing.Abstractions;
 using GhaylAI.Framework.Web.Realtime;
+using GhaylAI.Modules.Chat.Authorization;
 using GhaylAI.Modules.Chat.Contracts.Events;
 using GhaylAI.Modules.Chat.Contracts.v1.Commands;
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
@@ -12,6 +13,8 @@ using GhaylAI.Modules.Chat.Domain;
 using GhaylAI.Modules.Chat.Features.v1.Internal;
 using GhaylAI.Modules.Chat.Localization;
 using GhaylAI.Modules.Chat.Services;
+using GhaylAI.Modules.Files.Contracts.v1.DTOs;
+using GhaylAI.Modules.Files.Contracts.v1.Queries;
 using Mediator;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +26,8 @@ public sealed class SendMessageCommandHandler(
     ICurrentUser currentUser,
     IHubContext<AppHub> hub,
     IMentionResolver mentionResolver,
-    IEventBus eventBus)
+    IEventBus eventBus,
+    IMediator mediator)
     : ICommandHandler<SendMessageCommand, MessageDto>
 {
     public async ValueTask<MessageDto> Handle(SendMessageCommand cmd, CancellationToken cancellationToken)
@@ -84,7 +88,8 @@ public sealed class SendMessageCommandHandler(
         var message = Message.Create(channel.Id, currentUserId, cmd.Body, parent?.Id, parsedMentions);
         foreach (var att in cmd.Attachments ?? Array.Empty<SendMessageAttachmentInput>())
         {
-            message.AddAttachment(att.FileAssetId, att.Url, att.ContentType, att.FileName, att.SizeBytes);
+            var asset = await RequireAttachmentAsync(att.FileAssetId, channel.Id, cancellationToken).ConfigureAwait(false);
+            message.AddAttachment(asset.Id, string.Empty, asset.ContentType, asset.OriginalFileName, asset.SizeBytes);
         }
 
         db.Messages.Add(message);
@@ -137,6 +142,34 @@ public sealed class SendMessageCommandHandler(
 
         return dto;
     }
+
+    private async Task<FileAssetDto> RequireAttachmentAsync(Guid? fileAssetId, Guid channelId, CancellationToken cancellationToken)
+    {
+        // The upload belongs to a particular channel. Never publish client-supplied
+        // names, types, sizes or URLs as if they came from the authorized Files record.
+        if (fileAssetId is not { } id || id == Guid.Empty ||
+            db.TenantInfo?.Id is not { Length: > 0 } tenant ||
+            !string.Equals(currentUser.GetTenant(), tenant, StringComparison.Ordinal))
+            throw MissingAttachment();
+
+        FileAssetDto asset;
+        try
+        {
+            asset = await mediator.Send(new GetFileMetadataQuery(id), cancellationToken).ConfigureAwait(false);
+        }
+        catch (NotFoundException error)
+        {
+            throw new NotFoundException("Attachment unavailable.", error).Localized<ChatResources>("Chat.AttachmentUnavailable");
+        }
+        if (asset.Id != id || asset.Status != FileAssetStatus.Available || asset.DeletedOnUtc.HasValue ||
+            !string.Equals(asset.OwnerType, ChatChannelFileAccessPolicy.OwnerTypeName, StringComparison.OrdinalIgnoreCase) ||
+            asset.OwnerId != channelId)
+            throw MissingAttachment();
+        return asset;
+    }
+
+    private static CustomException MissingAttachment()
+        => new NotFoundException("Attachment unavailable.").Localized<ChatResources>("Chat.AttachmentUnavailable");
 
     /// <summary>Truncate the body for inbox display. Keeps things to a single line, &lt;= 140 chars.</summary>
     private static string MakePreview(string body)

@@ -88,4 +88,7 @@
   <data name="Validation.BodyOrAttachmentRequired" xml:space="preserve">
     <value>Either a body or an attachment is required.</value>
   </data>
+  <data name="Chat.AttachmentUnavailable" xml:space="preserve">
+    <value>This attachment is unavailable in this channel.</value>
+  </data>
 </root>

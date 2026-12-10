@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using Finbuckle.MultiTenant;
 using Finbuckle.MultiTenant.Abstractions;
 using GhaylAI.Framework.Shared.Multitenancy;
+using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
+using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using GhaylAI.Modules.Identity.Domain;
 using Integration.Tests.Infrastructure;
 using Integration.Tests.Infrastructure.Extensions;
@@ -24,6 +26,60 @@ public sealed class ChatChannelFileAccessTests
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
+    }
+
+    [Fact]
+    public async Task Send_uses_finalized_channel_metadata_and_rejects_unavailable_or_other_channel_files()
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        Guid channel = await CreateChannelAsync(client, Unique("Source"));
+        Guid other = await CreateChannelAsync(client, Unique("Other"));
+        byte[] bytes = "Synthetic channel note."u8.ToArray();
+        using var request = await client.PostAsJsonAsync($"{FilesBasePath}/upload-url", new
+        {
+            ownerType = "ChatChannel", ownerId = channel, fileName = "note.txt", contentType = "text/plain",
+            sizeBytes = bytes.Length, visibility = 1, category = "Document",
+        });
+        request.EnsureSuccessStatusCode();
+        var upload = await request.DeserializeAsync<PresignedUploadResponse>();
+        var payload = new
+        {
+            body = "Attached note",
+            attachments = new[] { new
+            {
+                fileAssetId = upload.FileAssetId, url = string.Empty, contentType = "application/octet-stream",
+                fileName = "draft.txt", sizeBytes = 0L,
+            } },
+        };
+        string path = $"{ChatBasePath}/channels/{channel}/messages";
+        using var pending = await client.PostAsJsonAsync(path, payload);
+        pending.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        using var storage = new HttpClient();
+        using var content = new ByteArrayContent(bytes);
+        content.Headers.ContentType = new MediaTypeHeaderValue("text/plain");
+        using var put = await storage.PutAsync(upload.UploadUrl, content);
+        put.EnsureSuccessStatusCode();
+        using var finalized = await client.PostAsync($"{FilesBasePath}/{upload.FileAssetId}/finalize", null);
+        finalized.EnsureSuccessStatusCode();
+
+        using var denied = await client.PostAsJsonAsync($"{ChatBasePath}/channels/{other}/messages", payload);
+        denied.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        using var otherHistory = await client.GetAsync($"{ChatBasePath}/channels/{other}/messages");
+        (await otherHistory.DeserializeAsync<IReadOnlyList<MessageDto>>()).ShouldBeEmpty();
+
+        using var sent = await client.PostAsJsonAsync(path, payload);
+        sent.EnsureSuccessStatusCode();
+        var attachment = (await sent.DeserializeAsync<MessageDto>()).Attachments.Single();
+        attachment.FileAssetId.ShouldBe(upload.FileAssetId);
+        attachment.OriginalFileName.ShouldBe("note.txt");
+        attachment.ContentType.ShouldBe("text/plain");
+        attachment.SizeBytes.ShouldBe((long)bytes.Length);
+        attachment.RequiresAuthorization.ShouldBeTrue();
+        attachment.Url.ShouldBe($"{FilesBasePath}/{upload.FileAssetId}/content?inline=true");
+        using var history = await client.GetAsync(path);
+        var saved = (await history.DeserializeAsync<IReadOnlyList<MessageDto>>()).Single().Attachments.Single();
+        saved.ShouldBe(attachment);
     }
 
     [Fact]

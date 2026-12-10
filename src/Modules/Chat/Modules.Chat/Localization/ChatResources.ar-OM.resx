@@ -88,4 +88,7 @@
   <data name="Validation.BodyOrAttachmentRequired" xml:space="preserve">
     <value>محتوى الرسالة أو المرفق مطلوب.</value>
   </data>
+  <data name="Chat.AttachmentUnavailable" xml:space="preserve">
+    <value>هذا المرفق غير متاح في هذه القناة.</value>
+  </data>
 </root>
