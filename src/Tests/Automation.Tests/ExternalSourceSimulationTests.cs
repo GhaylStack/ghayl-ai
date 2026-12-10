@@ -1,6 +1,7 @@
 using System.Text.Json;
 using GhaylAI.Modules.Automation.ExternalSources;
 using Shouldly;
+using Xunit;
 
 namespace Automation.Tests;
 
