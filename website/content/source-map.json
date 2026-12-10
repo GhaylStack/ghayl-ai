@@ -1,5 +1,5 @@
 {
-  "reviewedCommit": "c8eb1783aa71f185f364e23465542055350298ce",
+  "reviewedCommit": "fbfe3f62032c039127008fb46328146ec4d4b7a8",
   "visibility": "private",
   "repository": "GhaylStack/ghayl-ai",
   "references": {
@@ -30,6 +30,8 @@
     ],
     "automation": [
       "docs/features/automation.md",
+      "docs/features/connector-simulation.md",
+      "src/Modules/Automation/Modules.Automation/ExternalSources/ExternalSourceSimulation.cs",
       "src/Modules/Automation/Modules.Automation/Services/KnowledgeWorkflows.cs",
       "src/Modules/Automation/Modules.Automation/Services/LocalConnectors.cs",
       "validation/automation-api-nongeneration-acceptance.json"
@@ -61,5 +63,5 @@
       "validation/feature-live-ui-first-runtime-attempt.json"
     ]
   },
-  "note": "These private source paths exist at the reviewed snapshot and include the completed non-generation API/retrieval/browser receipts. They are not public downloads or full answer-generation acceptance. Later operational observations, including the initial generation-feature timeout, are not asserted to be contained in this snapshot."
+  "note": "The snapshot identifies the application source used for documentation. Validation receipts describe the individual checkpoints cited in the articles. The source revision carries no release approval."
 }
