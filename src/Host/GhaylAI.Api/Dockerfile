@@ -12,7 +12,7 @@ RUN curl --fail --location --retry 3 https://codeload.github.com/ggml-org/whispe
     && cmake --build /whisper/build --target whisper-cli --config Release -j 1
 
 # ── Build stage ─────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/sdk:11.0.100@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS build
 WORKDIR /src
 
 # Copy the entire src/ tree so dotnet restore + publish have everything
@@ -32,7 +32,7 @@ RUN dotnet publish src/Host/GhaylAI.Api/GhaylAI.Api.csproj \
 
 # ── Runtime stage ──────────────────────────────────────────────────
 # Chromium prints reports and invoices under the non-root API identity.
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute@sha256:529e320c926237e4e65460db697c580d8f83c0c573bb340e6846a7e8d46cb8bf AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 WORKDIR /app
 # The bundled Node executable needs libatomic before it can install Chromium dependencies.
