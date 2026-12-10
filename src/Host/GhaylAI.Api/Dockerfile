@@ -30,6 +30,11 @@ RUN dotnet publish src/Host/GhaylAI.Api/GhaylAI.Api.csproj \
     -p:PlaywrightPlatform=linux \
     -o /publish
 
+# The package grants execute permission only to the file owner. Set the mode before
+# copying the published tree so the final image stores the Node binary only once.
+RUN set -eu; case "$(dpkg --print-architecture)" in amd64) nodearch=linux-x64;; arm64) nodearch=linux-arm64;; *) exit 1;; esac; \
+    chmod 0755 "/publish/.playwright/node/$nodearch/node"
+
 # ── Runtime stage ──────────────────────────────────────────────────
 # Chromium prints reports and invoices under the non-root API identity.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.1-resolute@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
@@ -56,6 +61,9 @@ COPY --from=whisper-build /whisper/build/bin/whisper-cli /opt/whisper/whisper-cl
 COPY --from=whisper-build /whisper/LICENSE /opt/whisper/LICENSE
 
 USER $APP_UID
+# Verify the bundled driver under the same identity used to render reports.
+RUN set -eu; case "$(dpkg --print-architecture)" in amd64) nodearch=linux-x64;; arm64) nodearch=linux-arm64;; *) exit 1;; esac; \
+    ".playwright/node/$nodearch/node" --version
 ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_ENVIRONMENT=Production
 EXPOSE 8080
