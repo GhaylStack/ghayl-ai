@@ -1,4 +1,6 @@
 using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Framework.Shared.Constants;
+using GhaylAI.Modules.Identity.Contracts.Services;
 using GhaylAI.Modules.Knowledge.Data;
 using GhaylAI.Modules.Knowledge.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GhaylAI.Modules.Knowledge.Services;
 
 internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeAccess access,
-    KnowledgeIndexProfiles profiles, KnowledgeIndexAdmission admission, TimeProvider clock)
+    IUserRoleService userRoles, IGroupRoleService groupRoles, KnowledgeIndexProfiles profiles, KnowledgeIndexAdmission admission, TimeProvider clock)
 {
     private const int MaximumChunks = 512;
     private const int BatchSize = 4;
@@ -14,7 +16,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
 
     internal async Task<IndexStatus> StatusAsync(CancellationToken ct)
     {
-        string tenant = access.RequireIndexOperator();
+        string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         var generations = await db.IndexGenerations.AsNoTracking().Where(row => row.TenantId == tenant)
             .OrderByDescending(row => row.CreatedOnUtc)
             .Select(row => new IndexGenerationStatus(row.Id, row.ArtifactSha256, row.Dimensions, row.CreatedOnUtc, row.Published,
@@ -27,9 +29,10 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
 
     internal async Task<Guid> BeginAsync(string profileSlot, CancellationToken ct)
     {
-        string tenant = access.RequireIndexOperator();
+        string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         var profile = profiles.Get(profileSlot);
         await RequireProviderAsync(profile, ct).ConfigureAwait(false);
+        _ = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         return await KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>
         {
             var generations = db.IndexGenerations.Where(row => row.TenantId == tenant);
@@ -51,7 +54,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
 
     internal async Task<int> AdvanceAsync(Guid id, CancellationToken ct)
     {
-        string tenant = access.RequireIndexOperator();
+        string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(90));
         if (!await admission.Gate.WaitAsync(0, ct).ConfigureAwait(false))
@@ -90,6 +93,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
             });
         }
         await RequireProviderAsync(profile, ct).ConfigureAwait(false);
+        _ = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         return await KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>
         {
             _ = await RequireGenerationAsync(tenant, id, token).ConfigureAwait(false);
@@ -105,9 +109,10 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
 
     internal async Task SwitchAsync(Guid id, Guid? expectedActive, bool rollback, CancellationToken ct)
     {
-        string tenant = access.RequireIndexOperator();
+        string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         var observed = await RequireGenerationAsync(tenant, id, ct).ConfigureAwait(false);
         await RequireProviderAsync(profiles.Resolve(observed), ct).ConfigureAwait(false);
+        _ = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
         await KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>
         {
             var head = await db.IndexHeads.SingleOrDefaultAsync(row => row.TenantId == tenant, token).ConfigureAwait(false);
@@ -130,10 +135,10 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
         }, ct).ConfigureAwait(false);
     }
 
-    internal Task DeleteInactiveAsync(Guid id, CancellationToken ct)
+    internal async Task DeleteInactiveAsync(Guid id, CancellationToken ct)
     {
-        string tenant = access.RequireIndexOperator();
-        return KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>
+        string tenant = await RequireIndexOperatorAsync(ct).ConfigureAwait(false);
+        await KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>
         {
             var generation = await db.IndexGenerations.SingleOrDefaultAsync(
                 row => row.TenantId == tenant && row.Id == id, token).ConfigureAwait(false) ?? throw new NotFoundException();
@@ -141,7 +146,20 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
                 throw KnowledgeValidation.Conflict("The active index cannot be removed.");
             db.IndexGenerations.Remove(generation);
             await db.SaveChangesAsync(token).ConfigureAwait(false);
-        }, ct);
+        }, ct).ConfigureAwait(false);
+    }
+
+    private async Task<string> RequireIndexOperatorAsync(CancellationToken ct)
+    {
+        string tenant = access.RequireIndexOperator();
+        string actor = access.Actor.ToString();
+        var assigned = await userRoles.GetUserRolesAsync(actor, ct).ConfigureAwait(false);
+        if (!assigned.Exists(role => role.Enabled && string.Equals(role.RoleName, RoleConstants.Admin, StringComparison.Ordinal)))
+        {
+            var inherited = await groupRoles.GetUserGroupRolesAsync(actor, ct).ConfigureAwait(false);
+            if (!inherited.Contains(RoleConstants.Admin, StringComparer.Ordinal)) throw new ForbiddenException();
+        }
+        return tenant;
     }
 
     private Task<Guid?> ReadHeadAsync(string tenant, CancellationToken ct)

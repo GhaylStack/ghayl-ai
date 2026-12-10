@@ -12,7 +12,7 @@ Durable indexing sends source text to those loopback processes. Configure them t
 
 ## Build and switch
 
-All paths use `/api/v1/knowledge/index` as a prefix and require the current tenant's authenticated administrator. Status returns generation IDs, artifact fingerprints, dimensions, source and progress counts, and the active pointer.
+All paths use `/api/v1/knowledge/index` as a prefix and require the current tenant's authenticated administrator with the current index permission. The API checks current direct and inherited Admin memberships against Identity and treats token claims as the first gate. Status returns generation IDs, artifact fingerprints, dimensions, source and progress counts, and the active pointer.
 
 1. Read `GET /`, then create a generation with `POST /generations` and `{"profile":"candidate"}` or `{"profile":"primary"}`. Each tenant can stage one new generation and retain up to three total.
 2. Repeatedly call `POST /generations/{id}/advance`. Each call computes at most four chunks and commits only rows still current for that generation. Status shows durable progress across app restarts. A provider failure or timeout leaves incomplete work available to retry. A cancellation or uncertain response can be checked through status.

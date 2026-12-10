@@ -3,6 +3,8 @@ using System.Text;
 using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Framework.Shared.Constants;
+using GhaylAI.Modules.Identity.Contracts.DTOs;
+using GhaylAI.Modules.Identity.Contracts.Services;
 using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
@@ -107,6 +109,10 @@ public sealed class KnowledgeVersionedIndexTests
         {
             var basic = runtime.Operations(db, reader, admin: false);
             await Should.ThrowAsync<ForbiddenException>(() => basic.StatusAsync(CancellationToken.None));
+            var staleAdmin = runtime.Operations(db, reader, currentAdmin: false);
+            await Should.ThrowAsync<ForbiddenException>(() => staleAdmin.StatusAsync(CancellationToken.None));
+            var inheritedAdmin = runtime.Operations(db, reader, currentAdmin: false, groupAdmin: true);
+            (await inheritedAdmin.StatusAsync(CancellationToken.None)).ActiveGenerationId.ShouldBe(id);
             var retriever = runtime.Retriever(db, reader, cache);
             (await retriever.RetrieveAsync(new("policy"), CancellationToken.None)).ShouldHaveSingleItem();
             db.Members.Remove(await db.Members.SingleAsync());
@@ -280,11 +286,18 @@ public sealed class KnowledgeVersionedIndexTests
                 ModelArtifactSha256 = sha, Dimensions = dimensions };
         }
 
-        internal KnowledgeIndexOperations Operations(KnowledgeDbContext db, Guid actor, bool admin = true)
+        internal KnowledgeIndexOperations Operations(KnowledgeDbContext db, Guid actor, bool admin = true,
+            bool currentAdmin = true, bool groupAdmin = false)
         {
             var caller = KnowledgeTestDatabase.Caller(db.TenantInfo!.Id, actor);
             caller.IsInRole(RoleConstants.Admin).Returns(admin);
-            return new(db, new KnowledgeAccess(db, caller), _profiles, _admission, TimeProvider.System);
+            var userRoles = Substitute.For<IUserRoleService>();
+            userRoles.GetUserRolesAsync(actor.ToString(), Arg.Any<CancellationToken>())
+                .Returns(new List<UserRoleDto> { new() { RoleName = RoleConstants.Admin, Enabled = currentAdmin } });
+            var groupRoles = Substitute.For<IGroupRoleService>();
+            groupRoles.GetUserGroupRolesAsync(actor.ToString(), Arg.Any<CancellationToken>())
+                .Returns(groupAdmin ? new[] { RoleConstants.Admin } : Array.Empty<string>());
+            return new(db, new KnowledgeAccess(db, caller), userRoles, groupRoles, _profiles, _admission, TimeProvider.System);
         }
 
         internal HybridKnowledgeRetriever Retriever(KnowledgeDbContext db, Guid actor, KnowledgeEmbeddingCache cache)
