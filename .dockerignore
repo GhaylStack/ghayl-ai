@@ -36,3 +36,11 @@ clients/admin/public/config.json
 
 release-artifacts/
 upgrade-report/
+
+# Local services, runtime evidence and private fixtures
+**/.data
+**/test-results-live
+**/.npmrc
+validation/
+evals/
+website/
