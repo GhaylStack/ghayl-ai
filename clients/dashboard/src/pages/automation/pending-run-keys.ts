@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useMemo } from "react";
 import type { ReviewedRun, WorkflowPreview } from "@/api/automation";
 
 export type ReviewedPreview = Pick<WorkflowPreview, "workflowId" | "workflowRevision" | "previewFingerprint">;
@@ -10,16 +10,22 @@ const pendingRunLifetimeMs = 24 * 60 * 60 * 1000;
 // The tab keeps only request identity. An explicit confirmation is required after navigation or reload.
 export function usePendingRunKeys(tenant?: string, actor?: string) {
   const storageKey = tenant && actor ? `ghaylai.automation.pending-runs.${JSON.stringify([tenant, actor])}` : null;
-  const fallback = useRef<PendingRun[]>([]);
-  const storageUnavailable = useRef(false);
+  return useMemo(() => createScopedRunKeys(storageKey), [storageKey]);
+}
+
+function createScopedRunKeys(storageKey: string | null) {
+  // Late completions retain their original scope and cannot mutate a subsequent account's fallback.
+  let fallback: PendingRun[] = [];
+  let storageUnavailable = false;
 
   function read() {
-    let entries: unknown = fallback.current;
-    if (storageKey && !storageUnavailable.current) {
+    if (!storageKey) return [];
+    let entries: unknown = fallback;
+    if (!storageUnavailable) {
       try {
         const raw = sessionStorage.getItem(storageKey);
         if (raw && raw.length <= 12_000) entries = JSON.parse(raw) as unknown;
-      } catch { storageUnavailable.current = true; }
+      } catch { storageUnavailable = true; }
     }
     const now = Date.now();
     return Array.isArray(entries) ? entries.slice(0, maxPendingRuns).filter((entry: unknown): entry is PendingRun =>
@@ -30,12 +36,13 @@ export function usePendingRunKeys(tenant?: string, actor?: string) {
   }
 
   function write(entries: PendingRun[]) {
-    fallback.current = entries;
-    if (!storageKey || storageUnavailable.current) return;
+    if (!storageKey) return;
+    fallback = entries;
+    if (storageUnavailable) return;
     try {
       if (entries.length) sessionStorage.setItem(storageKey, JSON.stringify(entries));
       else sessionStorage.removeItem(storageKey);
-    } catch { storageUnavailable.current = true; }
+    } catch { storageUnavailable = true; }
   }
 
   return {
