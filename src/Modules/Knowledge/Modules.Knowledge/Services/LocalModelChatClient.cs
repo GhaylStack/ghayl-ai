@@ -158,7 +158,7 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
                 .ConfigureAwait(false);
             if (read == 0) break;
             if (read > remaining) return null;
-            body.Write(buffer, 0, read);
+            await body.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
         }
 
         // The standard local provider protocol uses UTF-8 JSON. Keep the

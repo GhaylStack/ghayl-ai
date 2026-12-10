@@ -273,7 +273,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
                 .ConfigureAwait(false);
             if (read == 0) break;
             if (read > remaining) return null;
-            buffer.Write(bytes, 0, read);
+            await buffer.WriteAsync(bytes.AsMemory(0, read), ct).ConfigureAwait(false);
         }
         ct.ThrowIfCancellationRequested();
         return JsonDocument.Parse(buffer.ToArray());
