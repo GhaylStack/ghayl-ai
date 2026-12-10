@@ -30,7 +30,7 @@ namespace Integration.Tests.Tests.Files;
 /// <summary>
 /// #1410: visibility lives in the storage key. New uploads land under <c>public/</c> or <c>private/</c>,
 /// a visibility flip moves the object, bucket policies grant anonymous read on <c>public/*</c> only,
-/// and <see cref="MigrateLegacyPublicFileKeysJob"/> moves public files uploaded before the change (and
+/// and <see cref="MigrateLegacyPublicFileKeysJob"/> moves eligible public files uploaded before the change (and
 /// the URLs other modules persisted for them) so nothing breaks on upgrade. Runs against real RustFS.
 /// </summary>
 [Collection(FshCollectionDefinition.Name)]
@@ -150,6 +150,46 @@ public sealed class StorageVisibilityRootTests
     #endregion
 
     #region Legacy public-key migration
+
+    [Fact]
+    public async Task MigrationJob_Should_LeavePrivateOnlyAndUnknownOwnersForReview_AndAdvanceToAllowedPublicFiles()
+    {
+        var tenant = TestConstants.RootTenantId;
+        var blocked = new[]
+        {
+            await SeedLegacyAssetAsync(tenant, "chatChannel", Guid.NewGuid(), Visibility.Public),
+            await SeedLegacyAssetAsync(tenant, "KnowledgeDocument", Guid.NewGuid(), Visibility.Public),
+            await SeedLegacyAssetAsync(tenant, "RetiredOwner", null, Visibility.Public),
+        };
+        var allowed = await SeedLegacyAssetAsync(tenant, "MyFiles", null, Visibility.Public);
+
+        try
+        {
+            // Every blocked page must advance. Repeating the startup job must also finish without retry.
+            await RunMigrationJobAsync(batchSize: 1);
+            await RunMigrationJobAsync(batchSize: 1);
+
+            foreach (var asset in blocked)
+            {
+                (await ReadStorageKeyAsync(tenant, asset.Id)).ShouldBe(asset.Key);
+                (await ReadObjectAsync(asset.Key)).ShouldBe(asset.Bytes);
+                (await ObjectExistsAsync("public/" + asset.Key)).ShouldBeFalse();
+            }
+            (await ReadStorageKeyAsync(tenant, allowed.Id)).ShouldBe("public/" + allowed.Key);
+            (await ReadObjectAsync("public/" + allowed.Key)).ShouldBe(allowed.Bytes);
+            (await ObjectExistsAsync(allowed.Key)).ShouldBeFalse();
+        }
+        finally
+        {
+            await DeleteRowsAsync(tenant, blocked.Select(asset => asset.Id));
+            // SeedLegacyAssetAsync writes the synthetic objects directly, outside quota accounting.
+            var s3 = _factory.Services.GetRequiredService<IAmazonS3>();
+            foreach (var asset in blocked)
+            {
+                await s3.DeleteObjectAsync(new DeleteObjectRequest { BucketName = Bucket, Key = asset.Key });
+            }
+        }
+    }
 
     [Fact]
     public async Task MigrationJob_Should_MoveLegacyPublicFiles_InEveryTenant_RewriteTheirUrls_And_BeIdempotent()

@@ -16,33 +16,20 @@ using Microsoft.Extensions.Options;
 namespace GhaylAI.Modules.Files.Jobs;
 
 /// <summary>
-/// Upgrade step for #1410. Bucket policies now grant anonymous read on <c>public/*</c> only, and files
-/// uploaded before visibility lived in the storage key sit under <c>tenants/â€¦</c>. This moves every such
-/// <see cref="Visibility.Public"/>, Available file to its <c>public/â€¦</c> key through
-/// <see cref="FileStorageRelocator"/> (row-locked copy â†’ commit row + event â†’ delete old object), so public
-/// URLs keep working after the upgrade. Legacy private files stay where they are: no policy grants
-/// anonymous read on them any more, which is the point.
-/// <para>
-/// <b>Cost when there is nothing to do.</b> The scan reads <c>IX_FileAsset_LegacyKey</c>, a partial index over
-/// exactly the rows this job moves: Available public files whose key has no visibility root (legacy private,
-/// pending and quarantined rows are not in it). New keys always have a root and moved rows leave it, so once
-/// a tenant is migrated the index is empty and each start costs one index probe per tenant database â€” no completion marker to keep in
-/// sync, and new tenants are "done" from the start. Files finalized with a legacy key after the upgrade
-/// (presigned before it) are relocated by <c>FinalizeUpload</c> itself, and would otherwise still show up here.
-/// </para>
-/// <para>
-/// <b>Progress past failures.</b> Rows are read in id order with keyset pagination, one DI scope per page
-/// (so change trackers don't grow), and a row that fails â€” e.g. its object is missing â€” is logged and
-/// skipped rather than re-read. If anything failed the run throws at the end, so Hangfire retries it with
-/// backoff; per-file row locks make an overlapping or repeated run safe.
-/// </para>
+/// Upgrade step for legacy keys. Scan available public rows in bounded keyset pages, including
+/// soft-deleted rows for restore. Recheck eligibility and the registered owner policy under the
+/// file lock before copying. Rows needing operator review stay in place and remain candidates
+/// for a later startup after remediation. Storage and database failures still trigger retries.
+/// This job does not secure existing legacy locations or revoke earlier public URLs.
 /// </summary>
 public sealed partial class MigrateLegacyPublicFileKeysJob(
     IServiceScopeFactory scopeFactory,
     IOptions<FilesOptions> options,
     ILogger<MigrateLegacyPublicFileKeysJob> logger)
 {
-    private readonly int _batchSize = Math.Max(1, options.Value.LegacyKeyMigrationBatchSize);
+    private readonly int _batchSize = Math.Clamp(options.Value.LegacyKeyMigrationBatchSize, 1, 1000);
+
+    private enum Outcome { Unchanged, Blocked, Moved, Failed }
 
     [AutomaticRetry(Attempts = 3, DelaysInSeconds = [60, 300, 1800])]
     [DisableConcurrentExecution(timeoutInSeconds: 600)]
@@ -82,6 +69,7 @@ public sealed partial class MigrateLegacyPublicFileKeysJob(
     {
         var moved = 0;
         var failed = 0;
+        var blocked = 0;
         Guid? lastId = null;
         try
         {
@@ -101,29 +89,32 @@ public sealed partial class MigrateLegacyPublicFileKeysJob(
                     break;
                 }
 
+                var policies = scope.ServiceProvider.GetRequiredService<FileAccessPolicyRegistry>();
                 foreach (var id in page)
                 {
-                    if (await TryRelocateAsync(relocator, id, tenant.Id, cancellationToken).ConfigureAwait(false))
+                    var outcome = await TryRelocateAsync(relocator, policies, id, tenant.Id, cancellationToken).ConfigureAwait(false);
+                    switch (outcome)
                     {
-                        moved++;
-                    }
-                    else
-                    {
-                        failed++;
+                        case Outcome.Moved: moved++; break;
+                        case Outcome.Blocked: blocked++; break;
+                        case Outcome.Failed: failed++; break;
+                        case Outcome.Unchanged: break;
+                        default: throw new InvalidOperationException("Unexpected legacy migration outcome.");
                     }
                 }
 
-                // Keyset: the next page starts after this one, so failed rows don't come back first.
+                // Advance even when every row on the page needs review or failed.
                 lastId = page[^1];
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // One tenant's database being unreachable must not keep the other tenants' files unmigrated.
-            LogTenantFailed(logger, ex, tenant.Id);
+            LogTenantFailed(logger, tenant.Id, ex.GetType().Name);
             failed++;
         }
 
+        if (blocked > 0) LogBlocked(logger, tenant.Id, blocked);
         return (moved, failed);
     }
 
@@ -153,38 +144,54 @@ public sealed partial class MigrateLegacyPublicFileKeysJob(
             .ToListAsync(ct);
     }
 
-    private async Task<bool> TryRelocateAsync(
-        FileStorageRelocator relocator, Guid fileAssetId, string? tenantId, CancellationToken cancellationToken)
+    private async Task<Outcome> TryRelocateAsync(
+        FileStorageRelocator relocator, FileAccessPolicyRegistry policies, Guid fileAssetId, string? tenantId,
+        CancellationToken cancellationToken)
     {
         try
         {
-            // Re-checked under the row lock: a concurrent visibility flip or another run may have got there
-            // first, in which case the file is left as that writer left it.
-            await relocator.ApplyAsync(
-                fileAssetId,
-                asset => asset.Visibility == Visibility.Public
-                    && asset.Status == FileAssetStatus.Available
-                    && !StorageKeyBuilder.IsUnderVisibilityRoot(asset.StorageKey, Visibility.Public)
-                    && !StorageKeyBuilder.IsUnderVisibilityRoot(asset.StorageKey, Visibility.Private),
-                cancellationToken).ConfigureAwait(false);
-            return true;
+            var outcome = Outcome.Unchanged;
+            var result = await relocator.ApplyAsync(fileAssetId, asset =>
+            {
+                // Each execution-strategy attempt reads the current row under the same lock as the copy.
+                outcome = Outcome.Unchanged;
+                if (asset.Visibility != Visibility.Public || asset.Status != FileAssetStatus.Available ||
+                    StorageKeyBuilder.IsUnderVisibilityRoot(asset.StorageKey, Visibility.Public) ||
+                    StorageKeyBuilder.IsUnderVisibilityRoot(asset.StorageKey, Visibility.Private))
+                    return false;
+
+                if (string.IsNullOrWhiteSpace(asset.OwnerType) ||
+                    policies.Resolve(asset.OwnerType) is not { RequiresPrivateFiles: false })
+                {
+                    outcome = Outcome.Blocked;
+                    return false;
+                }
+
+                outcome = Outcome.Moved;
+                return true;
+            }, cancellationToken).ConfigureAwait(false);
+            return result is null ? Outcome.Unchanged : outcome;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            LogFileFailed(logger, ex, fileAssetId, tenantId);
-            return false;
+            LogFileFailed(logger, fileAssetId, tenantId, ex.GetType().Name);
+            return Outcome.Failed;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "[Files] tenant {TenantId} has {Count} legacy public file(s) blocked by owner policy. Review existing storage before cutover.")]
+    private static partial void LogBlocked(ILogger logger, string? tenantId, int count);
 
     [LoggerMessage(Level = LogLevel.Information,
         Message = "[Files] moved {Count} legacy public file(s) under public/ across {TenantCount} tenant(s)")]
     private static partial void LogMigrated(ILogger logger, int count, int tenantCount);
 
     [LoggerMessage(Level = LogLevel.Error,
-        Message = "[Files] legacy public-key migration failed for tenant {TenantId}; the job is retried")]
-    private static partial void LogTenantFailed(ILogger logger, Exception exception, string? tenantId);
+        Message = "[Files] legacy public-key migration failed for tenant {TenantId} ({ErrorType}). The job is retried")]
+    private static partial void LogTenantFailed(ILogger logger, string? tenantId, string errorType);
 
     [LoggerMessage(Level = LogLevel.Error,
-        Message = "[Files] could not move legacy public file {FileAssetId} (tenant {TenantId}); the job is retried")]
-    private static partial void LogFileFailed(ILogger logger, Exception exception, Guid fileAssetId, string? tenantId);
+        Message = "[Files] could not move legacy public file {FileAssetId} (tenant {TenantId}) ({ErrorType}). The job is retried")]
+    private static partial void LogFileFailed(ILogger logger, Guid fileAssetId, string? tenantId, string errorType);
 }

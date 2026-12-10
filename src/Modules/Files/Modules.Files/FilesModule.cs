@@ -118,10 +118,8 @@ public sealed class FilesModule : IModule
                 new RecurringJobOptions { TimeZone = TimeZoneInfo.Utc });
         }
 
-        // One-shot upgrade step (#1410): public files uploaded before visibility lived in the key are
-        // moved under public/, which is all bucket policies let anonymous readers see. Enqueued on every
-        // start: it is idempotent, reads a partial index that is empty once nothing is left to move, and
-        // per-file row locks make overlapping runs (several instances, retries) safe.
+        // Revisit legacy public candidates at startup. Files with unknown or private-only owners
+        // remain in place for operator review. Eligible moves are idempotent and row-locked.
         using (var scope = endpoints.ServiceProvider.CreateScope())
         {
             scope.ServiceProvider.GetService<IJobService>()?

@@ -14,6 +14,10 @@ Local upload needs no object store and does not introduce a database migration. 
 
 ## Upgrade boundary
 
+Before starting the upgraded API or workers, drain old workers and inventory legacy objects against their tenant, owner policy and visibility. Include soft-deleted rows, old copies and existing public keys. Isolate protected bytes from served locations, verify the replacement and rollback copies, and reconcile the stored mappings before reopening access.
+
+The startup job only moves available legacy public rows when the registered owner policy permits public files. It checks the locked row, including eligible soft-deleted rows for restore. Private-only or unknown owners stay in place. A warning reports their count per tenant for operator review. These rows are reconsidered on later starts and do not trigger storage retries. Skipping a move cannot withdraw an existing URL or secure an already exposed location.
+
 Deploy the API and updated dashboard together. Existing local storage keys and files are retained. The private web-root namespace is excluded from application static delivery when storage services are registered. Keep reverse-proxy private-path denials in place until the exact deployment has passed private and public route checks. Keep private objects outside separately served mounts, aliases and web servers. Review old local files whose storage keys do not identify a reliable visibility namespace before running any migration.
 
 A running S3 installation may already have issued private object URLs. Drain older API versions, then invalidate prior signing credentials in the target store or allow the verified configured lifetime to elapse before treating revocation as enforced. Treat previously issued uploads separately during a cutover. Verify that the store allows anonymous reads only for intended public keys. Avoid recording signing URLs in logs. Do not switch a populated local installation to S3 by editing only its provider setting. Inventory keys and bytes, quiesce writers, verify copied bytes and isolate the rollback data and credentials.
