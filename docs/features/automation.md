@@ -86,6 +86,10 @@ If a source file disappears, sync reports it as missing and retains its imported
 
 Sync history persists counts for imported, updated, unchanged and missing files, status, time and a bounded error code. For a file-processing failure it also records the source-relative file name so the source administrator can identify it; no absolute host path or file content is copied into the history or audit payloads. Validation responses have Arabic and English catalogs. The process allows one sync at a time; an optimistic connector revision and active-sync record prevent simultaneous syncs of that connector across API instances.
 
+## Institutional connector simulation
+
+SharePoint, Drive, mailbox and ERP contract tests use local fixture responses. Live provider access stays disabled pending approved test resources and scopes. [Simulation and live prerequisites](connector-simulation.md).
+
 ## API contracts
 
 All endpoints are authenticated, versioned, tenant-scoped and return `Cache-Control: no-store`.
