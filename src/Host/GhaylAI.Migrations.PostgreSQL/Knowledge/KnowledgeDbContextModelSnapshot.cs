@@ -16,7 +16,7 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205072314_InitialKnowledge";
+    public override string LastMigrationId => "20261211090000_VersionedKnowledgeIndex";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -60,6 +60,8 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.HasKey("Id");
+
+                b.HasAlternateKey("TenantId", "Id");
 
                 b.HasIndex("TenantId", "DocumentId", "DocumentVersion", "Ordinal")
                     .IsUnique();
@@ -224,6 +226,81 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
                 b.HasAnnotation("Finbuckle:MultiTenant", true);
             });
 
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexGeneration", b =>
+            {
+                b.Property<string>("TenantId")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("ArtifactSha256")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<DateTimeOffset>("CreatedOnUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Dimensions")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Identity")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<bool>("Published")
+                    .HasColumnType("boolean");
+
+                b.HasKey("TenantId", "Id");
+
+                b.ToTable("IndexGenerations", "knowledge");
+
+                b.HasAnnotation("Finbuckle:MultiTenant", true);
+            });
+
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexHead", b =>
+            {
+                b.Property<string>("TenantId")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("GenerationId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("TenantId");
+
+                b.HasIndex("TenantId", "GenerationId");
+
+                b.ToTable("IndexHeads", "knowledge");
+
+                b.HasAnnotation("Finbuckle:MultiTenant", true);
+            });
+
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexPassage", b =>
+            {
+                b.Property<string>("TenantId")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("GenerationId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ChunkId")
+                    .HasColumnType("uuid");
+
+                b.Property<byte[]>("Vectors")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.HasKey("TenantId", "GenerationId", "ChunkId");
+
+                b.HasIndex("TenantId", "ChunkId");
+
+                b.ToTable("IndexPassages", "knowledge");
+
+                b.HasAnnotation("Finbuckle:MultiTenant", true);
+            });
+
         modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeMessage", b =>
             {
                 b.Property<Guid>("Id")
@@ -296,6 +373,31 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("TenantId", "CollectionId")
                     .HasPrincipalKey("TenantId", "Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexHead", b =>
+            {
+                b.HasOne("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexGeneration", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "GenerationId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexPassage", b =>
+            {
+                b.HasOne("GhaylAI.Modules.Knowledge.Domain.KnowledgeChunk", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "ChunkId")
+                    .HasPrincipalKey("TenantId", "Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("GhaylAI.Modules.Knowledge.Domain.KnowledgeIndexGeneration", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "GenerationId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });

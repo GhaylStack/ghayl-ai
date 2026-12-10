@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Framework.Persistence;
 using GhaylAI.Framework.Shared.Constants;
 using GhaylAI.Framework.Shared.Identity.Authorization;
@@ -52,6 +53,11 @@ public sealed class KnowledgeModule : IModule
         builder.Services.AddSingleton<IMeetingTranscriber, LocalWhisperTranscriber>();
         builder.Services.AddScoped<KnowledgeMeetings>();
         builder.Services.AddSingleton<KnowledgeEmbeddingCache>();
+        builder.Services.AddSingleton<KnowledgeIndexAdmission>();
+        builder.Services.AddHttpClient(KnowledgeIndexProfiles.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
+        builder.Services.AddScoped<KnowledgeIndexProfiles>();
+        builder.Services.AddScoped<KnowledgeIndexOperations>();
         builder.Services.AddScoped<IKnowledgeRetriever, HybridKnowledgeRetriever>();
         builder.Services.AddHttpClient<LocalEmbeddingClient>(client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
@@ -76,6 +82,7 @@ public sealed class KnowledgeModule : IModule
             return await next(context).ConfigureAwait(false);
         });
         MapReadEndpoints(group);
+        KnowledgeIndexEndpoints.Map(group);
         MapCollectionEndpoints(group);
         MapDocumentEndpoints(group);
         MeetingEndpoints.MapMeetings(group);
@@ -87,11 +94,14 @@ public sealed class KnowledgeModule : IModule
     private static void MapReadEndpoints(RouteGroupBuilder group)
     {
         group.MapGet("/status", async (KnowledgeAccess access, LocalModelChatClient model, IKnowledgeRetriever retriever,
-            IKnowledgeEmbeddingClient embeddings, ILocalOcrService ocr, IOptions<KnowledgeOptions> options, CancellationToken ct) =>
+            IKnowledgeEmbeddingClient embeddings, ILocalOcrService ocr, IOptions<KnowledgeOptions> options,
+            KnowledgeDbContext db, KnowledgeIndexProfiles profiles, CancellationToken ct) =>
         {
-            _ = access.RequireTenant();
+            string tenant = access.RequireTenant();
+            var active = await KnowledgeIndexProfiles.ReadActiveAsync(db, tenant, ct).ConfigureAwait(false);
+            string embeddingModel = active is null ? options.Value.Embedding.Model : "ghayl-embed-" + active.ArtifactSha256;
             var generationAvailability = model.IsAvailableAsync(ct);
-            var embeddingAvailability = embeddings.IsAvailableAsync(ct);
+            var embeddingAvailability = CheckEmbeddingAsync(active, embeddings, profiles, ct);
             var ocrAvailability = ocr.GetCapabilitiesAsync(ct);
             await Task.WhenAll(generationAvailability, embeddingAvailability, ocrAvailability).ConfigureAwait(false);
             bool available = await generationAvailability.ConfigureAwait(false);
@@ -102,12 +112,12 @@ public sealed class KnowledgeModule : IModule
                 : "Image and scanned PDF OCR depend on the local OCR capability status and installed language data.";
             return Results.Ok(new KnowledgeStatusDto(retriever.Mode, options.Value.Generation.Provider, options.Value.Generation.Model,
                 available, ocrCapability.ImagesAvailable ? DocumentExtractor.FormatsWithOcr : DocumentExtractor.SupportedFormats, options.Value.MaxUploadBytes,
-                ["Semantic vectors use a bounded, expiring in-memory index; a cold index is rebuilt from authorized current documents.",
+                ["Semantic retrieval uses the tenant's active generation when configured. Tenants without one embed authorized current documents on demand.",
                     "Semantic service failures are explicit. Lexical search remains separately selectable.",
                     ocrLimitation,
                     "Each question is grounded independently; previous answers are not used as evidence.",
                     "Source text is stored privately in the database. Uploaded original binaries are not retained by this ingestion endpoint."],
-                options.Value.Embedding.Model, embeddingAvailable, ocrCapability));
+                embeddingModel, embeddingAvailable, ocrCapability));
         }).WithName("GetKnowledgeStatus").RequirePermission(KnowledgePermissions.Read);
 
         group.MapPost("/search", async (SearchRequest request, IKnowledgeRetriever retriever, CancellationToken ct) =>
@@ -119,6 +129,20 @@ public sealed class KnowledgeModule : IModule
         group.MapGet("/conversations/{id:guid}", async (Guid id, KnowledgeAssistant assistant, CancellationToken ct) =>
             Results.Ok(await assistant.ReadConversationAsync(id, ct).ConfigureAwait(false)))
             .WithName("GetKnowledgeConversation").RequirePermission(KnowledgePermissions.Read);
+    }
+
+    private static async Task<bool> CheckEmbeddingAsync(Domain.KnowledgeIndexGeneration? active,
+        IKnowledgeEmbeddingClient embeddings, KnowledgeIndexProfiles profiles, CancellationToken ct)
+    {
+        try
+        {
+            var selected = active is null ? embeddings : profiles.Resolve(active).Client;
+            return await selected.IsAvailableAsync(ct).ConfigureAwait(false);
+        }
+        catch (CustomException) when (active is not null)
+        {
+            return false;
+        }
     }
 
     private static void MapCollectionEndpoints(RouteGroupBuilder group)

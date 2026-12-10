@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
+using GhaylAI.Modules.Knowledge.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -10,7 +11,8 @@ namespace GhaylAI.Modules.Knowledge.Services;
 
 /// <summary>Ranks only currently authorized document revisions; embedding caches never grant access.</summary>
 public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAccess access,
-    IKnowledgeEmbeddingClient embeddings, KnowledgeEmbeddingCache cache, IOptions<KnowledgeOptions> options) : IKnowledgeRetriever
+    IKnowledgeEmbeddingClient embeddings, KnowledgeEmbeddingCache cache, IOptions<KnowledgeOptions> options,
+    KnowledgeIndexProfiles? indexProfiles = null) : IKnowledgeRetriever
 {
     public string Mode => ResolveMode(null, options.Value.Retrieval.Mode);
 
@@ -52,14 +54,25 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
             await access.RequireCollectionAsync(collectionId, false, cancellationToken).ConfigureAwait(false);
         var candidates = await ReadCandidatesAsync(request, settings.MaxSemanticCandidates, cancellationToken).ConfigureAwait(false);
         if (candidates.Length == 0) return [];
-        // A provider failure is explicit. We never silently label lexical results as semantic or hybrid.
-        var queryVector = await embeddings.EmbedQueryAsync(query, cancellationToken).ConfigureAwait(false);
+        var generation = await KnowledgeIndexProfiles.ReadActiveAsync(db, tenant, cancellationToken).ConfigureAwait(false);
+        var queryClient = embeddings;
+        if (generation is not null)
+        {
+            var profile = indexProfiles?.Resolve(generation)
+                ?? throw KnowledgeValidation.Unavailable("The active index profile is unavailable.");
+            queryClient = profile.Client;
+            if (!await queryClient.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
+                throw KnowledgeValidation.Unavailable("The active index profile is unavailable.");
+        }
+        var queryVector = await queryClient.EmbedQueryAsync(query, cancellationToken).ConfigureAwait(false);
         var terms = LexicalKnowledgeRetriever.Tokens(query).ToHashSet(StringComparer.Ordinal);
         var ranked = new List<RankedCandidate>(candidates.Length);
         foreach (var candidate in candidates)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var vectors = await GetVectorsAsync(tenant, candidate, cancellationToken).ConfigureAwait(false);
+            var vectors = generation is null
+                ? await GetVectorsAsync(tenant, candidate, cancellationToken).ConfigureAwait(false)
+                : await ReadIndexedVectorsAsync(generation, candidate, queryClient, cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
             double semantic = vectors.Max(vector => Cosine(queryVector, vector));
             double lexical = mode == "hybrid" ? LexicalKnowledgeRetriever.Score(terms, candidate.Text, candidate.Title) : 0;
@@ -76,6 +89,18 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
                 result.Add(ToCitation(candidate, result.Count + 1, item.Score));
         }
         return result;
+    }
+
+    private async Task<IReadOnlyList<float[]>> ReadIndexedVectorsAsync(KnowledgeIndexGeneration generation, Candidate candidate,
+        IKnowledgeEmbeddingClient client, CancellationToken ct)
+    {
+        var bytes = await db.IndexPassages.AsNoTracking()
+            .Where(row => row.TenantId == generation.TenantId && row.GenerationId == generation.Id && row.ChunkId == candidate.Id)
+            .Select(row => row.Vectors).SingleOrDefaultAsync(ct).ConfigureAwait(false);
+        if (bytes is not null) return KnowledgeIndexVectors.Unpack(bytes, generation.Dimensions);
+        // Newly published sources can be searched before the operator persists their vectors.
+        // Embed only in the already selected generation's exact profile. Never use the legacy cache here.
+        return await client.EmbedPassageAsync(Passage(candidate), ct).ConfigureAwait(false);
     }
 
     internal static string ResolveMode(string? requested, string configured)
@@ -102,7 +127,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
 
     private async Task<IReadOnlyList<float[]>> GetVectorsAsync(string tenant, Candidate candidate, CancellationToken ct)
     {
-        string passage = candidate.Title + "\n" + candidate.Text;
+        string passage = Passage(candidate);
         string digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(passage)));
         string key = string.Create(CultureInfo.InvariantCulture,
             $"{tenant}:{candidate.DocumentId}:{candidate.Version}:{candidate.Id}:{digest}:{embeddings.CacheIdentity}");
@@ -113,6 +138,8 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         cache.Set(key, vectors);
         return vectors;
     }
+
+    private static string Passage(Candidate candidate) => candidate.Title + "\n" + candidate.Text;
 
     private static IEnumerable<ScoredCandidate> Rank(List<RankedCandidate> candidates, string mode)
     {

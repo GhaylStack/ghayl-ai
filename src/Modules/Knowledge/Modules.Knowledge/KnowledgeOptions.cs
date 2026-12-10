@@ -8,6 +8,7 @@ public sealed class KnowledgeOptions
     public GenerationOptions Generation { get; set; } = new();
     public RetrievalOptions Retrieval { get; set; } = new();
     public EmbeddingOptions Embedding { get; set; } = new();
+    public EmbeddingOptions? IndexCandidateEmbedding { get; set; }
     public OcrOptions Ocr { get; set; } = new();
 }
 
@@ -40,6 +41,7 @@ public sealed class EmbeddingOptions
 {
     public Uri Endpoint { get; set; } = new("http://127.0.0.1:8100/v1");
     public string Model { get; set; } = "ghayl-embed";
+    public string? ModelArtifactSha256 { get; set; }
     public string Profile { get; set; } = "E5";
     public string QueryInstruction { get; set; } = "Given a web search query, retrieve relevant passages that answer the query";
     public int Dimensions { get; set; } = 384;

@@ -22,6 +22,9 @@ public sealed class KnowledgeDbContext(
     public DbSet<KnowledgeChunk> Chunks => Set<KnowledgeChunk>();
     public DbSet<KnowledgeConversation> Conversations => Set<KnowledgeConversation>();
     public DbSet<KnowledgeMessage> Messages => Set<KnowledgeMessage>();
+    internal DbSet<KnowledgeIndexGeneration> IndexGenerations => Set<KnowledgeIndexGeneration>();
+    internal DbSet<KnowledgeIndexHead> IndexHeads => Set<KnowledgeIndexHead>();
+    internal DbSet<KnowledgeIndexPassage> IndexPassages => Set<KnowledgeIndexPassage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,6 +54,7 @@ public sealed class KnowledgeDbContext(
         chunks.HasIndex(c => new { c.TenantId, c.DocumentId, c.DocumentVersion, c.Ordinal }).IsUnique();
         chunks.HasOne<KnowledgeDocument>().WithMany().HasForeignKey(c => new { c.TenantId, c.DocumentId })
             .HasPrincipalKey(d => new { d.TenantId, d.Id }).OnDelete(DeleteBehavior.Cascade);
+        ConfigureIndex(modelBuilder);
         var conversations = modelBuilder.Entity<KnowledgeConversation>();
         conversations.Property(c => c.Title).HasMaxLength(160);
         conversations.HasIndex(c => new { c.TenantId, c.OwnerId });
@@ -60,6 +64,24 @@ public sealed class KnowledgeDbContext(
         messages.HasOne<KnowledgeConversation>().WithMany().HasForeignKey(m => new { m.TenantId, m.ConversationId })
             .HasPrincipalKey(c => new { c.TenantId, c.Id }).OnDelete(DeleteBehavior.Cascade);
         base.OnModelCreating(modelBuilder);
+    }
+
+    private static void ConfigureIndex(ModelBuilder modelBuilder)
+    {
+        var generations = modelBuilder.Entity<KnowledgeIndexGeneration>().ToTable("IndexGenerations");
+        generations.HasKey(row => new { row.TenantId, row.Id });
+        generations.Property(row => row.Identity).HasMaxLength(120);
+        generations.Property(row => row.ArtifactSha256).HasMaxLength(64);
+        var heads = modelBuilder.Entity<KnowledgeIndexHead>().ToTable("IndexHeads");
+        heads.HasKey(row => row.TenantId);
+        heads.HasOne<KnowledgeIndexGeneration>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.GenerationId }).OnDelete(DeleteBehavior.Restrict);
+        var passages = modelBuilder.Entity<KnowledgeIndexPassage>().ToTable("IndexPassages");
+        passages.HasKey(row => new { row.TenantId, row.GenerationId, row.ChunkId });
+        passages.HasOne<KnowledgeIndexGeneration>().WithMany()
+            .HasForeignKey(row => new { row.TenantId, row.GenerationId }).OnDelete(DeleteBehavior.Cascade);
+        passages.HasOne<KnowledgeChunk>().WithMany().HasForeignKey(row => new { row.TenantId, row.ChunkId })
+            .HasPrincipalKey(chunk => new { chunk.TenantId, chunk.Id }).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

@@ -1,5 +1,6 @@
 using GhaylAI.Framework.Core.Context;
 using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Framework.Shared.Constants;
 using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
 using GhaylAI.Modules.Knowledge.Domain;
@@ -14,6 +15,9 @@ public sealed class KnowledgeAccess(KnowledgeDbContext db, ICurrentUser caller)
     public string RequireTenant() => caller.IsAuthenticated() && Actor != Guid.Empty && db.TenantInfo?.Id is { } tenant && !string.IsNullOrWhiteSpace(tenant) &&
         string.Equals(caller.GetTenant(), tenant, StringComparison.Ordinal)
             ? tenant : throw new ForbiddenException();
+
+    internal string RequireIndexOperator() => caller.IsInRole(RoleConstants.Admin)
+        ? RequireTenant() : throw new ForbiddenException();
 
     internal IQueryable<KnowledgeCollectionRecord> ReadableCollections()
     {

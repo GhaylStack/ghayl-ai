@@ -32,7 +32,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             byte[] identity = JsonSerializer.SerializeToUtf8Bytes(new
             {
                 settings.Endpoint, settings.Model, settings.Profile, settings.QueryInstruction,
-                settings.Dimensions, settings.MaxInputTokens,
+                settings.Dimensions, settings.MaxInputTokens, settings.ModelArtifactSha256,
             });
             return "local-embedding-windows-v2:" + Convert.ToHexString(SHA256.HashData(identity));
         }
@@ -92,6 +92,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             using var payload = await ReadJsonAsync(response, timeout.Token).ConfigureAwait(false);
             return payload is not null && payload.RootElement.ValueKind == JsonValueKind.Object &&
                 payload.RootElement.TryGetProperty("data", out var models) && models.ValueKind == JsonValueKind.Array &&
+                (options.Value.Embedding.ModelArtifactSha256 is null || models.GetArrayLength() == 1) &&
                 models.EnumerateArray().Any(model => model.ValueKind == JsonValueKind.Object &&
                     model.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&
                     string.Equals(id.GetString(), options.Value.Embedding.Model, StringComparison.Ordinal));
@@ -126,6 +127,8 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         var settings = GetSettings();
         using var payload = await PostAsync("embeddings", new { model = settings.Model, input = tokens, encoding_format = "float" }, ct).ConfigureAwait(false);
         if (payload.RootElement.ValueKind != JsonValueKind.Object ||
+            (settings.ModelArtifactSha256 is not null && (!payload.RootElement.TryGetProperty("model", out var model) ||
+                model.ValueKind != JsonValueKind.String || !string.Equals(model.GetString(), settings.Model, StringComparison.Ordinal))) ||
             !payload.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array || data.GetArrayLength() != 1 ||
             data[0].ValueKind != JsonValueKind.Object || !data[0].TryGetProperty("embedding", out var vector) ||
             vector.ValueKind != JsonValueKind.Array || vector.GetArrayLength() != settings.Dimensions)
