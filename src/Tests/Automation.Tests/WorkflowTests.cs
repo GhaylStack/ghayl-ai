@@ -3,11 +3,14 @@ using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation;
 using GhaylAI.Modules.Automation.Contracts;
+using GhaylAI.Modules.Automation.Data;
 using GhaylAI.Modules.Automation.Services;
 using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using NSubstitute;
 using Shouldly;
 using Xunit;
@@ -134,6 +137,161 @@ public sealed class WorkflowTests
         run.Status.ShouldBe("completed");
         await knowledge.Received(1).RetrieveAsync(Arg.Is<SearchRequest>(q => q.Query == "Updated query"), Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task Reviewed_idempotency_key_reuses_an_active_and_completed_run_across_requests()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        using var retryGates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        await using var retryDb = store.Create("tenant-a");
+        var owner = Guid.NewGuid();
+        var knowledge = Knowledge();
+        var entering = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource<IReadOnlyList<CitationDto>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        knowledge.RetrieveAsync(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            entering.TrySetResult();
+            return release.Task;
+        });
+        var options = Options.Create(new AutomationOptions());
+        var first = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, owner), knowledge, gates, options, TimeProvider.System);
+        var permissions = AutomationTestDatabase.Permissions();
+        var retry = new KnowledgeWorkflows(retryDb, AutomationTestDatabase.Access(retryDb, owner, permissions),
+            knowledge, retryGates, options, TimeProvider.System);
+        var workflow = await first.SaveAsync(null, new("Retry-safe", [Step("retrieve")]), CancellationToken.None);
+        var preview = await first.PreviewAsync(workflow.Id, CancellationToken.None);
+        string key = RunKey(preview);
+
+        var execution = first.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+        try
+        {
+            await entering.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            var active = await retry.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+            active.Status.ShouldBe("running");
+            active.Steps.Single().Status.ShouldBe("running");
+            (await retryDb.Runs.AsNoTracking().SingleAsync()).Id.ShouldBe(active.Id);
+        }
+        finally { release.TrySetResult([Citation()]); }
+
+        var finished = await execution;
+        var repeated = await retry.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+        repeated.Id.ShouldBe(finished.Id);
+        repeated.Status.ShouldBe("completed");
+        permissions.HasPermissionAsync(Arg.Any<string>(), AutomationPermissions.Read, Arg.Any<CancellationToken>()).Returns(false);
+        await Should.ThrowAsync<ForbiddenException>(() => retry.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None));
+        permissions.HasPermissionAsync(Arg.Any<string>(), AutomationPermissions.Read, Arg.Any<CancellationToken>()).Returns(true);
+        var changed = await Should.ThrowAsync<CustomException>(() => retry.RunAsync(workflow.Id, preview.WorkflowRevision + 1, key, CancellationToken.None));
+        changed.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+
+        var stranger = new KnowledgeWorkflows(retryDb, AutomationTestDatabase.Access(retryDb, Guid.NewGuid()), knowledge, retryGates, options, TimeProvider.System);
+        await Should.ThrowAsync<NotFoundException>(() => stranger.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None));
+        await using var otherDb = store.Create("tenant-b");
+        var other = new KnowledgeWorkflows(otherDb, AutomationTestDatabase.Access(otherDb, owner), knowledge, retryGates, options, TimeProvider.System);
+        await Should.ThrowAsync<NotFoundException>(() => other.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None));
+        await knowledge.Received(1).RetrieveAsync(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Idempotent_admission_rejects_a_changed_direct_source_and_requires_a_bounded_reviewed_key()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        var owner = Guid.NewGuid();
+        var knowledge = Knowledge();
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, owner), knowledge, gates,
+            Options.Create(new AutomationOptions()), TimeProvider.System);
+        var workflow = await service.SaveAsync(null, new("Reviewed source", [Step("summarize") with { DocumentId = Document }]), CancellationToken.None);
+        var preview = await service.PreviewAsync(workflow.Id, CancellationToken.None);
+        string key = RunKey(preview);
+
+        var invalid = await Should.ThrowAsync<CustomException>(() => service.RunAsync(workflow.Id, null, key, CancellationToken.None));
+        invalid.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        invalid = await Should.ThrowAsync<CustomException>(() => service.RunAsync(workflow.Id, preview.WorkflowRevision,
+            new string('a', 200), CancellationToken.None));
+        invalid.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var source = await knowledge.ReadDocumentAsync(Document, null, CancellationToken.None);
+        knowledge.ReadDocumentAsync(Document, Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(source with { Version = 2 });
+        var stale = await Should.ThrowAsync<CustomException>(() => service.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None));
+        stale.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await db.Runs.AnyAsync()).ShouldBeFalse();
+        await knowledge.DidNotReceive().AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
+
+        var updated = await service.PreviewAsync(workflow.Id, CancellationToken.None);
+        updated.PreviewFingerprint.ShouldNotBe(preview.PreviewFingerprint);
+        var completed = await service.RunAsync(workflow.Id, updated.WorkflowRevision, RunKey(updated), CancellationToken.None);
+        completed.Status.ShouldBe("completed");
+        await knowledge.Received(1).AskAsync(Arg.Is<AskRequest>(request => request.ExpectedDocumentVersion == 2),
+            Arg.Any<CancellationToken>());
+    }
+
+    public static bool PostgresIdempotencyEnabled =>
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GHAYL_AUTOMATION_IDEMPOTENCY_TEST_CONNECTION"));
+
+    [Fact(SkipUnless = nameof(PostgresIdempotencyEnabled), Skip = "Set GHAYL_AUTOMATION_IDEMPOTENCY_TEST_CONNECTION for a fresh disposable PostgreSQL database.")]
+    public async Task PostgreSQL_same_key_race_executes_only_the_winning_claim()
+    {
+        string connection = Environment.GetEnvironmentVariable("GHAYL_AUTOMATION_IDEMPOTENCY_TEST_CONNECTION")!;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        deadline.CancelAfter(TimeSpan.FromSeconds(45));
+        var ct = deadline.Token;
+        await using var observer = AutomationTestDatabase.CreatePostgres(connection);
+        (await observer.Database.EnsureCreatedAsync(ct)).ShouldBeTrue("The opt-in database must be disposable and empty.");
+        var barrier = new RunClaimBarrier();
+        await using var firstDb = AutomationTestDatabase.CreatePostgres(connection, barrier);
+        await using var secondDb = AutomationTestDatabase.CreatePostgres(connection, barrier);
+        using var firstGate = new AutomationConcurrency();
+        using var secondGate = new AutomationConcurrency();
+        var owner = Guid.NewGuid();
+        var knowledge = Knowledge();
+        var options = Options.Create(new AutomationOptions());
+        var first = new KnowledgeWorkflows(firstDb, AutomationTestDatabase.Access(firstDb, owner), knowledge, firstGate, options, TimeProvider.System);
+        var second = new KnowledgeWorkflows(secondDb, AutomationTestDatabase.Access(secondDb, owner), knowledge, secondGate, options, TimeProvider.System);
+        var workflow = await first.SaveAsync(null, new("One claim", [Step("retrieve")]), ct);
+        var preview = await first.PreviewAsync(workflow.Id, ct);
+        string key = RunKey(preview);
+
+        var runs = await Task.WhenAll(first.RunAsync(workflow.Id, preview.WorkflowRevision, key, ct),
+            second.RunAsync(workflow.Id, preview.WorkflowRevision, key, ct));
+        runs[0].Id.ShouldBe(runs[1].Id);
+        var stored = await observer.Runs.SingleAsync(ct);
+        stored.Id.ShouldBe(runs[0].Id);
+        stored.Status.ShouldBe("completed");
+        barrier.DuplicateClaims.ShouldBe(1);
+        await knowledge.Received(1).RetrieveAsync(Arg.Any<SearchRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    private sealed class RunClaimBarrier : SaveChangesInterceptor
+    {
+        private readonly TaskCompletionSource _bothSaving = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _arrivals;
+        private int _duplicates;
+        internal int DuplicateClaims => Volatile.Read(ref _duplicates);
+
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
+            InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            if (eventData.Context?.ChangeTracker.Entries<AutomationRun>().Any(entry => entry.State == EntityState.Added) == true)
+            {
+                if (Interlocked.Increment(ref _arrivals) == 2) _bothSaving.TrySetResult();
+                await _bothSaving.Task.WaitAsync(TimeSpan.FromSeconds(15), cancellationToken).ConfigureAwait(false);
+            }
+            return result;
+        }
+
+        public override Task SaveChangesFailedAsync(DbContextErrorEventData eventData, CancellationToken cancellationToken = default)
+        {
+            if (eventData.Exception is DbUpdateException { InnerException: PostgresException
+                { SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "PK_Runs" } })
+                Interlocked.Increment(ref _duplicates);
+            return Task.CompletedTask;
+        }
+    }
+
+    private static string RunKey(WorkflowPreviewDto preview) => $"{preview.PreviewFingerprint}.{Guid.NewGuid():D}";
 
     [Theory]
     [InlineData("shell", false)]
@@ -270,7 +428,9 @@ public sealed class WorkflowTests
         var workflow = await service.SaveAsync(null, new("Interrupted run",
             [Step("retrieve") with { NodeId = first }, Step() with { NodeId = second, DependsOn = [first] }]), CancellationToken.None);
 
-        await Should.ThrowAsync<InvalidOperationException>(() => service.RunAsync(workflow.Id, CancellationToken.None));
+        var preview = await service.PreviewAsync(workflow.Id, CancellationToken.None);
+        string key = RunKey(preview);
+        await Should.ThrowAsync<InvalidOperationException>(() => service.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None));
 
         await using var reader = store.Create("tenant-a");
         var persisted = await reader.Runs.AsNoTracking().SingleAsync();
@@ -286,6 +446,9 @@ public sealed class WorkflowTests
         var staleService = new KnowledgeWorkflows(reader, readerAccess, knowledge, gates, longerTimeout,
             new FixedTimeProvider(startedAt.AddSeconds(41)));
         var interrupted = await staleService.ReadRunAsync(persisted.Id, CancellationToken.None);
+        var replayed = await staleService.RunAsync(workflow.Id, preview.WorkflowRevision, key, CancellationToken.None);
+        replayed.Id.ShouldBe(interrupted.Id);
+        replayed.Status.ShouldBe("interrupted");
         interrupted.WorkflowRevision.ShouldBe(workflow.Revision);
         interrupted.Status.ShouldBe("interrupted");
         interrupted.CompletedOnUtc.ShouldBeNull();

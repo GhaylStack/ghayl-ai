@@ -18,6 +18,12 @@
   <data name="automation_revision_changed" xml:space="preserve">
     <value>The item changed. Refresh before retrying.</value>
   </data>
+  <data name="automation_invalid_run_key" xml:space="preserve">
+    <value>The run request is invalid. Open a new execution preview.</value>
+  </data>
+  <data name="automation_preview_changed" xml:space="preserve">
+    <value>The workflow preview changed. Review it before running again.</value>
+  </data>
   <data name="automation_workflow_running" xml:space="preserve">
     <value>This workflow is still running.</value>
   </data>

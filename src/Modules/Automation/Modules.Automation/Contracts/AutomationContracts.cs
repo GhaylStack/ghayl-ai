@@ -8,7 +8,8 @@ public sealed record WorkflowStep(string Name, string Task, string Prompt, Guid 
 public sealed record WorkflowCondition(Guid NodeId, string Outcome);
 public sealed record WorkflowRequest(string Name, IReadOnlyList<WorkflowStep> Steps, int? Revision = null);
 public sealed record WorkflowDto(Guid Id, string Name, int Revision, DateTimeOffset UpdatedOnUtc, IReadOnlyList<WorkflowStep> Steps);
-public sealed record WorkflowPreviewDto(Guid WorkflowId, int WorkflowRevision, bool IsGraph, IReadOnlyList<WorkflowPreviewStepDto> Steps);
+public sealed record WorkflowPreviewDto(Guid WorkflowId, int WorkflowRevision, bool IsGraph, IReadOnlyList<WorkflowPreviewStepDto> Steps,
+    string PreviewFingerprint = "");
 public sealed record WorkflowPreviewStepDto(int Ordinal, Guid? NodeId, string Task, string Language, string? RetrievalMode,
     Guid CollectionId, Guid? DocumentId, int? ObservedDocumentVersion, bool UsePreviousDocument,
     IReadOnlyList<Guid> DependsOn, Guid? SourceNodeId, WorkflowCondition? When);

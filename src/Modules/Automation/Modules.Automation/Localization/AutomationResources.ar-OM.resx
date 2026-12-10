@@ -18,6 +18,12 @@
   <data name="automation_revision_changed" xml:space="preserve">
     <value>تغيّر العنصر. حدّث البيانات قبل إعادة المحاولة.</value>
   </data>
+  <data name="automation_invalid_run_key" xml:space="preserve">
+    <value>طلب التشغيل غير صالح. افتح معاينة تشغيل جديدة.</value>
+  </data>
+  <data name="automation_preview_changed" xml:space="preserve">
+    <value>تغيّرت معاينة المسار. راجعها قبل إعادة التشغيل.</value>
+  </data>
   <data name="automation_workflow_running" xml:space="preserve">
     <value>لا يزال هذا المسار قيد التشغيل.</value>
   </data>
