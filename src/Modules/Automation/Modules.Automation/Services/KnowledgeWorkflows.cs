@@ -10,7 +10,8 @@ using Microsoft.Extensions.Options;
 namespace GhaylAI.Modules.Automation.Services;
 
 internal sealed record StoredStepResult(int Ordinal, string Name, string Task, string Status, string? ErrorCode,
-    Guid? ConversationId, IReadOnlyList<SourceReference> Sources, Guid? MessageId = null);
+    Guid? ConversationId, IReadOnlyList<SourceReference> Sources, Guid? MessageId = null, Guid? NodeId = null,
+    DateTimeOffset? ReviewAfterUtc = null, bool RequiresReconciliation = false);
 
 public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess access, IAutomationKnowledge knowledge,
     AutomationConcurrency concurrency, IOptions<AutomationOptions> options, TimeProvider clock)
@@ -49,9 +50,14 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     {
         await access.RequireAsync(AutomationPermissions.Manage, ct).ConfigureAwait(false);
         var workflow = await RequireAsync(id, ct).ConfigureAwait(false);
-        if (await db.Runs.AnyAsync(r => r.WorkflowId == id && r.Status == "running" &&
-            r.StartedOnUtc > clock.GetUtcNow().AddSeconds(-TimeoutSeconds - 30), ct).ConfigureAwait(false))
-            throw AutomationErrors.Conflict("automation_workflow_running");
+        // Include every possible live deadline, even if settings changed since the run started.
+        var cutoff = clock.GetUtcNow().AddSeconds(-MaximumTimeoutSeconds - ReviewGraceSeconds);
+        var recent = db.Runs.AsNoTracking().Where(r => r.WorkflowId == id && r.Status == "running" && r.StartedOnUtc >= cutoff);
+        await foreach (var run in recent.AsAsyncEnumerable().WithCancellation(ct).ConfigureAwait(false))
+        {
+            if (RunStatus(run, StoredResults(run)) == "running")
+                throw AutomationErrors.Conflict("automation_workflow_running");
+        }
         db.Workflows.Remove(workflow);
         await SaveChangesAsync(ct).ConfigureAwait(false);
     }
@@ -62,7 +68,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         await RequireAsync(id, ct).ConfigureAwait(false);
         var runs = await db.Runs.AsNoTracking().Where(r => r.WorkflowId == id && r.OwnerId == access.Actor)
             .OrderByDescending(r => r.StartedOnUtc).Take(50).ToArrayAsync(ct).ConfigureAwait(false);
-        return runs.Select(r => RunDto(r, [], RunStatus(r))).ToArray();
+        return runs.Select(r => RunDto(r, [], StoredResults(r))).ToArray();
     }
 
     public async Task<WorkflowRunDto> ReadRunAsync(Guid id, CancellationToken ct)
@@ -87,12 +93,14 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     private async Task<WorkflowRunDto> ExecuteAsync(AutomationWorkflow workflow, WorkflowStep[] steps, WorkflowExecutionPlan plan, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
+        int timeoutSeconds = TimeoutSeconds;
+        timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
         var run = new AutomationRun
         {
             TenantId = access.RequireTenant(), OwnerId = access.Actor, WorkflowId = workflow.Id, WorkflowName = workflow.Name,
             WorkflowRevision = workflow.Revision, StartedOnUtc = clock.GetUtcNow(),
         };
+        var reviewAfter = run.StartedOnUtc.AddSeconds(timeoutSeconds + ReviewGraceSeconds);
         db.Runs.Add(run);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         var results = new List<StoredStepResult>();
@@ -104,13 +112,16 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             string? skipReason = run.Status == "running" ? SkipReason(step, completedNodes) : "previous_step_failed";
             if (skipReason is not null)
             {
-                results.Add(new(ordinal, step.Name, step.Task, "skipped", skipReason, null, []));
+                results.Add(new(ordinal, step.Name, step.Task, "skipped", skipReason, null, [], NodeId: step.NodeId, ReviewAfterUtc: reviewAfter));
                 if (step.NodeId is { } skippedNode) completedNodes.Add(skippedNode, ("skipped", []));
                 continue;
             }
             // Record that the worker reached this step before invoking Knowledge. The result replaces this marker.
             int resultIndex = results.Count;
-            results.Add(new(ordinal, step.Name, step.Task, "running", null, null, []));
+            var marker = new StoredStepResult(ordinal, step.Name, step.Task, "running", null, null, [],
+                NodeId: step.NodeId, ReviewAfterUtc: reviewAfter);
+            results.Add(marker);
+            bool askStarted = false;
             using (var checkpointTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10)))
                 await CheckpointAsync(run, results, checkpointTimeout.Token).ConfigureAwait(false);
             try
@@ -134,14 +145,18 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 {
                     previous = await knowledge.RetrieveAsync(new(step.Prompt, step.CollectionId, 5, step.RetrievalMode), timeout.Token).ConfigureAwait(false);
                     string status = previous.Count == 0 ? "refused" : "completed";
-                    results[resultIndex] = new(ordinal, step.Name, step.Task, status, previous.Count == 0 ? "no_evidence" : null,
-                        null, previous.Select(c => new SourceReference(c.DocumentId, c.DocumentVersion, c.ChunkId)).ToArray());
+                    results[resultIndex] = marker with
+                    {
+                        Status = status, ErrorCode = previous.Count == 0 ? "no_evidence" : null,
+                        Sources = previous.Select(c => new SourceReference(c.DocumentId, c.DocumentVersion, c.ChunkId)).ToArray()
+                    };
                     if (!plan.IsGraph && status == "refused") run.Status = "refused";
                 }
                 else
                 {
                     // The saved prompt is used verbatim. A prior output can select a document ID only;
                     // generated text is never interpreted as instructions or substituted into prompts.
+                    askStarted = true;
                     var answer = await knowledge.AskAsync(new(step.Prompt, step.CollectionId, step.Task, document,
                         Language: step.Language, RetrievalMode: step.RetrievalMode,
                         ExpectedDocumentVersion: plan.IsGraph ? source?.DocumentVersion : null), timeout.Token).ConfigureAwait(false);
@@ -150,20 +165,25 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                     var conversation = await knowledge.ReadConversationAsync(answer.ConversationId, timeout.Token).ConfigureAwait(false);
                     var message = conversation.Messages.Count > 0 ? conversation.Messages[0] : throw new NotFoundException();
                     previous = answer.Citations;
-                    results[resultIndex] = new(ordinal, step.Name, step.Task, answer.Refused ? "refused" : "completed", answer.Reason,
-                        answer.ConversationId, [], message.Id);
+                    results[resultIndex] = marker with
+                    {
+                        Status = answer.Refused ? "refused" : "completed", ErrorCode = answer.Reason,
+                        ConversationId = answer.ConversationId, MessageId = message.Id
+                    };
                     if (!plan.IsGraph && answer.Refused) run.Status = "refused";
                 }
             }
             catch (OperationCanceledException)
             {
                 run.Status = "cancelled";
-                results[resultIndex] = new(ordinal, step.Name, step.Task, "cancelled", "automation_cancelled", null, []);
+                results[resultIndex] = marker with
+                { Status = "cancelled", ErrorCode = "automation_cancelled", RequiresReconciliation = askStarted };
             }
             catch (Exception error) when (error is CustomException or HttpRequestException or IOException or DbUpdateException)
             {
                 run.Status = "failed";
-                results[resultIndex] = new(ordinal, step.Name, step.Task, "failed", ErrorCode(error), null, []);
+                results[resultIndex] = marker with
+                { Status = "failed", ErrorCode = ErrorCode(error), RequiresReconciliation = askStarted };
             }
             if (step.NodeId is { } node)
             {
@@ -189,8 +209,8 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
 
     private async Task<WorkflowRunDto> ProjectAsync(AutomationRun run, CancellationToken ct)
     {
-        string status = RunStatus(run);
-        var stored = JsonSerializer.Deserialize<StoredStepResult[]>(run.ResultsJson, JsonOptions) ?? [];
+        var stored = StoredResults(run);
+        string status = RunStatus(run, stored);
         var result = new List<WorkflowStepResultDto>();
         foreach (var item in stored.OrderBy(item => item.Ordinal))
         {
@@ -223,9 +243,10 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             catch (Exception error) when (error is ForbiddenException or NotFoundException) { revoked = true; }
             string stepStatus = item.Status == "running" && status == "interrupted" ? "interrupted" : item.Status;
             result.Add(new(item.Ordinal, item.Name, item.Task, stepStatus, item.ErrorCode, revoked ? string.Empty : answer,
-                revoked ? [] : sources, revoked, item.ConversationId));
+                revoked ? [] : sources, revoked, item.ConversationId, item.NodeId,
+                item.RequiresReconciliation || stepStatus == "interrupted"));
         }
-        return RunDto(run, result, status);
+        return RunDto(run, result, stored, status);
     }
 
     private async Task<WorkflowExecutionPlan> ValidateStepsAsync(IReadOnlyList<WorkflowStep>? steps, CancellationToken ct)
@@ -274,11 +295,26 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         await Owned().SingleOrDefaultAsync(x => x.Id == id, ct).ConfigureAwait(false) ?? throw new NotFoundException();
     private static WorkflowStep[] Steps(AutomationWorkflow workflow) => JsonSerializer.Deserialize<WorkflowStep[]>(workflow.StepsJson, JsonOptions) ?? [];
     private static WorkflowDto ToDto(AutomationWorkflow workflow) => new(workflow.Id, workflow.Name, workflow.Revision, workflow.UpdatedOnUtc, Steps(workflow));
-    private int TimeoutSeconds => Math.Clamp(options.Value.ExecutionTimeoutSeconds, 10, 600);
-    private string RunStatus(AutomationRun run) =>
-        run.Status == "running" && run.StartedOnUtc < clock.GetUtcNow().AddSeconds(-TimeoutSeconds - 30) ? "interrupted" : run.Status;
-    private static WorkflowRunDto RunDto(AutomationRun run, IReadOnlyList<WorkflowStepResultDto> steps, string status) =>
-        new(run.Id, run.WorkflowId, run.WorkflowName, run.WorkflowRevision, status, run.StartedOnUtc, run.CompletedOnUtc, steps);
+    private const int MaximumTimeoutSeconds = 600;
+    private const int ReviewGraceSeconds = 30;
+    private int TimeoutSeconds => Math.Clamp(options.Value.ExecutionTimeoutSeconds, 10, MaximumTimeoutSeconds);
+    private static StoredStepResult[] StoredResults(AutomationRun run) =>
+        JsonSerializer.Deserialize<StoredStepResult[]>(run.ResultsJson, JsonOptions) ?? [];
+
+    private string RunStatus(AutomationRun run, StoredStepResult[] stored)
+    {
+        // A stale checkpoint calls for human review. It cannot prove the worker stopped or authorize replay.
+        var deadline = (stored.Length == 0 ? null : stored[0].ReviewAfterUtc) ?? run.StartedOnUtc.AddSeconds(TimeoutSeconds + ReviewGraceSeconds);
+        return run.Status == "running" && deadline < clock.GetUtcNow() ? "interrupted" : run.Status;
+    }
+
+    private WorkflowRunDto RunDto(AutomationRun run, IReadOnlyList<WorkflowStepResultDto> steps,
+        StoredStepResult[] stored, string? projectedStatus = null)
+    {
+        string status = projectedStatus ?? RunStatus(run, stored);
+        return new(run.Id, run.WorkflowId, run.WorkflowName, run.WorkflowRevision, status, run.StartedOnUtc, run.CompletedOnUtc,
+            steps, status == "interrupted" || Array.Exists(stored, item => item.RequiresReconciliation));
+    }
     private async Task SaveChangesAsync(CancellationToken ct)
     {
         try { await db.SaveChangesAsync(ct).ConfigureAwait(false); }

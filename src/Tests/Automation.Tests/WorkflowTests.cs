@@ -88,6 +88,8 @@ public sealed class WorkflowTests
         var saved = await service.SaveAsync(null, new("Branches", [answer, fallback, root]), CancellationToken.None);
         var run = await service.RunAsync(saved.Id, CancellationToken.None);
 
+        run.RequiresReconciliation.ShouldBeFalse();
+        run.Steps.Select(step => step.NodeId).ShouldBe(new[] { answer.NodeId, fallback.NodeId, root.NodeId });
         run.Steps.Select(step => step.Status).ShouldBe(hasEvidence
             ? new[] { "completed", "skipped", "completed" }
             : new[] { "skipped", "completed", "refused" });
@@ -176,7 +178,10 @@ public sealed class WorkflowTests
         var options = Options.Create(new AutomationOptions { ExecutionTimeoutSeconds = 10 });
         var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, owner), knowledge, gates, options,
             new FixedTimeProvider(startedAt));
-        var workflow = await service.SaveAsync(null, new("Interrupted run", [Step("retrieve"), Step(), Step()]), CancellationToken.None);
+        Guid first = Guid.NewGuid();
+        Guid second = Guid.NewGuid();
+        var workflow = await service.SaveAsync(null, new("Interrupted run",
+            [Step("retrieve") with { NodeId = first }, Step() with { NodeId = second, DependsOn = [first] }]), CancellationToken.None);
 
         await Should.ThrowAsync<InvalidOperationException>(() => service.RunAsync(workflow.Id, CancellationToken.None));
 
@@ -186,16 +191,57 @@ public sealed class WorkflowTests
         var liveService = new KnowledgeWorkflows(reader, readerAccess, knowledge, gates, options, new FixedTimeProvider(startedAt));
         var live = await liveService.ReadRunAsync(persisted.Id, CancellationToken.None);
         live.Status.ShouldBe("running");
+        live.RequiresReconciliation.ShouldBeFalse();
         live.Steps.Select(s => s.Status).ShouldBe(["completed", "running"]);
 
-        var staleService = new KnowledgeWorkflows(reader, readerAccess, knowledge, gates, options, new FixedTimeProvider(startedAt.AddSeconds(41)));
+        await service.SaveAsync(workflow.Id, new("Edited definition", [Step()], workflow.Revision), CancellationToken.None);
+        var longerTimeout = Options.Create(new AutomationOptions { ExecutionTimeoutSeconds = 600 });
+        var staleService = new KnowledgeWorkflows(reader, readerAccess, knowledge, gates, longerTimeout,
+            new FixedTimeProvider(startedAt.AddSeconds(41)));
         var interrupted = await staleService.ReadRunAsync(persisted.Id, CancellationToken.None);
         interrupted.WorkflowRevision.ShouldBe(workflow.Revision);
         interrupted.Status.ShouldBe("interrupted");
         interrupted.CompletedOnUtc.ShouldBeNull();
+        interrupted.RequiresReconciliation.ShouldBeTrue();
+        interrupted.Steps[0].NodeId.ShouldBe(first);
+        interrupted.Steps[0].RequiresReconciliation.ShouldBeFalse();
+        interrupted.Steps[1].NodeId.ShouldBe(second);
+        interrupted.Steps[1].RequiresReconciliation.ShouldBeTrue();
+        var summary = (await staleService.ListRunsAsync(workflow.Id, CancellationToken.None)).Single();
+        summary.WorkflowRevision.ShouldBe(workflow.Revision);
+        summary.RequiresReconciliation.ShouldBeTrue();
         interrupted.Steps.Select(s => s.Status).ShouldBe(["completed", "interrupted"]);
         interrupted.Steps[1].Task.ShouldBe("answer");
         interrupted.Steps[1].Citations.ShouldBeEmpty();
+        await knowledge.Received(1).AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Failed_answer_requires_review_and_legacy_checkpoints_do_not_infer_node_identity()
+    {
+        using var store = new AutomationTestDatabase();
+        using var gates = new AutomationConcurrency();
+        await using var db = store.Create("tenant-a");
+        var knowledge = Knowledge();
+        knowledge.ReadConversationAsync(Conversation, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<ConversationDetailDto>(new IOException("History unavailable")));
+        var service = new KnowledgeWorkflows(db, AutomationTestDatabase.Access(db, Guid.NewGuid()), knowledge, gates,
+            Options.Create(new AutomationOptions()), TimeProvider.System);
+        var workflow = await service.SaveAsync(null, new("Review", [Step() with { NodeId = Guid.NewGuid() }]), CancellationToken.None);
+        var failed = await service.RunAsync(workflow.Id, CancellationToken.None);
+        failed.Status.ShouldBe("failed");
+        failed.RequiresReconciliation.ShouldBeTrue();
+        failed.Steps.Single().RequiresReconciliation.ShouldBeTrue();
+
+        var row = await db.Runs.SingleAsync();
+        row.Status = "completed";
+        row.ResultsJson = """
+            [{"ordinal":0,"name":"Old step","task":"retrieve","status":"completed","errorCode":null,"conversationId":null,"sources":[]}]
+            """;
+        await db.SaveChangesAsync();
+        var legacy = await service.ReadRunAsync(row.Id, CancellationToken.None);
+        legacy.Steps.Single().NodeId.ShouldBeNull();
+        legacy.RequiresReconciliation.ShouldBeFalse();
         await knowledge.Received(1).AskAsync(Arg.Any<AskRequest>(), Arg.Any<CancellationToken>());
     }
 
