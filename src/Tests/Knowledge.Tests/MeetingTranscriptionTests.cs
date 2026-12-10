@@ -35,10 +35,22 @@ public sealed class MeetingTranscriptionTests
     [InlineData(-1, 900)]
     [InlineData(900, 800)]
     [InlineData(0, 2000)]
+    [InlineData(1040, 1060)]
     public void Invalid_or_out_of_recording_timestamps_fail(long start, long end)
     {
         Should.Throw<CustomException>(() => LocalWhisperTranscriber.ParseTranscript(Json("en", "Meeting.", start, end),
             "en", 1, new MeetingOptions(), "base.bin")).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+    }
+
+    [Fact]
+    public void Small_end_offset_overshoot_is_clamped_when_segment_starts_within_recording()
+    {
+        var transcript = LocalWhisperTranscriber.ParseTranscript(Json("en", "Meeting.", 950, 1040),
+            "en", 1, new MeetingOptions(), "base.bin");
+
+        var segment = transcript.Segments.Single();
+        segment.StartSeconds.ShouldBe(0.95);
+        segment.EndSeconds.ShouldBe(1.0);
     }
 
     [Theory]

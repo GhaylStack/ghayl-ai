@@ -128,7 +128,8 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
                 double start = offsets.GetProperty("from").GetInt64() / 1000.0;
                 double end = offsets.GetProperty("to").GetInt64() / 1000.0;
                 string text = item.GetProperty("text").GetString()?.Trim() ?? string.Empty;
-                if (start < 0 || end < start || start < previousEnd - 0.02 || end > duration + 0.1 || text.Contains('\0', StringComparison.Ordinal))
+                if (start < 0 || start > duration || end < start || start < previousEnd - 0.02 ||
+                    end > duration + 0.1 || text.Contains('\0', StringComparison.Ordinal))
                     throw KnowledgeValidation.Unavailable("The transcription tool returned invalid timestamps or text.");
                 previousEnd = end;
                 if (string.IsNullOrWhiteSpace(text)) continue;
