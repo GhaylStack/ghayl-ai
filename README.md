@@ -57,7 +57,7 @@ For the native .NET/PostgreSQL/llama.cpp route, ports and troubleshooting, see [
 
 The configured `Qwen3` retrieval profile uses 1,024-dimensional vectors, LAST pooling, an English retrieval instruction for queries, and document passages without an E5 prefix. Each bounded token window retains the model's terminal EOS token and is normalized before ranking. The 2,048-token input limit includes the query instruction and EOS; the score floor of zero is a ranking setting, not a confidence or answerability threshold. The `E5` profile remains available with its query/passage prefixes and 512-token limit. See the [profile and pinned artifact](validation/embedding-model-metadata.json).
 
-Retrieval ranks only documents authorized for the current tenant/user and current revision. A bounded process-memory vector cache includes the embedding profile and configuration in its identity; no pgvector service or persistent vector index is required by this implementation.
+Retrieval ranks only documents authorized for the current tenant/user and current revision. A bounded process-memory vector cache includes the embedding profile and configuration in its identity; the default retrieval path runs without a separate vector database. Tenant administrators can opt into the [durable Knowledge index](docs/features/knowledge-versioned-index.md) for staged reindexing and rollback with pinned local embedding profiles.
 
 Choose `lexical`, `semantic` or `hybrid` explicitly. If the embedding service is unavailable, semantic/hybrid requests fail with a service-unavailable response; the application does not silently substitute a different search mode. The interface exposes a deliberate lexical option and reports the mode actually used.
 
