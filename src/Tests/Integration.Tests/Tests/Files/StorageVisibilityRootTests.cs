@@ -368,6 +368,42 @@ public sealed class StorageVisibilityRootTests
         response.StatusCode.ShouldNotBe(HttpStatusCode.OK);
     }
 
+    [Theory]
+    [InlineData("RetiredOwner")]
+    [InlineData("ChatChannel")]
+    public async Task Finalize_Should_DenyLegacyPublicUploadsWithoutAnEligibleOwner(string ownerType)
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var adminId = await GetUserIdAsync(TestConstants.RootTenantId, TestConstants.RootAdminEmail);
+        var (id, key, bytes) = await SeedPendingLegacyUploadAsync(adminId, "blocked.pdf", ownerType);
+
+        using var response = await client.PostAsync($"{FilesBasePath}/{id}/finalize", null);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await ReadStorageKeyAsync(TestConstants.RootTenantId, id)).ShouldBe(key);
+        (await ReadObjectAsync(key)).ShouldBe(bytes);
+        (await ObjectExistsAsync("public/" + key)).ShouldBeFalse();
+        using var scope = _factory.Services.CreateScope();
+        SetTenant(scope, TestConstants.RootTenantId);
+        var db = scope.ServiceProvider.GetRequiredService<FilesDbContext>();
+        (await db.FileAssets.Where(f => f.Id == id).Select(f => f.Status).SingleAsync()).ShouldBe(FileAssetStatus.PendingUpload);
+    }
+
+    [Fact]
+    public async Task Finalize_Should_KeepLegacyPrivateUploadsPrivate_WhenOwnerPolicyIsMissing()
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var adminId = await GetUserIdAsync(TestConstants.RootTenantId, TestConstants.RootAdminEmail);
+        var (id, key, bytes) = await SeedPendingLegacyUploadAsync(adminId, "private.pdf", "RetiredOwner", Visibility.Private);
+
+        using var response = await client.PostAsync($"{FilesBasePath}/{id}/finalize", null);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ReadStorageKeyAsync(TestConstants.RootTenantId, id)).ShouldBe("private/" + key);
+        (await ReadObjectAsync("private/" + key)).ShouldBe(bytes);
+        (await ObjectExistsAsync("public/" + key)).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task Finalize_Should_MoveAnUploadPresignedBeforeTheUpgrade_UnderThePublicRoot()
     {
@@ -491,10 +527,11 @@ public sealed class StorageVisibilityRootTests
 
     private sealed record LegacyAsset(Guid Id, string Key, byte[] Bytes);
 
-    private async Task<(Guid Id, string Key, byte[] Bytes)> SeedPendingLegacyUploadAsync(string adminId, string fileName)
+    private async Task<(Guid Id, string Key, byte[] Bytes)> SeedPendingLegacyUploadAsync(
+        string adminId, string fileName, string ownerType = "MyFiles", Visibility visibility = Visibility.Public)
     {
         var id = Guid.CreateVersion7();
-        var legacyKey = $"tenants/{TestConstants.RootTenantId}/myfiles/2025/01/{id:N}/{fileName}";
+        var legacyKey = $"tenants/{TestConstants.RootTenantId}/{ownerType}/2025/01/{id:N}/{fileName}";
         var bytes = RandomBytes(300);
 
         var s3 = _factory.Services.GetRequiredService<IAmazonS3>();
@@ -513,8 +550,8 @@ public sealed class StorageVisibilityRootTests
         SetTenant(scope, TestConstants.RootTenantId);
         var db = scope.ServiceProvider.GetRequiredService<FilesDbContext>();
         db.FileAssets.Add(FileAsset.CreatePending(
-            id, "MyFiles", null, fileName, fileName, "application/pdf", bytes.Length, legacyKey,
-            Visibility.Public, createdByUserId: adminId, uploadDeadline: DateTimeOffset.UtcNow.AddMinutes(15)));
+            id, ownerType, null, fileName, fileName, "application/pdf", bytes.Length, legacyKey,
+            visibility, createdByUserId: adminId, uploadDeadline: DateTimeOffset.UtcNow.AddMinutes(15)));
         await db.SaveChangesAsync();
         return (id, legacyKey, bytes);
     }

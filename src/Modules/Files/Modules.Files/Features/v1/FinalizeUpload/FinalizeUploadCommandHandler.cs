@@ -6,6 +6,7 @@ using GhaylAI.Framework.Eventing.Abstractions;
 using GhaylAI.Framework.Quota;
 using GhaylAI.Framework.Shared.Quota;
 using GhaylAI.Framework.Storage.Services;
+using GhaylAI.Modules.Files.Contracts;
 using GhaylAI.Modules.Files.Contracts.Events;
 using GhaylAI.Modules.Files.Contracts.v1.Commands;
 using GhaylAI.Modules.Files.Contracts.v1.DTOs;
@@ -129,9 +130,17 @@ public sealed partial class FinalizeUploadCommandHandler(
         return FileAssetMapper.ToDto(asset, storage.UsesLocalUpload ? FileAssetMapper.PublishedUrl(asset, storage) : null);
     }
 
+    private IFileAccessPolicy? RequirePublicationPolicy(FileAsset asset)
+    {
+        var policy = string.IsNullOrWhiteSpace(asset.OwnerType) ? null : policies?.Resolve(asset.OwnerType);
+        if (asset.Visibility == Visibility.Public && policy is not { RequiresPrivateFiles: false })
+            throw new ForbiddenException();
+        return policy;
+    }
+
     private async Task RequireCurrentAttachAsync(FileAsset asset, string userId, CancellationToken ct)
     {
-        var policy = policies?.Resolve(asset.OwnerType);
+        var policy = RequirePublicationPolicy(asset);
         if ((storage.UsesLocalUpload || policy?.RequiresPrivateFiles is true) &&
             (policy is null || (policy.RequiresPrivateFiles && asset.Visibility != Visibility.Private) ||
              !await policy.CanAttachAsync(asset.OwnerId, userId, ct).ConfigureAwait(false)))
@@ -147,11 +156,16 @@ public sealed partial class FinalizeUploadCommandHandler(
         {
             return await relocator.ApplyAsync(
                 asset.Id,
-                a => a.Status == FileAssetStatus.Available
-                    && !StorageKeyBuilder.IsUnderVisibilityRoot(a.StorageKey, a.Visibility),
+                current =>
+                {
+                    // Check the row locked for this copy, including on a retried local publication.
+                    _ = RequirePublicationPolicy(current);
+                    return current.Status == FileAssetStatus.Available
+                        && !StorageKeyBuilder.IsUnderVisibilityRoot(current.StorageKey, current.Visibility);
+                },
                 cancellationToken).ConfigureAwait(false) ?? asset;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not (OperationCanceledException or ForbiddenException))
         {
             LogMoveDeferred(logger, ex, asset.Id, asset.StorageKey);
             return asset;
