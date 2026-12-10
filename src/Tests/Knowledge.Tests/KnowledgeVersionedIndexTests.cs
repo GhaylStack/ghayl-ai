@@ -6,6 +6,7 @@ using GhaylAI.Framework.Shared.Constants;
 using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
+using GhaylAI.Modules.Knowledge.Domain;
 using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -172,6 +173,33 @@ public sealed class KnowledgeVersionedIndexTests
         (await builderDb.IndexPassages.CountAsync()).ShouldBe(0);
     }
 
+    [Fact]
+    public async Task Advance_checks_corpus_growth_before_contacting_the_provider()
+    {
+        using var fixture = new KnowledgeTestDatabase();
+        using var runtime = new IndexRuntime();
+        using var db = fixture.Create("tenant-a");
+        Guid owner = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, owner, "Synthetic initial source for index capacity.");
+        var operations = runtime.Operations(db, owner);
+        var generation = await operations.BeginAsync("primary", CancellationToken.None);
+        var document = await db.Documents.SingleAsync();
+        db.Chunks.AddRange(Enumerable.Range(1, 512).Select(ordinal => new KnowledgeChunk
+        {
+            TenantId = "tenant-a", DocumentId = document.Id, DocumentVersion = document.Version,
+            Ordinal = ordinal, Text = "Synthetic capacity fixture.",
+        }));
+        await db.SaveChangesAsync();
+        int probes = runtime.Handler.ModelProbes;
+
+        var error = await Should.ThrowAsync<CustomException>(
+            () => operations.AdvanceAsync(generation, CancellationToken.None));
+        error.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        runtime.Handler.ModelProbes.ShouldBe(probes);
+        runtime.Handler.Passages.ShouldBeEmpty();
+        (await db.IndexPassages.CountAsync()).ShouldBe(0);
+    }
+
     public static bool PostgresEnabled =>
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GHAYL_INDEX_TEST_CONNECTION"));
 
@@ -274,8 +302,11 @@ public sealed class KnowledgeVersionedIndexTests
 
     private sealed class IndexHandler : HttpMessageHandler
     {
+        private int _modelProbes;
+
         internal Func<CancellationToken, Task>? OnPassage { get; set; }
         internal bool ModelMismatch { get; set; }
+        internal int ModelProbes => Volatile.Read(ref _modelProbes);
         internal int LastEmbeddingPort { get; set; }
         internal List<string> Passages { get; } = [];
 
@@ -287,6 +318,7 @@ public sealed class KnowledgeVersionedIndexTests
             switch (endpoint.AbsolutePath)
             {
                 case "/v1/models":
+                    Interlocked.Increment(ref _modelProbes);
                     return Json(JsonSerializer.Serialize(new { data = new[] { new { id = ModelMismatch ? "unrelated" : alias } } }));
                 case "/tokenize":
                     using (var body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)))

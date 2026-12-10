@@ -73,6 +73,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
     private async Task<int> AdvanceBatchAsync(string tenant, Guid id, CancellationToken ct)
     {
         var generation = await RequireGenerationAsync(tenant, id, ct).ConfigureAwait(false);
+        await RequireBoundedCorpusAsync(tenant, ct).ConfigureAwait(false);
         var profile = profiles.Resolve(generation);
         var batch = await MissingChunks(tenant, id).OrderBy(chunk => chunk.Id).Take(BatchSize)
             .ToArrayAsync(ct).ConfigureAwait(false);
