@@ -7,11 +7,11 @@ RUN apk upgrade --no-cache busybox busybox-binsh libcrypto3 libssl3 ssl_client t
 WORKDIR /app
 
 # Install deps with a cached layer
-COPY package.json package-lock.json ./
+COPY clients/admin/package.json clients/admin/package-lock.json ./
 RUN npm ci
 
 # Build
-COPY . .
+COPY clients/admin/ .
 RUN npm run build
 
 # Stage 2: serve via nginx
@@ -24,13 +24,16 @@ RUN apk add --no-cache gettext && \
 
 # Replace the default nginx site
 RUN rm -rf ./* /etc/nginx/conf.d/default.conf
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY clients/admin/docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy the built bundle, the runtime config template (outside the web root so
 # it is never served), and the entrypoint
 COPY --from=build /app/dist/ ./
-COPY docker/config.json.template /etc/fsh/config.json.template
-COPY docker/docker-entrypoint.sh /docker-entrypoint.sh
+COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/ghaylai/
+COPY licenses/Tajawal-OFL.txt licenses/npm-licenses.csv /usr/share/doc/ghaylai/licenses/
+COPY licenses/admin-web/lucide-react-LICENSE /usr/share/doc/ghaylai/licenses/admin-web/
+COPY clients/admin/docker/config.json.template /etc/fsh/config.json.template
+COPY clients/admin/docker/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
 # Non-root: the nginx alpine image includes the `nginx` user (uid 101).

@@ -112,7 +112,8 @@ services:
 
   dashboard:
     build:
-      context: ../../clients/dashboard
+      context: ../..
+      dockerfile: clients/dashboard/Dockerfile
     depends_on:
       api: { condition: service_started }
     environment:
