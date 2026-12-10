@@ -1,3 +1,5 @@
+using System.Net;
+using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
 using GhaylAI.Modules.Files.Contracts.v1.Queries;
 using Mediator;
@@ -10,8 +12,8 @@ namespace GhaylAI.Modules.Chat.Features.v1.Internal;
 /// time — it expires, breaking historical images. For every attachment that carries a
 /// <c>FileAssetId</c> we mint a fresh presigned URL via <see cref="GetFileDownloadUrlQuery"/> (which
 /// also enforces the file's access policy), so the link is always valid when the page is fetched.
-/// If a file can't be resolved (deleted / access denied) the stored URL is kept as a best-effort
-/// fallback rather than failing the whole page.
+/// An explicit missing or denied file is returned without a link. Other lookup failures keep
+/// the existing best-effort fallback.
 /// </summary>
 internal static class ChatAttachmentUrls
 {
@@ -47,11 +49,18 @@ internal static class ChatAttachmentUrls
                     .ConfigureAwait(false);
                 resolved[id] = presigned.Url.ToString();
             }
-#pragma warning disable CA1031 // a missing/forbidden file must not break the whole message page
+            catch (CustomException exception) when (exception.StatusCode is
+                HttpStatusCode.NotFound or HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+            {
+                // Files uses NotFound for both missing assets and failed read policies.
+                // An empty URL renders as a disabled attachment in the dashboard.
+                resolved[id] = string.Empty;
+            }
+#pragma warning disable CA1031 // a transient lookup failure must not break the whole message page
             catch (Exception ex) when (ex is not OperationCanceledException)
 #pragma warning restore CA1031
             {
-                // Keep the stored URL as a best-effort fallback.
+                // Keep the stored URL for other lookup failures.
             }
         }
 
