@@ -55,7 +55,10 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
         return await PersistAsync(collectionId, documentId, safeTitle, safeName, contentType, sections, expectedVersion, ct).ConfigureAwait(false);
     }
 
-    public async Task DeleteAsync(Guid documentId, CancellationToken ct)
+    public Task DeleteAsync(Guid documentId, CancellationToken ct)
+        => KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, token => DeleteSourceAsync(documentId, token), ct);
+
+    private async Task DeleteSourceAsync(Guid documentId, CancellationToken ct)
     {
         var document = await access.RequireDocumentAsync(documentId, true, ct).ConfigureAwait(false);
         await KnowledgeHistory.StageDocumentPurgeAsync(db, new HashSet<Guid> { documentId }, ct).ConfigureAwait(false);
@@ -63,7 +66,12 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
     }
 
-    private async Task<DocumentDto> PersistAsync(Guid collectionId, Guid? documentId, string title, string fileName,
+    private Task<DocumentDto> PersistAsync(Guid collectionId, Guid? documentId, string title, string fileName,
+        string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, CancellationToken ct)
+        => KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access,
+            token => SaveSourceAsync(collectionId, documentId, title, fileName, contentType, sections, expectedVersion, token), ct);
+
+    private async Task<DocumentDto> SaveSourceAsync(Guid collectionId, Guid? documentId, string title, string fileName,
         string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, CancellationToken ct)
     {
         // Recheck ownership after potentially expensive parsing, before any document is saved.

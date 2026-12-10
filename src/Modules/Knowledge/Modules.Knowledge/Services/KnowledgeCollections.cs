@@ -40,7 +40,18 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
         var item = await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
         if (request.Revision is null || request.Revision != item.Revision)
             throw KnowledgeValidation.Conflict("The collection changed. Reload it before saving access changes.");
+        // Validate identity profiles before taking the Knowledge lock. The identity context
+        // may share the scoped connection and does not participate in this transaction.
         var memberIds = await ValidateAsync(request, ct).ConfigureAwait(false);
+        return await KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access,
+            token => UpdateAccessAsync(id, request, memberIds, token), ct).ConfigureAwait(false);
+    }
+
+    private async Task<CollectionDto> UpdateAccessAsync(Guid id, CollectionRequest request, Guid[] memberIds, CancellationToken ct)
+    {
+        var item = await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
+        if (request.Revision != item.Revision)
+            throw KnowledgeValidation.Conflict("The collection changed. Reload it before saving access changes.");
         var existingMembers = await db.Members.Where(m => m.CollectionId == id).ToListAsync(ct).ConfigureAwait(false);
         var removed = existingMembers.Where(m => !memberIds.Contains(m.UserId)).ToArray();
         if (request.Visibility == "private" && (item.Visibility == "tenant" || removed.Length > 0))
@@ -77,7 +88,10 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
         return await ProjectAsync(item, ct).ConfigureAwait(false);
     }
 
-    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    public Task DeleteAsync(Guid id, CancellationToken ct)
+        => KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, token => DeleteCollectionAsync(id, token), ct);
+
+    private async Task DeleteCollectionAsync(Guid id, CancellationToken ct)
     {
         var item = await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
         var documentIds = await db.Documents.Where(d => d.CollectionId == id).Select(d => d.Id).ToArrayAsync(ct).ConfigureAwait(false);

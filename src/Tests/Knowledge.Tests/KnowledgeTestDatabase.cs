@@ -11,6 +11,7 @@ using GhaylAI.Modules.Knowledge.Domain;
 using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Hosting;
@@ -38,6 +39,19 @@ internal sealed class KnowledgeTestDatabase : IDisposable
         return new KnowledgeDbContext(accessor, new DbContextOptionsBuilder<KnowledgeDbContext>().UseSqlite(_connection)
             .ReplaceService<IModelCustomizer, SqliteUtcModelCustomizer>().Options,
             Options.Create(new DatabaseOptions { Provider = "postgresql", ConnectionString = string.Empty }), environment);
+    }
+
+    internal static KnowledgeDbContext CreatePostgres(string connection, SaveChangesInterceptor? interceptor = null)
+    {
+        var settings = new Npgsql.NpgsqlConnectionStringBuilder(connection);
+        if (settings.Host != "127.0.0.1" || settings.Database != "ghayl_ordering_test")
+            throw new InvalidOperationException("Use a disposable loopback ghayl_ordering_test database.");
+        var builder = new DbContextOptionsBuilder<KnowledgeDbContext>()
+            .UseNpgsql(connection, provider => provider.EnableRetryOnFailure());
+        if (interceptor is not null) builder.AddInterceptors(interceptor);
+        return new KnowledgeDbContext(new TenantAccessor("tenant-a"), builder.Options,
+            Options.Create(new DatabaseOptions { Provider = "postgresql", ConnectionString = string.Empty }),
+            Substitute.For<IHostEnvironment>());
     }
 
     internal static ICurrentUser Caller(string tenant, Guid actor)

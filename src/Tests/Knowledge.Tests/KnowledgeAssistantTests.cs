@@ -7,6 +7,7 @@ using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Data;
 using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using NSubstitute;
@@ -157,6 +158,148 @@ public sealed class KnowledgeAssistantTests
     }
 
     [Fact]
+    public async Task Source_import_participates_in_the_callers_transaction_without_committing_it()
+    {
+        using var database = new KnowledgeTestDatabase();
+        await using var db = database.Create("tenant-a");
+        var ct = TestContext.Current.CancellationToken;
+        Guid owner = Guid.NewGuid();
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Original policy.");
+        Guid id = await db.Documents.Select(d => d.Id).SingleAsync(ct);
+        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
+        {
+            var updated = await KnowledgeTestDatabase.Documents(db, owner)
+                .AddTextAsync(collection, new("Policy", "Pending import.", id, 1), ct);
+            updated.Version.ShouldBe(2);
+            await transaction.RollbackAsync(ct);
+        }
+
+        await using var check = database.Create("tenant-a");
+        (await check.Documents.SingleAsync(ct)).Version.ShouldBe(1);
+        (await check.Chunks.SingleAsync(ct)).Text.ShouldBe("Original policy.");
+    }
+
+    [Fact]
+    public async Task Failed_grant_commit_rolls_back_membership_and_saved_text_together()
+    {
+        using var database = new KnowledgeTestDatabase();
+        await using var db = database.Create("tenant-a");
+        var ct = TestContext.Current.CancellationToken;
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Records retention is 7 years.", reader: reader);
+        using var model = ReturningModel("Records retention is 7 years. [1]");
+        var answer = await Create(db, reader, model).AskAsync(new("records retention", collection), ct);
+        db.SavedChanges += (_, _) => throw new InvalidOperationException("Synthetic pre-commit failure");
+        var error = await Should.ThrowAsync<InvalidOperationException>(() => KnowledgeTestDatabase.Collections(db, owner)
+            .UpdateAsync(collection, new("Policies", Revision: 1), ct));
+        error.Message.ShouldBe("Synthetic pre-commit failure");
+        db.ChangeTracker.HasChanges().ShouldBeFalse();
+
+        await using var check = database.Create("tenant-a");
+        (await check.Collections.SingleAsync(ct)).Revision.ShouldBe(1);
+        (await check.Members.SingleAsync(ct)).UserId.ShouldBe(reader);
+        var history = await Create(check, reader, model).ReadConversationAsync(answer.ConversationId, ct);
+        history.Messages.Single().Answer.ShouldBe(answer.Answer);
+        history.Messages.Single().Citations.ShouldHaveSingleItem();
+    }
+
+    public static bool PostgresEnabled =>
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GHAYL_ORDERING_TEST_CONNECTION"));
+
+    [Theory(SkipUnless = nameof(PostgresEnabled), Skip = "Set GHAYL_ORDERING_TEST_CONNECTION for a disposable local PostgreSQL database.")]
+    [InlineData("revoke", true)]
+    [InlineData("revoke", false)]
+    [InlineData("replace", true)]
+    [InlineData("replace", false)]
+    [InlineData("delete-document", true)]
+    [InlineData("delete-document", false)]
+    [InlineData("delete-collection", true)]
+    [InlineData("delete-collection", false)]
+    public async Task PostgreSQL_orders_answer_finalization_and_source_changes(string change, bool answerFirst)
+    {
+        string connection = Environment.GetEnvironmentVariable("GHAYL_ORDERING_TEST_CONNECTION")!;
+        var ct = TestContext.Current.CancellationToken;
+        await using var observer = KnowledgeTestDatabase.CreatePostgres(connection);
+        await observer.Database.EnsureCreatedAsync(ct);
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(observer, owner, "Records retention is 7 years.", reader: reader);
+        Guid document = await observer.Documents.Where(d => d.CollectionId == collection).Select(d => d.Id).SingleAsync(ct);
+        var pause = new BeforeCommit();
+        await using var asking = KnowledgeTestDatabase.CreatePostgres(connection, answerFirst ? pause : null);
+        await using var editing = KnowledgeTestDatabase.CreatePostgres(connection, answerFirst ? null : pause);
+        var waiting = answerFirst ? editing : asking;
+        await waiting.Database.OpenConnectionAsync(ct);
+        int pid = await waiting.Database.SqlQuery<int>($"SELECT pg_backend_pid() AS \"Value\"").SingleAsync(ct);
+        using var model = ReturningModel("Records retention is 7 years. [1]");
+        var assistant = Create(asking, reader, model);
+        AnswerDto? answer = null;
+
+        async Task AskAsync()
+        {
+            if (!answerFirst) await pause.Entered.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+            answer = await assistant.AskAsync(new("records retention", collection), ct);
+        }
+
+        async Task ChangeAsync()
+        {
+            if (answerFirst) await pause.Entered.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+            var collections = KnowledgeTestDatabase.Collections(editing, owner);
+            var documents = KnowledgeTestDatabase.Documents(editing, owner);
+            switch (change)
+            {
+                case "revoke": await collections.UpdateAsync(collection, new("Policies", Revision: 1), ct); break;
+                case "replace": await documents.AddTextAsync(collection, new("Policy", "Updated retention.", document, 1), ct); break;
+                case "delete-document": await documents.DeleteAsync(document, ct); break;
+                case "delete-collection": await collections.DeleteAsync(collection, ct); break;
+                default: throw new InvalidOperationException("Unknown source change scenario.");
+            }
+        }
+
+        async Task ObserveWaitAsync()
+        {
+            try
+            {
+                await pause.Entered.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                deadline.CancelAfter(TimeSpan.FromSeconds(10));
+                while (!await observer.Database.SqlQuery<bool>(
+                    $"SELECT EXISTS (SELECT 1 FROM pg_locks WHERE pid = {pid} AND locktype = 'advisory' AND NOT granted) AS \"Value\"")
+                    .SingleAsync(deadline.Token))
+                    await Task.Delay(25, deadline.Token);
+            }
+            finally
+            {
+                pause.Release.TrySetResult(true);
+            }
+        }
+
+        await Task.WhenAll(AskAsync(), ChangeAsync(), ObserveWaitAsync());
+        var completed = answer.ShouldNotBeNull();
+        completed.Refused.ShouldBe(!answerFirst);
+        if (!answerFirst) completed.Reason.ShouldBe("access_changed");
+        var stored = await observer.Messages.AsNoTracking().SingleAsync(m => m.ConversationId == completed.ConversationId, ct);
+        stored.CitationsJson.ShouldBe("[]");
+        if (answerFirst) stored.Answer.ShouldBeEmpty();
+        else stored.Answer.ShouldNotContain("7 years");
+    }
+
+    private sealed class BeforeCommit : SaveChangesInterceptor
+    {
+        internal TaskCompletionSource<bool> Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal TaskCompletionSource<bool> Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result,
+            CancellationToken cancellationToken = default)
+        {
+            Entered.TrySetResult(true);
+            await Release.Task.WaitAsync(TimeSpan.FromSeconds(20), cancellationToken).ConfigureAwait(false);
+            return result;
+        }
+    }
+
+    [Fact]
     public async Task Revocation_while_model_runs_prevents_answer_delivery()
     {
         using var database = new KnowledgeTestDatabase();
@@ -236,6 +379,7 @@ public sealed class KnowledgeAssistantTests
 
         await collections.UpdateAsync(collection, new("Policies", AllowedUserIds: [reader, retained], Revision: 3), ct);
         var history = await assistant.ReadConversationAsync(affected.ConversationId, ct);
+        history.Messages.Single().AccessRevoked.ShouldBeTrue();
         history.Messages.Single().Answer.ShouldBeEmpty();
         history.Messages.Single().Citations.ShouldBeEmpty();
         (await Create(db, owner, model).ReadConversationAsync(ownerTurn.ConversationId, ct)).Messages.Single().Answer.ShouldBe(answer);

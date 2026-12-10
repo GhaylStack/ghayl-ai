@@ -88,6 +88,13 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
         if (result is null || result.EvidenceStatus == "insufficient")
             return await RefuseAsync(request, conversation, "unsupported_answer", ct).ConfigureAwait(false);
 
+        return await KnowledgeEvidenceTransaction.FinalizeAnswerAsync(db, access,
+            token => FinalizeAsync(request, conversation, result, evidence, token), ct).ConfigureAwait(false);
+    }
+
+    private async Task<AnswerDto> FinalizeAsync(AskRequest request, KnowledgeConversation conversation,
+        ModelAnswer result, IReadOnlyList<CitationDto> evidence, CancellationToken ct)
+    {
         var cited = evidence.Where(c => result.CitationNumbers.Contains(c.Number)).ToArray();
         // Re-evaluate access and revision after generation, including changes made while the model was running.
         foreach (var source in evidence)
@@ -104,9 +111,11 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             .Take(100).Select(c => new ConversationDto(c.Id, c.Title, c.CollectionId, c.UpdatedOnUtc)).ToArrayAsync(ct).ConfigureAwait(false);
     }
 
-    public async Task<ConversationDetailDto> ReadConversationAsync(Guid id, CancellationToken ct)
+    public Task<ConversationDetailDto> ReadConversationAsync(Guid id, CancellationToken ct)
+        => KnowledgeEvidenceTransaction.ReadHistoryAsync(db, access, token => ReadHistoryAsync(id, token), ct);
+
+    private async Task<ConversationDetailDto> ReadHistoryAsync(Guid id, CancellationToken ct)
     {
-        _ = access.RequireTenant();
         var conversation = await db.Conversations.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id && c.OwnerId == access.Actor, ct)
             .ConfigureAwait(false) ?? throw new GhaylAI.Framework.Core.Exceptions.NotFoundException();
         var messages = await db.Messages.AsNoTracking().Where(m => m.ConversationId == id).OrderBy(m => m.CreatedOnUtc).ToArrayAsync(ct).ConfigureAwait(false);
@@ -115,7 +124,8 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
         {
             var citations = JsonSerializer.Deserialize<CitationDto[]>(message.CitationsJson, JsonOptions) ?? [];
             var dependencies = JsonSerializer.Deserialize<KnowledgeSourceDependency[]>(message.EvidenceDependenciesJson, JsonOptions) ?? [];
-            bool revoked = false;
+            // Purged turns retain only dependency IDs. Regrant cannot restore their erased content.
+            bool revoked = message.Answer.Length == 0 && dependencies.Length > 0;
             foreach (var citation in dependencies.Concat(citations.Select(c => new KnowledgeSourceDependency(c.DocumentId, c.DocumentVersion, c.ChunkId))).Distinct())
             {
                 if (!await access.CanReadCitationAsync(citation.DocumentId, citation.DocumentVersion, citation.ChunkId, ct).ConfigureAwait(false))
