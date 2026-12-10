@@ -28,7 +28,7 @@ public sealed class ExternalSourceSimulationTests
         (await simulation.ReadAsync("coast", Coast, "guide", ct)).ShouldNotBeNull().Text.ShouldBe("Coast form");
         (await simulation.ReadAsync("orchard", Coast, "guide", ct)).ShouldBeNull();
 
-        fixture.Enqueue(Page(Coast, "rev-2", "Coast confidential", "c-2"));
+        fixture.Enqueue(Page(Coast, "rev-2", "Coast confidential", "c-2"), "o-1");
         (await simulation.SyncAsync("orchard", Orchard, ct)).ShouldBe(ExternalSourceSyncStatus.InvalidResponse);
         (await simulation.ReadAsync("orchard", Orchard, "guide", ct)).ShouldBeNull();
         (await simulation.ReadAsync("coast", Coast, "guide", ct)).ShouldNotBeNull().Text.ShouldBe("Coast form");
