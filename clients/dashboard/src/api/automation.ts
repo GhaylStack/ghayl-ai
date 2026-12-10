@@ -15,10 +15,11 @@ export type KnowledgeWorkflow = WorkflowInput & { id: string; revision: number; 
 export type StepResult = {
   ordinal: number; name: string; task: AutomationTask; status: string; errorCode: string | null;
   answer: string; citations: Citation[]; accessRevoked: boolean; conversationId: string | null;
+  nodeId?: string | null; requiresReconciliation?: boolean;
 };
 export type WorkflowRun = {
   id: string; workflowId: string; workflowName: string; workflowRevision: number; status: string;
-  startedOnUtc: string; completedOnUtc: string | null; steps: StepResult[];
+  startedOnUtc: string; completedOnUtc: string | null; steps: StepResult[]; requiresReconciliation?: boolean;
 };
 export type Source = { id: string; label: string };
 export type ConnectorInput = { name: string; sourceId: string; collectionId: string; revision?: number };

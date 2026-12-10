@@ -62,6 +62,34 @@ test("saves explicit ordered steps, runs them, and opens a current authorized so
   await expect(page.getByRole("dialog")).toContainText(citation.quote);
 });
 
+for (const [locale, review, revision, hint] of [
+  ["en-US", "Review needed", "Revision 1", "Before starting another run"],
+  ["ar-OM", "مراجعة مطلوبة", "المراجعة 1", "قبل بدء تشغيل جديد"],
+] as const) {
+  test(`run history flags uncertain results without replaying work in ${locale}`, async ({ page }) => {
+    await setup(page, false, locale);
+    const nodeId = "c3177d17-61a6-4f29-a9eb-cb83a41f25e8";
+    const pending = { ...run, status: "failed", requiresReconciliation: true,
+      steps: [{ ...run.steps[0], task: "answer", status: "failed", citations: [], nodeId, requiresReconciliation: true }] };
+    await mockJsonResponse(page, "**/api/v1/automation/workflows", [{ ...workflow, revision: 2 }]);
+    await mockJsonResponse(page, "**/api/v1/automation/runs/run-1", pending);
+    let starts = 0;
+    await page.route("**/api/v1/automation/workflows/workflow-1/runs", route => {
+      if (route.request().method() === "POST") starts++;
+      return route.fulfill({ json: [{ ...pending, steps: [] }] });
+    });
+    await page.goto("/knowledge/automation");
+    await page.getByRole("button", { name: /Policy review/ }).click();
+    await page.getByRole("button").filter({ hasText: review }).click();
+    const results = page.locator(".automation-results");
+    await expect(results.getByRole("status")).toContainText(hint);
+    await expect(results.getByText(revision, { exact: true })).toBeVisible();
+    await expect(results.getByRole("article")).toContainText(review);
+    await expect(results.getByText(nodeId)).toHaveAttribute("dir", "ltr");
+    expect(starts).toBe(0);
+  });
+}
+
 test("saves graph dependencies and a conditional branch", async ({ page }) => {
   await setup(page);
   let saved: { steps: Record<string, unknown>[] } | undefined;
