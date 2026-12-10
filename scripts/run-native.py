@@ -146,7 +146,8 @@ def main() -> None:
         if args.retrieval_mode != "lexical":
             embedding = launch("embedding", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.embedding_model).resolve()),
                 "--host", "127.0.0.1", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling",
-                "last" if args.embedding_profile == "Qwen3" else "mean", "-c", str(embedding_tokens),
+                # llama.cpp requires one free context token beyond the input window.
+                "last" if args.embedding_profile == "Qwen3" else "mean", "-c", str(embedding_tokens + 1),
                 "-b", str(embedding_tokens), "-ub", str(embedding_tokens), "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"])
             ready("http://127.0.0.1:8100/health", embedding)
         api = launch("api", [dotnet, str(ROOT / "src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll")], ROOT / "src/Host/GhaylAI.Api")

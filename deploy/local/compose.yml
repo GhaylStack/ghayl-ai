@@ -47,7 +47,7 @@ services:
       dockerfile: deploy/local/llama.Dockerfile
     volumes:
       - ../../.data/models:/models:ro
-    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "last", "-c", "2048", "-b", "2048", "-ub", "2048", "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"]
+    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "last", "-c", "2049", "-b", "2048", "-ub", "2048", "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"]
     restart: unless-stopped
 
   migrator:

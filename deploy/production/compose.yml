@@ -98,7 +98,7 @@ services:
         target: /models/embedding.gguf
         read_only: true
         bind: { create_host_path: false }
-    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "last", "-c", "2048", "-b", "2048", "-ub", "2048", "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"]
+    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "last", "-c", "2049", "-b", "2048", "-ub", "2048", "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"]
     healthcheck: *http-health
 
   api:
