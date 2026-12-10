@@ -1,5 +1,11 @@
 # Changelog
 
+## Ghayl AI v1.0.0 (unreleased)
+
+* Check current tenant and file access when serving protected bytes from local or S3 storage. Remove Chat's fallback to unverified historical attachment URLs.
+* Order Knowledge source updates and revocations against saved answer finalization in PostgreSQL, and recheck the source revision for dependent workflow steps.
+* Add a dependency graph to the Arabic and English workflow builder with branches for completed and refused steps. Existing saved sequences keep their execution order.
+
 ## Template 1.0.1 and GhaylAI.CLI 1.0.0
 
 * Create projects with `g new MyCompany`. A named project uses the default web and Aspire options. Run `g new` for interactive choices. The CLI refuses nonempty directories.

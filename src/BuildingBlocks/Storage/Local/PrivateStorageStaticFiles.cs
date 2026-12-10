@@ -51,7 +51,7 @@ internal sealed class PrivateStorageStaticFiles(IWebHostEnvironment environment)
         private bool IsPrivatePath(string fullPath)
         {
             var relative = Path.GetRelativePath(webRoot, fullPath);
-            var firstSeparator = relative.IndexOf(Path.DirectorySeparatorChar);
+            var firstSeparator = relative.IndexOf(Path.DirectorySeparatorChar, StringComparison.Ordinal);
             var firstSegment = firstSeparator < 0 ? relative : relative[..firstSeparator];
             return string.Equals(firstSegment.TrimEnd('.', ' '), PrivateDirectory, StringComparison.OrdinalIgnoreCase);
         }

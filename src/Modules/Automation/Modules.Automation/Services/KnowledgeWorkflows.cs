@@ -117,8 +117,10 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             {
                 await access.RequireAsync(AutomationPermissions.Execute, timeout.Token).ConfigureAwait(false);
                 await knowledge.EnsureCollectionAsync(step.CollectionId, false, timeout.Token).ConfigureAwait(false);
-                var source = step.SourceNodeId is { } sourceNode ? completedNodes[sourceNode].Sources.FirstOrDefault()
-                    : step.UsePreviousDocument ? previous.FirstOrDefault() : null;
+                IReadOnlyList<CitationDto> sourceCandidates = step.UsePreviousDocument ? previous : [];
+                if (step.SourceNodeId is { } sourceNode)
+                    sourceCandidates = completedNodes[sourceNode].Sources;
+                CitationDto? source = sourceCandidates.Count > 0 ? sourceCandidates[0] : null;
                 Guid? document = source?.DocumentId ?? step.DocumentId;
                 if ((step.SourceNodeId.HasValue || step.UsePreviousDocument) && source is null)
                     throw AutomationErrors.Invalid("automation_previous_source_missing");
