@@ -28,14 +28,17 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
         string title = KnowledgeValidation.RequiredText(request.Title, 240, "Title");
         var sections = extractor.ExtractText(request.Text);
-        return await PersistAsync(collectionId, request.DocumentId, title, "pasted-text.txt", "text/plain", sections, request.ExpectedVersion, ct).ConfigureAwait(false);
+        return await PersistAsync(collectionId, request.DocumentId, title, "pasted-text.txt", "text/plain", sections, request.ExpectedVersion, null, ct).ConfigureAwait(false);
     }
 
     public Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId, CancellationToken ct) =>
         UploadAsync(collectionId, stream, fileName, title, documentId, null, ct);
 
-    public async Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId,
-        int? expectedVersion, CancellationToken ct)
+    public Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId,
+        int? expectedVersion, CancellationToken ct) => UploadAsync(collectionId, stream, fileName, title, documentId, expectedVersion, null, ct);
+
+    internal async Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId,
+        int? expectedVersion, Func<CancellationToken, Task>? authorizeWrite, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(fileName);
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
@@ -52,7 +55,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
             ".JPG" or ".JPEG" => "image/jpeg",
             _ => "text/plain",
         };
-        return await PersistAsync(collectionId, documentId, safeTitle, safeName, contentType, sections, expectedVersion, ct).ConfigureAwait(false);
+        return await PersistAsync(collectionId, documentId, safeTitle, safeName, contentType, sections, expectedVersion, authorizeWrite, ct).ConfigureAwait(false);
     }
 
     public Task DeleteAsync(Guid documentId, CancellationToken ct)
@@ -67,12 +70,12 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
     }
 
     private Task<DocumentDto> PersistAsync(Guid collectionId, Guid? documentId, string title, string fileName,
-        string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, CancellationToken ct)
+        string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, Func<CancellationToken, Task>? authorizeWrite, CancellationToken ct)
         => KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access,
-            token => SaveSourceAsync(collectionId, documentId, title, fileName, contentType, sections, expectedVersion, token), ct);
+            token => SaveSourceAsync(collectionId, documentId, title, fileName, contentType, sections, expectedVersion, authorizeWrite, token), ct);
 
     private async Task<DocumentDto> SaveSourceAsync(Guid collectionId, Guid? documentId, string title, string fileName,
-        string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, CancellationToken ct)
+        string contentType, IReadOnlyList<ExtractedSection> sections, int? expectedVersion, Func<CancellationToken, Task>? authorizeWrite, CancellationToken ct)
     {
         // Recheck ownership after potentially expensive parsing, before any document is saved.
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
@@ -113,6 +116,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
         }
         try
         {
+            if (authorizeWrite is not null) await authorizeWrite(ct).ConfigureAwait(false);
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
         }
         catch (DbUpdateConcurrencyException)

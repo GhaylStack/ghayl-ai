@@ -16,6 +16,8 @@ import { getMeetingStatus, transcribeMeeting, type MeetingLanguage } from "@/api
 import "../knowledge/knowledge.css";
 import "./meetings.css";
 
+type MeetingSubmission = { collectionId: string; file: File; title: string; language: MeetingLanguage; translateToEnglish: boolean };
+
 export function MeetingsPage() {
   const { user, permissionsHydrated } = useAuth();
   const { t } = useTranslation("meetings");
@@ -34,10 +36,12 @@ function MeetingsWorkspace() {
   const scope = ["knowledge", user?.tenant, user?.id] as const;
   const canManage = user?.permissions.includes("Permissions.Knowledge.Manage") ?? false;
   const canAsk = user?.permissions.includes("Permissions.Knowledge.Ask") ?? false;
-  const [collectionId, setCollectionId] = useState("");
+  const [collectionId, setCollectionId] = useState<string>();
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState<MeetingLanguage>("auto");
-  const [translateToEnglish, setTranslateToEnglish] = useState(false);
+  const [translationConsent, setTranslationConsent] = useState<{
+    file: File; collectionId: string; source: "ar"; target: "en";
+  } | "reconfirm" | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [validation, setValidation] = useState("");
   const [result, setResult] = useState<{ id: string; duration: number; count: number } | null>(null);
@@ -49,7 +53,10 @@ function MeetingsWorkspace() {
   const knowledge = useQuery({ queryKey: [...scope, "status"], queryFn: ({ signal }) => getKnowledgeStatus(signal) });
   const collections = useQuery({ queryKey: [...scope, "collections"], queryFn: ({ signal }) => getCollections(signal) });
   const managed = (collections.data ?? []).filter((item) => item.canManage);
-  const activeCollection = managed.find((item) => item.id === collectionId) ?? managed[0];
+  // Choose the initial destination once. A refetch must never reroute a selected recording.
+  const activeCollection = managed.find((item) => item.id === collectionId);
+  if (collectionId === undefined && managed[0]) setCollectionId(managed[0].id);
+  if (collectionId && collections.isSuccess && !activeCollection) setCollectionId("");
   // Read the saved source again. Mutation output is not used as a cached transcript.
   const source = useQuery({
     queryKey: [...scope, "meeting-document", result?.id],
@@ -59,19 +66,23 @@ function MeetingsWorkspace() {
   });
   const transcript = source.isSuccess ? source.data : undefined;
   const translationAvailable = status.data?.englishTranslationAvailable === true && language === "ar";
-  const translationRequested = translationAvailable && translateToEnglish;
+  const translationRequested = translationConsent !== null;
+  const consentMatches = translationConsent && translationConsent !== "reconfirm" && translationAvailable &&
+    activeCollection?.id === translationConsent.collectionId && file === translationConsent.file &&
+    language === translationConsent.source && translationConsent.target === "en";
+  if (translationConsent && translationConsent !== "reconfirm" && !consentMatches) setTranslationConsent("reconfirm");
+  const needsChoice = translationRequested && !consentMatches;
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ collectionId: destination, ...input }: MeetingSubmission) => {
       request.current = new AbortController();
-      const response = await transcribeMeeting(activeCollection!.id,
-        { file: file!, title, language, translateToEnglish: translationRequested }, request.current.signal,
+      const response = await transcribeMeeting(destination, input, request.current.signal,
         status.data?.processingTimeoutSeconds);
       // Retain only the pointer and non-content metrics in mutation state.
       return { id: response.document.id, duration: response.durationSeconds, count: response.segments.length };
     },
     onSuccess: async (response) => {
       setResult(response);
-      setTranslateToEnglish(false);
+      setTranslationConsent(null);
       toast.success(t("saved"));
       await client.invalidateQueries({ queryKey: scope });
     },
@@ -79,7 +90,7 @@ function MeetingsWorkspace() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setValidation("");
-    if (!file || !activeCollection || !canManage || !status.data?.available) return;
+    if (!file || !activeCollection || !canManage || !status.data?.available || needsChoice) return;
     if (file.size > status.data.maxUploadBytes) { setValidation(t("fileTooLarge")); return; }
     const extension = file.name.split(".").at(-1)?.toLowerCase();
     if (!extension || !status.data.supportedFormats.map((format) => format.replace(/^\./, "").toLowerCase()).includes(extension)) {
@@ -87,7 +98,7 @@ function MeetingsWorkspace() {
     }
     if (!title.trim()) { setValidation(t("requiredTitle")); return; }
     setResult(null);
-    save.mutate();
+    save.mutate({ collectionId: activeCollection.id, file, title, language, translateToEnglish: translationRequested });
   };
   const errorText = (() => {
     if (!save.isError) return "";
@@ -107,7 +118,7 @@ function MeetingsWorkspace() {
   return (
     <div className="meetings-page">
       <div className="meetings-topline"><span><Mic aria-hidden />{t("eyebrow")}</span>
-        <Button variant="ghost" size="sm" onClick={() => { void status.refetch(); if (result) void source.refetch(); }} disabled={save.isPending}>
+        <Button variant="ghost" size="sm" onClick={() => { void status.refetch(); void collections.refetch(); if (result) void source.refetch(); }} disabled={save.isPending}>
           <RefreshCw aria-hidden />{t("refresh")}
         </Button>
       </div>
@@ -135,7 +146,8 @@ function MeetingsWorkspace() {
               <Button asChild variant="outline"><Link to="/knowledge/library">{t("openLibrary")}</Link></Button>
             </div> : <form onSubmit={submit} className="meetings-form">
               <div className="meetings-field"><label htmlFor="meeting-collection">{t("collection")}</label>
-                <select id="meeting-collection" value={activeCollection?.id ?? ""} onChange={(event) => { setCollectionId(event.target.value); setTranslateToEnglish(false); }} disabled={save.isPending || !activeCollection}>
+                <select id="meeting-collection" value={activeCollection?.id ?? ""} onChange={(event) => setCollectionId(event.target.value)} disabled={save.isPending || managed.length === 0}>
+                  {!activeCollection && <option value="" disabled>{t("chooseCollection")}</option>}
                   {managed.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </div>
@@ -143,7 +155,7 @@ function MeetingsWorkspace() {
                 <Input id="meeting-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={240} placeholder={t("titlePlaceholder")} disabled={save.isPending} />
               </div>
               <div className="meetings-field"><label htmlFor="meeting-language">{t("spokenLanguage")}</label>
-                <select id="meeting-language" value={language} onChange={(event) => { setLanguage(event.target.value as MeetingLanguage); setTranslateToEnglish(false); }} disabled={save.isPending}>
+                <select id="meeting-language" value={language} onChange={(event) => setLanguage(event.target.value as MeetingLanguage)} disabled={save.isPending}>
                   <option value="auto">{t("autoLanguage")}</option><option value="ar">{t("arabic")}</option><option value="en">{t("english")}</option>
                 </select>
               </div>
@@ -152,15 +164,20 @@ function MeetingsWorkspace() {
                 <Button type="button" variant="outline" onClick={() => fileInput.current?.click()} disabled={save.isPending || !configured}><Upload aria-hidden />{t("chooseFile")}</Button>
                 <input ref={fileInput} id="meeting-file" aria-label={t("chooseRecording")} type="file" className="sr-only"
                   accept={status.data?.supportedFormats.map((format) => `.${format.replace(/^\./, "")}`).join(",")}
-                  onChange={(event) => { setFile(event.target.files?.[0] ?? null); setTranslateToEnglish(false); setValidation(""); save.reset(); }} disabled={save.isPending || !configured} />
+                  onChange={(event) => { setFile(event.target.files?.[0] ?? null); setValidation(""); save.reset(); }} disabled={save.isPending || !configured} />
                 {status.data && <small>{t("limits", { size: Math.round(status.data.maxUploadBytes / 1048576), minutes: Math.round(status.data.maxDurationSeconds / 60) })}</small>}
               </div>
-              {translationAvailable && file && <label>
-                <input type="checkbox" checked={translateToEnglish} disabled={save.isPending} onChange={(event) => setTranslateToEnglish(event.target.checked)} />
+              {translationAvailable && file && activeCollection && <label>
+                <input type="checkbox" checked={Boolean(consentMatches)} disabled={save.isPending} onChange={(event) => setTranslationConsent(event.target.checked
+                  ? { file, collectionId: activeCollection.id, source: "ar", target: "en" } : null)} />
                 {" "}{t("englishTranslationConsent")}
               </label>}
+              {needsChoice && <div className="meetings-footnote" role="status">
+                <p>{t("chooseModeAgain")}</p>
+                <Button type="button" variant="outline" disabled={save.isPending || !activeCollection} onClick={() => setTranslationConsent(null)}>{t("useTranscription")}</Button>
+              </div>}
               {(validation || errorText) && <p className="meetings-error" role="alert">{validation || errorText}</p>}
-              <Button type="submit" disabled={!configured || !file || !activeCollection || save.isPending}>
+              <Button type="submit" disabled={!configured || !file || !activeCollection || save.isPending || needsChoice}>
                 {save.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <AudioLines aria-hidden />}{t(translationRequested
                   ? (save.isPending ? "translating" : "startTranslation") : (save.isPending ? "transcribing" : "start"))}
               </Button>

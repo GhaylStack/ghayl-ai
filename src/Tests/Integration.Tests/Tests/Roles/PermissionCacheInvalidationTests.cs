@@ -4,6 +4,7 @@ using GhaylAI.Framework.Shared.Constants;
 using GhaylAI.Framework.Shared.Multitenancy;
 using GhaylAI.Modules.Identity.Authorization;
 using GhaylAI.Modules.Identity.Contracts.Authorization;
+using GhaylAI.Modules.Identity.Contracts.Services;
 using GhaylAI.Modules.Identity.Data;
 using GhaylAI.Modules.Identity.Domain;
 using Integration.Tests.Infrastructure;
@@ -53,6 +54,14 @@ public sealed class PermissionCacheInvalidationTests
         var (email, password, userId) = await CreateActiveUserAsync($"cacheuser-{uniqueId}");
         await AssignRoleAsync(adminClient, userId, role.Name);
 
+        // Keep one scope alive across the admin change, as a long-running recording does.
+        using var processing = _factory.Services.CreateScope();
+        var tenant = await processing.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>()
+            .GetAsync(TestConstants.RootTenantId);
+        processing.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
+        var current = processing.ServiceProvider.GetRequiredService<IUserPermissionService>();
+        (await current.HasCurrentPermissionAsync(userId, ProbePermission, CancellationToken.None)).ShouldBeTrue();
+
         using var userClient = await _auth.CreateAuthenticatedClientAsync(email, password);
 
         // Warm the cache: this populates the user's HybridCache permission entry.
@@ -63,6 +72,7 @@ public sealed class PermissionCacheInvalidationTests
         // Act — remove the probe permission via the live admin API. UpdatePermissionsAsync
         // must call InvalidatePermissionCacheAsync for every user reachable through this role.
         await SetRolePermissionsAsync(adminClient, role.Id /* no permissions */);
+        (await current.HasCurrentPermissionAsync(userId, ProbePermission, CancellationToken.None)).ShouldBeFalse();
 
         // Assert — the next read must reflect the empty state. If not evicted, the warmed entry
         // (still within its 1h expiration) would be served and still contain ProbePermission.

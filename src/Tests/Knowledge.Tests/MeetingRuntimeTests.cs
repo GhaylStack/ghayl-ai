@@ -32,7 +32,7 @@ public sealed class MeetingRuntimeTests(ITestOutputHelper output)
         Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Existing records.");
         var access = new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner));
         var documents = KnowledgeTestDatabase.Documents(db, owner);
-        var meetings = new KnowledgeMeetings(access, documents, transcriber);
+        var meetings = new KnowledgeMeetings(access, documents, transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         await using var audio = File.OpenRead(Environment.GetEnvironmentVariable("GHAYL_MEETING_FIXTURE")!);
         var elapsed = Stopwatch.StartNew();
         var result = await meetings.TranscribeAsync(collection, audio, "jfk.wav", "Whisper runtime fixture", "en", null, CancellationToken.None);
