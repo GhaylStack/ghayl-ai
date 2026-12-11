@@ -44,6 +44,7 @@ public sealed class KnowledgeModule : IModule
         builder.Services.AddScoped<KnowledgeAccess>();
         builder.Services.AddScoped<KnowledgeCollections>();
         builder.Services.AddScoped<KnowledgeDocuments>();
+        builder.Services.AddScoped<KnowledgeSourceReviews>();
         builder.Services.AddScoped<DocumentExtractor>();
         builder.Services.AddSingleton<IOcrProcessRunner, OcrProcessRunner>();
         builder.Services.AddSingleton<ILocalOcrService, LocalOcrService>();
@@ -83,6 +84,7 @@ public sealed class KnowledgeModule : IModule
         });
         MapReadEndpoints(group);
         KnowledgeIndexEndpoints.Map(group);
+        KnowledgeSourceReviewEndpoints.Map(group);
         MapCollectionEndpoints(group);
         MapDocumentEndpoints(group);
         MeetingEndpoints.MapMeetings(group);

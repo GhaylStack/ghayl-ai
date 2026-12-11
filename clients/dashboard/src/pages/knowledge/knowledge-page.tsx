@@ -36,6 +36,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/auth/use-auth";
+import { SourceReviewPanel } from "./source-review";
 import { UserPicker } from "@/components/identity/user-picker";
 import { getUserById } from "@/api/identity";
 import { ApiRequestError } from "@/lib/api-client";
@@ -1651,6 +1652,7 @@ function SourceDrawer({
                   </small>
                 </div>
               </div>
+              {document.data && <SourceReviewPanel id={document.data.id} version={document.data.version} />}
               {sections.some((section) => /\bOCR\b/i.test(section.section)) && (
                 <p className="knowledge-muted" role="note">{t("ocrSourceNotice")}</p>
               )}

@@ -327,4 +327,22 @@
   <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
     <value>An expected document version requires a document and a positive version number.</value>
   </data>
+  <data name="Choose approve, reject or revoke." xml:space="preserve">
+    <value>Choose approve, reject or revoke.</value>
+  </data>
+  <data name="Submit this source version before reviewing it." xml:space="preserve">
+    <value>Submit this source version before reviewing it.</value>
+  </data>
+  <data name="Only an approved source can be revoked." xml:space="preserve">
+    <value>Only an approved source can be revoked.</value>
+  </data>
+  <data name="This source version already has a final review decision." xml:space="preserve">
+    <value>This source version already has a final review decision.</value>
+  </data>
+  <data name="This source version has changed. Reopen the current source." xml:space="preserve">
+    <value>This source version has changed. Reopen the current source.</value>
+  </data>
+  <data name="The reviewed content no longer matches this source." xml:space="preserve">
+    <value>The reviewed content no longer matches this source.</value>
+  </data>
 </root>

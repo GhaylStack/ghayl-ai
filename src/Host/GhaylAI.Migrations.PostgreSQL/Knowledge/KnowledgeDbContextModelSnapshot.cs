@@ -16,7 +16,7 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211090000_VersionedKnowledgeIndex";
+    public override string LastMigrationId => "20261211100000_KnowledgeSourceReviews";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,23 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeSourceReview", b =>
+            {
+                b.Property<string>("TenantId").HasColumnType("text");
+                b.Property<Guid>("DocumentId").HasColumnType("uuid");
+                b.Property<int>("Version").HasColumnType("integer");
+                b.Property<string>("ContentHash").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+                b.Property<DateTimeOffset?>("DecidedAt").HasColumnType("timestamp with time zone");
+                b.Property<Guid?>("DecidedBy").HasColumnType("uuid");
+                b.Property<string>("Decision").HasMaxLength(16).HasColumnType("character varying(16)");
+                b.Property<DateTimeOffset>("SubmittedAt").HasColumnType("timestamp with time zone");
+                b.Property<Guid>("SubmittedBy").HasColumnType("uuid");
+                b.Property<DateTimeOffset?>("WithdrawnAt").HasColumnType("timestamp with time zone");
+                b.Property<Guid?>("WithdrawnBy").HasColumnType("uuid");
+                b.HasKey("TenantId", "DocumentId", "Version");
+                b.ToTable("SourceReviews", "knowledge");
+            });
 
         modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeChunk", b =>
             {
@@ -345,6 +362,16 @@ partial class KnowledgeDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Messages", "knowledge");
 
                 b.HasAnnotation("Finbuckle:MultiTenant", true);
+            });
+
+        modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeSourceReview", b =>
+            {
+                b.HasOne("GhaylAI.Modules.Knowledge.Domain.KnowledgeDocument", null)
+                    .WithMany()
+                    .HasForeignKey("TenantId", "DocumentId")
+                    .HasPrincipalKey("TenantId", "Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("GhaylAI.Modules.Knowledge.Domain.KnowledgeChunk", b =>

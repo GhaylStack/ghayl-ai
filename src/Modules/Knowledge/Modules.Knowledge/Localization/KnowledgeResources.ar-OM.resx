@@ -327,4 +327,22 @@
   <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
     <value>عند تحديد الإصدار المتوقع، اختر مستندًا وأدخل رقم إصدار موجبًا.</value>
   </data>
+  <data name="Choose approve, reject or revoke." xml:space="preserve">
+    <value>اختر اعتماد الإصدار أو رفضه أو سحب اعتماده.</value>
+  </data>
+  <data name="Submit this source version before reviewing it." xml:space="preserve">
+    <value>قدّم هذا الإصدار من المصدر قبل مراجعته.</value>
+  </data>
+  <data name="Only an approved source can be revoked." xml:space="preserve">
+    <value>يتطلب سحب الاعتماد مصدرًا معتمدًا.</value>
+  </data>
+  <data name="This source version already has a final review decision." xml:space="preserve">
+    <value>صدر قرار نهائي بشأن هذا الإصدار من المصدر.</value>
+  </data>
+  <data name="This source version has changed. Reopen the current source." xml:space="preserve">
+    <value>تغيّر إصدار المصدر. افتح الإصدار الحالي.</value>
+  </data>
+  <data name="The reviewed content no longer matches this source." xml:space="preserve">
+    <value>لم يعد المحتوى المراجع مطابقًا لهذا المصدر.</value>
+  </data>
 </root>

@@ -22,6 +22,7 @@ public sealed class KnowledgeDbContext(
     public DbSet<KnowledgeChunk> Chunks => Set<KnowledgeChunk>();
     public DbSet<KnowledgeConversation> Conversations => Set<KnowledgeConversation>();
     public DbSet<KnowledgeMessage> Messages => Set<KnowledgeMessage>();
+    internal DbSet<KnowledgeSourceReview> SourceReviews => Set<KnowledgeSourceReview>();
     internal DbSet<KnowledgeIndexGeneration> IndexGenerations => Set<KnowledgeIndexGeneration>();
     internal DbSet<KnowledgeIndexHead> IndexHeads => Set<KnowledgeIndexHead>();
     internal DbSet<KnowledgeIndexPassage> IndexPassages => Set<KnowledgeIndexPassage>();
@@ -49,6 +50,12 @@ public sealed class KnowledgeDbContext(
         documents.HasIndex(d => new { d.TenantId, d.CollectionId });
         documents.HasOne<KnowledgeCollectionRecord>().WithMany().HasForeignKey(d => new { d.TenantId, d.CollectionId })
             .HasPrincipalKey(c => new { c.TenantId, c.Id }).OnDelete(DeleteBehavior.Cascade);
+        var reviews = modelBuilder.Entity<KnowledgeSourceReview>().ToTable("SourceReviews");
+        reviews.HasKey(r => new { r.TenantId, r.DocumentId, r.Version });
+        reviews.Property(r => r.ContentHash).HasMaxLength(64);
+        reviews.Property(r => r.Decision).HasMaxLength(16);
+        reviews.HasOne<KnowledgeDocument>().WithMany().HasForeignKey(r => new { r.TenantId, r.DocumentId })
+            .HasPrincipalKey(d => new { d.TenantId, d.Id }).OnDelete(DeleteBehavior.Cascade);
         var chunks = modelBuilder.Entity<KnowledgeChunk>();
         chunks.Property(c => c.Section).HasMaxLength(320);
         chunks.HasIndex(c => new { c.TenantId, c.DocumentId, c.DocumentVersion, c.Ordinal }).IsUnique();

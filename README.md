@@ -17,6 +17,7 @@ This independent application was generated from GhaylStack 1.0.1 at commit `0c3f
 | Local OCR | Printed Arabic/English text from PNG/JPEG and scanned PDF pages using Tesseract and Poppler, when the tools and selected language files are available; citations retain page numbers and OCR labels. |
 | Meeting recordings | Local whisper.cpp transcription of uploaded recordings, with segment timestamps saved as a Knowledge document; requires prepared tools and a multilingual Whisper model. |
 | Document revisions | Replace a file or corrected text with an optional `expectedVersion`; a stale version returns 409 before changes, and a successful replacement invalidates old sources and dependent answers. |
+| Institutional source review | An owner submits a specific version. A different authorized reader can approve or reject it. The source drawer shows the current version’s status. [Review and retention](docs/features/source-approval.md) |
 | Search | Local multilingual semantic or hybrid search, plus an explicit Arabic-normalized lexical mode; only authorized current-version chunks enter retrieval. |
 | Ask Ghayl | Local model answers with validated citation identifiers and source previews; explicit refusal when evidence is absent or model output is invalid. |
 | Document assistants | Summarize or extract fields from a selected document within the documented context limit. |

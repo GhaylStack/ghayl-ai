@@ -175,6 +175,26 @@ export function deleteKnowledgeDocument(id: string) {
     method: "DELETE",
   });
 }
+export type SourceReviewAction = "submit" | "approve" | "reject" | "withdraw" | "revoke";
+export type SourceReview = {
+  version: number;
+  status: "unsubmitted" | "pending" | "approved" | "rejected" | "withdrawn";
+  isOwner: boolean;
+};
+function sourceReviewPath(id: string, version: number) {
+  return `${prefix}/documents/${encodeURIComponent(id)}/versions/${version}/review`;
+}
+export function getSourceReview(id: string, version: number, signal: AbortSignal) {
+  return apiFetch<SourceReview>(sourceReviewPath(id, version), { signal });
+}
+export function changeSourceReview(id: string, version: number, action: SourceReviewAction) {
+  const path = sourceReviewPath(id, version);
+  if (action === "submit" || action === "withdraw")
+    return apiFetch<SourceReview>(`${path}/${action}`, { method: "POST" });
+  return apiFetch<SourceReview>(`${path}/decision`, {
+    method: "POST", body: JSON.stringify({ decision: action }),
+  });
+}
 export function searchKnowledge(
   input: { query: string; collectionId?: string; limit?: number; mode?: RetrievalMode },
   signal?: AbortSignal,

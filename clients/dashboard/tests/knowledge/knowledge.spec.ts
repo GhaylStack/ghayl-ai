@@ -78,6 +78,9 @@ async function setup(page: Page, locale = "en-US") {
     [document],
   );
   await mockJsonResponse(page, "**/api/v1/knowledge/conversations", []);
+  await mockJsonResponse(page, "**/api/v1/knowledge/documents/document-1/versions/1/review", {
+    version: 1, status: "unsubmitted", isOwner: true,
+  });
   await mockJsonResponse(page, "**/api/v1/knowledge/documents/document-1*", {
     ...document,
     sections: [
@@ -249,6 +252,22 @@ test("sends the scoped question and opens a fresh authorized citation", async ({
   await expect(
     page.getByRole("dialog").getByText(citation.quote, { exact: true }),
   ).toBeVisible();
+  const review = page.getByRole("region", { name: "Institutional source review" });
+  await expect(review.getByRole("button", { name: "Submit for review" })).toBeVisible();
+  await expect(review.getByRole("button", { name: "Approve this version" })).toHaveCount(0);
+  const reviewPath = "**/api/v1/knowledge/documents/document-1/versions/1/review";
+  let submitted = false;
+  await page.route(reviewPath, route => route.fulfill({
+    json: { version: 1, status: submitted ? "pending" : "unsubmitted", isOwner: true },
+  }));
+  await page.route(`${reviewPath}/submit`, route => {
+    expect(route.request().method()).toBe("POST");
+    submitted = true;
+    return route.fulfill({ json: { version: 1, status: "pending", isOwner: true } });
+  });
+  await review.getByRole("button", { name: "Submit for review" }).click();
+  await expect(review.getByRole("button", { name: "Withdraw this version" })).toBeVisible();
+  await expect(review.getByRole("button", { name: "Approve this version" })).toHaveCount(0);
 });
 
 test("offline generation leaves search usable and a stale citation never substitutes a new version", async ({

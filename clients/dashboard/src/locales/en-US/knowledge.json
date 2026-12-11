@@ -1,4 +1,22 @@
 {
+  "reviewHeading": "Institutional source review",
+  "reviewChecking": "Checking this version’s review status…",
+  "reviewUnavailable": "The review status is unavailable.",
+  "reviewFailed": "The review could not be saved. Reopen the current version and check your access.",
+  "reviewStatus": {
+    "unsubmitted": "This version has not been submitted for institutional review.",
+    "pending": "This version is awaiting an independent reviewer.",
+    "approved": "This version has institutional approval.",
+    "rejected": "The reviewer rejected this version.",
+    "withdrawn": "The review or approval of this version was withdrawn."
+  },
+  "reviewAction": {
+    "submit": "Submit for review",
+    "approve": "Approve this version",
+    "reject": "Reject this version",
+    "withdraw": "Withdraw this version",
+    "revoke": "Revoke approval"
+  },
   "brand": "Ghayl AI",
   "eyebrow": "YOUR ORGANIZATION’S KNOWLEDGE",
   "title": "Good work starts with the right answer.",
