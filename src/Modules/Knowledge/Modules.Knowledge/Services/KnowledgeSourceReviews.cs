@@ -59,7 +59,7 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
                 {
                     SourceReviewAction.Approve => "approved",
                     SourceReviewAction.Reject => "rejected",
-                    _ => throw new ArgumentOutOfRangeException(nameof(action)),
+                    _ => throw new InvalidOperationException("Unknown source review decision."),
                 };
                 if (row.WithdrawnBy.HasValue || (row.DecidedBy.HasValue && (row.DecidedBy != access.Actor || row.Decision != decision)))
                     throw KnowledgeValidation.Conflict("This source version already has a final review decision.");
@@ -93,7 +93,14 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
         return row;
     }
 
-    private SourceReviewState Project(CurrentSource source, KnowledgeSourceReview? row) =>
-        new(source.Version, row is null ? "unsubmitted" : row.WithdrawnBy.HasValue ? "withdrawn" : row.Decision ?? "pending",
-            source.Owner == access.Actor, access.IsDirectActor);
+    private SourceReviewState Project(CurrentSource source, KnowledgeSourceReview? row)
+    {
+        string status = row switch
+        {
+            null => "unsubmitted",
+            { WithdrawnBy: not null } => "withdrawn",
+            _ => row.Decision ?? "pending",
+        };
+        return new(source.Version, status, source.Owner == access.Actor, access.IsDirectActor);
+    }
 }
