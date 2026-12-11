@@ -5,6 +5,7 @@ using Finbuckle.MultiTenant.Abstractions;
 using GhaylAI.Framework.Shared.Multitenancy;
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
 using GhaylAI.Modules.Files.Contracts.v1.DTOs;
+using GhaylAI.Modules.Files.Data;
 using GhaylAI.Modules.Identity.Domain;
 using Integration.Tests.Infrastructure;
 using Integration.Tests.Infrastructure.Extensions;
@@ -106,6 +107,64 @@ public sealed class ChatChannelFileAccessTests
         lastDelete.EnsureSuccessStatusCode();
         using var removedContent = await client.GetAsync(attachment.Url);
         removedContent.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Sending_file_waits_for_an_uncommitted_deletion(bool commitDeletion)
+    {
+        using var client = await _auth.CreateRootAdminClientAsync();
+        var channel = await CreateChannelAsync(client, Unique("DeletingFile"));
+        byte[] bytes = "Synthetic pending file change."u8.ToArray();
+        using var ticket = await client.PostAsJsonAsync($"{FilesBasePath}/upload-url", new
+        {
+            ownerType = "ChatChannel", ownerId = channel, fileName = "change.txt", contentType = "text/plain",
+            sizeBytes = bytes.Length, visibility = Visibility.Private, category = "Document",
+        });
+        var upload = await ticket.DeserializeAsync<PresignedUploadResponse>();
+        using var storage = new HttpClient();
+        using var content = new ByteArrayContent(bytes);
+        content.Headers.ContentType = new MediaTypeHeaderValue("text/plain");
+        using var put = await storage.PutAsync(upload.UploadUrl, content);
+        put.EnsureSuccessStatusCode();
+        using var finalized = await client.PostAsync($"{FilesBasePath}/{upload.FileAssetId}/finalize", null);
+        finalized.EnsureSuccessStatusCode();
+
+        using var scope = _factory.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
+        services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
+        var db = services.GetRequiredService<FilesDbContext>();
+        await using var deletion = await db.Database.BeginTransactionAsync();
+        var changed = await db.FileAssets.Where(f => f.Id == upload.FileAssetId)
+            .ExecuteUpdateAsync(s => s.SetProperty(f => f.IsDeleted, true).SetProperty(f => f.DeletedOnUtc, DateTimeOffset.UtcNow));
+        changed.ShouldBe(1);
+
+        var path = $"{ChatBasePath}/channels/{channel}/messages";
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var send = client.PostAsJsonAsync(path, new
+        {
+            body = "File reference", attachments = new[] { new { fileAssetId = upload.FileAssetId, url = "",
+                fileName = "change.txt", contentType = "text/plain", sizeBytes = bytes.Length } },
+        }, timeout.Token);
+        // Observe a real lock wait on this connection before selecting the outcome.
+        while (!await db.Database.SqlQuery<int>($"""
+            SELECT 1 AS "Value" FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))
+            """).AnyAsync(timeout.Token))
+        {
+            send.IsCompleted.ShouldBeFalse("The send must wait for the Files transaction.");
+            await Task.Delay(25, timeout.Token);
+        }
+        if (commitDeletion) await deletion.CommitAsync();
+        else await deletion.RollbackAsync();
+
+        using var response = await send;
+        response.StatusCode.ShouldBe(commitDeletion ? HttpStatusCode.NotFound : HttpStatusCode.OK);
+        using var history = await client.GetAsync(path);
+        var messages = await history.DeserializeAsync<IReadOnlyList<MessageDto>>();
+        if (commitDeletion) messages.ShouldBeEmpty();
+        else messages.Single().Attachments.Single().FileAssetId.ShouldBe(upload.FileAssetId);
     }
 
     [Fact]

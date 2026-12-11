@@ -12,8 +12,7 @@ using GhaylAI.Modules.Chat.Domain;
 using GhaylAI.Modules.Chat.Features.v1.Internal;
 using GhaylAI.Modules.Chat.Localization;
 using GhaylAI.Modules.Chat.Services;
-using GhaylAI.Modules.Files.Contracts.v1.DTOs;
-using GhaylAI.Modules.Files.Contracts.v1.Queries;
+using GhaylAI.Modules.Files.Contracts;
 using Mediator;
 using Microsoft.EntityFrameworkCore;
 
@@ -25,7 +24,7 @@ public sealed class SendMessageCommandHandler(
     ChatMessageRealtime realtime,
     IMentionResolver mentionResolver,
     IEventBus eventBus,
-    IMediator mediator)
+    IPrivateFileReferenceReader files)
     : ICommandHandler<SendMessageCommand, MessageDto>
 {
     public async ValueTask<MessageDto> Handle(SendMessageCommand cmd, CancellationToken cancellationToken)
@@ -84,14 +83,10 @@ public sealed class SendMessageCommandHandler(
         }
 
         var message = Message.Create(channel.Id, currentUserId, cmd.Body, parent?.Id, parsedMentions);
-        foreach (var att in cmd.Attachments ?? Array.Empty<SendMessageAttachmentInput>())
-        {
-            var asset = await RequireAttachmentAsync(att.FileAssetId, channel.Id, cancellationToken).ConfigureAwait(false);
-            message.AddAttachment(asset.Id, string.Empty, asset.ContentType, asset.OriginalFileName, asset.SizeBytes);
-        }
-
         await ChatMessageWriteTransaction.PersistAsync(db, channel.Id, currentUserId, async ct =>
         {
+            if (cmd.Attachments is { Count: > 0 } attachments)
+                await AddAttachmentsAsync(message, attachments, ct).ConfigureAwait(false);
             db.Messages.Add(message);
             parent?.IncrementReplyCount();
             channel.TouchLastMessage(DateTime.UtcNow);
@@ -136,32 +131,24 @@ public sealed class SendMessageCommandHandler(
         return dto;
     }
 
-    private async Task<FileAssetDto> RequireAttachmentAsync(Guid? fileAssetId, Guid channelId, CancellationToken cancellationToken)
+    private async Task AddAttachmentsAsync(Message message, IReadOnlyList<SendMessageAttachmentInput> attachments,
+        CancellationToken cancellationToken)
     {
-        // The upload belongs to a particular channel. Never publish client-supplied
-        // names, types, sizes or URLs as if they came from the authorized Files record.
-        if (fileAssetId is not { } id || id == Guid.Empty ||
-            db.TenantInfo?.Id is not { Length: > 0 } tenant ||
-            !string.Equals(currentUser.GetTenant(), tenant, StringComparison.Ordinal))
-            throw MissingAttachment();
-
-        FileAssetDto asset;
+        var ids = attachments.Select(a => a.FileAssetId.GetValueOrDefault()).ToArray();
         try
         {
-            asset = await mediator.Send(new GetFileMetadataQuery(id), cancellationToken).ConfigureAwait(false);
+            var assets = await files.ReadForCommitAsync(ChatChannelFileAccessPolicy.OwnerTypeName,
+                message.ChannelId, ids, cancellationToken).ConfigureAwait(false);
+            // Preserve the request's order, using only metadata from the authorized Files rows.
+            foreach (var id in ids)
+            {
+                var asset = assets[id];
+                message.AddAttachment(id, string.Empty, asset.ContentType, asset.OriginalFileName, asset.SizeBytes);
+            }
         }
         catch (NotFoundException error)
         {
             throw new NotFoundException("Attachment unavailable.", error).Localized<ChatResources>("Chat.AttachmentUnavailable");
         }
-        if (asset.Id != id || asset.Visibility != Visibility.Private || asset.Status != FileAssetStatus.Available || asset.DeletedOnUtc.HasValue ||
-            !string.Equals(asset.OwnerType, ChatChannelFileAccessPolicy.OwnerTypeName, StringComparison.OrdinalIgnoreCase) ||
-            asset.OwnerId != channelId)
-            throw MissingAttachment();
-        return asset;
     }
-
-    private static CustomException MissingAttachment()
-        => new NotFoundException("Attachment unavailable.").Localized<ChatResources>("Chat.AttachmentUnavailable");
-
 }

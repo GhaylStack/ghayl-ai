@@ -53,6 +53,7 @@ public sealed class FilesModule : IModule
         builder.Services.AddScoped<IDbInitializer, FilesDbInitializer>();
 
         builder.Services.AddScoped<FileAccessPolicyRegistry>();
+        builder.Services.AddScoped<IPrivateFileReferenceReader, PrivateFileReferenceReader>();
         builder.Services.AddScoped<FileStorageRelocator>();
         builder.Services.AddTransient<MigrateLegacyPublicFileKeysJob>();
         // DeleteSupersededObjectHandler: durable removal of objects left behind by a storage move.
