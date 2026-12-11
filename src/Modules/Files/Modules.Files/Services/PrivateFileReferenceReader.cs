@@ -33,7 +33,7 @@ internal sealed class PrivateFileReferenceReader(FilesDbContext db, ICurrentUser
         {
             // Lock in a consistent order. A concurrent update or delete must finish before this
             // read, or wait for the owning message transaction to commit.
-            assets = db.FileAssets.FromSqlInterpolated($"""
+            assets = db.FileAssets.FromSql($"""
                 SELECT * FROM "files"."FileAssets"
                 WHERE "TenantId" = {tenant} AND "OwnerId" = {ownerId} AND "Id" = ANY ({ids})
                 ORDER BY "Id" FOR SHARE
