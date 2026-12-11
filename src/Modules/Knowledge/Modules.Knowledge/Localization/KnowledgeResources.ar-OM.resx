@@ -327,4 +327,19 @@
   <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
     <value>عند تحديد الإصدار المتوقع، اختر مستندًا وأدخل رقم إصدار موجبًا.</value>
   </data>
+  <data name="Recorded translation is disabled by the administrator." xml:space="preserve">
+    <value>الترجمة المحلية للتسجيلات معطّلة في إعدادات المسؤول.</value>
+  </data>
+  <data name="The supported recording translation target is English (en)." xml:space="preserve">
+    <value>اللغة المدعومة لترجمة التسجيلات هي الإنجليزية (en).</value>
+  </data>
+  <data name="Select Arabic as the source language for recorded translation." xml:space="preserve">
+    <value>اختر العربية لغةً للتسجيل المطلوب ترجمته.</value>
+  </data>
+  <data name="The local audio tool returned a different processing mode." xml:space="preserve">
+    <value>أعادت أداة الصوت المحلية نتيجةً من وضع معالجة مختلف.</value>
+  </data>
+  <data name="Recorded translation requires a multilingual Whisper model." xml:space="preserve">
+    <value>تتطلب ترجمة التسجيلات نموذج Whisper متعدد اللغات.</value>
+  </data>
 </root>

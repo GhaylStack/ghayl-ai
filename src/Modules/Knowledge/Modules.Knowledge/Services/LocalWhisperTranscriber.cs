@@ -31,14 +31,23 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
                 "Automatic transcripts and timestamps can be inaccurate; verify names, numbers and decisions against the recording.",
                 "Speaker identification and live recording are not provided by this endpoint.",
                 "Without ffmpeg, audio must be PCM 16-bit mono WAV at 16 kHz.",
-                "Availability checks configuration and local files; actual model loading is checked during transcription."], reasons);
+                "Availability checks configuration and local files; actual model loading is checked during transcription."], reasons,
+            reasons.Count == 0 && Options.EnableRecordedTranslation);
     }
 
-    public async Task<LocalTranscript> TranscribeAsync(Stream audio, string fileName, string language, CancellationToken ct)
+    public Task<LocalTranscript> TranscribeAsync(Stream audio, string fileName, string language, CancellationToken ct) =>
+        ProcessAsync(audio, fileName, language, false, ct);
+
+    public Task<LocalTranscript> TranslateArabicToEnglishAsync(Stream audio, string fileName, CancellationToken ct) =>
+        ProcessAsync(audio, fileName, "ar", true, ct);
+
+    private async Task<LocalTranscript> ProcessAsync(Stream audio, string fileName, string language, bool translateToEnglish, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(audio);
         ArgumentNullException.ThrowIfNull(fileName);
         if (!GetStatus().Available) throw KnowledgeValidation.Unavailable("Local transcription is unavailable. Check meeting status and install the configured tool and model.");
+        if (translateToEnglish && !Options.EnableRecordedTranslation)
+            throw KnowledgeValidation.Unavailable("Recorded translation is disabled by the administrator.");
         if (!SupportedLanguages.Contains(language, StringComparer.Ordinal))
             throw KnowledgeValidation.Invalid("Choose Arabic, English, or automatic language detection.");
         string suppliedExtension = Path.GetExtension(KnowledgeValidation.RequiredText(fileName, 240, "File name").Replace('\\', '/'));
@@ -79,8 +88,9 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
             string output = Path.Combine(temporary.Path, "transcript");
             string executable = ResolveExecutable(Options.WhisperCliPath)
                 ?? throw KnowledgeValidation.Unavailable("The local audio tool could not be started. Check its installation.");
-            string[] whisperArguments = ["-m", Options.ModelPath, "-f", wave, "-l", language,
+            List<string> whisperArguments = ["-m", Options.ModelPath, "-f", wave, "-l", language,
                 "-t", Options.Threads.ToString(CultureInfo.InvariantCulture), "-p", "1", "-oj", "-of", output, "-np"];
+            if (translateToEnglish) whisperArguments.Add("-tr");
             await processes.RunAsync(new(executable, whisperArguments, temporary.Path, Options.TranscriptionTimeoutSeconds,
                 output + ".json", Options.MaxOutputBytes), ct).ConfigureAwait(false);
             if (!File.Exists(output + ".json")) throw KnowledgeValidation.Unavailable("The local audio tool did not create a valid output file.");
@@ -88,7 +98,7 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
             if (bytes.Length == 0 || bytes.Length > Options.MaxOutputBytes)
                 throw KnowledgeValidation.Invalid("The audio tool output exceeds the configured limit.");
             string json = await File.ReadAllTextAsync(output + ".json", ct).ConfigureAwait(false);
-            return ParseTranscript(json, language, duration, Options, ModelName());
+            return ParseTranscript(json, language, duration, Options, ModelName(), translateToEnglish);
         }
         finally { _slot.Release(); }
     }
@@ -107,12 +117,19 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
         if (copied == 0) throw KnowledgeValidation.Invalid("Upload one audio file within the configured size limit.");
     }
 
-    internal static LocalTranscript ParseTranscript(string json, string requestedLanguage, double duration, MeetingOptions options, string model)
+    internal static LocalTranscript ParseTranscript(string json, string requestedLanguage, double duration, MeetingOptions options,
+        string model, bool translateToEnglish = false)
     {
         try
         {
             using var parsed = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 32 });
             var root = parsed.RootElement;
+            bool reportedTranslation = root.TryGetProperty("params", out var parameters) &&
+                parameters.TryGetProperty("translate", out var translate) && translate.GetBoolean();
+            if (reportedTranslation != translateToEnglish)
+                throw KnowledgeValidation.Unavailable("The local audio tool returned a different processing mode.");
+            if (translateToEnglish && !root.GetProperty("model").GetProperty("multilingual").GetBoolean())
+                throw KnowledgeValidation.Unavailable("Recorded translation requires a multilingual Whisper model.");
             string language = root.GetProperty("result").GetProperty("language").GetString() ?? string.Empty;
             if (language is not ("ar" or "en") || (requestedLanguage != "auto" && language != requestedLanguage))
                 throw KnowledgeValidation.Invalid("The detected language is not the requested Arabic or English language.");

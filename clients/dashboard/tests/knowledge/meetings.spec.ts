@@ -50,6 +50,30 @@ test("uploads with the authenticated tenant and renders the freshly authorized s
   await expect(page.locator("#chat-collection")).toHaveValue("collection-1");
 });
 
+test("requires an explicit choice for each Arabic recording sent for translation", async ({ page }) => {
+  await setup(page);
+  await mockJsonResponse(page, "**/api/v1/knowledge/meetings/status", { ...status, englishTranslationAvailable: true });
+  await page.goto("/meetings");
+  await page.locator("#meeting-language").selectOption("ar");
+  const input = page.getByLabel("Choose an audio recording", { exact: true });
+  const consent = page.getByRole("checkbox", { name: /Translate this recording locally/ });
+  await input.setInputFiles({ name: "first.wav", mimeType: "audio/wav", buffer: Buffer.from("synthetic first") });
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await input.setInputFiles({ name: "second.wav", mimeType: "audio/wav", buffer: Buffer.from("synthetic second") });
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await page.getByLabel("Recording title", { exact: true }).fill("Translated meeting");
+  const observed = page.waitForRequest(request => request.method() === "POST" && new URL(request.url()).searchParams.get("translateTo") === "en");
+  await page.route("**/meetings/transcribe?translateTo=en", route => route.fulfill({ json: {
+    document, language: "ar", translationTarget: "en", durationSeconds: 7, segments: [source.sections[0]], engine: "whisper.cpp", model: "local-base",
+  } }));
+  await page.getByRole("button", { name: "Translate and save", exact: true }).click();
+  expect((await observed).postData()).toContain('name="language"');
+  await expect(consent).not.toBeChecked();
+  await expect(page.getByTestId("meeting-transcript")).toBeVisible();
+});
+
 test("hides a saved transcript when a fresh source check loses access", async ({ page }) => {
   await setup(page);
   await mockJsonResponse(page, "**/api/v1/knowledge/collections/collection-1/meetings/transcribe", { document, language: "en", durationSeconds: 7, segments: [{ startSeconds: 2, endSeconds: 7, text: source.sections[0].text }], engine: "whisper.cpp", model: "local-base" });

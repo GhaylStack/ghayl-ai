@@ -327,4 +327,19 @@
   <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
     <value>An expected document version requires a document and a positive version number.</value>
   </data>
+  <data name="Recorded translation is disabled by the administrator." xml:space="preserve">
+    <value>Recorded translation is disabled by the administrator.</value>
+  </data>
+  <data name="The supported recording translation target is English (en)." xml:space="preserve">
+    <value>The supported recording translation target is English (en).</value>
+  </data>
+  <data name="Select Arabic as the source language for recorded translation." xml:space="preserve">
+    <value>Select Arabic as the source language for recorded translation.</value>
+  </data>
+  <data name="The local audio tool returned a different processing mode." xml:space="preserve">
+    <value>The local audio tool returned a different processing mode.</value>
+  </data>
+  <data name="Recorded translation requires a multilingual Whisper model." xml:space="preserve">
+    <value>Recorded translation requires a multilingual Whisper model.</value>
+  </data>
 </root>

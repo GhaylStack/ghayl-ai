@@ -17,8 +17,12 @@ public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments
         string? title, string? language, Guid? documentId, CancellationToken ct) =>
         TranscribeAsync(collectionId, audio, fileName, title, language, documentId, null, ct);
 
+    public Task<MeetingTranscriptDto> TranscribeAsync(Guid collectionId, Stream audio, string fileName,
+        string? title, string? language, Guid? documentId, int? expectedVersion, CancellationToken ct) =>
+        TranscribeAsync(collectionId, audio, fileName, title, language, documentId, expectedVersion, false, ct);
+
     public async Task<MeetingTranscriptDto> TranscribeAsync(Guid collectionId, Stream audio, string fileName,
-        string? title, string? language, Guid? documentId, int? expectedVersion, CancellationToken ct)
+        string? title, string? language, Guid? documentId, int? expectedVersion, bool translateToEnglish, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(audio);
         // Reject inaccessible collections and replacement IDs before reading or decoding audio.
@@ -39,23 +43,33 @@ public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments
             "" or "AUTO" => "auto", "AR" => "ar", "EN" => "en",
             _ => throw KnowledgeValidation.Invalid("Choose Arabic, English, or automatic language detection."),
         };
-        var result = await transcriber.TranscribeAsync(audio, fileName, selectedLanguage, ct).ConfigureAwait(false);
+        if (translateToEnglish && selectedLanguage != "ar")
+            throw KnowledgeValidation.Invalid("Select Arabic as the source language for recorded translation.");
+        var result = translateToEnglish
+            ? await transcriber.TranslateArabicToEnglishAsync(audio, fileName, ct).ConfigureAwait(false)
+            : await transcriber.TranscribeAsync(audio, fileName, selectedLanguage, ct).ConfigureAwait(false);
         // Transcription can take minutes. Recheck authorization before constructing or saving the document.
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
-        string markdown = ToMarkdown(safeTitle, result);
+        string markdown = ToMarkdown(safeTitle, result, translateToEnglish);
         await using var source = new MemoryStream(Encoding.UTF8.GetBytes(markdown), false);
-        var document = await documents.UploadAsync(collectionId, source, "meeting-transcript.md", safeTitle,
+        string sourceFile = translateToEnglish ? "meeting-translation-en.md" : "meeting-transcript.md";
+        var document = await documents.UploadAsync(collectionId, source, sourceFile, safeTitle,
             documentId, expectedVersion, ct).ConfigureAwait(false);
-        return new(document, result.Language, result.DurationSeconds, result.Segments, "whisper.cpp", result.Model);
+        return new(document, result.Language, result.DurationSeconds, result.Segments, "whisper.cpp", result.Model,
+            translateToEnglish ? "en" : null);
     }
 
-    internal static string ToMarkdown(string title, LocalTranscript result)
+    internal static string ToMarkdown(string title, LocalTranscript result, bool translateToEnglish = false)
     {
         var text = new StringBuilder();
         text.Append("# ").AppendLine(title).AppendLine();
-        text.AppendLine(result.Language == "ar"
-            ? "تفريغ آلي للصوت؛ راجع التسجيل الأصلي للتحقق من الكلمات والأسماء."
-            : "Automatic audio transcript; verify words and names against the original recording.");
+        string notice = (translateToEnglish, result.Language) switch
+        {
+            (true, _) => "Automatic English translation of Arabic audio. Verify the meaning, names and numbers against the recording.",
+            (false, "ar") => "تفريغ آلي للصوت؛ راجع التسجيل الأصلي للتحقق من الكلمات والأسماء.",
+            _ => "Automatic audio transcript; verify words and names against the original recording.",
+        };
+        text.AppendLine(notice);
         foreach (var segment in result.Segments)
         {
             text.AppendLine().Append("## ").Append(Timestamp(segment.StartSeconds)).Append(" – ")
@@ -71,6 +85,7 @@ public interface IMeetingTranscriber
 {
     MeetingStatusDto GetStatus();
     Task<LocalTranscript> TranscribeAsync(Stream audio, string fileName, string language, CancellationToken ct);
+    Task<LocalTranscript> TranslateArabicToEnglishAsync(Stream audio, string fileName, CancellationToken ct);
 }
 
 public sealed record LocalTranscript(string Language, double DurationSeconds, IReadOnlyList<TranscriptSegmentDto> Segments, string Model);

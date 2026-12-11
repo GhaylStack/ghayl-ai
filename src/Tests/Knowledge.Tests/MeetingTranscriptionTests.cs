@@ -117,6 +117,7 @@ public sealed class MeetingTranscriptionTests
         var request = setup.Requests.Single();
         request.Arguments.ShouldContain("ar");
         request.Arguments.ShouldContain("-oj");
+        request.Arguments.ShouldNotContain("-tr");
         request.Arguments.ShouldNotContain(x => x.Contains("touch-injected", StringComparison.Ordinal));
         request.Arguments[request.Arguments.ToList().IndexOf("-p") + 1].ShouldBe("1");
         Directory.Exists(request.WorkingDirectory).ShouldBeFalse();
@@ -176,8 +177,10 @@ public sealed class MeetingTranscriptionTests
         status.ProcessingTimeoutSeconds.ShouldBe(720);
     }
 
-    [Fact]
-    public async Task Reader_and_other_tenant_cannot_start_transcription()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Reader_and_other_tenant_cannot_process_recording(bool translate)
     {
         using var database = new KnowledgeTestDatabase();
         Guid owner = Guid.NewGuid();
@@ -188,11 +191,11 @@ public sealed class MeetingTranscriptionTests
         using var audio = new MemoryStream(Wave());
         var readerService = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", reader)),
             KnowledgeTestDatabase.Documents(db, reader), transcriber);
-        await Should.ThrowAsync<ForbiddenException>(() => readerService.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", null, CancellationToken.None));
+        await Should.ThrowAsync<ForbiddenException>(() => readerService.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", null, null, translate, CancellationToken.None));
         await using var foreign = database.Create("tenant-b");
         var foreignService = new KnowledgeMeetings(new KnowledgeAccess(foreign, KnowledgeTestDatabase.Caller("tenant-b", owner)),
             KnowledgeTestDatabase.Documents(foreign, owner), transcriber);
-        await Should.ThrowAsync<NotFoundException>(() => foreignService.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", null, CancellationToken.None));
+        await Should.ThrowAsync<NotFoundException>(() => foreignService.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", null, null, translate, CancellationToken.None));
         transcriber.ReceivedCalls().ShouldBeEmpty();
     }
 
@@ -217,8 +220,10 @@ public sealed class MeetingTranscriptionTests
         (await db.Documents.CountAsync()).ShouldBe(0);
     }
 
-    [Fact]
-    public async Task Replacing_an_obsolete_transcript_revision_is_rejected_before_decoding_audio()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Replacing_an_obsolete_recording_revision_is_rejected_before_decoding_audio(bool translate)
     {
         using var database = new KnowledgeTestDatabase();
         Guid owner = Guid.NewGuid();
@@ -234,7 +239,7 @@ public sealed class MeetingTranscriptionTests
             KnowledgeTestDatabase.Documents(db, owner), transcriber);
         using var audio = new MemoryStream(Wave());
         var failure = await Should.ThrowAsync<CustomException>(() =>
-            service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", documentId, 1, CancellationToken.None));
+            service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", documentId, 1, translate, CancellationToken.None));
         failure.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         transcriber.ReceivedCalls().ShouldBeEmpty();
         (await db.Chunks.Select(c => c.Text).SingleAsync()).ShouldBe("Reviewed wording.");
@@ -442,9 +447,53 @@ public sealed class MeetingTranscriptionTests
         return bytes;
     }
 
-    private static string Json(string language, string text, long start, long end) => JsonSerializer.Serialize(new
+    [Fact]
+    public async Task Recorded_translation_requires_opt_in_and_saves_a_labeled_timestamped_English_source()
     {
-        result = new { language }, transcription = new[] { new { offsets = new { from = start, to = end }, text } },
+        using var setup = new TranscriberFixture();
+        using var transcriber = setup.Create();
+        using var audio = new MemoryStream(Wave());
+        transcriber.GetStatus().EnglishTranslationAvailable.ShouldBeFalse();
+        await Should.ThrowAsync<CustomException>(() => transcriber.TranslateArabicToEnglishAsync(audio, "meeting.wav", CancellationToken.None));
+        setup.Requests.ShouldBeEmpty();
+        setup.Options.EnableRecordedTranslation = true;
+        transcriber.GetStatus().EnglishTranslationAvailable.ShouldBeTrue();
+        setup.Run = (request, ct) => File.WriteAllTextAsync(request.OutputPath, Json("ar", "The meeting ended.", 0, 1000, true), ct);
+
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        await using var db = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Existing.");
+        var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
+            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+        await Should.ThrowAsync<CustomException>(() => service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "auto", null, null, true, CancellationToken.None));
+        setup.Requests.ShouldBeEmpty();
+        var result = await service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", null, null, true, CancellationToken.None);
+        result.Language.ShouldBe("ar");
+        result.TranslationTarget.ShouldBe("en");
+        result.Document.FileName.ShouldBe("meeting-translation-en.md");
+        var stored = await db.Chunks.Where(c => c.DocumentId == result.Document.Id).ToListAsync();
+        stored.ShouldContain(c => c.Text.Contains("Automatic English translation", StringComparison.Ordinal));
+        stored.ShouldContain(c => c.Text.Contains("The meeting ended.", StringComparison.Ordinal) && c.Section.Contains("00:00:01.000", StringComparison.Ordinal));
+        var arguments = setup.Requests.Single().Arguments.ToList();
+        arguments.ShouldContain("-tr");
+        arguments[arguments.IndexOf("-l") + 1].ShouldBe("ar");
+        Directory.Exists(setup.Requests.Single().WorkingDirectory).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void Unexpected_translation_mode_is_rejected(bool reported, bool requested)
+    {
+        Should.Throw<CustomException>(() => LocalWhisperTranscriber.ParseTranscript(
+            Json("ar", "example", 0, 1000, reported), "ar", 1, new MeetingOptions(), "base.bin", requested));
+    }
+
+    private static string Json(string language, string text, long start, long end, bool translate = false) => JsonSerializer.Serialize(new
+    {
+        @params = new { translate }, model = new { multilingual = true }, result = new { language },
+        transcription = new[] { new { offsets = new { from = start, to = end }, text } },
     });
 
     private sealed class TranscriberFixture : IMeetingProcessRunner, IDisposable
