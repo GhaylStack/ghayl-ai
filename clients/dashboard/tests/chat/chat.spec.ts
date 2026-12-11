@@ -111,7 +111,8 @@ test.describe("chat — channel rail", () => {
     await page.goto("/chat");
 
     // The rail's brand mark.
-    await expect(page.getByText("Chat", { exact: true })).toBeVisible();
+    const rail = page.getByRole("main").getByRole("complementary");
+    await expect(rail.getByText("Chat", { exact: true })).toBeVisible();
     // The channel row label. The rail and (after auto-select) the header both
     // print "engineering" — assert at least one is visible.
     await expect(page.getByText("engineering").first()).toBeVisible();
@@ -168,8 +169,14 @@ test.describe("chat — active channel pane", () => {
     await expect.poll(() => Boolean(notify)).toBe(true);
     updated = true;
     notify?.();
-    await expect(page.getByText("Edited through the authorized read.")).toBeVisible();
-    await expect(page.getByText(reply.body)).toBeVisible();
+    const feed = page.getByRole("log");
+    const parentPreview = page.getByRole("button", { name: "Replying to Alice Nguyen", exact: true });
+    const mainMessage = feed.locator("[data-index]").filter({ hasNot: parentPreview });
+    const replyMessage = feed.locator("[data-index]").filter({ has: parentPreview });
+    const editedText = "Edited through the authorized read.";
+    await expect(mainMessage.getByText(editedText, { exact: true })).toBeVisible();
+    await expect(replyMessage.getByText(reply.body, { exact: true })).toBeVisible();
+    await expect(parentPreview).toContainText(editedText);
   });
 
   test("only managed attachment descriptors open by asset ID", async ({ page }) => {
