@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
@@ -13,6 +14,7 @@ internal sealed class MeetingUpload : IDisposable
     internal string? Title => _fields.GetValueOrDefault("title");
     internal string? Language => _fields.GetValueOrDefault("language");
     internal string? DocumentId => _fields.GetValueOrDefault("documentId");
+    internal int? ExpectedVersion { get; private set; }
     internal FileStream OpenAudio() => File.OpenRead(Path.Combine(_temporary.Path, "upload"));
 
     internal static async Task<MeetingUpload> ReadAsync(HttpRequest request, long maximum, CancellationToken ct)
@@ -32,7 +34,7 @@ internal sealed class MeetingUpload : IDisposable
             int parts = 0;
             while ((section = await reader.ReadNextSectionAsync(ct).ConfigureAwait(false)) is not null)
             {
-                if (++parts > 4 || !ContentDispositionHeaderValue.TryParse(section.ContentDisposition, out var disposition) ||
+                if (++parts > 5 || !ContentDispositionHeaderValue.TryParse(section.ContentDisposition, out var disposition) ||
                     !string.Equals(disposition.DispositionType.Value, "form-data", StringComparison.OrdinalIgnoreCase))
                     throw KnowledgeValidation.Invalid("The audio upload form is malformed.");
                 string name = HeaderUtilities.RemoveQuotes(disposition.Name).Value ?? string.Empty;
@@ -48,7 +50,7 @@ internal sealed class MeetingUpload : IDisposable
                 }
                 else
                 {
-                    if (name is not ("title" or "language" or "documentId") || upload._fields.ContainsKey(name))
+                    if (name is not ("title" or "language" or "documentId" or "expectedVersion") || upload._fields.ContainsKey(name))
                         throw KnowledgeValidation.Invalid("The audio upload form is malformed.");
                     using var buffer = new MemoryStream();
                     var bytes = new byte[1024];
@@ -62,6 +64,12 @@ internal sealed class MeetingUpload : IDisposable
                 }
             }
             if (upload.FileName.Length == 0) throw KnowledgeValidation.Invalid("The file field is required.");
+            if (upload._fields.TryGetValue("expectedVersion", out string? version))
+            {
+                if (!int.TryParse(version, NumberStyles.None, CultureInfo.InvariantCulture, out int parsed) || parsed < 1)
+                    throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
+                upload.ExpectedVersion = parsed;
+            }
             var completedUpload = upload;
             upload = null; // Ownership transfers to the endpoint, which disposes after closing the audio stream.
             return completedUpload;

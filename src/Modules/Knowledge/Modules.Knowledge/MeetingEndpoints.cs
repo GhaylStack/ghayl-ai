@@ -41,6 +41,7 @@ internal static class MeetingEndpoints
             documentId = parsed;
         }
         await using var stream = upload.OpenAudio();
-        return Results.Ok(await meetings.TranscribeAsync(id, stream, upload.FileName, upload.Title, upload.Language, documentId, ct).ConfigureAwait(false));
+        return Results.Ok(await meetings.TranscribeAsync(id, stream, upload.FileName, upload.Title, upload.Language,
+            documentId, upload.ExpectedVersion, ct).ConfigureAwait(false));
     }
 }

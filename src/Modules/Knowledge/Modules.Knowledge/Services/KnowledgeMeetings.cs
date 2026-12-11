@@ -13,16 +13,25 @@ public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments
         return transcriber.GetStatus();
     }
 
+    public Task<MeetingTranscriptDto> TranscribeAsync(Guid collectionId, Stream audio, string fileName,
+        string? title, string? language, Guid? documentId, CancellationToken ct) =>
+        TranscribeAsync(collectionId, audio, fileName, title, language, documentId, null, ct);
+
     public async Task<MeetingTranscriptDto> TranscribeAsync(Guid collectionId, Stream audio, string fileName,
-        string? title, string? language, Guid? documentId, CancellationToken ct)
+        string? title, string? language, Guid? documentId, int? expectedVersion, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(audio);
         // Reject inaccessible collections and replacement IDs before reading or decoding audio.
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
+        if (expectedVersion is < 1) throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
+        if (expectedVersion.HasValue && !documentId.HasValue) throw KnowledgeValidation.Invalid("DocumentId must be a UUID.");
         if (documentId is { } existingId)
         {
             var existing = await access.RequireDocumentAsync(existingId, true, ct).ConfigureAwait(false);
             if (existing.CollectionId != collectionId) throw new NotFoundException();
+            if (expectedVersion is { } requested && requested != existing.Version)
+                throw KnowledgeValidation.Conflict("The document changed while it was being replaced. Reload it and retry.");
+            expectedVersion ??= existing.Version;
         }
         string safeTitle = KnowledgeValidation.RequiredText(title, 240, "Title");
         string selectedLanguage = (language?.Trim().ToUpperInvariant() ?? "AUTO") switch
@@ -36,7 +45,7 @@ public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments
         string markdown = ToMarkdown(safeTitle, result);
         await using var source = new MemoryStream(Encoding.UTF8.GetBytes(markdown), false);
         var document = await documents.UploadAsync(collectionId, source, "meeting-transcript.md", safeTitle,
-            documentId, ct).ConfigureAwait(false);
+            documentId, expectedVersion, ct).ConfigureAwait(false);
         return new(document, result.Language, result.DurationSeconds, result.Segments, "whisper.cpp", result.Model);
     }
 
