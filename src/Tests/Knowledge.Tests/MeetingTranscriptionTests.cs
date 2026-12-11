@@ -246,10 +246,19 @@ public sealed class MeetingTranscriptionTests
             KnowledgeTestDatabase.Documents(db, actor), transcriber, permissions);
         using var audio = new MemoryStream(Wave());
         var processing = meetings.TranscribeAsync(collection, audio, "meeting.wav", "Recording", "ar", document, 1, translate, CancellationToken.None);
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
-        permissions.HasCurrentPermissionAsync(actor.ToString("D"), KnowledgePermissions.Manage, Arg.Any<CancellationToken>()).Returns(false);
-        resumed.SetResult();
-        await Should.ThrowAsync<ForbiddenException>(() => processing);
+        bool rejected = false;
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            permissions.HasCurrentPermissionAsync(actor.ToString("D"), KnowledgePermissions.Manage, Arg.Any<CancellationToken>()).Returns(false);
+        }
+        finally
+        {
+            resumed.TrySetResult();
+            try { await processing; }
+            catch (ForbiddenException) { rejected = true; }
+        }
+        rejected.ShouldBeTrue();
         await using var verification = database.Create("tenant-a");
         (await verification.Documents.SingleAsync()).Version.ShouldBe(1);
         (await verification.Chunks.Select(c => c.Text).SingleAsync()).ShouldBe("Original wording.");
