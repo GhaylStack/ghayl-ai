@@ -46,8 +46,9 @@ function MeetingsWorkspace() {
   const [validation, setValidation] = useState("");
   const [result, setResult] = useState<{ id: string; duration: number; count: number } | null>(null);
   const request = useRef<AbortController | null>(null);
+  const pendingSubmission = useRef<MeetingSubmission | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => () => { pendingSubmission.current = null; request.current?.abort(); }, []);
 
   const status = useQuery({ queryKey: [...scope, "meetings-status"], queryFn: ({ signal }) => getMeetingStatus(signal) });
   const knowledge = useQuery({ queryKey: [...scope, "status"], queryFn: ({ signal }) => getKnowledgeStatus(signal) });
@@ -73,7 +74,11 @@ function MeetingsWorkspace() {
   if (translationConsent && translationConsent !== "reconfirm" && !consentMatches) setTranslationConsent("reconfirm");
   const needsChoice = translationRequested && !consentMatches;
   const save = useMutation({
-    mutationFn: async ({ collectionId: destination, ...input }: MeetingSubmission) => {
+    mutationFn: async () => {
+      const selected = pendingSubmission.current;
+      pendingSubmission.current = null;
+      if (!selected) throw new Error("Missing recording submission");
+      const { collectionId: destination, ...input } = selected;
       request.current = new AbortController();
       const response = await transcribeMeeting(destination, input, request.current.signal,
         status.data?.processingTimeoutSeconds);
@@ -86,6 +91,7 @@ function MeetingsWorkspace() {
       toast.success(t("saved"));
       await client.invalidateQueries({ queryKey: scope });
     },
+    onSettled: () => { pendingSubmission.current = null; },
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -98,7 +104,9 @@ function MeetingsWorkspace() {
     }
     if (!title.trim()) { setValidation(t("requiredTitle")); return; }
     setResult(null);
-    save.mutate({ collectionId: activeCollection.id, file, title, language, translateToEnglish: translationRequested });
+    // Keep the recording and title out of the global mutation cache.
+    pendingSubmission.current = { collectionId: activeCollection.id, file, title, language, translateToEnglish: translationRequested };
+    save.mutate();
   };
   const errorText = (() => {
     if (!save.isError) return "";
