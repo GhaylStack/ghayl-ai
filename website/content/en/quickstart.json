@@ -42,7 +42,7 @@
     },
     {
       "type": "callout",
-      "text": "At the 5 December checkpoint, both host builds and fresh PostgreSQL migration, seed and repeat application passed. Real HTTP checks then passed OCR 21/21, Meetings 10/10 and Automation 40/40, followed by three actual browser journeys with generation off. The initial OCR configuration failure is retained in the history. Full new-model generation, factual review and the corresponding live UI are still pending; these development instructions do not declare release acceptance."
+      "text": "Earlier HTTP checks passed 21 OCR, 10 meeting and 40 automation checks. The later 50-question generation run yielded 25/40 grounded answers against a minimum of 36/40. Run the checks for the source revision you plan to install."
     },
     {
       "type": "heading",
@@ -71,7 +71,7 @@
     },
     {
       "type": "callout",
-      "text": "A Docker Compose configuration is provided, but this checkpoint has no executed container acceptance result. A verified native release may still mark Compose NOT_RUN. Do not interpret the following commands as proof that the container images or deployment passed."
+      "text": "Use the Compose instructions to rehearse a local installation. The official release also requires evidence for the complete production deployment and its backup and restore on the combined candidate."
     },
     {
       "type": "code",

@@ -32,7 +32,7 @@
         ],
         [
           "Semantic",
-          "Uses a local embedding service and an in-memory current-document index."
+          "Uses local embeddings. An administrator with index-management permission can build and activate a versioned index in PostgreSQL. Each query checks current source access."
         ],
         [
           "Hybrid",

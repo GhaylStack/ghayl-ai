@@ -20,6 +20,7 @@ from urllib.parse import unquote, urlsplit
 SITE = Path(__file__).resolve().parents[1]
 TOPICS = ('quickstart', 'knowledge', 'processing', 'security', 'automation', 'models', 'validation')
 REQUIRED_GATES = ('build', 'migrations', 'accessBoundaries', 'apiFeatures', 'liveUi')
+PRE_PUBLICATION_GATES = tuple(f'G{number:02d}' for number in range(1, 16))
 REQUIRED_API_FEATURES = ('knowledge', 'ocr', 'meetings', 'automation')
 SHA = re.compile(r'[0-9a-f]{64}\Z')
 COMMIT = re.compile(r'[0-9a-f]{40}\Z')
@@ -99,7 +100,7 @@ def release_errors(root):
     for name in ('planned', 'attempted', 'completed'):
         if type(evaluation.get(name)) is not int or evaluation[name] != 50:
             errors.append(f'evaluation.{name} must record 50, without treating unexecuted cases as completed.')
-    for name in ('requestErrors', 'cleanupErrors', 'accessViolations'):
+    for name in ('requestErrors', 'cleanupErrors', 'accessViolations', 'citationViolations'):
         if type(evaluation.get(name)) is not int or evaluation[name] != 0:
             errors.append(f'evaluation.{name} must be zero in the completed run.')
     if evaluation.get('functionalAccess') != 'PASS':
@@ -141,6 +142,16 @@ def release_errors(root):
         if not isinstance(gate, dict) or gate.get('status') != 'PASS' or not isinstance(gate.get('scope'), str) or not gate['scope'].strip():
             errors.append(f'gates.{name} must pass with an explicit executed scope.')
         evidence_reference(gate, f'gates.{name}')
+    # R3 verifies G16 against the deployed release, after owner approval.
+    # Each preceding gate needs executed evidence from this application revision.
+    release_gates = report.get('r3Gates', {})
+    if not isinstance(release_gates, dict):
+        release_gates = {}
+    for name in PRE_PUBLICATION_GATES:
+        gate = release_gates.get(name)
+        if not isinstance(gate, dict) or gate.get('status') != 'PASS' or gate.get('applicationSourceCommit') != commit:
+            errors.append(f'r3Gates.{name} needs a passing result for the tested application source.')
+        evidence_reference(gate, f'r3Gates.{name}')
     api_features = gates.get('apiFeatures', {}).get('features', {}) if isinstance(gates.get('apiFeatures'), dict) else {}
     for name in REQUIRED_API_FEATURES:
         if not isinstance(api_features, dict) or api_features.get(name) != 'PASS':
@@ -156,7 +167,7 @@ def release_errors(root):
             if not isinstance(evidence, dict) or evidence.get('status') != 'PASS':
                 errors.append(f'The advertised {name} installation has no passing result.')
             evidence_reference(evidence, f'installations.{name}')
-        # Compose may remain NOT_RUN in a native-only release. No CI-run URL is required.
+        # Advertised installation profiles are checked in addition to production evidence under G12.
     captures = release.get('verifiedUiCaptures', [])
     languages = set()
     if not isinstance(captures, list) or not captures:

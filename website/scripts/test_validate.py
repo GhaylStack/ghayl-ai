@@ -21,7 +21,7 @@ class PublicationContractTests(unittest.TestCase):
         self.evidence=self.pin('evidence/synthetic-runtime.json',{'fixtureOnly':True})
         self.review=self.pin('evidence/synthetic-review.json',{'fixtureOnly':True,'method':'isolated validator fixture, not model grading'})
         self.report={'schemaVersion':1,'applicationSourceCommit':self.commit,'result':'PASS',
-            'evaluation':{'planned':50,'attempted':50,'completed':50,'requestErrors':0,'cleanupErrors':0,'accessViolations':0,
+            'evaluation':{'planned':50,'attempted':50,'completed':50,'requestErrors':0,'cleanupErrors':0,'accessViolations':0,'citationViolations':0,
                 'functionalAccess':'PASS','retrieval':{'passed':36,'total':40},
                 'factualStrict':{'passed':36,'total':40,'basis':'answer_and_cited_text_review','method':'Synthetic contract test only','evidence':self.review['path']},
                 'abstention':{'passed':9,'total':10},'evidence':self.evidence['path']},
@@ -29,6 +29,8 @@ class PublicationContractTests(unittest.TestCase):
             'gates':{name:{'status':'PASS','scope':'Synthetic contract fixture only','evidence':self.evidence['path']}for name in validator.REQUIRED_GATES},
             'installations':{'native':{'status':'PASS','evidence':self.evidence['path']},'compose':{'status':'NOT_RUN'}}}
         self.report['gates']['apiFeatures']['features']={name:'PASS'for name in validator.REQUIRED_API_FEATURES}
+        self.report['r3Gates'] = {name: {'status': 'PASS', 'applicationSourceCommit': self.commit,
+                                         'evidence': self.evidence['path']} for name in validator.PRE_PUBLICATION_GATES}
         captures=[]
         for language in ('ar','en'):
             record=self.pin(f'assets/captures/synthetic-{language}.png',b'not-a-real-capture-contract-test-only')
@@ -44,8 +46,19 @@ class PublicationContractTests(unittest.TestCase):
     def save(self):
         self.release['acceptanceReport']=self.pin('evidence/synthetic-summary.json',self.report)
         self.write('assets/release.json',self.release)
-    def test_native_only_pass_does_not_require_compose_ci_or_current_git_head(self):
+    def test_complete_prepublication_records_can_be_checked_before_deployment(self):
         self.assertEqual([],validator.release_errors(self.root))
+    def test_each_r3_prepublication_gate_requires_pinned_evidence_on_the_same_candidate(self):
+        for name in validator.PRE_PUBLICATION_GATES:
+            original = self.report['r3Gates'].pop(name)
+            self.save()
+            with self.subTest(missing=name):
+                self.assertTrue(any(name in error for error in validator.release_errors(self.root)))
+            self.report['r3Gates'][name] = {**original, 'applicationSourceCommit': 'b'*40}
+            self.save()
+            with self.subTest(stale=name):
+                self.assertTrue(any(name in error for error in validator.release_errors(self.root)))
+            self.report['r3Gates'][name] = original
     def test_non_object_json_records_fail_closed_with_a_clear_error(self):
         for name in ('assets/release.json','content/source-map.json','evidence/synthetic-summary.json'):
             original=(self.root/name).read_bytes()
@@ -63,7 +76,7 @@ class PublicationContractTests(unittest.TestCase):
         self.assertTrue(any('publicationAllowed'in error for error in validator.release_errors(self.root)))
     def test_quality_thresholds_and_completion_are_enforced_separately(self):
         original=copy.deepcopy(self.report)
-        for field,value in [('completed',49),('attempted',49),('requestErrors',1),('cleanupErrors',1),('accessViolations',1)]:
+        for field,value in [('completed',49),('attempted',49),('requestErrors',1),('cleanupErrors',1),('accessViolations',1),('citationViolations',1)]:
             with self.subTest(field=field):
                 self.report=copy.deepcopy(original);self.report['evaluation'][field]=value;self.save();self.assertTrue(validator.release_errors(self.root))
         for name,passed in [('retrieval',35),('factualStrict',35),('abstention',8)]:

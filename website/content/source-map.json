@@ -1,5 +1,5 @@
 {
-  "reviewedCommit": "fbfe3f62032c039127008fb46328146ec4d4b7a8",
+  "reviewedCommit": "7054992b0983d33923f5d8c613933c2c852b0714",
   "visibility": "private",
   "repository": "GhaylStack/ghayl-ai",
   "references": {
@@ -10,7 +10,8 @@
     ],
     "knowledge": [
       "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeDocuments.cs",
-      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs"
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs",
+      "docs/features/knowledge-versioned-index.md"
     ],
     "processing": [
       "docs/features/ocr.md",

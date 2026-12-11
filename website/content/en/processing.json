@@ -140,7 +140,7 @@
     },
     {
       "type": "callout",
-      "text": "A later attempt with answer generation enabled completed a meeting answer with current-source citations, then its summarize request failed with HTTP 503 at the timeout. The 50-question evaluation had not begun. The passed non-generation ingestion checks remain valid within their scope; generated summaries and the complete answer workflow are still under evaluation."
+      "text": "Whisper base made 3 word errors in 73 reference words in one English AMI meeting excerpt and 26 in 61 in a second excerpt with overlapping speech. In eight short human SVQ recordings across four Arabic dialect groups, it made 40 errors in 48 words. The lowest WER measured on six Egyptian and Saudi Arabic–English prompted clips was 70.08% with Whisper small. Accuracy on spontaneous Arabic meetings with overlapping speakers remains open."
     }
   ]
 }

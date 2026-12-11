@@ -1,10 +1,10 @@
 {
   "title": "Validation and limits",
-  "description": "Checkpoint: 5 December 2026. Component tests, model replays and real HTTP runs have different scopes. The current combined-model acceptance has not passed, and the site remains unpublished.",
+  "description": "On 11 December 2026 the local 4B model had completed all 50 original application requests. Reviewers accepted 25 of 40 sourced answers and 9 of 10 abstentions. The release requires at least 36 sourced answers.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Checkpoint: 5 December 2026. Component tests, model replays and real HTTP runs have different scopes. The current combined-model acceptance has not passed, and the site remains unpublished.",
+      "text": "On 11 December 2026 the local 4B model had completed all 50 original application requests. Reviewers accepted 25 of 40 sourced answers and 9 of 10 abstentions. The release requires at least 36 sourced answers.",
       "lead": true
     },
     {
@@ -65,14 +65,14 @@
           "Workflow/history/source revocation, connector configuration without UI sync, and Arabic OCR correction plus English recording transcription. Screenshots are not a completed visual review."
         ],
         [
-          "Current Qwen3.5/Qwen3 full run",
-          "Pending; initial feature-generation attempt failed",
-          "One meeting answer completed with current-source citations, then summarize failed with HTTP 503 at the timeout. The 50-question run had not started in that attempt; a new measurement is pending."
+          "50-question assessment on bf3052e",
+          "50/50 responses, 25/40 grounded answers, 9/10 abstentions",
+          "No request or cleanup errors. One answer attributed a permitted source to the wrong institution. The protected source was absent from the response. The newer source revision requires its own acceptance run."
         ],
         [
-          "Website",
-          "Static checks only; unpublished",
-          "No live visual review or public deployment. Publication stays blocked."
+          "Private website draft",
+          "Static, search and four Edge journeys checked on an earlier site revision",
+          "Final media review, release gates and owner approval are pending."
         ]
       ]
     },
@@ -181,7 +181,7 @@
     },
     {
       "type": "callout",
-      "text": "No Docker, CI, full-repository backend test, production-readiness percentage or published website is claimed. Arabic OCR and speech measurements cover small fixtures; they cannot certify an institution’s complete documents or meetings."
+      "text": "Each result applies to the source and workload tested. Production deployment, meeting quality and publication each require additional evidence."
     }
   ]
 }

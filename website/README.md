@@ -86,7 +86,8 @@ It currently exits **1**, intentionally. It exits **0** only when the supplied, 
 - Evaluation records **50 planned, attempted and completed cases**, zero request errors, zero cleanup errors, zero access violations, and `functionalAccess: PASS`.
 - Retrieval is at least **36/40**, strict factual review at least **36/40**, and correct abstention at least **9/10**. Citation validity cannot replace factual review. The strict review describes its method and cites a separately retained artifact.
 - Build, migrations, access boundaries, the real API features and the real combined UI journey have passing evidence. The API features explicitly cover knowledge, OCR, meetings and automation.
-- Every installation advertised as supported has passing evidence. **A native-only release is valid while Compose remains `NOT_RUN`.** The site must continue to describe unverified paths accurately; no CI runner or CI URL is required by this guard.
+- Every advertised installation has passing evidence. The report must also include `r3Gates.G01` through `r3Gates.G15`. Each record carries `status: PASS`, the tested `applicationSourceCommit` and an `evidence` path to a hash-verified, public-safe artifact. G12 covers production deployment and restore. G16 checks the deployed revision after explicit approval and publication.
+- The completed evaluation records zero request errors, cleanup errors, access violations and citation violations. The full private R3 ledger and the owner's approval remain part of the approval process.
 - Real Arabic and English UI captures have matching source identity, content review, file hashes and accurate descriptions. The generated homepages contain no screenshot placeholders.
 
 This is a record/consistency guard, not an execution engine or external certification. It cannot prove a factual review is correct merely because a JSON field says `PASS`. The application owner must retain the underlying executed evidence and perform the stated content review. It neither requires nor claims 100% model accuracy or production certification.
@@ -128,7 +129,8 @@ The acceptance file has this contract:
 | `evaluation.factualStrict` | `passed`, `total`, `basis: "answer_and_cited_text_review"`, explicit `method`, and its separate pinned `evidence` path |
 | `gates` | `build`, `migrations`, `accessBoundaries`, `apiFeatures`, `liveUi`, each with `status`, executed `scope` and pinned `evidence` path |
 | `gates.apiFeatures.features` | `knowledge`, `ocr`, `meetings`, `automation`, each recording its actual status |
-| `installations` | Actual per-profile status and evidence, including an explicit `NOT_RUN` for unverified Compose where applicable |
+| `installations` | Actual per-profile status and evidence for each advertised installation |
+| `r3Gates` | Executed pre-publication gate results G01 through G15 on the tested application revision with pinned evidence for each |
 
 A native pass does not imply a container pass. Fifty attempted questions do not imply fifty completed answers. A timeout does not count as a correct refusal. Keep agent-assisted content reviews identified as such rather than calling them independent human certification.
 
