@@ -54,6 +54,13 @@ internal sealed class KnowledgeTestDatabase : IDisposable
             Substitute.For<IHostEnvironment>());
     }
 
+    internal static IUserPermissionService MeetingPermissions(Guid actor)
+    {
+        var permissions = Substitute.For<IUserPermissionService>();
+        permissions.HasCurrentPermissionAsync(actor.ToString("D"), KnowledgePermissions.Manage, Arg.Any<CancellationToken>()).Returns(true);
+        return permissions;
+    }
+
     internal static ICurrentUser Caller(string tenant, Guid actor)
     {
         var caller = Substitute.For<ICurrentUser>();

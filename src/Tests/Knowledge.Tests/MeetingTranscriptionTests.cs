@@ -190,11 +190,11 @@ public sealed class MeetingTranscriptionTests
         var transcriber = Substitute.For<IMeetingTranscriber>();
         using var audio = new MemoryStream(Wave());
         var readerService = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", reader)),
-            KnowledgeTestDatabase.Documents(db, reader), transcriber);
+            KnowledgeTestDatabase.Documents(db, reader), transcriber, KnowledgeTestDatabase.MeetingPermissions(reader));
         await Should.ThrowAsync<ForbiddenException>(() => readerService.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", null, null, translate, CancellationToken.None));
         await using var foreign = database.Create("tenant-b");
         var foreignService = new KnowledgeMeetings(new KnowledgeAccess(foreign, KnowledgeTestDatabase.Caller("tenant-b", owner)),
-            KnowledgeTestDatabase.Documents(foreign, owner), transcriber);
+            KnowledgeTestDatabase.Documents(foreign, owner), transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         await Should.ThrowAsync<NotFoundException>(() => foreignService.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", null, null, translate, CancellationToken.None));
         transcriber.ReceivedCalls().ShouldBeEmpty();
     }
@@ -214,10 +214,46 @@ public sealed class MeetingTranscriptionTests
                 return new LocalTranscript("en", 1, [new(0, 1, "Budget review Monday.")], "base.bin");
             });
         var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
-            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+            KnowledgeTestDatabase.Documents(db, owner), transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         using var audio = new MemoryStream(Wave());
         await Should.ThrowAsync<NotFoundException>(() => service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", null, CancellationToken.None));
         (await db.Documents.CountAsync()).ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Losing_manage_during_processing_preserves_the_previous_document(bool translate)
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid actor = Guid.NewGuid();
+        await using var db = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, actor, "Original wording.");
+        Guid document = await db.Documents.Select(d => d.Id).SingleAsync();
+        var permissions = KnowledgeTestDatabase.MeetingPermissions(actor);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var resumed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var fixture = new TranscriberFixture();
+        fixture.Options.EnableRecordedTranslation = true;
+        fixture.Run = async (request, ct) =>
+        {
+            started.SetResult();
+            await resumed.Task.WaitAsync(ct);
+            await File.WriteAllTextAsync(request.OutputPath, Json("ar", "Private marker", 0, 1000, translate), ct);
+        };
+        using var transcriber = fixture.Create();
+        var meetings = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", actor)),
+            KnowledgeTestDatabase.Documents(db, actor), transcriber, permissions);
+        using var audio = new MemoryStream(Wave());
+        var processing = meetings.TranscribeAsync(collection, audio, "meeting.wav", "Recording", "ar", document, 1, translate, CancellationToken.None);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        permissions.HasCurrentPermissionAsync(actor.ToString("D"), KnowledgePermissions.Manage, Arg.Any<CancellationToken>()).Returns(false);
+        resumed.SetResult();
+        await Should.ThrowAsync<ForbiddenException>(() => processing);
+        await using var verification = database.Create("tenant-a");
+        (await verification.Documents.SingleAsync()).Version.ShouldBe(1);
+        (await verification.Chunks.Select(c => c.Text).SingleAsync()).ShouldBe("Original wording.");
+        Directory.Exists(fixture.Requests.Single().WorkingDirectory).ShouldBeFalse();
     }
 
     [Theory]
@@ -236,7 +272,7 @@ public sealed class MeetingTranscriptionTests
         await using var db = database.Create("tenant-a");
         var transcriber = Substitute.For<IMeetingTranscriber>();
         var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
-            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+            KnowledgeTestDatabase.Documents(db, owner), transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         using var audio = new MemoryStream(Wave());
         var failure = await Should.ThrowAsync<CustomException>(() =>
             service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", documentId, 1, translate, CancellationToken.None));
@@ -263,7 +299,7 @@ public sealed class MeetingTranscriptionTests
                 return new LocalTranscript("en", 1, [new(0, 1, "Superseded recording.")], "base.bin");
             });
         var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
-            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+            KnowledgeTestDatabase.Documents(db, owner), transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         using var audio = new MemoryStream(Wave());
         var failure = await Should.ThrowAsync<CustomException>(() =>
             service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", documentId, CancellationToken.None));
@@ -285,7 +321,7 @@ public sealed class MeetingTranscriptionTests
             .Returns(new LocalTranscript("en", 1, [new(0, 1, "Budget review Monday.")], "base.bin"));
         var access = new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner));
         var documents = KnowledgeTestDatabase.Documents(db, owner);
-        var service = new KnowledgeMeetings(access, documents, transcriber);
+        var service = new KnowledgeMeetings(access, documents, transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         using var audio = new MemoryStream(Wave());
         var result = await service.TranscribeAsync(collection, audio, "meeting.wav", "Review meeting", "en", null, CancellationToken.None);
         result.Document.FileName.ShouldBe("meeting-transcript.md");
@@ -316,7 +352,7 @@ public sealed class MeetingTranscriptionTests
         var access = new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner));
         var documents = KnowledgeTestDatabase.Documents(db, owner);
         using var audio = new MemoryStream(Wave());
-        var transcript = await new KnowledgeMeetings(access, documents, transcriber).TranscribeAsync(collection, audio,
+        var transcript = await new KnowledgeMeetings(access, documents, transcriber, KnowledgeTestDatabase.MeetingPermissions(owner)).TranscribeAsync(collection, audio,
             "meeting.wav", "Review meeting", "en", null, CancellationToken.None);
         var model = Substitute.For<IChatClient>();
         model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
@@ -465,7 +501,7 @@ public sealed class MeetingTranscriptionTests
         await using var db = database.Create("tenant-a");
         Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Existing.");
         var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
-            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+            KnowledgeTestDatabase.Documents(db, owner), transcriber, KnowledgeTestDatabase.MeetingPermissions(owner));
         await Should.ThrowAsync<CustomException>(() => service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "auto", null, null, true, CancellationToken.None));
         setup.Requests.ShouldBeEmpty();
         var result = await service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "ar", null, null, true, CancellationToken.None);

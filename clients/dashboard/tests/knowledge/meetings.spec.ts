@@ -74,6 +74,47 @@ test("requires an explicit choice for each Arabic recording sent for translation
   await expect(page.getByTestId("meeting-transcript")).toBeVisible();
 });
 
+test("never reroutes a chosen recording on collection or capability refresh", async ({ page }) => {
+  await setup(page);
+  let translationEnabled = true;
+  let available = [collection, { ...collection, id: "collection-b", name: "Second collection" }];
+  await page.route("**/api/v1/knowledge/collections", route => route.fulfill({ json: available }));
+  await page.route("**/api/v1/knowledge/meetings/status", route => route.fulfill({ json: { ...status, englishTranslationAvailable: translationEnabled } }));
+  const posts: URL[] = [];
+  await page.route("**/meetings/transcribe*", route => { posts.push(new URL(route.request().url())); return route.fulfill({ status: 400, json: {} }); });
+  await page.goto("/meetings");
+  await expect(page.locator("#meeting-collection")).toHaveValue(collection.id);
+  await page.locator("#meeting-language").selectOption("ar");
+  await page.getByLabel("Recording title", { exact: true }).fill("Chosen recording");
+  await page.getByLabel("Choose an audio recording", { exact: true }).setInputFiles({ name: "chosen.wav", mimeType: "audio/wav", buffer: Buffer.from("synthetic fixture") });
+  const consent = page.getByRole("checkbox", { name: /Translate this recording locally/ });
+  const submit = page.getByRole("button", { name: "Translate and save", exact: true });
+  const refresh = page.getByRole("button", { name: "Refresh", exact: true });
+  await consent.check();
+  available = available.slice(1);
+  await refresh.click();
+  await expect(page.locator("#meeting-collection")).toHaveValue("");
+  await expect(submit).toBeDisabled();
+  await page.locator("#meeting-collection").selectOption("collection-b");
+  await expect(consent).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  await consent.check();
+  translationEnabled = false;
+  await refresh.click();
+  await expect(consent).toHaveCount(0);
+  await expect(submit).toBeDisabled();
+  translationEnabled = true;
+  await refresh.click();
+  await expect(consent).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  expect(posts).toHaveLength(0);
+  await consent.check();
+  await submit.click();
+  await expect.poll(() => posts.length).toBe(1);
+  expect(posts[0].pathname).toContain("/collections/collection-b/meetings/transcribe");
+  expect(posts[0].searchParams.get("translateTo")).toBe("en");
+});
+
 test("hides a saved transcript when a fresh source check loses access", async ({ page }) => {
   await setup(page);
   await mockJsonResponse(page, "**/api/v1/knowledge/collections/collection-1/meetings/transcribe", { document, language: "en", durationSeconds: 7, segments: [{ startSeconds: 2, endSeconds: 7, text: source.sections[0].text }], engine: "whisper.cpp", model: "local-base" });

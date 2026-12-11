@@ -61,6 +61,17 @@ internal sealed class UserPermissionService(
         await cache.RemoveAsync(CacheKeys.UserPermissions(userId), cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<bool> HasCurrentPermissionAsync(string userId, string permission, CancellationToken cancellationToken)
+    {
+        string resolvedTenant = ResolvedTenantId();
+        string ownerTenant = CallerTenantOtherThanResolved(userId, resolvedTenant) ?? resolvedTenant;
+        // Load the effective direct and group grants using a fresh tenant-scoped Identity context.
+        // The context and cached grants used before long-running work may be stale.
+        var state = new FactoryState(userManager, roleManager, db, ownerTenant, scopeFactory, userId, RequireActive: true);
+        var current = await LoadPermissionsAsync(state, cancellationToken).ConfigureAwait(false);
+        return current.Contains(permission);
+    }
+
     private ValueTask<PermissionSet> GetOrLoadAsync(string userId, CancellationToken cancellationToken)
     {
         // Stateless factory overload — the factory is a static method group, so the runtime
@@ -107,7 +118,7 @@ internal sealed class UserPermissionService(
     {
         if (s.HomeTenantId is not { } homeTenantId)
         {
-            return await LoadInCurrentTenantAsync(s.UserManager, s.RoleManager, s.Db, s.UserId, ct).ConfigureAwait(false);
+            return await LoadInCurrentTenantAsync(s.UserManager, s.RoleManager, s.Db, s.UserId, s.RequireActive, ct).ConfigureAwait(false);
         }
 
         await using var scope = s.ScopeFactory.CreateAsyncScope();
@@ -123,6 +134,7 @@ internal sealed class UserPermissionService(
             services.GetRequiredService<RoleManager<FshRole>>(),
             services.GetRequiredService<IdentityDbContext>(),
             s.UserId,
+            s.RequireActive,
             ct).ConfigureAwait(false);
     }
 
@@ -131,10 +143,12 @@ internal sealed class UserPermissionService(
         RoleManager<FshRole> roleManager,
         IdentityDbContext db,
         string userId,
+        bool requireActive,
         CancellationToken ct)
     {
         var user = await userManager.FindByIdAsync(userId).ConfigureAwait(false);
         _ = user ?? throw new UnauthorizedException();
+        if (requireActive && !user.IsActive) return PermissionSet.Empty;
 
         var userRoles = await userManager.GetRolesAsync(user).ConfigureAwait(false);
 
@@ -181,5 +195,6 @@ internal sealed class UserPermissionService(
         IdentityDbContext Db,
         string? HomeTenantId,
         IServiceScopeFactory ScopeFactory,
-        string UserId);
+        string UserId,
+        bool RequireActive = false);
 }

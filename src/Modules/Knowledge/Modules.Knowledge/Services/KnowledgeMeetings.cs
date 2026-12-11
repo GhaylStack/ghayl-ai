@@ -1,11 +1,13 @@
 using System.Globalization;
 using System.Text;
 using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Identity.Contracts.Services;
 using GhaylAI.Modules.Knowledge.Contracts;
 
 namespace GhaylAI.Modules.Knowledge.Services;
 
-public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments documents, IMeetingTranscriber transcriber)
+public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments documents, IMeetingTranscriber transcriber,
+    IUserPermissionService permissions)
 {
     public MeetingStatusDto GetStatus()
     {
@@ -54,9 +56,16 @@ public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments
         await using var source = new MemoryStream(Encoding.UTF8.GetBytes(markdown), false);
         string sourceFile = translateToEnglish ? "meeting-translation-en.md" : "meeting-transcript.md";
         var document = await documents.UploadAsync(collectionId, source, sourceFile, safeTitle,
-            documentId, expectedVersion, ct).ConfigureAwait(false);
+            documentId, expectedVersion, RequireCurrentManageAsync, ct).ConfigureAwait(false);
         return new(document, result.Language, result.DurationSeconds, result.Segments, "whisper.cpp", result.Model,
             translateToEnglish ? "en" : null);
+    }
+
+    private async Task RequireCurrentManageAsync(CancellationToken ct)
+    {
+        _ = access.RequireTenant();
+        if (!await permissions.HasCurrentPermissionAsync(access.Actor.ToString("D", CultureInfo.InvariantCulture),
+            KnowledgePermissions.Manage, ct).ConfigureAwait(false)) throw new ForbiddenException();
     }
 
     internal static string ToMarkdown(string title, LocalTranscript result, bool translateToEnglish = false)
