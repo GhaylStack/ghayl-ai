@@ -4,6 +4,7 @@ using Finbuckle.MultiTenant;
 using Finbuckle.MultiTenant.Abstractions;
 using GhaylAI.Framework.Shared.Multitenancy;
 using GhaylAI.Modules.Chat.Contracts.v1.DTOs;
+using GhaylAI.Modules.Chat.Data;
 using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using GhaylAI.Modules.Files.Data;
 using GhaylAI.Modules.Identity.Domain;
@@ -103,10 +104,22 @@ public sealed class ChatChannelFileAccessTests
         liveContent.EnsureSuccessStatusCode();
         (await liveContent.Content.ReadAsByteArrayAsync()).ShouldBe(bytes);
 
-        using var lastDelete = await client.DeleteAsync($"{ChatBasePath}/messages/{secondMessage.Id}");
+        using var scope = _factory.Services.CreateScope();
+        var chat = await RootDatabaseAsync<ChatDbContext>(scope);
+        await using var writing = await chat.Database.BeginTransactionAsync();
+        await chat.Database.ExecuteSqlAsync($"""
+            SELECT "Id" FROM "chat"."Channels" WHERE "Id" = {channel} AND "TenantId" = {TestConstants.RootTenantId} FOR UPDATE
+            """);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        var lastDeletion = client.DeleteAsync($"{ChatBasePath}/messages/{secondMessage.Id}", timeout.Token);
+        await WaitForBlockedRequestAsync(chat, lastDeletion, timeout.Token);
+        await writing.CommitAsync();
+        using var lastDelete = await lastDeletion;
         lastDelete.EnsureSuccessStatusCode();
         using var removedContent = await client.GetAsync(attachment.Url);
         removedContent.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        using var retained = await client.PostAsJsonAsync(path, payload);
+        retained.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     [Theory]
@@ -132,10 +145,7 @@ public sealed class ChatChannelFileAccessTests
         finalized.EnsureSuccessStatusCode();
 
         using var scope = _factory.Services.CreateScope();
-        var services = scope.ServiceProvider;
-        var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
-        services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
-        var db = services.GetRequiredService<FilesDbContext>();
+        var db = await RootDatabaseAsync<FilesDbContext>(scope);
         await using var deletion = await db.Database.BeginTransactionAsync();
         var changed = await db.FileAssets.Where(f => f.Id == upload.FileAssetId)
             .ExecuteUpdateAsync(s => s.SetProperty(f => f.IsDeleted, true).SetProperty(f => f.DeletedOnUtc, DateTimeOffset.UtcNow));
@@ -148,14 +158,7 @@ public sealed class ChatChannelFileAccessTests
             body = "File reference", attachments = new[] { new { fileAssetId = upload.FileAssetId, url = "",
                 fileName = "change.txt", contentType = "text/plain", sizeBytes = bytes.Length } },
         }, timeout.Token);
-        // Observe a real lock wait on this connection before selecting the outcome.
-        while (!await db.Database.SqlQuery<int>($"""
-            SELECT 1 AS "Value" FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))
-            """).AnyAsync(timeout.Token))
-        {
-            send.IsCompleted.ShouldBeFalse("The send must wait for the Files transaction.");
-            await Task.Delay(25, timeout.Token);
-        }
+        await WaitForBlockedRequestAsync(db, send, timeout.Token);
         if (commitDeletion) await deletion.CommitAsync();
         else await deletion.RollbackAsync();
 
@@ -244,6 +247,26 @@ public sealed class ChatChannelFileAccessTests
     }
 
     // ─── helpers ─────────────────────────────────────────────────────
+
+    private static async Task<T> RootDatabaseAsync<T>(IServiceScope scope) where T : DbContext
+    {
+        var services = scope.ServiceProvider;
+        var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
+        services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
+        return services.GetRequiredService<T>();
+    }
+
+    private static async Task WaitForBlockedRequestAsync(DbContext db, Task request, CancellationToken ct)
+    {
+        // Release the deterministic synthetic writer only after PostgreSQL observes the wait.
+        while (!await db.Database.SqlQuery<int>($"""
+            SELECT 1 AS "Value" FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))
+            """).AnyAsync(ct))
+        {
+            request.IsCompleted.ShouldBeFalse("The request must wait for the open transaction.");
+            await Task.Delay(25, ct);
+        }
+    }
 
     private static string Unique(string prefix) => $"chat-{prefix}-{Guid.NewGuid().ToString("N")[..8]}";
 

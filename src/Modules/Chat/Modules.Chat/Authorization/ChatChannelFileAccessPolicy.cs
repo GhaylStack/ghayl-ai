@@ -4,6 +4,7 @@ using GhaylAI.Modules.Files.Contracts;
 using GhaylAI.Modules.Files.Contracts.v1.DTOs;
 using GhaylAI.Modules.Identity.Contracts.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GhaylAI.Modules.Chat.Authorization;
 
@@ -16,7 +17,8 @@ namespace GhaylAI.Modules.Chat.Authorization;
 ///
 /// Tenant scoping is enforced upstream by Finbuckle.
 /// </summary>
-public sealed class ChatChannelFileAccessPolicy(ChatDbContext db, IUserPermissionService permissions) : IFileAccessPolicy
+public sealed class ChatChannelFileAccessPolicy(ChatDbContext db, IUserPermissionService permissions,
+    IServiceScopeFactory scopeFactory) : IFileAccessPolicy
 {
     /// <summary>Owner-type token clients pass on RequestUploadUrl (and that we read here).</summary>
     public const string OwnerTypeName = "ChatChannel";
@@ -41,8 +43,7 @@ public sealed class ChatChannelFileAccessPolicy(ChatDbContext db, IUserPermissio
         ArgumentNullException.ThrowIfNull(context);
         if (string.IsNullOrEmpty(currentUserId)) return false;
         if (context.Visibility != (int)Visibility.Private || context.OwnerId is not { } channelId) return false;
-        if (!await permissions.HasPermissionAsync(currentUserId, ChatPermissions.Channels.View, cancellationToken)
-                .ConfigureAwait(false))
+        if (!await HasViewPermissionAsync(currentUserId, cancellationToken).ConfigureAwait(false))
             return false;
 
         var linkedMessages = db.Messages.Where(m => m.ChannelId == channelId &&
@@ -51,6 +52,23 @@ public sealed class ChatChannelFileAccessPolicy(ChatDbContext db, IUserPermissio
             .AnyAsync(c => c.Id == channelId && c.Members.Any(m => m.UserId == currentUserId) &&
                 (!linkedMessages.Any() || linkedMessages.Any(m => m.DeletedAtUtc == null)), cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    private async Task<bool> HasViewPermissionAsync(string userId, CancellationToken cancellationToken)
+    {
+        if (!db.Database.IsSqlServer() || db.Database.CurrentTransaction is null)
+            return await permissions.HasPermissionAsync(userId, ChatPermissions.Channels.View, cancellationToken)
+                .ConfigureAwait(false);
+
+        // A cache miss uses Identity's database connection. Give it an independent connection
+        // to the current tenant while Files and Chat hold the SQL Server message transaction.
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var scopedChat = scope.ServiceProvider.GetRequiredService<ChatDbContext>();
+        if (db.TenantInfo?.Id is not { Length: > 0 } tenant ||
+            !string.Equals(scopedChat.TenantInfo?.Id, tenant, StringComparison.Ordinal))
+            return false;
+        return await scope.ServiceProvider.GetRequiredService<IUserPermissionService>()
+            .HasPermissionAsync(userId, ChatPermissions.Channels.View, cancellationToken).ConfigureAwait(false);
     }
 
     public Task<bool> CanDeleteAsync(FileAccessContext context, string currentUserId, CancellationToken cancellationToken)
