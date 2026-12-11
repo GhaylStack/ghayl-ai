@@ -1607,6 +1607,8 @@ function SourceDrawer({
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchInterval: 15_000,
     retry: false,
   });
   const citation = selection?.citation;
@@ -1632,7 +1634,7 @@ function SourceDrawer({
         <div className="knowledge-source-drawer-body">
           {document.isFetching || document.isPending ? (
             <Loading label={t("sourceLoading")} />
-          ) : document.isError || !matchesVersion || !sections?.length ? (
+          ) : document.isError || document.fetchStatus === "paused" || !matchesVersion || !sections?.length ? (
             <EmptyState
               icon={<LockKeyhole />}
               title={t("sourceUnavailable")}

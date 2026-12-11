@@ -195,6 +195,7 @@ test("creates a private collection and indexes pasted text through the authentic
 test("sends the scoped question and opens a fresh authorized citation", async ({
   page,
 }) => {
+  await page.clock.install();
   await setup(page);
   await page.addInitScript(() => localStorage.setItem("fsh.theme", "light"));
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -268,6 +269,15 @@ test("sends the scoped question and opens a fresh authorized citation", async ({
   await review.getByRole("button", { name: "Submit for review" }).click();
   await expect(review.getByRole("button", { name: "Withdraw this version" })).toBeVisible();
   await expect(review.getByRole("button", { name: "Approve this version" })).toHaveCount(0);
+  await page.route(reviewPath, route => route.fulfill({
+    json: { version: 1, status: "withdrawn", isOwner: true, isDirectActor: true },
+  }));
+  await page.clock.fastForward(16_000);
+  await expect(review).toContainText("was withdrawn");
+  await page.route(/\/knowledge\/documents\/document-1(?:\?.*)?$/, route => route.fulfill({ status: 404 }));
+  await page.clock.fastForward(16_000);
+  await expect(page.getByRole("dialog").getByText(citation.quote, { exact: true })).toHaveCount(0);
+  await expect(review).toHaveCount(0);
 });
 
 test("offline generation leaves search usable and a stale citation never substitutes a new version", async ({

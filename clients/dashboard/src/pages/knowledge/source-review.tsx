@@ -13,6 +13,7 @@ export function SourceReviewPanel({ id, version }: { id: string; version: number
     queryKey: key,
     queryFn: ({ signal }) => getSourceReview(id, version, signal),
     retry: false, staleTime: 0, gcTime: 0, refetchOnMount: "always",
+    refetchOnWindowFocus: "always", refetchInterval: 15_000,
   });
   const change = useMutation({
     mutationFn: (action: SourceReviewAction) => changeSourceReview(id, version, action),
@@ -20,7 +21,7 @@ export function SourceReviewPanel({ id, version }: { id: string; version: number
   });
   if (review.isFetching || review.isPending)
     return <p role="status">{t("reviewChecking")}</p>;
-  if (review.isError || !review.data || review.data.version !== version)
+  if (review.isError || review.fetchStatus === "paused" || !review.data || review.data.version !== version)
     return <p role="status">{t("reviewUnavailable")}</p>;
   const { status, isOwner, isDirectActor } = review.data;
   const actions: SourceReviewAction[] = [];
