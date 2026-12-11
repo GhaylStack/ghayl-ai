@@ -15,6 +15,14 @@ public sealed class CacheKeysTests
     }
 
     [Fact]
+    public void UserPermissions_Should_Separate_Tenant_User_And_Legacy_Namespaces()
+    {
+        CacheKeys.UserPermissions("alpha", "same-id").ShouldNotBe(CacheKeys.UserPermissions("beta", "same-id"));
+        CacheKeys.UserPermissions("alpha", "same-id").ShouldNotBe(CacheKeys.UserPermissions("same-id"));
+        CacheKeys.UserPermissions("a:u:b", "c").ShouldNotBe(CacheKeys.UserPermissions("a", "b:u:c"));
+    }
+
+    [Fact]
     public void TenantTheme_Should_UseStablePrefix()
     {
         CacheKeys.TenantTheme("root").ShouldBe("theme:t:root");

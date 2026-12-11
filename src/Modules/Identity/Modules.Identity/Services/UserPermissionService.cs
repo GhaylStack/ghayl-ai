@@ -54,17 +54,23 @@ internal sealed class UserPermissionService(
         return set.Contains(permission);
     }
 
-    public Task InvalidatePermissionCacheAsync(string userId, CancellationToken cancellationToken)
-        => cache.RemoveAsync(CacheKeys.UserPermissions(userId), cancellationToken).AsTask();
+    public async Task InvalidatePermissionCacheAsync(string userId, CancellationToken cancellationToken)
+    {
+        // Role and group mutations operate on the resolved tenant, including administrative overrides.
+        await cache.RemoveAsync(CacheKeys.UserPermissions(ResolvedTenantId(), userId), cancellationToken).ConfigureAwait(false);
+        await cache.RemoveAsync(CacheKeys.UserPermissions(userId), cancellationToken).ConfigureAwait(false);
+    }
 
     private ValueTask<PermissionSet> GetOrLoadAsync(string userId, CancellationToken cancellationToken)
     {
         // Stateless factory overload — the factory is a static method group, so the runtime
         // reuses a cached delegate and no closure is allocated per call (including L1 hits).
-        var state = new FactoryState(userManager, roleManager, db, CallerTenantOtherThanResolved(userId), scopeFactory, userId);
+        var resolvedTenant = ResolvedTenantId();
+        var homeTenant = CallerTenantOtherThanResolved(userId, resolvedTenant);
+        var state = new FactoryState(userManager, roleManager, db, homeTenant, scopeFactory, userId);
 
         return cache.GetOrCreateAsync(
-            CacheKeys.UserPermissions(userId),
+            CacheKeys.UserPermissions(homeTenant ?? resolvedTenant, userId),
             state,
             LoadPermissionsAsync,
             options: EntryOptions,
@@ -72,11 +78,17 @@ internal sealed class UserPermissionService(
             cancellationToken: cancellationToken);
     }
 
-    // The cache key carries no tenant, and a root operator's request can resolve to another tenant through
-    // the tenant-header override. Loading under the request's tenant would not find the user there, so a cold
-    // entry turned a valid cross-tenant request into a 401. When the checked user is the caller and the caller's
-    // tenant claim differs from the resolved tenant, the set is loaded under the claim's tenant instead.
-    private string? CallerTenantOtherThanResolved(string userId)
+    private string ResolvedTenantId()
+    {
+        if (db.ResolvedTenantId is not { Length: > 0 } tenant ||
+            !string.Equals(tenantAccessor.MultiTenantContext.TenantInfo?.Id, tenant, StringComparison.Ordinal))
+            throw new UnauthorizedException();
+        return tenant;
+    }
+
+    // When a root operator targets another tenant, the caller's own permissions belong
+    // to the tenant of the effective token subject. Cache and load from that same identity.
+    private string? CallerTenantOtherThanResolved(string userId, string resolvedTenant)
     {
         var caller = httpContextAccessor.HttpContext?.User;
         if (caller?.Identity?.IsAuthenticated != true
@@ -86,7 +98,7 @@ internal sealed class UserPermissionService(
             return null;
         }
 
-        return string.Equals(claimTenant, tenantAccessor.MultiTenantContext.TenantInfo?.Id, StringComparison.Ordinal)
+        return string.Equals(claimTenant, resolvedTenant, StringComparison.Ordinal)
             ? null
             : claimTenant;
     }

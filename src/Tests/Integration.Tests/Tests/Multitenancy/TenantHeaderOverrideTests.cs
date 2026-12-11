@@ -4,8 +4,15 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text.Json;
+using Finbuckle.MultiTenant;
+using Finbuckle.MultiTenant.Abstractions;
 using GhaylAI.Framework.Caching;
+using GhaylAI.Framework.Shared.Constants;
+using GhaylAI.Framework.Shared.Multitenancy;
+using GhaylAI.Modules.Identity.Caching;
+using GhaylAI.Modules.Identity.Contracts.Services;
 using Integration.Tests.Infrastructure;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -92,16 +99,84 @@ public sealed class TenantHeaderOverrideTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PermissionCache_Should_Keep_Each_SameId_Subject_In_Its_Owning_Tenant()
+    {
+        var subject = Guid.NewGuid().ToString();
+        var cache = _factory.Services.GetRequiredService<HybridCache>();
+        var first = CacheKeys.UserPermissions(_tenantA, subject);
+        var second = CacheKeys.UserPermissions(_tenantB, subject);
+        var root = CacheKeys.UserPermissions(TestConstants.RootTenantId, subject);
+        var legacy = CacheKeys.UserPermissions(subject);
+        var http = _factory.Services.GetRequiredService<IHttpContextAccessor>();
+        var priorHttp = http.HttpContext;
+        try
+        {
+            await cache.SetAsync(first, new PermissionSet(["fixture.first"]));
+            await cache.SetAsync(second, new PermissionSet(["fixture.second"]));
+            await cache.SetAsync(root, new PermissionSet(["fixture.root"]));
+            await cache.SetAsync(legacy, new PermissionSet(["fixture.legacy"]));
+            http.HttpContext = null;
+            await VerifyAsync(_tenantA, "fixture.first");
+            await VerifyAsync(_tenantB, "fixture.second");
+
+            // An impersonated session uses the effective subject's tenant.
+            http.HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity([
+                    new Claim(ClaimTypes.NameIdentifier, subject), new Claim(CustomClaims.Tenant, _tenantB),
+                    new Claim(ClaimConstants.ActorSubject, subject), new Claim(ClaimConstants.ActorTenant, TestConstants.RootTenantId)
+                ], "fixture"))
+            };
+            await VerifyAsync(_tenantB, "fixture.second");
+            // The root caller targets B. Read its home grants and invalidate the target identity after a mutation.
+            http.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity([
+                new Claim(ClaimTypes.NameIdentifier, subject), new Claim(CustomClaims.Tenant, TestConstants.RootTenantId)
+            ], "fixture"));
+            await VerifyAsync(_tenantB, "fixture.root", invalidateTarget: true);
+            await VerifyAsync(_tenantB, "fixture.root");
+            http.HttpContext = null;
+            await VerifyAsync(_tenantA, "fixture.first");
+            (await cache.GetOrCreateAsync(second, _ => ValueTask.FromResult(PermissionSet.Empty))).Values.ShouldBeEmpty();
+            (await cache.GetOrCreateAsync(legacy, _ => ValueTask.FromResult(PermissionSet.Empty))).Values.ShouldBeEmpty();
+        }
+        finally
+        {
+            http.HttpContext = priorHttp;
+            await cache.RemoveAsync(first);
+            await cache.RemoveAsync(second);
+            await cache.RemoveAsync(root);
+            await cache.RemoveAsync(legacy);
+        }
+
+        async Task VerifyAsync(string tenantId, string expected, bool invalidateTarget = false)
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+            var services = scope.ServiceProvider;
+            var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(tenantId);
+            var setter = services.GetRequiredService<IMultiTenantContextSetter>();
+            var previous = services.GetRequiredService<IMultiTenantContextAccessor<AppTenantInfo>>().MultiTenantContext;
+            try
+            {
+                setter.MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
+                var service = services.GetRequiredService<IUserPermissionService>();
+                var permissions = await service.GetPermissionsAsync(subject, CancellationToken.None);
+                permissions.ShouldNotBeNull().Single().ShouldBe(expected);
+                if (invalidateTarget) await service.InvalidatePermissionCacheAsync(subject, CancellationToken.None);
+            }
+            finally { setter.MultiTenantContext = previous; }
+        }
+    }
+
+    [Fact]
     public async Task RootOperator_Should_TargetOtherTenant_When_PermissionCacheIsCold()
     {
         // Arrange — evict the root admin's cached permission set, as its 2-minute local expiry (or any
-        // role/group invalidation) does, so the next permission check has to load it again. The cache key
-        // carries no tenant, and this request resolves to tenant A.
+        // role/group invalidation) does. The request targets tenant A, while this actor belongs to root.
         var rootToken = await _auth.GetRootAdminTokenAsync();
         var rootUserId = new JwtSecurityTokenHandler().ReadJwtToken(rootToken.AccessToken)
             .Claims.First(c => c.Type is ClaimTypes.NameIdentifier or "nameid").Value;
         await _factory.Services.GetRequiredService<HybridCache>()
-            .RemoveAsync(CacheKeys.UserPermissions(rootUserId));
+            .RemoveAsync(CacheKeys.UserPermissions(TestConstants.RootTenantId, rootUserId));
 
         using var client = _factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", rootToken.AccessToken);

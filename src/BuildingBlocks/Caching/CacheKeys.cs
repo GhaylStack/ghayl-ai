@@ -30,8 +30,12 @@ public static class CacheKeys
         public static string User(string userId) => $"user:{userId}";
     }
 
-    /// <summary>Key for the permission list of a given user.</summary>
+    /// <summary>Legacy unscoped key. Retained for compatibility when removing old cache entries.</summary>
     public static string UserPermissions(string userId) => $"perm:u:{userId}";
+
+    /// <summary>Permission set in the tenant that owns the identity.</summary>
+    public static string UserPermissions(string tenantId, string userId)
+        => $"perm:t:{Uri.EscapeDataString(tenantId)}:u:{Uri.EscapeDataString(userId)}";
 
     /// <summary>Key for a tenant-specific theme.</summary>
     public static string TenantTheme(string tenantId) => $"theme:t:{tenantId}";

@@ -23,6 +23,7 @@ public class IdentityDbContext : MultiTenantIdentityDbContext<FshUser,
 {
     private readonly DatabaseOptions _settings;
     private new AppTenantInfo TenantInfo { get; set; }
+    internal string? ResolvedTenantId => TenantInfo?.Id;
     private readonly IHostEnvironment _environment;
     public DbSet<PasswordHistory> PasswordHistories => Set<PasswordHistory>();
 
