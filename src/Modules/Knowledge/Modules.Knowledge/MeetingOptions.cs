@@ -4,6 +4,7 @@ public sealed class MeetingOptions
 {
     public const long HardMaxUploadBytes = 128 * 1024 * 1024;
     public bool Enabled { get; set; }
+    public bool EnableRecordedTranslation { get; set; }
     public string WhisperCliPath { get; set; } = "whisper-cli";
     public string ModelPath { get; set; } = string.Empty;
     public string FfmpegPath { get; set; } = "ffmpeg";

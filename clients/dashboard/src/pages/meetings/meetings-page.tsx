@@ -37,6 +37,7 @@ function MeetingsWorkspace() {
   const [collectionId, setCollectionId] = useState("");
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState<MeetingLanguage>("auto");
+  const [translateToEnglish, setTranslateToEnglish] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [validation, setValidation] = useState("");
   const [result, setResult] = useState<{ id: string; duration: number; count: number } | null>(null);
@@ -57,17 +58,20 @@ function MeetingsWorkspace() {
     refetchInterval: 30_000,
   });
   const transcript = source.isSuccess ? source.data : undefined;
+  const translationAvailable = status.data?.englishTranslationAvailable === true && language === "ar";
+  const translationRequested = translationAvailable && translateToEnglish;
   const save = useMutation({
     mutationFn: async () => {
       request.current = new AbortController();
       const response = await transcribeMeeting(activeCollection!.id,
-        { file: file!, title, language }, request.current.signal,
+        { file: file!, title, language, translateToEnglish: translationRequested }, request.current.signal,
         status.data?.processingTimeoutSeconds);
       // Retain only the pointer and non-content metrics in mutation state.
       return { id: response.document.id, duration: response.durationSeconds, count: response.segments.length };
     },
     onSuccess: async (response) => {
       setResult(response);
+      setTranslateToEnglish(false);
       toast.success(t("saved"));
       await client.invalidateQueries({ queryKey: scope });
     },
@@ -131,7 +135,7 @@ function MeetingsWorkspace() {
               <Button asChild variant="outline"><Link to="/knowledge/library">{t("openLibrary")}</Link></Button>
             </div> : <form onSubmit={submit} className="meetings-form">
               <div className="meetings-field"><label htmlFor="meeting-collection">{t("collection")}</label>
-                <select id="meeting-collection" value={activeCollection?.id ?? ""} onChange={(event) => setCollectionId(event.target.value)} disabled={save.isPending || !activeCollection}>
+                <select id="meeting-collection" value={activeCollection?.id ?? ""} onChange={(event) => { setCollectionId(event.target.value); setTranslateToEnglish(false); }} disabled={save.isPending || !activeCollection}>
                   {managed.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               </div>
@@ -139,7 +143,7 @@ function MeetingsWorkspace() {
                 <Input id="meeting-title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={240} placeholder={t("titlePlaceholder")} disabled={save.isPending} />
               </div>
               <div className="meetings-field"><label htmlFor="meeting-language">{t("spokenLanguage")}</label>
-                <select id="meeting-language" value={language} onChange={(event) => setLanguage(event.target.value as MeetingLanguage)} disabled={save.isPending}>
+                <select id="meeting-language" value={language} onChange={(event) => { setLanguage(event.target.value as MeetingLanguage); setTranslateToEnglish(false); }} disabled={save.isPending}>
                   <option value="auto">{t("autoLanguage")}</option><option value="ar">{t("arabic")}</option><option value="en">{t("english")}</option>
                 </select>
               </div>
@@ -148,19 +152,24 @@ function MeetingsWorkspace() {
                 <Button type="button" variant="outline" onClick={() => fileInput.current?.click()} disabled={save.isPending || !configured}><Upload aria-hidden />{t("chooseFile")}</Button>
                 <input ref={fileInput} id="meeting-file" aria-label={t("chooseRecording")} type="file" className="sr-only"
                   accept={status.data?.supportedFormats.map((format) => `.${format.replace(/^\./, "")}`).join(",")}
-                  onChange={(event) => { setFile(event.target.files?.[0] ?? null); setValidation(""); save.reset(); }} disabled={save.isPending || !configured} />
+                  onChange={(event) => { setFile(event.target.files?.[0] ?? null); setTranslateToEnglish(false); setValidation(""); save.reset(); }} disabled={save.isPending || !configured} />
                 {status.data && <small>{t("limits", { size: Math.round(status.data.maxUploadBytes / 1048576), minutes: Math.round(status.data.maxDurationSeconds / 60) })}</small>}
               </div>
+              {translationAvailable && file && <label>
+                <input type="checkbox" checked={translateToEnglish} disabled={save.isPending} onChange={(event) => setTranslateToEnglish(event.target.checked)} />
+                {" "}{t("englishTranslationConsent")}
+              </label>}
               {(validation || errorText) && <p className="meetings-error" role="alert">{validation || errorText}</p>}
               <Button type="submit" disabled={!configured || !file || !activeCollection || save.isPending}>
-                {save.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <AudioLines aria-hidden />}{t(save.isPending ? "transcribing" : "start")}
+                {save.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <AudioLines aria-hidden />}{t(translationRequested
+                  ? (save.isPending ? "translating" : "startTranslation") : (save.isPending ? "transcribing" : "start"))}
               </Button>
               <p className="meetings-footnote" role={save.isPending ? "status" : undefined}>{t(save.isPending ? "progressHelp" : "privacyHelp")}</p>
             </form>}
         </section>
         <section className="meetings-card meetings-output" aria-label={t("transcriptTitle")}>
           <div className="meetings-card-title"><FileText aria-hidden /><h2>{t("transcriptTitle")}</h2></div>
-          {save.isPending ? <div className="meetings-empty"><Loader2 className="animate-spin" aria-hidden /><h3>{t("transcribing")}</h3><p>{t("progressHelp")}</p></div> :
+          {save.isPending ? <div className="meetings-empty"><Loader2 className="animate-spin" aria-hidden /><h3>{t(translationRequested ? "translating" : "transcribing")}</h3><p>{t("progressHelp")}</p></div> :
             result ? <>
               {source.isPending && <p role="status">{t("loadingSource")}</p>}
               {source.isError && <p className="meetings-error" role="alert">{t("sourceUnavailable")}</p>}

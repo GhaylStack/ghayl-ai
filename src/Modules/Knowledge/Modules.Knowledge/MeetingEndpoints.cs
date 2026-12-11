@@ -25,8 +25,14 @@ internal static class MeetingEndpoints
     {
         // Multipart parsing itself can spill bytes to disk; reject unauthorized users before parsing it.
         await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
-        if (!meetings.GetStatus().Available)
+        var status = meetings.GetStatus();
+        if (!status.Available)
             throw KnowledgeValidation.Unavailable("Local transcription is unavailable. Check meeting status and install the configured tool and model.");
+        bool translate = request.Query.TryGetValue("translateTo", out var targets);
+        if (translate && (targets.Count != 1 || targets[0] != "en"))
+            throw KnowledgeValidation.Invalid("The supported recording translation target is English (en).");
+        if (translate && !status.EnglishTranslationAvailable)
+            throw KnowledgeValidation.Unavailable("Recorded translation is disabled by the administrator.");
         // Minimal endpoints must set Kestrel's body feature before the first read; MVC metadata alone
         // does not reliably raise the default 30 MB request limit for a streamed multipart upload.
         var bodyLimit = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
@@ -42,6 +48,6 @@ internal static class MeetingEndpoints
         }
         await using var stream = upload.OpenAudio();
         return Results.Ok(await meetings.TranscribeAsync(id, stream, upload.FileName, upload.Title, upload.Language,
-            documentId, upload.ExpectedVersion, ct).ConfigureAwait(false));
+            documentId, upload.ExpectedVersion, translate, ct).ConfigureAwait(false));
     }
 }
