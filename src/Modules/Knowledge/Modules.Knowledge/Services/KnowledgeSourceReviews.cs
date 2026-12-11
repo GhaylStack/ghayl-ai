@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GhaylAI.Modules.Knowledge.Services;
 
 internal enum SourceReviewAction { Submit, Approve, Reject, Withdraw, Revoke }
-internal sealed record SourceReviewState(int Version, string Status, bool IsOwner);
+internal sealed record SourceReviewState(int Version, string Status, bool IsOwner, bool IsDirectActor);
 
 internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAccess access, TimeProvider clock)
 {
@@ -22,6 +22,7 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
     internal Task<SourceReviewState> ChangeAsync(Guid id, int version, SourceReviewAction action, CancellationToken ct) =>
         KnowledgeEvidenceTransaction.ChangeSourcesAsync(db, access, async token =>
         {
+            if (!access.IsDirectActor) throw new ForbiddenException();
             var source = await CurrentAsync(id, version, token).ConfigureAwait(false);
             bool ownerAction = action is SourceReviewAction.Submit or SourceReviewAction.Withdraw;
             if (ownerAction != (source.Owner == access.Actor)) throw new ForbiddenException();
@@ -94,5 +95,5 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
 
     private SourceReviewState Project(CurrentSource source, KnowledgeSourceReview? row) =>
         new(source.Version, row is null ? "unsubmitted" : row.WithdrawnBy.HasValue ? "withdrawn" : row.Decision ?? "pending",
-            source.Owner == access.Actor);
+            source.Owner == access.Actor, access.IsDirectActor);
 }

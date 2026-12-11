@@ -22,12 +22,12 @@ export function SourceReviewPanel({ id, version }: { id: string; version: number
     return <p role="status">{t("reviewChecking")}</p>;
   if (review.isError || !review.data || review.data.version !== version)
     return <p role="status">{t("reviewUnavailable")}</p>;
-  const { status, isOwner } = review.data;
+  const { status, isOwner, isDirectActor } = review.data;
   const actions: SourceReviewAction[] = [];
-  if (isOwner && user?.permissions.includes("Permissions.Knowledge.Manage")) {
+  if (isDirectActor && isOwner && user?.permissions.includes("Permissions.Knowledge.Manage")) {
     if (status === "unsubmitted") actions.push("submit");
     if (status === "pending" || status === "approved") actions.push("withdraw");
-  } else if (!isOwner && user?.permissions.includes("Permissions.Knowledge.ReviewSource")) {
+  } else if (isDirectActor && !isOwner && user?.permissions.includes("Permissions.Knowledge.ReviewSource")) {
     if (status === "pending") actions.push("approve", "reject");
     if (status === "approved") actions.push("revoke");
   }

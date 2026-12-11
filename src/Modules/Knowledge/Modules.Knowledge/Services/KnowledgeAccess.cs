@@ -12,6 +12,10 @@ public sealed class KnowledgeAccess(KnowledgeDbContext db, ICurrentUser caller)
 {
     public Guid Actor => caller.GetUserId();
 
+    // A proxy session cannot supply either of the two independent review identities.
+    internal bool IsDirectActor => caller.GetUserClaims() is { } claims &&
+        !claims.Any(claim => claim.Type is ClaimConstants.ActorSubject or ClaimConstants.ActorTenant);
+
     public string RequireTenant() => caller.IsAuthenticated() && Actor != Guid.Empty && db.TenantInfo?.Id is { } tenant && !string.IsNullOrWhiteSpace(tenant) &&
         string.Equals(caller.GetTenant(), tenant, StringComparison.Ordinal)
             ? tenant : throw new ForbiddenException();

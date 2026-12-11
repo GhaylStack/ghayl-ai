@@ -1,4 +1,5 @@
 using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Framework.Shared.Constants;
 using GhaylAI.Framework.Shared.Identity.Authorization;
 using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
@@ -8,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using System.Security.Claims;
 using Shouldly;
 using Xunit;
 
@@ -15,8 +18,35 @@ namespace Knowledge.Tests;
 
 public sealed class KnowledgeSourceReviewTests
 {
-    private static KnowledgeSourceReviews Reviews(KnowledgeDbContext db, Guid actor) =>
-        new(db, new KnowledgeAccess(db, KnowledgeTestDatabase.Caller(db.TenantInfo!.Id, actor)), TimeProvider.System);
+    private static KnowledgeSourceReviews Reviews(KnowledgeDbContext db, Guid actor, params Claim[] claims)
+    {
+        var caller = KnowledgeTestDatabase.Caller(db.TenantInfo!.Id, actor);
+        caller.GetUserClaims().Returns(claims);
+        return new(db, new KnowledgeAccess(db, caller), TimeProvider.System);
+    }
+
+    [Theory]
+    [InlineData(ClaimConstants.ActorSubject)]
+    [InlineData(ClaimConstants.ActorTenant)]
+    public async Task Impersonation_cannot_supply_either_side_of_a_review(string marker)
+    {
+        using var database = new KnowledgeTestDatabase();
+        await using var db = database.Create("tenant-a");
+        Guid maker = Guid.NewGuid(), checker = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, maker, "Restricted review.", reader: checker);
+        Guid id = await db.Documents.Select(d => d.Id).SingleAsync();
+        var ct = CancellationToken.None;
+        var proxyOwner = Reviews(db, maker, new Claim(marker, "operator"));
+        var proxyChecker = Reviews(db, checker, new Claim(marker, "operator"));
+        (await proxyOwner.ReadAsync(id, 1, ct)).IsDirectActor.ShouldBeFalse();
+        await Should.ThrowAsync<ForbiddenException>(() => proxyOwner.ChangeAsync(id, 1, SourceReviewAction.Submit, ct));
+        (await db.SourceReviews.AnyAsync()).ShouldBeFalse();
+        await Reviews(db, maker).ChangeAsync(id, 1, SourceReviewAction.Submit, ct);
+        foreach (var action in new[] { SourceReviewAction.Approve, SourceReviewAction.Reject, SourceReviewAction.Revoke })
+            await Should.ThrowAsync<ForbiddenException>(() => proxyChecker.ChangeAsync(id, 1, action, ct));
+        await Should.ThrowAsync<ForbiddenException>(() => proxyOwner.ChangeAsync(id, 1, SourceReviewAction.Withdraw, ct));
+        (await Reviews(db, checker).ReadAsync(id, 1, ct)).Status.ShouldBe("pending");
+    }
 
     [Fact]
     public async Task Review_routes_require_both_current_read_permission_and_the_correct_write_permission()

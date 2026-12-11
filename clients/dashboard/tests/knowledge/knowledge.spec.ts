@@ -79,7 +79,7 @@ async function setup(page: Page, locale = "en-US") {
   );
   await mockJsonResponse(page, "**/api/v1/knowledge/conversations", []);
   await mockJsonResponse(page, "**/api/v1/knowledge/documents/document-1/versions/1/review", {
-    version: 1, status: "unsubmitted", isOwner: true,
+    version: 1, status: "unsubmitted", isOwner: true, isDirectActor: true,
   });
   await mockJsonResponse(page, "**/api/v1/knowledge/documents/document-1*", {
     ...document,
@@ -258,12 +258,12 @@ test("sends the scoped question and opens a fresh authorized citation", async ({
   const reviewPath = "**/api/v1/knowledge/documents/document-1/versions/1/review";
   let submitted = false;
   await page.route(reviewPath, route => route.fulfill({
-    json: { version: 1, status: submitted ? "pending" : "unsubmitted", isOwner: true },
+    json: { version: 1, status: submitted ? "pending" : "unsubmitted", isOwner: true, isDirectActor: true },
   }));
   await page.route(`${reviewPath}/submit`, route => {
     expect(route.request().method()).toBe("POST");
     submitted = true;
-    return route.fulfill({ json: { version: 1, status: "pending", isOwner: true } });
+    return route.fulfill({ json: { version: 1, status: "pending", isOwner: true, isDirectActor: true } });
   });
   await review.getByRole("button", { name: "Submit for review" }).click();
   await expect(review.getByRole("button", { name: "Withdraw this version" })).toBeVisible();

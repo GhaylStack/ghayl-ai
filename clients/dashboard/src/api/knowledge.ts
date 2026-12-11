@@ -180,6 +180,7 @@ export type SourceReview = {
   version: number;
   status: "unsubmitted" | "pending" | "approved" | "rejected" | "withdrawn";
   isOwner: boolean;
+  isDirectActor: boolean;
 };
 function sourceReviewPath(id: string, version: number) {
   return `${prefix}/documents/${encodeURIComponent(id)}/versions/${version}/review`;
