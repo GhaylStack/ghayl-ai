@@ -218,6 +218,57 @@ public sealed class MeetingTranscriptionTests
     }
 
     [Fact]
+    public async Task Replacing_an_obsolete_transcript_revision_is_rejected_before_decoding_audio()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        await using var editor = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(editor, owner, "Original wording.");
+        Guid documentId = await editor.Documents.Select(d => d.Id).SingleAsync();
+        await KnowledgeTestDatabase.Documents(editor, owner).AddTextAsync(collection,
+            new("Correction", "Reviewed wording.", documentId, 1), CancellationToken.None);
+
+        await using var db = database.Create("tenant-a");
+        var transcriber = Substitute.For<IMeetingTranscriber>();
+        var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
+            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+        using var audio = new MemoryStream(Wave());
+        var failure = await Should.ThrowAsync<CustomException>(() =>
+            service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", documentId, 1, CancellationToken.None));
+        failure.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        transcriber.ReceivedCalls().ShouldBeEmpty();
+        (await db.Chunks.Select(c => c.Text).SingleAsync()).ShouldBe("Reviewed wording.");
+    }
+
+    [Fact]
+    public async Task An_intervening_edit_survives_retranscription_without_an_explicit_revision()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        await using var db = database.Create("tenant-a");
+        Guid collection = await KnowledgeTestDatabase.SeedAsync(db, owner, "Original wording.");
+        Guid documentId = await db.Documents.Select(d => d.Id).SingleAsync();
+        var transcriber = Substitute.For<IMeetingTranscriber>();
+        transcriber.TranscribeAsync(Arg.Any<Stream>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(async _ =>
+            {
+                await using var editor = database.Create("tenant-a");
+                await KnowledgeTestDatabase.Documents(editor, owner).AddTextAsync(collection,
+                    new("Correction", "Reviewed wording.", documentId, 1), CancellationToken.None);
+                return new LocalTranscript("en", 1, [new(0, 1, "Superseded recording.")], "base.bin");
+            });
+        var service = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", owner)),
+            KnowledgeTestDatabase.Documents(db, owner), transcriber);
+        using var audio = new MemoryStream(Wave());
+        var failure = await Should.ThrowAsync<CustomException>(() =>
+            service.TranscribeAsync(collection, audio, "meeting.wav", "Meeting", "en", documentId, CancellationToken.None));
+        failure.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        await using var verification = database.Create("tenant-a");
+        (await verification.Documents.Select(d => d.Version).SingleAsync()).ShouldBe(2);
+        (await verification.Chunks.Select(c => c.Text).SingleAsync()).ShouldBe("Reviewed wording.");
+    }
+
+    [Fact]
     public async Task Transcript_is_a_versioned_knowledge_document_with_searchable_timestamped_sections()
     {
         using var database = new KnowledgeTestDatabase();
@@ -237,6 +288,11 @@ public sealed class MeetingTranscriptionTests
         source.Sections.ShouldContain(s => s.Section.Contains("00:00:00.000", StringComparison.Ordinal));
         (await new LexicalKnowledgeRetriever(db, access).RetrieveAsync(new("Budget review Monday", collection), CancellationToken.None))
             .ShouldContain(c => c.DocumentId == result.Document.Id && c.Quote.Contains("Monday", StringComparison.Ordinal));
+        audio.Position = 0;
+        var replacement = await service.TranscribeAsync(collection, audio, "new.wav", "Revised meeting", "en",
+            result.Document.Id, result.Document.Version, CancellationToken.None);
+        replacement.Document.Version.ShouldBe(2);
+        await Should.ThrowAsync<NotFoundException>(() => documents.ReadAsync(result.Document.Id, 1, CancellationToken.None));
     }
 
     [Theory]
@@ -278,6 +334,14 @@ public sealed class MeetingTranscriptionTests
         response.Refused.ShouldBeFalse();
         response.Citations.ShouldAllBe(c => c.DocumentId == transcript.Document.Id && c.DocumentVersion == 1);
         response.Citations.ShouldContain(c => c.Section.Contains("00:00:00.000", StringComparison.Ordinal));
+
+        await documents.AddTextAsync(collection, new("Corrected minutes", "Budget review Friday.",
+            transcript.Document.Id, transcript.Document.Version), CancellationToken.None);
+        var history = await assistant.ReadConversationAsync(response.ConversationId, CancellationToken.None);
+        var oldTurn = history.Messages.Single();
+        oldTurn.AccessRevoked.ShouldBeTrue();
+        oldTurn.Answer.ShouldBeEmpty();
+        oldTurn.Citations.ShouldBeEmpty();
     }
 
     [Fact]
@@ -316,9 +380,13 @@ public sealed class MeetingTranscriptionTests
         using var form = new MultipartFormDataContent("meeting-boundary");
         using var titleContent = new StringContent("اجتماع المشتريات");
         using var languageContent = new StringContent("ar");
+        using var documentContent = new StringContent(Guid.NewGuid().ToString());
+        using var versionContent = new StringContent("2");
         using var fileContent = new ByteArrayContent(Wave());
         form.Add(titleContent, "title");
         form.Add(languageContent, "language");
+        form.Add(documentContent, "documentId");
+        form.Add(versionContent, "expectedVersion");
         form.Add(fileContent, "file", "اجتماع.wav");
         var context = new DefaultHttpContext();
         context.Request.ContentType = form.Headers.ContentType!.ToString();
@@ -328,10 +396,31 @@ public sealed class MeetingTranscriptionTests
         upload.Title.ShouldBe("اجتماع المشتريات");
         upload.FileName.ShouldBe("اجتماع.wav");
         upload.Language.ShouldBe("ar");
+        upload.ExpectedVersion.ShouldBe(2);
         await using var input = upload.OpenAudio();
         input.Length.ShouldBe(Wave().Length);
         if (!OperatingSystem.IsWindows())
             File.GetUnixFileMode(Path.GetDirectoryName(input.Name)!).ShouldBe(UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("2147483648")]
+    public async Task Invalid_multipart_revision_is_rejected(string version)
+    {
+        using var form = new MultipartFormDataContent();
+        using var file = new ByteArrayContent(Wave());
+        using var value = new StringContent(version);
+        form.Add(file, "file", "meeting.wav");
+        form.Add(value, "expectedVersion");
+        var request = new DefaultHttpContext().Request;
+        request.ContentType = form.Headers.ContentType!.ToString();
+        using var body = new MemoryStream(await form.ReadAsByteArrayAsync());
+        request.Body = body;
+        (await Should.ThrowAsync<CustomException>(() => MeetingUpload.ReadAsync(request, 40_000, CancellationToken.None)))
+            .StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
     internal static byte[] Wave(int seconds = 1)
