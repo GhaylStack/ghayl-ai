@@ -34,11 +34,11 @@ export function SourceReviewPanel({ id, version }: { id: string; version: number
   }
   return (
     <section aria-label={t("reviewHeading")}>
-      <p role="status">{t(`reviewStatus.${status}`)}</p>
+      <p role="status">{t(`reviewStatus_${status}`)}</p>
       {actions.map(action => (
         <Button key={action} type="button" variant="outline" size="sm"
           disabled={change.isPending} onClick={() => change.mutate(action)}>
-          {t(`reviewAction.${action}`)}
+          {t(`reviewAction_${action}`)}
         </Button>
       ))}
       {change.isError && <p role="alert">{t("reviewFailed")}</p>}
