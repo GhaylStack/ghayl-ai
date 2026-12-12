@@ -1,10 +1,10 @@
 {
   "title": "Workflows and connectors",
-  "description": "Saved document tasks and approved local folder imports are implemented. This page describes their bounded contract; passing isolated tests does not replace the integrated database, API and real-provider acceptance record.",
+  "description": "Build a workflow from saved document tasks, review its steps and run it manually. You can also import files from an approved local folder. External services are simulated in tests only.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Saved document tasks and approved local folder imports are implemented. This page describes their bounded contract; passing isolated tests does not replace the integrated database, API and real-provider acceptance record.",
+      "text": "Build a workflow from saved document tasks, review its steps and run it manually. You can also import files from an approved local folder. External services are simulated in tests only.",
       "lead": true
     },
     {
@@ -17,7 +17,31 @@
     },
     {
       "type": "callout",
-      "text": "A graph step that uses an earlier citation checks the selected document and its recorded revision. Each step uses its saved instructions. A refusal ends a sequence. A graph can run the branch configured for a refusal. Run history shows any interruption that requires review."
+      "text": "A graph step that uses an earlier citation checks the selected document and its recorded revision. Each step uses its saved instructions. A refusal ends a sequence. A graph can run the branch configured for a refusal."
+    },
+    {
+      "type": "heading",
+      "text": "Review the plan and check access"
+    },
+    {
+      "type": "paragraph",
+      "text": "Before you confirm a run in the dashboard, check the saved revision, step order and dependencies. If the workflow changes, review the updated plan. Document access can change after preview. Workflows cannot run arbitrary scripts or send messages."
+    },
+    {
+      "type": "paragraph",
+      "text": "Each step checks your current permissions. When you reopen a run, its status can remain visible even if a result is hidden because its source changed, was deleted or is no longer accessible."
+    },
+    {
+      "type": "heading",
+      "text": "Cancel a run and check what finished"
+    },
+    {
+      "type": "paragraph",
+      "text": "If you own the run and have permission to execute it, request cancellation in run history. While cancellation is pending, the run may still be active. Once the system saves the request, it skips later steps. A step already cleared to run may still finish. Check the final status before starting another run."
+    },
+    {
+      "type": "paragraph",
+      "text": "If the history flags an uncertain outcome, compare the original workflow revision and step status with your Knowledge conversation history. A conversation may already have been saved. Check what was saved before repeating the work. A timeout alone cannot tell you whether the step finished. Opening history never repeats the step."
     },
     {
       "type": "heading",
@@ -78,8 +102,16 @@
       ]
     },
     {
+      "type": "heading",
+      "text": "External connectors in local tests"
+    },
+    {
       "type": "paragraph",
-      "text": "There are no arbitrary scripts, tools, outbound messages, automatic schedules or remote SaaS connectors in this feature. Those should not be implied by the word automation."
+      "text": "Synthetic change feeds represent a selected SharePoint library and a single mail folder through Microsoft Graph, files in Google Drive and documents in a generic ERP system. The tests check that items disappear from the simulated view after deletion or loss of read access."
+    },
+    {
+      "type": "paragraph",
+      "text": "These adapters are absent from the production service configuration. They do not connect to accounts, send mail or write to providers. Live integration still needs approved test environments, provider-specific read permissions and verification against each service."
     },
     {
       "type": "heading",
@@ -87,7 +119,7 @@
     },
     {
       "type": "paragraph",
-      "text": "At an earlier integration checkpoint, 40 live HTTP checks covered local imports, version changes, permissions and lexical workflow history. A later Linux run passed 24 Automation tests, including dependency graphs and run history. Live model-backed workflows and the full factual evaluation remain release gates."
+      "text": "At an earlier integration checkpoint, 40 live HTTP checks covered local imports, version changes, permissions and lexical workflow history. A later Linux run passed 24 Automation tests, including dependency graphs and run history. Workflows that generate text require an available local generation service."
     }
   ]
 }

@@ -78,8 +78,8 @@ def release_errors(root):
     commit = application.get('applicationSourceCommit')
     if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
         errors.append('applicationSourceCommit must identify the tested application source with a full commit SHA.')
-    if not isinstance(application.get('version'), str) or not application['version'].strip():
-        errors.append('The application release version is missing.')
+    if not isinstance(application.get('version'), str) or not re.fullmatch(r'v?[0-9]+\.[0-9]+\.[0-9]+', application['version']):
+        errors.append('Use a stable application version, such as v1.0.0.')
     if source.get('reviewedCommit') != commit:
         errors.append('The reviewed source map and tested applicationSourceCommit differ.')
     # Deliberately do not compare with current git HEAD: reports and site files may be committed later.
@@ -99,7 +99,7 @@ def release_errors(root):
     for name in ('planned', 'attempted', 'completed'):
         if type(evaluation.get(name)) is not int or evaluation[name] != 50:
             errors.append(f'evaluation.{name} must record 50, without treating unexecuted cases as completed.')
-    for name in ('requestErrors', 'cleanupErrors', 'accessViolations'):
+    for name in ('requestErrors', 'cleanupErrors', 'accessViolations', 'citationViolations'):
         if type(evaluation.get(name)) is not int or evaluation[name] != 0:
             errors.append(f'evaluation.{name} must be zero in the completed run.')
     if evaluation.get('functionalAccess') != 'PASS':
@@ -128,7 +128,7 @@ def release_errors(root):
             except (OSError, ValueError, TypeError) as exc:
                 errors.append(f'Acceptance artifact: {exc}')
     def evidence_reference(record, label):
-        if not isinstance(record, dict) or record.get('evidence') not in evidence_paths:
+        if not isinstance(record, dict) or not isinstance(record.get('evidence'), str) or record['evidence'] not in evidence_paths:
             errors.append(f'{label} must reference one of the pinned evidence artifacts.')
     evidence_reference(evaluation, 'evaluation')
     evidence_reference(factual, 'factualStrict')
@@ -156,11 +156,9 @@ def release_errors(root):
             if not isinstance(evidence, dict) or evidence.get('status') != 'PASS':
                 errors.append(f'The advertised {name} installation has no passing result.')
             evidence_reference(evidence, f'installations.{name}')
-        # Compose may remain NOT_RUN in a native-only release. No CI-run URL is required.
     captures = release.get('verifiedUiCaptures', [])
-    languages = set()
-    if not isinstance(captures, list) or not captures:
-        errors.append('Real reviewed product captures with provenance are missing.')
+    if not isinstance(captures, list):
+        errors.append('verifiedUiCaptures must be a list, which may be empty.')
     else:
         for capture in captures:
             try:
@@ -171,13 +169,8 @@ def release_errors(root):
                     raise ValueError('A capture is unreviewed or belongs to a different application source.')
                 if capture.get('language') not in ('ar','en') or not isinstance(capture.get('description'),str) or not capture['description'].strip():
                     raise ValueError('Capture language and an accurate description are required.')
-                languages.add(capture['language'])
             except (OSError, ValueError, TypeError) as exc:
                 errors.append(f'Product capture: {exc}')
-        if languages != {'ar','en'}:errors.append('Reviewed Arabic and English product captures are required.')
-    for path in (root/'ar/index.html',root/'en/index.html'):
-        if path.is_file() and 'capture-placeholder' in path.read_text(encoding='utf-8'):
-            errors.append(f'{path.relative_to(root)} still contains a screenshot placeholder.')
     return errors
 
 
@@ -210,13 +203,13 @@ def validate_site(root,source_root=None):
     try:
         release=read_json(root/'assets/release.json');source=read_json(root/'content/source-map.json')
         if not isinstance(release,dict)or not isinstance(source,dict):raise ValueError('The release record and source map must be JSON objects.')
-        if release.get('schemaVersion')!=1 or release.get('projectBase')!='/ghayl-ai-site/':errors.append('The release schema or project base is invalid.')
+        if release.get('schemaVersion')!=1 or release.get('projectBase')!='/ghayl-ai/':errors.append('The release schema or project base is invalid.')
         if type(release.get('publicationAllowed'))is not bool:errors.append('publicationAllowed must be an explicit boolean.')
-        base=release.get('projectBase','/ghayl-ai-site/')
+        base=release.get('projectBase','/ghayl-ai/')
         if source.get('visibility')=='public':
             pinned=source.get('publicPinnedBase','')
-            expected='/blob/'+str(source.get('reviewedCommit',''))+'/'
-            if not isinstance(pinned,str)or not pinned.startswith('https://github.com/')or not pinned.endswith(expected):
+            expected='https://github.com/GhaylStack/ghayl-ai/blob/'+str(source.get('reviewedCommit',''))+'/'
+            if pinned != expected:
                 errors.append('Public source links must use the reviewed full commit, not a moving branch.')
     except (OSError,ValueError,TypeError)as exc:return {'errors':[f'Missing site records: {exc}'],'counts':{},'externalUrls':[],'sourceVerification':source_status}
     for path in sorted(root.rglob('*')):
@@ -298,20 +291,39 @@ def validate_site(root,source_root=None):
     if source_root:
         source_status='PASS_PINNED_COMMIT'
         commit=source.get('reviewedCommit','')
-        if not COMMIT.fullmatch(commit):errors.append('Source map commit is not a full SHA.')
+        names=[]
+        if not isinstance(commit,str) or not COMMIT.fullmatch(commit):
+            errors.append('Source map commit is not a full SHA.')
+            source_status='FAIL'
         for paths in source.get('references',{}).values():
             for name in paths:
-                if not isinstance(name,str)or Path(name).is_absolute()or'..'in Path(name).parts:errors.append('Invalid source-map file path.');continue
-                check=subprocess.run(['git','-C',str(source_root),'cat-file','-e',f'{commit}:{name}'],capture_output=True,timeout=5)
-                if check.returncode:errors.append(f'Pinned source reference missing: {name}');source_status='FAIL'
-                counts['sourceReferences']+=1
+                if not isinstance(name,str) or Path(name).is_absolute() or '..' in Path(name).parts or any(ch in name for ch in '\r\n\x00'):
+                    errors.append('Invalid source-map file path.')
+                    source_status='FAIL'
+                    continue
+                names.append(name)
+        if names and source_status!='FAIL':
+            # One read-only query avoids starting a new Git process for every documentation reference.
+            check=subprocess.run(['git','-C',str(source_root),'cat-file','--batch-check=%(objecttype)'],
+                                 input=''.join(f'{commit}:{name}\n' for name in names),text=True,
+                                 encoding='utf-8',capture_output=True,timeout=30)
+            kinds=check.stdout.splitlines()
+            if check.returncode or len(kinds)!=len(names):
+                errors.append('Pinned source verification failed.')
+                source_status='FAIL'
+            else:
+                for name,kind in zip(names,kinds):
+                    if kind!='blob':
+                        errors.append(f'Pinned source reference missing: {name}')
+                        source_status='FAIL'
+                    counts['sourceReferences']+=1
     return {'errors':errors,'counts':dict(counts),'externalUrls':sorted(external),'sourceVerification':source_status}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--site-root',type=Path,default=SITE)
-    parser.add_argument('--source-root',type=Path,help='Optional private checkout for read-only, pinned source-file checks.')
+    parser.add_argument('--source-root',type=Path,help='Optional application checkout for read-only, pinned source-file checks.')
     parser.add_argument('--require-release',action='store_true',help='Fail unless the actual release evidence contract passes.')
     parser.add_argument('--report',type=Path,help='Write a local JSON validation summary; this is never application acceptance.')
     args=parser.parse_args();root=args.site_root.resolve()

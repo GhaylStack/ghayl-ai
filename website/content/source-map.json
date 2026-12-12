@@ -1,16 +1,20 @@
 {
-  "reviewedCommit": "c8eb1783aa71f185f364e23465542055350298ce",
+  "reviewedCommit": "52179fd87217d9b93fe6a319d0e4d89f40fa7bab",
   "visibility": "private",
   "repository": "GhaylStack/ghayl-ai",
   "references": {
     "quickstart": [
       "START-HERE.md",
       "scripts/prepare-local.py",
-      "deploy/local/compose.yml"
+      "deploy/local/compose.yml",
+      "scripts/run-native.py",
+      "deploy/production/README.md"
     ],
     "knowledge": [
       "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeDocuments.cs",
-      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs"
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs",
+      "docs/features/knowledge-versioned-index.md",
+      "docs/features/source-approval.md"
     ],
     "processing": [
       "docs/features/ocr.md",
@@ -30,6 +34,8 @@
     ],
     "automation": [
       "docs/features/automation.md",
+      "docs/features/connector-simulation.md",
+      "src/Modules/Automation/Modules.Automation/ExternalSources/ExternalSourceSimulation.cs",
       "src/Modules/Automation/Modules.Automation/Services/KnowledgeWorkflows.cs",
       "src/Modules/Automation/Modules.Automation/Services/LocalConnectors.cs",
       "validation/automation-api-nongeneration-acceptance.json"
@@ -41,7 +47,9 @@
       "validation/qwen35-candidate-probe.json",
       "validation/qwen3-embedding-candidate-replay.json",
       "validation/generation-model-qwen3-4b-baseline-metadata.json",
-      "validation/embedding-model-e5-base-baseline-metadata.json"
+      "validation/embedding-model-e5-base-baseline-metadata.json",
+      "THIRD-PARTY-NOTICES.md",
+      "scripts/prepare-meetings.py"
     ],
     "validation": [
       "docs/validation.md",
@@ -61,5 +69,5 @@
       "validation/feature-live-ui-first-runtime-attempt.json"
     ]
   },
-  "note": "These private source paths exist at the reviewed snapshot and include the completed non-generation API/retrieval/browser receipts. They are not public downloads or full answer-generation acceptance. Later operational observations, including the initial generation-feature timeout, are not asserted to be contained in this snapshot."
+  "note": "The source snapshot identifies the implementation described here. Historical measurements apply only to the configurations and revisions that were tested."
 }

@@ -63,7 +63,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The authenticated content endpoint checks the current tenant and the owning feature's policy before serving private bytes. Chat resolves an attachment by its managed file identity and conversation. Operators should review files stored publicly by older installations before migrating them to private storage."
+      "text": "The authenticated download route checks the tenant and the current access policy of the owning service. PostgreSQL coordinates Chat attachment saves with file deletion and removal of a final message granting access. Permission caches use both tenant and user identity. Before upgrading, inventory old public copies and signed URLs and reconcile storage permissions."
     },
     {
       "type": "heading",

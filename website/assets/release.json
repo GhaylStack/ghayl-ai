@@ -1,12 +1,12 @@
 {
   "product": "Ghayl AI",
   "stage": "validation",
-  "updated": "2026-12-05",
+  "updated": "2026-12-11",
   "applicationRelease": null,
   "acceptanceReport": null,
   "verifiedUiCaptures": [],
   "publicationAllowed": false,
   "schemaVersion": 1,
-  "projectBase": "/ghayl-ai-site/",
+  "projectBase": "/ghayl-ai/",
   "supportedInstallations": []
 }

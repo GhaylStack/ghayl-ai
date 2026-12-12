@@ -74,7 +74,7 @@
     },
     {
       "type": "code",
-      "text": "GET /api/v1/knowledge/meetings/status\nPOST /api/v1/knowledge/collections/{collectionId}/meetings/transcribe\n# multipart fields: file, title, language=ar|en|auto, optional documentId"
+      "text": "GET /api/v1/knowledge/meetings/status\nPOST /api/v1/knowledge/collections/{collectionId}/meetings/transcribe\n# multipart fields: file, title, language=ar|en|auto\n# For replacement, submit documentId and expectedVersion together."
     },
     {
       "type": "heading",
@@ -87,6 +87,10 @@
     {
       "type": "callout",
       "text": "Review names, numbers, dates and decisions against the original material. OCR and speech recognition can make errors; an accurate citation to an incorrectly recognized source does not repair the source text."
+    },
+    {
+      "type": "paragraph",
+      "text": "When replacing a transcript, submit the current version and reopen it after a conflict. The server rechecks collection ownership and current management rights before saving. Arabic-to-English recording translation is disabled by default. Neither base nor small preserved the meaning of all required facts on any of three short Arabic reading samples. Keep translation off for material you rely on."
     },
     {
       "type": "heading",
@@ -140,7 +144,7 @@
     },
     {
       "type": "callout",
-      "text": "A later attempt with answer generation enabled completed a meeting answer with current-source citations, then its summarize request failed with HTTP 503 at the timeout. The 50-question evaluation had not begun. The passed non-generation ingestion checks remain valid within their scope; generated summaries and the complete answer workflow are still under evaluation."
+      "text": "Whisper base made 3 word errors in 73 reference words in one English AMI meeting excerpt and 26 in 61 in a second excerpt with overlapping speech. In eight short human SVQ recordings across four Arabic dialect groups, it made 40 errors in 48 words. The lowest WER measured on six Egyptian and Saudi Arabic–English prompted clips was 70.08% with Whisper small. Accuracy on spontaneous Arabic meetings with overlapping speakers remains open."
     }
   ]
 }

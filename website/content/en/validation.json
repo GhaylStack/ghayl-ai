@@ -1,15 +1,15 @@
 {
   "title": "Validation and limits",
-  "description": "Checkpoint: 5 December 2026. Component tests, model replays and real HTTP runs have different scopes. The current combined-model acceptance has not passed, and the site remains unpublished.",
+  "description": "Check the release evidence below for the current application result. Earlier tests show what was measured for each service and which limitations apply.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Checkpoint: 5 December 2026. Component tests, model replays and real HTTP runs have different scopes. The current combined-model acceptance has not passed, and the site remains unpublished.",
+      "text": "Check the release evidence below for the current application result. Earlier tests show what was measured for each service and which limitations apply.",
       "lead": true
     },
     {
       "type": "heading",
-      "text": "Completed checks and remaining gates"
+      "text": "Measurements from earlier revisions"
     },
     {
       "type": "table",
@@ -65,14 +65,9 @@
           "Workflow/history/source revocation, connector configuration without UI sync, and Arabic OCR correction plus English recording transcription. Screenshots are not a completed visual review."
         ],
         [
-          "Current Qwen3.5/Qwen3 full run",
-          "Pending; initial feature-generation attempt failed",
-          "One meeting answer completed with current-source citations, then summarize failed with HTTP 503 at the timeout. The 50-question run had not started in that attempt; a new measurement is pending."
-        ],
-        [
-          "Website",
-          "Static checks only; unpublished",
-          "No live visual review or public deployment. Publication stays blocked."
+          "50-question assessment on bf3052e",
+          "50/50 responses, 25/40 grounded answers, 9/10 abstentions",
+          "No request or cleanup errors. One answer attributed a permitted source to the wrong institution. The response did not include the protected source. The 25 grounded answers fell short of the 36 required."
         ]
       ]
     },
@@ -157,19 +152,19 @@
     },
     {
       "type": "heading",
-      "text": "Acceptance targets remain targets"
+      "text": "How the 50 questions are scored"
     },
     {
       "type": "paragraph",
-      "text": "The development set has 40 answerable questions and 10 intended abstentions across two tenants and multiple access scopes. The release gate requires all 50 cases completed with no request, cleanup or access errors; at least 36/40 retrieval hits, 36/40 strict grounded answers and 9/10 correct abstentions; plus the real feature and UI gates. Gold answers never enter the index or model context."
+      "text": "The fixed evaluation covers 40 answerable questions and 10 cases where the assistant should abstain, across two tenants. All 50 requests must complete with zero request, cleanup, access or citation errors. Acceptance requires at least 36/40 retrieval hits, 36/40 answers supported by their cited text and 9/10 correct abstentions. The reference answers stay outside the search index and model context."
     },
     {
       "type": "heading",
-      "text": "Verify a site release candidate"
+      "text": "Check a release record"
     },
     {
       "type": "paragraph",
-      "text": "From the authorized application checkout, run these checks against the intended site candidate. The first checks generated pages, internal links, both locales, and the paths at the pinned source revision. The second also checks the recorded application acceptance and its evidence hashes."
+      "text": "From a Git checkout of the application, the first command checks the generated pages, links, language pairs and referenced source files. The second also checks the recorded application results and evidence hashes."
     },
     {
       "type": "code",
@@ -177,11 +172,11 @@
     },
     {
       "type": "paragraph",
-      "text": "The private draft can pass static validation. The release check currently exits 1 because the application has no accepted release record. Before publishing a passing candidate, record explicit owner approval of the full application source and site candidate SHAs, release version, and publication destination."
+      "text": "Static checks can pass while a download is still unavailable. The release record lists only the installation profiles supported by executed checks. The model measurements refer to the tested configuration and do not guarantee performance on a different host."
     },
     {
       "type": "callout",
-      "text": "No Docker, CI, full-repository backend test, production-readiness percentage or published website is claimed. Arabic OCR and speech measurements cover small fixtures; they cannot certify an institution’s complete documents or meetings."
+      "text": "Verification on unavailable hardware or service accounts remains deferred. The SharePoint, Google Drive, mail and ERP simulations do not establish support for real accounts. Check speech transcripts and generated answers against their sources."
     }
   ]
 }

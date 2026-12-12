@@ -32,7 +32,7 @@
         ],
         [
           "Semantic",
-          "Uses a local embedding service and an in-memory current-document index."
+          "Uses local embeddings. An administrator with index-management permission can build and activate a versioned index in PostgreSQL. Each query checks current source access."
         ],
         [
           "Hybrid",
@@ -67,6 +67,14 @@
     {
       "type": "paragraph",
       "text": "Text or file corrections can include expectedVersion. If the document has changed, the service returns 409 before replacing chunks or clearing dependent history. A matching correction creates a new version. Real HTTP checks verified both stale text/file conflicts and preservation of the current document. Older callers may omit this optional field."
+    },
+    {
+      "type": "heading",
+      "text": "Institutional review"
+    },
+    {
+      "type": "paragraph",
+      "text": "Open the source drawer to see the status of this version. An owner with read and manage permissions can submit it. A different user with current access and the ReviewSource permission can approve or reject it. Review decisions require a direct session. Approval does not change access or carry over to an edited version."
     },
     {
       "type": "heading",

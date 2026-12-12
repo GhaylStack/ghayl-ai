@@ -18,7 +18,7 @@ async function run(language, query, failure = false) {
   form.dataset.searchIndex = `../search-${language}.json`;
   form.querySelector = selector => selector === 'input' ? input : null;
   const html = { lang: language, dataset: {}, classList: { add() {} } };
-  const href = `https://example.invalid/ghayl-ai-site/docs/${language}/?q=${encodeURIComponent(query)}`;
+  const href = `https://example.invalid/ghayl-ai/docs/${language}/?q=${encodeURIComponent(query)}`;
   const context = {
     URL, URLSearchParams, Node: Element, setTimeout, clearTimeout,
     document: { documentElement: html, querySelector(selector) {
@@ -45,7 +45,12 @@ async function run(language, query, failure = false) {
     const failed = await run(language, 'model', true); assert.match(failed.status, language === 'ar' ? /تعذر تحميل البحث/ : /Search could not load/); count++;
   }
   assert.ok((await run('ar', 'تَفْرِيغ')).urls.includes('processing/')); count++;
-  assert.equal((await run('en', 'cancellation')).urls[0], 'processing/'); count++;
+  const cancellation = await run('en', 'cancellation');
+  assert.ok(cancellation.urls.includes('processing/')); count++;
+  assert.ok(cancellation.urls.includes('automation/')); count++;
+  assert.equal((await run('en', 'meeting cancellation')).urls[0], 'processing/'); count++;
+  assert.equal((await run('en', 'workflow cancellation')).urls[0], 'automation/'); count++;
+  assert.equal((await run('ar', 'إلغاء التشغيل')).urls[0], 'automation/'); count++;
   assert.equal((await run('en', 'compiled API')).urls[0], 'quickstart/'); count++;
   assert.ok((await run('ar', 'OCR')).urls.includes('processing/')); count++;
   console.log(`PASS: ${count} shipped-search behavior checks with a DOM substitute. Browser/layout behavior was not exercised.`);

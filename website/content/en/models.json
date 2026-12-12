@@ -1,19 +1,19 @@
 {
   "title": "Local models",
-  "description": "Generation and embeddings use separate local services. The currently configured models are development candidates; their combined application acceptance is still pending.",
+  "description": "The generation and embedding services use different models. Download the weights separately with scripts/prepare-local.py. No paid model API is required for this setup.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Generation and embeddings use separate local services. The currently configured models are development candidates; their combined application acceptance is still pending.",
+      "text": "The generation and embedding services use different models. Download the weights separately with scripts/prepare-local.py. No paid model API is required for this setup.",
       "lead": true
     },
     {
       "type": "heading",
-      "text": "Generation candidate"
+      "text": "Answer generation"
     },
     {
       "type": "paragraph",
-      "text": "The configured candidate is Qwen3.5-4B in the pinned Unsloth Q4_K_M GGUF format. It uses an 8,192-token context, a 128-token thinking budget and general instructions to preserve the conditions and time units of cited rules. The official source model is Apache 2.0; the preparation manifest records the exact artifact revision and SHA-256."
+      "text": "The default generation profile uses Qwen3.5-4B in the Unsloth Q4_K_M GGUF format. It provides 8,192 tokens of context with a default thinking budget of 128 tokens. The original source model uses Apache 2.0. The preparation script pins the exact GGUF revision and SHA-256."
     },
     {
       "type": "links",
@@ -34,11 +34,11 @@
     },
     {
       "type": "callout",
-      "text": "The thinking128 profile corrected one selected diagnostic case in about 58 seconds. That isolated observation does not establish 50-question accuracy, a response-time guarantee or full-stack stability. Earlier Qwen3-4B and 1.7B failures remain in the validation record. A later real feature-generation attempt completed a meeting answer but timed out on its summary with HTTP 503, before the 50-question evaluation started. Full generation acceptance remains pending; experimental batch tuning is not a selected product default."
+      "text": "With the 4B generation layers on the GPU, bf3052e returned all 50 original application requests within the timeout. Independent review accepted 25/40 grounded answers and 9/10 abstentions. Required evidence appeared in the top five for all 40 answerable cases using semantic or hybrid retrieval."
     },
     {
       "type": "heading",
-      "text": "Embedding candidate"
+      "text": "Semantic search"
     },
     {
       "type": "paragraph",
@@ -71,7 +71,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The pinned local runtime is llama.cpp b12977. The generation profile uses one slot, Q8_0 KV cache and no extra RAM prompt cache. CPU threads, competing services and available memory affect latency. A full run with the API, database and both model services remains necessary; no throughput or hardware guarantee is published."
+      "text": "The bf3052e run used llama.cpp b12977 with all generation layers on an NVIDIA Quadro P1000 (4 GiB) and embeddings on the CPU. With one active request at a time, median Ask latency was 23.2 seconds and the 95th percentile was 32.0 seconds. This measurement does not establish minimum hardware, CPU-only latency or multi-user capacity."
     },
     {
       "type": "heading",
