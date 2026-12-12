@@ -21,6 +21,13 @@ PAGES = [
     ("validation", "Validation and limits", "التحقق والحدود"),
 ]
 ICONS = {
+    "chat": '<path d="M20 14a4 4 0 0 1-4 4H9l-6 4V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3zM7 8h9M7 12h5"/>',
+    "extract": '<path d="M4 7V3h4m8 0h4v4m0 10v4h-4m-8 0H4v-4M7 9h10M7 13h6m-6 4h4"/>',
+    "folder": '<path d="M3 18V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/>',
+    "audio": '<path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6"/>',
+    "bolt": '<path d="M14 2 4 14h7l-1 8 10-12h-7z"/>',
+    "layers": '<path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+
     "library": '<path d="M4 4h6v16H4zM14 4h6v16h-6zM7 7v2m10-2v2M7 16v1m10-1v1"/>',
     "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     "source": '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
@@ -105,12 +112,12 @@ def measurement():
 def header(prefix, other):
     other_lang = "en" if LANG == "ar" else "ar"
     sections = [
-        ("tour", "Tour", "الجولة"), ("features", "Features", "الميزات"),
+        ("tour", "Tour", "الجولة"), ("chooseTask", "Tasks", "المهام"), ("features", "Features", "الميزات"),
         ("architecture", "Architecture", "المعمارية"), ("technology", "Tech", "التقنيات"),
         ("status", "Setup", "التشغيل"),
     ]
     if not release_details():
-        sections = sections[1:]
+        sections = sections[2:]
     links = ''.join(f'<a href="{prefix}{LANG}/#{key}">{t(en,ar)}</a>' for key,en,ar in sections)
     return f'''<a class="skip" href="#main">{t("Skip to content","الانتقال إلى المحتوى")}</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -222,42 +229,88 @@ def release_evidence(prefix):
     return '<section id="release-evidence">' + h("Release evidence", "دليل الإصدار") + h(*checkpoint, 3) + p(*result) + links + '</section>'
 
 
+DOC_GROUPS = [
+    ("Start here", "ابدأ هنا", ("quickstart", "knowledge")),
+    ("Work with documents", "العمل على المستندات", ("processing", "automation")),
+    ("Operate and verify", "التشغيل والتحقق", ("security", "models", "validation")),
+]
+
+
+def handbook_nav(current=None):
+    root = "../" if current else "./"
+    topics = {name: t(en, ar) for name, en, ar in PAGES}
+    label = t("Browse documentation", "تصفّح التوثيق")
+    active = ' aria-current="page"'
+    groups = []
+    for en, ar, names in DOC_GROUPS:
+        links = "".join(
+            f'<a href="{root}{name}/"{active if current == name else ""}>{escape(topics[name])}</a>'
+            for name in names
+        )
+        groups.append(f'<details open><summary>{t(en,ar)}</summary><div>{links}</div></details>')
+    return f'''<nav class="handbook-nav" aria-label="{label}">
+<details open data-handbook-menu><summary>{label}</summary>
+<a class="handbook-home" href="{root}"{active if not current else ""}>{t("All topics and search","جميع الموضوعات والبحث")}</a>
+{"".join(groups)}</details></nav>'''
+
+
+def breadcrumbs(prefix, title=None):
+    guide = t("Documentation", "التوثيق")
+    version = release_details()
+    badge = f'<bdi class="guide-version">v{version[0]}</bdi>' if version else ""
+    trail = f'<a href="../">{guide}</a> / <span aria-current="page">{escape(title)}</span>' if title else f'<span aria-current="page">{guide}</span>'
+    return (f'<nav class="guide-trail" aria-label="{t("Breadcrumbs","مسار التنقّل")}">'
+            f'<a href="{prefix}{LANG}/"><bdi>Ghayl AI</bdi></a> / {trail}{badge}</nav>')
+
+
 def document(slug, page):
     prefix = "../../../"
     body, toc = render_blocks(page["blocks"])
-    nav = '<aside class="docs-nav" aria-label="' + t("Documentation topics", "موضوعات التوثيق") + '"><strong>' + t("DOCUMENTATION", "التوثيق") + '</strong><a href="../">' + t("All topics and search", "جميع الموضوعات والبحث") + '</a>' + ''.join(f'<a href="../{name}/"' + (' aria-current="page"' if name == slug else '') + '>' + escape(t(en, ar)) + '</a>' for name, en, ar in PAGES) + '</aside>'
-    table_contents = '<nav class="page-toc" aria-label="' + t("On this page", "في هذه الصفحة") + '"><strong>' + t("On this page", "في هذه الصفحة") + '</strong><ul>' + ''.join(f'<li><a href="#{ident}">{escape(text)}</a></li>' for ident, text in toc) + '</ul></nav>'
+    if slug == "validation":
+        body += release_evidence(prefix)
+        toc.append(("release-evidence", t("Release evidence","دليل الإصدار")))
+    label = t("On this page", "في هذه الصفحة")
+    anchors = "".join(f'<li><a href="#{ident}">{escape(text)}</a></li>' for ident, text in toc)
+    outline = (f'<nav class="page-toc" aria-label="{label}"><details open data-handbook-outline>'
+               f'<summary>{label}</summary><ul>{anchors}</ul></details></nav>')
     index = next(i for i, item in enumerate(PAGES) if item[0] == slug)
     neighbours = []
-    for target, label in [(index-1,t("Previous", "السابق")), (index+1,t("Next", "التالي"))]:
+    for target, rel, text in [(index-1, "prev", t("Previous","السابق")), (index+1, "next", t("Next","التالي"))]:
         if 0 <= target < len(PAGES):
-            name,en,ar=PAGES[target];neighbours.append(f'<a href="../{name}/">{label}: {escape(t(en,ar))}</a>')
+            name, en, ar = PAGES[target]
+            neighbours.append(f'<a href="../{name}/" rel="{rel}"><span>{text}</span><strong>{escape(t(en,ar))}</strong></a>')
     downloads = release_links() if slug == "quickstart" else ""
-    content = f'<main id="main" class="wrap docs-layout">{nav}<article class="doc-content"><div class="eyebrow">{t("GHAYL AI DOCUMENTATION", "توثيق غيل AI")}</div><h1>{escape(page["title"])}</h1>{downloads}{table_contents}{body}'
-    if slug == "validation":
-        content += release_evidence(prefix)
-    content += source_note(slug,prefix) + '<div class="doc-next">' + ''.join(neighbours) + '</div></article></main>'
+    content = f'''<main id="main" class="wrap docs-layout handbook">
+{handbook_nav(slug)}{outline}
+<article class="doc-content">{breadcrumbs(prefix,page["title"])}
+<h1>{escape(page["title"])}</h1>{downloads}{body}{source_note(slug,prefix)}
+<nav class="doc-next" aria-label="{t("Reading order","ترتيب القراءة")}">{"".join(neighbours)}</nav>
+</article></main>'''
     other = f'../../{"en" if LANG=="ar" else "ar"}/{slug}/'
-    return layout(page["title"],content,prefix,other,page["description"])
+    return layout(page["title"], content, prefix, other, page["description"])
 
 
 def docs_index(pages):
-    title=t("Ghayl AI handbook", "دليل غيل AI")
-    search = '<section id="search" class="search-panel">' + search_box("../../") + '</section>'
-    groups = [
-        ("Start here", "ابدأ هنا", ["quickstart", "knowledge"]),
-        ("Work with documents", "العمل على المستندات", ["processing", "automation"]),
-        ("Operate and verify", "التشغيل والتحقق", ["security", "models", "validation"]),
-    ]
+    title = t("Ghayl AI handbook", "دليل غيل AI")
+    lead = p("Run Ghayl AI, check your first citation or configure a local model.",
+             "شغّل غيل AI، أو راجع أول استشهاد، أو اضبط نموذجًا محليًا.", "lead")
     cards = ""
-    for en, ar, slugs in groups:
+    for en, ar, slugs in DOC_GROUPS:
         cards += h(en, ar) + '<div class="topic-grid">'
         for slug in slugs:
             page = pages[slug]
             cards += f'<article class="card"><h3><a href="{slug}/">{escape(page["title"])}</a></h3><p>{escape(page["description"])}</p></article>'
         cards += '</div>'
-    content=f'<main id="main" class="wrap docs-index"><div class="eyebrow">Ghayl AI</div><h1>{title}</h1>' + p("Run Ghayl AI, check your first citation or configure a local model.","شغّل غيل AI، أو راجع أول استشهاد، أو اضبط نموذجًا محليًا.","lead") +search+'<section class="topics" aria-label="'+t("All topics","جميع الموضوعات")+'">'+cards+'</section></main>'
-    return layout(title,content,"../../",f'../{"en"if LANG=="ar"else"ar"}/')
+    content = f'''<main id="main" class="wrap docs-layout handbook handbook-index">
+{handbook_nav()}<div class="docs-index">{breadcrumbs("../../")}
+<h1>{title}</h1>{lead}
+<div class="actions"><a class="btn btn-primary" href="quickstart/">{t("Run locally →","شغّل محليًا ←")}</a>
+<a class="btn" href="knowledge/#section-7">{t("Check your first citation","راجع أول استشهاد")}</a></div>
+<section id="search" class="search-panel">{search_box("../../")}</section>
+<section class="topics" aria-label="{t("All topics","جميع الموضوعات")}">{cards}</section></div></main>'''
+    return layout(title, content, "../../", f'../{"en" if LANG=="ar" else "ar"}/')
+
+
 
 
 def entry(ar,en,prefix,title_en="Choose your language",title_ar="اختر لغتك"):
@@ -320,6 +373,76 @@ def metrics():
 <a href="{guide('validation')}">{evaluation["completed"]} {t("fixed test questions","سؤالًا تجريبيًا ثابتًا")} {t("→","←")}</a></div>{figures}</section>'''
 
 
+def getting_started():
+    if not release_details():
+        return ""
+    arrow = t("→", "←")
+    steps = [
+        ("library", "Private collection", "مجموعة خاصة"),
+        ("source", "Sample text", "نص تجريبي"),
+        ("search", "Check the source", "مراجعة المصدر"),
+    ]
+    diagram = ''.join(f'<li>{icon(symbol)}<span>{t(en, ar)}</span></li>' for symbol, en, ar in steps)
+    tasks = [
+        ("text", "Text document", "مستند نصي", "knowledge", 3,
+         "Extract deadlines", "استخراج المواعيد",
+         "Select a document and ask the assistant to extract the fields you need.",
+         "اختر مستندًا وحدّد للمساعد الحقول التي تريد استخراجها.",
+         "List the deadlines and the person responsible for each task. Flag any missing names.",
+         "اذكر موعد كل مهمة والمسؤول عنها، وبيّن أي مهمة لم يُذكر اسم المسؤول عنها."),
+        ("scan", "Scanned page", "صفحة ممسوحة", "processing", 1,
+         "Read a printed form", "قراءة نموذج مطبوع",
+         "Set up local OCR. Import the page and check the recognized text against the original before asking.",
+         "جهّز التعرّف الضوئي محليًا. أضف الصفحة وطابق النص المستخرج مع الأصل قبل طرح السؤال.",
+         "Which documents does this form ask the applicant to attach?",
+         "ما المستندات التي يطلب النموذج من مقدّم الطلب إرفاقها؟"),
+        ("recording", "Recording", "تسجيل صوتي", "processing", 2,
+         "Review meeting decisions", "مراجعة قرارات الاجتماع",
+         "Transcribe the recording locally, save the transcript and verify names and dates against the audio.",
+         "فرّغ التسجيل محليًا، واحفظ النص ثم طابق الأسماء والتواريخ مع الصوت.",
+         "Summarize the decisions and separate them from proposals still under discussion.",
+         "لخّص القرارات وافصلها عن المقترحات التي ما زالت قيد النقاش."),
+    ]
+    controls, panels = [], []
+    for key, en, ar, slug, section, title_en, title_ar, body_en, body_ar, sample_en, sample_ar in tasks:
+        controls.append(f'<label><input type="radio" name="material" value="{key}" aria-controls="plan-{key}"'
+                        f'{" checked" if key == "text" else ""}/>{t(en,ar)}</label>')
+        panels.append(f'''<article id="plan-{key}">
+<div class="plan-bar"><i aria-hidden="true"></i>{t(title_en,title_ar)}</div>
+<p>{t(body_en,body_ar)}</p>
+<blockquote>{t(sample_en,sample_ar)}</blockquote>
+<a href="{guide(slug,section)}">{t("Read the steps","اقرأ الخطوات")} {arrow}</a></article>''')
+    return f'''<section class="section wrap" id="try">
+<small><bdi>GHAYL AI</bdi> / {t("GET STARTED","البداية")}</small>
+<h2>{t("From setup to your first answer.","من التشغيل إلى أول إجابة.")}</h2>
+<p class="lead">{t("Set up Ghayl AI on your own server or jump straight to a guided exercise.","جهّز غيل AI على خادمك أو انتقل مباشرة إلى التطبيق العملي.")}</p>
+<div class="try-grid">
+<article><small>{t("LOCAL SETUP","التشغيل المحلي")}</small>
+<h3>{t("Prepare your workspace.","جهّز مساحة عملك.")}</h3>
+<p>{t("Verify the source archive, connect a dedicated database and start the local models. Check each service after signing in.",
+      "تحقّق من بصمة الحزمة، واربط قاعدة بيانات مخصّصة، ثم شغّل النماذج المحلية. بعد تسجيل الدخول راجع حالة كل خدمة.")}</p>
+<a class="btn btn-primary" href="{guide('quickstart')}">{t("Open setup guide","افتح دليل التشغيل")} {arrow}</a>
+<p class="try-note">{t("The first setup downloads the models separately. You can add scans and audio later.",
+                        "ينزّل الإعداد الأول النماذج بشكل منفصل. يمكنك إضافة أدوات الصور والصوت لاحقًا.")}</p></article>
+<article><small>{t("GUIDED EXERCISE","تطبيق عملي")}</small>
+<ol aria-label="{t("Exercise steps","خطوات التطبيق")}">{diagram}</ol>
+<h3>{t("Check your first citation.","راجع أول استشهاد.")}</h3>
+<p>{t("Add a sample policy to a private collection. Ask a question, then compare the answer with the original passage.",
+      "أضف سياسة تجريبية إلى مجموعة خاصة. اطرح سؤالًا، ثم قارن الإجابة بالمقطع الأصلي.")}</p>
+<a class="btn" href="{guide('knowledge',7)}">{t("Follow the exercise","اتبع خطوات المثال")} {arrow}</a></article>
+</div></section>
+<section class="section wrap" id="chooseTask">
+<small><bdi>GHAYL AI</bdi> / {t("WORKSPACE","مساحة العمل")}</small>
+<h2>{t("What are you working with?","ما نوع المصدر الذي تعمل عليه؟")}</h2>
+<div class="task-grid"><div>
+<p>{t("Choose a source for a sample question you can use in your local workspace.",
+      "اختر نوع المصدر لتجد مثالًا لسؤال يمكنك طرحه في مساحة عملك المحلية.")}</p>
+<fieldset hidden><legend>{t("Source type","نوع المصدر")}</legend>{''.join(controls)}</fieldset>
+<a href="{guide('models',4)}">{t("Check service availability","تحقّق من جاهزية الخدمات")} {arrow}</a></div>
+<div class="plans" aria-live="polite">{''.join(panels)}</div></div>
+</section>'''
+
+
 def tour():
     if not release_details():
         return ""
@@ -344,12 +467,13 @@ def tour():
         path = f"../assets/tour/{key}-{LANG}.png"
         w, height = (390, 844) if LANG == "ar" else (1440, 1000)
         gallery += f'''<figure class="scene capture" id="scene-{key}">
-<a href="{path}" aria-label="{t("Open full screenshot","افتح اللقطة كاملة")}"><img loading="lazy" src="{path}" width="{w}" height="{height}" alt="{t(*title)}"/></a>
+<a class="frame" href="{path}">{currents()}<img loading="lazy" src="{path}" width="{w}" height="{height}" alt="{t(*title)}"/>
+<span>{t("Enlarge screenshot ↗","تكبير اللقطة ↖")}</span></a>
 <figcaption><small>{t("Earlier web capture · Sample data","لقطة سابقة لواجهة الويب · بيانات تجريبية")}</small>
 {h(*title,3)}{p(*copy)}<a href="{target}">{t("Read the guide →","اقرأ الدليل ←")}</a></figcaption></figure>'''
     title = heading(1, ("PRODUCT TOUR", "جولة في المنتج"),
                     ("Follow an answer to its source.", "تتبّع الإجابة إلى مصدرها."),
-                    ("Start with a sample policy, then explore two screens from the web app.",
+                    ("Open a sample citation or explore workflow history and recordings from the web workspace.",
                      "ابدأ بسياسة تجريبية، ثم استكشف شاشتين من تطبيق الويب."))
     return f'''<section class="wrap section" id="tour">{title}
 <div class="choices" data-switcher role="group" aria-label="{t("Choose a view","اختر العرض")}" hidden>{choices}</div>
@@ -368,7 +492,8 @@ def tour():
 {p("The policy names no approver. With only this source, the assistant should decline to name one.",
    "لم تسمِّ السياسة من يعتمد الإتلاف. إذا كانت المصدر الوحيد، فالمتوقع أن يمتنع المساعد عن تحديد شخص.")}</details>
 <a href="{guide('knowledge',7)}">{t("Reproduce this example locally →","طبّق المثال محليًا ←")}</a>
-</div></div>{gallery}</section>'''
+</div></div>{gallery}
+<dialog id="enlarge" aria-label="{t("Screenshot","لقطة الشاشة")}"><form method="dialog"><button class="control" aria-label="{t("Close","إغلاق")}">×</button></form><div></div></dialog></section>'''
 
 
 def directory():
@@ -389,49 +514,110 @@ def directory():
         ("assistant","search","Three ways to search","ثلاث طرق للبحث",
          "Look for exact terms, related meanings or both. Word search also works without a model.",
          "ابحث بالكلمات أو بالمعنى أو اجمع بينهما. يمكنك البحث بالكلمات حتى عند توقّف النماذج.","knowledge",2),
-        ("assistant","source","Cited answers","إجابات بمصادرها",
+        ("assistant","chat","Cited answers","إجابات بمصادرها",
          "Ask in Arabic or English. Open a passage and check the document version, page or section.",
          "اسأل بالعربية أو الإنجليزية، ثم افتح المقطع وراجع إصدار المستند والصفحة أو القسم.","knowledge",4),
-        ("assistant","library","Summaries and fields","التلخيص والاستخراج",
+        ("assistant","extract","Summaries and fields","التلخيص والاستخراج",
          "Select one document of up to 24,000 characters to summarize or extract fields such as dates.",
          "اختر مستندًا لا يتجاوز 24 ألف حرف لتلخيصه أو استخراج حقول منه مثل التواريخ.","knowledge",3),
         ("operations","workflow","Knowledge workflows","مسارات المعرفة",
          "Review and start up to eight steps manually. Choose what happens when a step finds no evidence.",
          "راجع ما يصل إلى ثماني خطوات ثم شغّلها يدويًا. حدّد المسار التالي عند غياب الدليل.","automation",1),
-        ("operations","library","Local folders","المجلدات المحلية",
+        ("operations","folder","Local folders","المجلدات المحلية",
          "Import and refresh files from an approved folder. External account connectors use simulated data only.",
          "استورد ملفات مجلد معتمد وحدّثها يدويًا. تعمل موصلات الحسابات الخارجية ببيانات محاكاة فقط.","automation",4),
-        ("operations","language","Scans and recordings","الصور والتسجيلات",
+        ("operations","audio","Scans and recordings","الصور والتسجيلات",
          "Read printed pages or transcribe an uploaded recording with local tools. Check the result against the original.",
          "اقرأ الصفحات المطبوعة أو فرّغ تسجيلًا مرفوعًا بأدوات محلية. راجع النتيجة مع الأصل.","processing",1),
     ]
     filters = ''.join(f'<button type="button" data-group="{key}" aria-pressed="{str(key=="all").lower()}">{t(en,ar)}</button>'
                       for key,en,ar in groups)
-    items = ''.join(f'<article class="card" data-category="{group}"><div class="card-icon">{icon(symbol)}</div>'
-                    f'<h3><a href="{guide(doc,section)}">{t(en,ar)} <span aria-hidden="true">{t("↗","↖")}</span></a></h3>'
-                    f'{p(de,da)}</article>' for group,symbol,en,ar,de,da,doc,section in cards)
+    category = {key: t(en,ar) for key,en,ar in groups}
+    items = ""
+    for i, (group,symbol,en,ar,de,da,doc,section) in enumerate(cards,1):
+        items += f'''<article class="card" data-category="{group}">
+<div class="card-icon">{icon(symbol)}</div><small><bdi>{i:02}</bdi> / {category[group]}</small>
+<h3><a href="{guide(doc,section)}">{t(en,ar)} <span aria-hidden="true">↗</span></a></h3>{p(de,da)}</article>'''
     title = heading(2, ("FEATURE DIRECTORY","دليل الميزات"), ("What can you do with Ghayl AI?", "ماذا يمكنك أن تفعل مع غيل AI؟"),
-                    ("Choose a task to open its guide.", "اختر المهمة لفتح شرحها في الدليل."))
-    return f'''<section id="features" class="section tinted"><div class="wrap">{title}
+                    ("Choose a feature to see how to use it, from sharing a collection to checking a recording.", "اختر إحدى الميزات لقراءة خطوات استخدامها، من مشاركة مجموعة مع فريقك إلى مراجعة تفريغ تسجيل."))
+    return f'''<section id="features" class="section"><div class="wrap">{title}
 <div class="choices" role="group" data-filter aria-label="{t("Filter features","تصفية الميزات")}" hidden>{filters}</div>
 <div class="cards">{items}</div></div></section>'''
 
 
 def architecture():
-    title = heading(3, ("ARCHITECTURE","المعمارية"), ("How a question travels.","كيف يصل السؤال إلى إجابة؟"),
-                    ("The web app sends a question to your local API. Each request uses the current user’s permissions.",
-                     "ترسل واجهة الويب السؤال إلى خادم مؤسستك. يخضع كل طلب لصلاحيات المستخدم الحالية."))
-    nodes = [
-        ("React", "Ask in the browser", "السؤال من المتصفح", "Select a collection and write the full question.", "اختر مجموعة واكتب السؤال كاملًا.", "react.svg"),
-        ("ASP.NET Core 11", "Check access", "فحص الصلاحيات", "Limit retrieval to readable, current documents.", "يقصر الخادم البحث على الإصدارات التي يحق لك قراءتها.", "net.svg"),
-        ("PostgreSQL", "Retrieve evidence", "استرجاع الدليل", "Rank passages by words, meaning or both.", "يرتّب التطبيق المقاطع بالكلمات أو بالمعنى أو بكليهما.", "pg-small.png"),
-        ("Qwen · llama.cpp", "Generate and verify", "التوليد والتحقق", "Check citations and access again before saving.", "يعيد الخادم فحص الاستشهادات والصلاحيات قبل الحفظ.", "qwen-color.svg"),
+    layers = [
+        ("M2 3h20v14H2zM12 17v4m-5 0h10",
+         "Web workspace", "مساحة العمل",
+         "Select a collection and ask a complete question. For a summary or field extraction, choose one document.",
+         "اختر مجموعة واطرح سؤالًا كاملًا. للتلخيص أو استخراج الحقول اختر مستندًا واحدًا.",
+         ("React", "TypeScript", "Tajawal"), "knowledge", 3),
+        ("M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
+         "ASP.NET Core 11 API", "واجهة التطبيق",
+         "The API checks your organization and collection permissions. Only documents you can read enter the search.",
+         "يتحقّق الخادم من مؤسستك وصلاحياتك في المجموعة. يقتصر البحث على المستندات التي يحق لك قراءتها.",
+         ("ASP.NET Core 11", "KnowledgeAccess"), "security", 1),
+        ("M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0M3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0",
+         "Document retrieval", "استرجاع المقاطع",
+         "The application ranks current passages by words, meaning or both. Word search can run without the embedding model.",
+         "يرتّب التطبيق مقاطع الإصدار الحالي بالكلمات أو بالمعنى أو بكليهما. يعمل البحث بالكلمات دون نموذج التضمين.",
+         ("PostgreSQL", "EF Core", "Qwen3 Embedding"), "knowledge", 2),
+        ("M12 2l10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5",
+         "Local answer and citations", "الإجابة المحلية والاستشهادات",
+         "The local model drafts an answer. Before saving, the API verifies citation references and rechecks access and source versions. Review the cited passage yourself.",
+         "يصوغ النموذج المحلي الإجابة، ثم يفحص الخادم مراجع الاستشهادات والصلاحيات وإصدارات المصادر قبل الحفظ. راجع النص المستشهد به بنفسك.",
+         ("llama.cpp", "Qwen3.5-4B"), "security", 2),
     ]
-    steps = "".join(f'<li><img loading="lazy" src="../assets/tech/{file}" alt="" width="36" height="36"/>'
-                    f'<bdi>{name}</bdi>{h(en,ar,3)}{p(de,da)}</li>' for name,en,ar,de,da,file in nodes)
-    return f'''<section class="section wrap" id="architecture">{title}<ol class="path">{steps}</ol>
-<div class="support"><a href="{guide('security',2)}">{t("When access changes","عند تغيّر الصلاحيات")}</a>
-<a href="{guide('knowledge',6)}">{t("When evidence is missing","عند غياب الدليل")}</a></div></section>'''
+    buttons, panels = [], []
+    for i, (path, en, ar, de, da, tags, topic, section) in enumerate(layers, 1):
+        buttons.append(f'''<button type="button" aria-controls="layer-{i}" aria-pressed="{str(i == 1).lower()}">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>{t(en,ar)}</button>''')
+        badges = ''.join(f'<bdi dir="ltr">{tag}</bdi>' for tag in tags)
+        panels.append(f'''<article id="layer-{i}"><small>{t("LAYER","الطبقة")} <bdi dir="ltr">{i:02} / 04</bdi></small>
+{h(en,ar,3)}{p(de,da)}<div class="branches">{badges}</div>
+<a href="{guide(topic,section)}">{t("Read the guide ↗","اقرأ الدليل ↖")}</a></article>''')
+    return f'''<section class="section wrap" id="architecture">
+<div class="eyebrow"><bdi>03</bdi> / {t("ARCHITECTURE","المعمارية")}</div>
+{h("Follow a question through Ghayl AI.", "تتبّع سؤالك داخل غيل AI.")}
+<div class="arch">{currents()}<div class="flow" role="group" aria-label="{t("Choose a layer","اختر طبقة")}" hidden>{''.join(buttons)}</div>
+<div class="layers" aria-live="polite">{''.join(panels)}</div></div></section>'''
+
+
+def technology():
+    groups = [
+        ("Local models", "النماذج المحلية", [0, 7, 1]),
+        ("Runtime and data", "التشغيل والبيانات", [2, 11, 3, 6]),
+        ("Document and audio tools", "أدوات المستندات والصوت", [8, 9, 10]),
+        ("Web workspace", "واجهة الويب", [4, 5, 12, 13]),
+    ]
+    # Use functional glyphs for tools without a bundled logo.
+    glyphs = {
+        "llama.cpp": "M6 6l6-3 6 3 3 6-3 6-6 3-6-3-3-6zM6 6l12 12M6 18 18 6M3 12h18",
+        "Tesseract": "M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M8 16l4-9 4 9m-6-3h4",
+        "Poppler": "M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h5",
+        "FFmpeg": "M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4",
+    }
+    tiles = []
+    for n, (en, ar, indices) in enumerate(groups, 1):
+        marks = []
+        for j, i in enumerate(indices):
+            name, file, de, da, topic = TOOLS[i]
+            if file:
+                mark = f'<img loading="lazy" decoding="async" src="../assets/tech/{file}" width="46" height="46" alt=""/>'
+            else:
+                mark = (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+                        f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{glyphs[name]}"/></svg>')
+            marks.append(f'''<details class="tool" id="tech-{i}" name="tools-{n}"{" open" if j == 0 else ""}>
+<summary><span class="badge">{mark}</span><bdi dir="ltr">{name}</bdi></summary>
+<div class="info">{p(de,da)}<a href="{guide(topic)}">{t("Related guide ↗","الدليل المرتبط ↖")}</a></div></details>''')
+        tiles.append(f'''<article class="tile"><div class="tile-head">{h(en,ar,3)}<span dir="ltr">{n:02}</span></div>
+<div class="marks">{''.join(marks)}</div><div class="role" aria-live="polite"></div></article>''')
+    title = heading(4, ("GHAYL AI","غيل AI"), ("Technology ecosystem", "منظومة التقنيات"),
+                    ("Explore the 14 components behind Ghayl AI. Select a component to see its role and open its guide.",
+                     "استكشف 14 مكوّنًا في غيل AI. اختر مكوّنًا لمعرفة دوره وفتح الدليل المرتبط به."))
+    motion = (f'<button type="button" data-tech-motion hidden data-pause="{t("Pause motion","إيقاف الحركة")}" '
+              f'data-play="{t("Resume motion","استئناف الحركة")}">{t("Pause motion","إيقاف الحركة")}</button>')
+    return f'<section id="technology" class="section wrap">{title}{motion}<div class="bento">{"".join(tiles)}</div></section>'
 
 
 # Only the technologies used by this product are listed. A missing mark uses a text label.
@@ -456,33 +642,37 @@ TOOLS = [
 def tech_strip():
     items = ''.join(f'<a href="#tech-{i}"><img src="../assets/tech/{file}" width="32" height="32" alt=""/><bdi>{name}</bdi></a>'
                     for i,(name,file,*_) in enumerate(TOOLS[:7]))
-    return f'<div class="wrap technologies">{items}</div>'
+    return f'<div class="wrap technologies">{items}<a href="https://github.com/GhaylStack/ghayl-ai"><img src="../assets/tech/github.png" width="32" height="32" alt=""/>GitHub</a></div>'
 
 
-def technology():
-    title = heading(4, ("TECHNOLOGY","التقنيات"), ("Inside the local stack.", "تقنيات التشغيل المحلي."),
-                    ("Select a component to see its role and related documentation.",
-                     "اختر مكوّنًا لمعرفة دوره وفتح الدليل المرتبط به."))
-    tiles = ""
-    for i,(name,file,en,ar,doc) in enumerate(TOOLS):
-        mark = (f'<img loading="lazy" src="../assets/tech/{file}" width="32" height="32" alt=""/>' if file
-                else icon({"llama.cpp":"workflow","Tesseract":"language","Poppler":"source","FFmpeg":"workflow"}[name]))
-        tiles += f'''<details class="tool" id="tech-{i}"><summary>{mark}<bdi>{name}</bdi></summary>
-{p(en,ar)}<a href="{guide(doc)}">{t("Related guide →","الدليل المرتبط ←")}</a></details>'''
-    return f'<section id="technology" class="section tinted"><div class="wrap">{title}<div class="tools">{tiles}</div></div></section>'
+def resources_grid():
+    links = [
+        ("bolt", "Quick start", "البدء السريع", "Install dependencies and verify the first sign-in.", "ثبّت المتطلبات وتحقّق من أول تسجيل دخول.", guide("quickstart")),
+        ("library", "Handbook", "التوثيق", "Browse all seven guides in English and Arabic.", "تصفّح الأدلة السبعة بالعربية والإنجليزية.", f"../docs/{LANG}/"),
+        ("source", "First citation", "أول استشهاد", "Compare an answer with the original passage.", "قارن الإجابة بالمقطع الأصلي في المستند.", guide("knowledge", 7)),
+        ("layers", "Local models", "النماذج المحلية", "Prepare the models for retrieval and generation.", "جهّز نموذجَي البحث وتوليد الإجابة.", guide("models")),
+        ("shield", "Access and privacy", "الصلاحيات والخصوصية", "Check who can read a collection and its history.", "راجع من يستطيع قراءة المجموعة وسجلّ الإجابات.", guide("security")),
+        ("workflow", "GitHub", "GitHub", "Explore the source and report an issue.", "تصفّح الشيفرة وأبلغ عن المشكلات.", "https://github.com/GhaylStack/ghayl-ai"),
+    ]
+    cards = ''.join(f'<article class="card"><div class="card-icon">{icon(symbol)}</div>'
+                    f'<h3><a href="{url}">{t(en,ar)}<span aria-hidden="true">{t("→","←")}</span></a></h3>'
+                    f'{p(de,da)}</article>' for symbol,en,ar,de,da,url in links)
+    return f'''<section id="launch" class="section wrap"><small><bdi>GHAYL AI</bdi> / {t("DOCUMENTATION","التوثيق")}</small>
+{h("Start with Ghayl AI","ابدأ مع غيل AI")}<div class="cards">{cards}</div></section>'''
 
 
 def setup(pages):
     details = release_details()
     if not details:
         return '<section class="section wrap" id="status">' + p("Release verification is pending.", "التحقّق من الإصدار قيد المراجعة.") + '</section>'
-    title = heading(5, ("GET STARTED", "ابدأ هنا"), ("Run Ghayl AI locally.", "شغّل غيل AI محليًا."),
+    title = heading(5, ("LOCAL SETUP", "التشغيل المحلي"), ("Run Ghayl AI in three steps.", "شغّل غيل AI في ثلاث خطوات."),
                     ("The verified setup uses Linux x86-64. Prepare PostgreSQL and llama.cpp first. The two model downloads use about 3.38 GB.",
                      "اختُبر التشغيل على Linux x86-64. جهّز PostgreSQL وخادم llama.cpp أولًا. يشغل ملفّا النموذجين نحو 3.38 غيغابايت."))
     command = next(b for b in pages['quickstart']['blocks'] if b['type']=='code' and b['text'].startswith("python3 scripts/prepare-local.py --skip-media"))
     example = render_blocks([command])[0]
-    return f'''<section class="section wrap" id="status"><div class="split"><div>{title}
-<a class="btn btn-primary" href="{guide('quickstart')}">{t("Full setup guide →","دليل التشغيل الكامل ←")}</a></div>
+    return f'''<section class="section wrap" id="status">{title}
+<ol class="run-steps"><li>{t("Verify the package","تحقّق من الحزمة")}</li><li>{t("Configure the database","اضبط قاعدة البيانات")}</li><li>{t("Start and sign in","شغّل وسجّل الدخول")}</li></ol>
+<div class="split"><div><a class="btn btn-primary" href="{guide('quickstart')}">{t("Full setup guide →","دليل التشغيل الكامل ←")}</a></div>
 <div class="launch">{h("From the extracted directory","داخل مجلد المصدر",3)}
 {p("Set the database connection privately and replace the server path. This starts the app without optional media setup.",
    "اضبط اتصال قاعدة البيانات بشكل خاص واستبدل مسار الخادم. يتجاوز هذا الإعداد تجهيز أدوات الوسائط الاختيارية.")}
@@ -508,14 +698,14 @@ def home(pages):
         base = "https://github.com/GhaylStack/ghayl-ai/releases"
         resources = (f'<a href="{base}/tag/v{version}">{t("Release notes","تفاصيل الإصدار")}</a>'
                      f'<a href="{base}/download/v{version}/SHA256SUMS">SHA256SUMS</a>')
-        links = f'<a href="#tour">{t("Explore the workspace","جولة في الواجهات")}</a><a href="#results">{t("Evaluation","نتائج التقييم")}</a>'
+        links = f'<a href="#tour">{t("Explore the product","استكشف المنتج")}</a><a href="#chooseTask">{t("Choose a task →","اختر مهمة ←")}</a><a href="#results">{t("Evaluation","نتائج التقييم")}</a>'
     return f'''<main id="main">
 <section class="hero"><div class="wrap hero-grid">{currents()}
 <div class="intro">
-<div class="eyebrow">{t("OPEN SOURCE · SELF-HOSTED AI","مفتوح المصدر · يعمل داخل مؤسستك")}</div>
-<h1><bdi dir="ltr">Ghayl AI</bdi><br/><em>{t("Ask your documents.","اسأل مستنداتك.")}</em></h1>
-{p("Ask in Arabic or English. Open the cited passage and check the version your team reviewed. Your documents and models stay on your infrastructure.",
-   "اسأل بالعربية أو الإنجليزية، وافتح المقطع الذي استندت إليه الإجابة وتحقّق من الإصدار الذي راجعه فريقك. تبقى مستنداتك ونماذجك على خوادمك.", "hero-copy")}
+<div class="eyebrow">{t("GHAYL AI · OPEN SOURCE","غيل AI · مفتوح المصدر")}</div>
+<h1>{t("Ask your documents","اسأل مستنداتك")}<br/><em>{t("Check the source","وراجع مصدر الإجابة")}</em></h1>
+{p("Search in Arabic or English with Ghayl AI. Open the cited passage and check its version. Your documents and models stay on your own servers.",
+   "ابحث بالعربية أو الإنجليزية، وافتح المقطع الذي استندت إليه الإجابة وتحقّق من إصداره. تبقى مستنداتك ونماذجك على خوادم مؤسستك.", "hero-copy")}
 <div class="actions"><a class="btn btn-primary" href="{guide('quickstart')}">{t("Run locally →","شغّل محليًا ←")}</a>{release_links(hero=True)}</div>
 </div>
 <div class="wadi"><img src="../assets/wadi-800.webp" width="800" height="800" fetchpriority="high"
@@ -524,9 +714,9 @@ sizes="(max-width:510px) 91vw, (max-width:850px) 460px, (max-width:1275px) 41vw,
 alt="{t("The Ghayl AI mark above an illuminated wadi","شعار غيل AI فوق مياه الوادي المضيئة")}"/>
 <svg class="water" viewBox="0 0 420 420" aria-hidden="true"><path pathLength="100" d="M207 313 C194 316 184 319 201 321 S244 324 235 329 S161 340 178 345 S275 351 245 361 S145 375 183 384 S259 397 198 418"/><path pathLength="100" d="M210 314 C190 318 196 320 216 322 S254 327 230 332 S166 340 188 346 S273 350 252 361 S155 377 194 385 S269 399 221 420"/></svg>
 </div>
-<div class="support">{links}<a href="../docs/{LANG}/">{t("Handbook","دليل الاستخدام")}</a>{resources}</div>
+<div class="support">{links}<a href="../docs/{LANG}/">{t("Handbook →","دليل الاستخدام ←")}</a><a href="{guide('models')}">{t("Local models","النماذج المحلية")}</a>{resources}</div>
 </div></section>
-{tech_strip()}{metrics()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}</main>'''
+{tech_strip()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{resources_grid()}{setup(pages)}{metrics()}</main>'''
 
 
 if __name__ == "__main__":

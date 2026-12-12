@@ -78,6 +78,17 @@
     }));
     selectScene('scene-example');
   }
+  const imageDialog = document.querySelector('#enlarge');
+  if (imageDialog?.showModal) {
+    document.querySelectorAll('a.frame').forEach(link => link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const image = link.querySelector('img').cloneNode();
+      image.loading = 'eager';
+      imageDialog.querySelector('div').replaceChildren(image);
+      imageDialog.showModal();
+    }));
+  }
   const filter = document.querySelector('[data-filter]');
   if (filter) {
     filter.hidden = false;
@@ -110,6 +121,83 @@
       if (detail) detail.open = true;
     });
   });
+
+  const taskPicker = document.querySelector('#chooseTask');
+  if (taskPicker) {
+    const fieldset = taskPicker.querySelector('fieldset');
+    const plans = taskPicker.querySelectorAll('.plans article');
+    const selectTask = () => {
+      const choice = fieldset.querySelector('input:checked');
+      if (!choice) return;
+      plans.forEach(plan => { plan.hidden = plan.id !== choice.getAttribute('aria-controls'); });
+    };
+    fieldset.addEventListener('change', selectTask);
+    fieldset.hidden = false;
+    selectTask();
+  }
+
+  // Keep the four explanations and native disclosures readable without JavaScript.
+  const flow = document.querySelector('#architecture .flow');
+  if (flow) {
+    const layers = flow.querySelectorAll('button');
+    const selectLayer = selected => layers.forEach(button => {
+      const active = button === selected;
+      button.setAttribute('aria-pressed', String(active));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+    });
+    layers.forEach(button => button.addEventListener('click', () => selectLayer(button)));
+    selectLayer(layers[0]);
+    flow.hidden = false;
+  }
+  document.querySelectorAll('#technology .tile').forEach(tile => {
+    const items = tile.querySelectorAll('details');
+    const role = tile.querySelector('.role');
+    const showTool = selected => {
+      items.forEach(item => { if (item !== selected) item.open = false; });
+      role.replaceChildren(selected.querySelector('.info').cloneNode(true));
+    };
+    items.forEach(item => {
+      item.querySelector('summary').addEventListener('click', event => {
+        if (item.open) event.preventDefault();
+      });
+      item.addEventListener('toggle', () => {
+        if (item.open) showTool(item);
+        else if (!tile.querySelector('details[open]')) role.replaceChildren();
+      });
+    });
+    showTool(tile.querySelector('details:target') || tile.querySelector('details[open]') || items[0]);
+    tile.classList.add('interactive');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      tile.addEventListener('pointermove', event => {
+        if (tile.closest('.paused')) return;
+        const rect = tile.getBoundingClientRect();
+        tile.style.setProperty('--x', (event.clientX - rect.left) + 'px');
+        tile.style.setProperty('--y', (event.clientY - rect.top) + 'px');
+      });
+    }
+  });
+  const techMotion = document.querySelector('[data-tech-motion]');
+  if (techMotion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    techMotion.hidden = false;
+    techMotion.addEventListener('click', () => {
+      const paused = document.querySelector('#technology').classList.toggle('paused');
+      document.querySelector('#architecture').classList.toggle('paused', paused);
+      html.classList.toggle('motion-paused', paused);
+      techMotion.textContent = paused ? techMotion.dataset.play : techMotion.dataset.pause;
+    });
+  }
+
+// Native disclosures stay usable without JavaScript. Collapse them on narrow layouts.
+(() => {
+  for (const [selector, threshold] of [['[data-handbook-menu]', 900], ['[data-handbook-outline]', 1199]]) {
+    const disclosure = document.querySelector(selector);
+    if (!disclosure) continue;
+    const compact = window.matchMedia(`(max-width:${threshold}px)`);
+    const adapt = () => { disclosure.open = !compact.matches; };
+    adapt();
+    compact.addEventListener?.('change', adapt);
+  }
+})();
 
   const searchLink = document.querySelector('[data-search-link]');
   const searchDialog = document.querySelector('#search-dialog');
@@ -174,12 +262,14 @@
     const request = ++requestNumber;
     const query = input.value.trim().slice(0, 160);
     results.replaceChildren();
-    if (!searchDialog) try {
-      const url = new URL(location.href);
-      if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
-      history.replaceState(null, '', url);
-      syncLanguage();
-    } catch { /* Search works even when history is restricted. */ }
+    if (!searchDialog) {
+      try {
+        const url = new URL(location.href);
+        if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
+        history.replaceState(null, '', url);
+        syncLanguage();
+      } catch { /* Search works even when history is restricted. */ }
+    }
     if (!query) { status.textContent = words.initial; return; }
     status.textContent = words.loading;
     try { await load(); } catch { indexPromise = null; if (request === requestNumber) status.textContent = words.unavailable; return; }
