@@ -1,10 +1,21 @@
+![Ghayl AI](branding/showcase/ai-ar.png)
+
 # غيل AI
 
-**مساعد معرفة مؤسسية مستقل يعمل داخل المؤسسة، بالعربية والإنجليزية.**
+اسأل بالعربية أو الإنجليزية وافتح المقطع الذي استندت إليه الإجابة. تعمل المستندات والنماذج داخل مؤسستك دون مفتاح لخدمة ذكاء اصطناعي مدفوعة.
 
-الإصدار **1.0.0** · [تنزيل](https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0) · [English](README.md) · [التشغيل](START-HERE.md) · [المكتبات وأدوارها](docs/libraries.md) · [نتائج التحقق](docs/release-scope.md)
+## ابدأ هنا
 
-يجمع غيل AI مكتبة المستندات والبحث والإجابات المرتبطة بالمصادر والتلخيص واستخراج المعلومات في واجهة واحدة. تضيف خدمات OCR وتفريغ التسجيلات المحلية الاختيارية مصادر من الصور والصوت، وتستخدم تدفقات المعرفة واستيراد المجلدات المعتمدة الصلاحيات نفسها. يعمل الخادم وقاعدة البيانات والنماذج محليًا. لا يحتاج مفتاح API مدفوعًا أو تثبيت غيل ستاك كمنتج آخر.
+[شغّل محليًا](START-HERE.md) · [نزّل الإصدار 1.0.0](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS) · [الموقع](https://ghaylstack.github.io/ghayl-ai/ar/) · [English](README.md)
+
+## استكشف غيل AI
+
+لقطات من تشغيل سابق ببيانات تجريبية. اختر الصورة لمراجعة التفاصيل.
+
+<p align="center">
+  <a href="website/assets/tour/workflow-ar.png"><img src="website/assets/tour/workflow-ar.png" width="23%" alt="مسار المعرفة"></a>
+  <a href="website/assets/tour/audio-ar.png"><img src="website/assets/tour/audio-ar.png" width="23%" alt="تفريغ التسجيل"></a>
+</p>
 
 ## الخدمات الموجودة
 
@@ -30,7 +41,7 @@
 
 ## أول تشغيل على Linux x86-64
 
-ابدأ داخل مجلد المصدر بعد فك الحزمة. جهّز ‎.NET SDK 11.0.101 وPostgreSQL 18.7 وNode.js 24 مع npm وPython 3 وخادم llama.cpp محلي متوافق. يشرح [دليل التشغيل](START-HERE.md) إنشاء قاعدة مستقلة وضبط `DatabaseOptions__ConnectionString` بشكل خاص وتثبيت أدوات الوسائط الاختيارية.
+ابدأ داخل مجلد المصدر بعد فك الحزمة. جهّز ‎.NET SDK 11.0.101 وPostgreSQL 18.7 وNode.js 24 مع npm وPython 3.11 أو أحدث وخادم llama.cpp محلي متوافق. يشرح [دليل التشغيل](START-HERE.md) إنشاء قاعدة مستقلة وضبط `DatabaseOptions__ConnectionString` بشكل خاص وتثبيت أدوات الوسائط الاختيارية.
 
 ```sh
 python3 scripts/prepare-local.py --skip-media
@@ -43,6 +54,14 @@ python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server
 
 تُنزّل أوزان النماذج منفصلة. يتحقق أمر التحضير من بصمات [Qwen3.5-4B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) و[Qwen3 Embedding 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF). يشغل الملفان نحو 3.38 غيغابايت قبل بقية المتطلبات. استُخدم خيار `--chat-gpu-layers 99` في قياس CUDA مع طلب توليد واحد في الوقت نفسه وتشغيل التضمين على المعالج المركزي. يختلف الأداء عند الاعتماد على المعالج المركزي وحده. راجع حالة كل خدمة في إعدادات النموذج والخدمات. تحتاج قراءة الصور وتفريغ التسجيلات والموصلات إلى تجهيز إضافي. راجع النص المستشهد به قبل اعتماد الإجابة.
 
+## الأدلة والتحقق
+
+[التوثيق](https://ghaylstack.github.io/ghayl-ai/docs/ar/) · [المكتبات](docs/libraries.md) · [تفاصيل الإصدار](https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0) · [مصادر الصور](website/assets/credits.txt)
+
+جرى التحقق من التشغيل الأصلي على Linux x86-64. تكاملات SharePoint وDrive والبريد وأنظمة ERP محاكاة فقط. ترجمة التسجيلات معطّلة افتراضيًا. راجع التفريغ مع الصوت واكتب كل سؤال متابعة كاملًا.
+
 راجع [نطاق الدعم والأدلة](docs/release-scope.md) و[الترقية والاستعادة](START-HERE.md#الترقية-والاستعادة) و[القيود](KNOWN-LIMITATIONS.md) و[اعتماد المصادر](docs/features/source-approval.md) و[سجل التغييرات](CHANGELOG.md). احفظ بيانات المؤسسة والأسرار وتقارير الاختبار خارج الحزمة.
 
 شيفرة غيل AI مرخّصة بموجب [MIT](LICENSE). احتفظ [بالإشعارات](NOTICE) و[تراخيص الأطراف الثالثة](THIRD-PARTY-NOTICES.md). تخضع المكونات التي تنزّلها منفصلة لتراخيصها.
+
+بُني التطبيق المستقل على GhaylStack 1.0.1، ولا يحتاج إلى تثبيت منفصل لغيل ستاك.

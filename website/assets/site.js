@@ -72,6 +72,7 @@
       menu.setAttribute('aria-expanded', String(open));
       menu.setAttribute('aria-label', open ? words.close : words.open);
       if (nav) nav.dataset.open = String(open);
+      if (open) nav?.querySelector('a')?.focus();
     });
   }
   nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
