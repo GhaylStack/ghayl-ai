@@ -13,7 +13,12 @@ class Element {
   querySelector() { return null; }
   querySelectorAll() { return []; }
 }
-async function run(language, query, failure = false) {
+async function run(language, query, failure = false, modal = false) {
+  const link = new Element();
+  link.href = `https://example.invalid/ghayl-ai/docs/${language}/#search`;
+  const dialog = new Element();
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.querySelector = () => new Element();
   const input = new Element(); const status = new Element(); const results = new Element(); const form = new Element();
   form.dataset.searchIndex = `../search-${language}.json`;
   form.querySelector = selector => selector === 'input' ? input : null;
@@ -22,6 +27,8 @@ async function run(language, query, failure = false) {
   const context = {
     URL, URLSearchParams, Node: Element, setTimeout, clearTimeout,
     document: { documentElement: html, querySelector(selector) {
+      if (modal && selector === '[data-search-link]') return link;
+      if (modal && selector === '#search-dialog') return dialog;
       return selector === '[data-search-index]' ? form : selector === '.search-status' ? status :
         selector === '.search-results' ? results : selector === '#search-query' ? input : null;
     }, querySelectorAll: () => [], addEventListener() {}, createElement: () => new Element() },
@@ -53,5 +60,9 @@ async function run(language, query, failure = false) {
   assert.equal((await run('ar', 'إلغاء التشغيل')).urls[0], 'automation/'); count++;
   assert.equal((await run('en', 'compiled API')).urls[0], 'quickstart/'); count++;
   assert.ok((await run('ar', 'OCR')).urls.includes('processing/')); count++;
+  for (const [lang, query] of [['ar', 'إغلاق الملف'], ['en', 'records policy']]) {
+    const result = await run(lang, query, false, true);
+    assert.equal(result.urls[0], `https://example.invalid/ghayl-ai/docs/${lang}/knowledge/`); count++;
+  }
   console.log(`PASS: ${count} shipped-search behavior checks with a DOM substitute. Browser/layout behavior was not exercised.`);
 })().catch(error => { console.error(error); process.exitCode = 1; });

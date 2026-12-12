@@ -5,14 +5,14 @@
   const language = html.lang === 'en' ? 'en' : 'ar';
   const words = language === 'ar' ? {
     initial: 'ابحث في العناوين ونصوص الموضوعات السبعة.', loading: 'جارٍ تحميل فهرس البحث…',
-    unavailable: 'تعذر تحميل البحث. استخدم قائمة الموضوعات أدناه.', empty: 'لا توجد نتائج. جرّب كلمات أخرى.',
+    unavailable: 'تعذر تحميل البحث. استخدم قائمة الموضوعات.', empty: 'لا توجد نتائج. جرّب كلمات أخرى.',
     count: number => `${number} من الموضوعات تطابق البحث.`, copy: 'نسخ الأمر', copied: 'تم النسخ',
-    copyFailed: 'تعذر النسخ؛ حدّد الأمر يدويًا', open: 'فتح التنقل', close: 'إغلاق التنقل',
+    copyFailed: 'تعذر النسخ؛ حدّد الأمر يدويًا',
   } : {
     initial: 'Search titles and the full text of all seven topics.', loading: 'Loading the search index…',
-    unavailable: 'Search could not load. Browse the topics below.', empty: 'No results. Try different words.',
+    unavailable: 'Search could not load. Browse the handbook.', empty: 'No results. Try different words.',
     count: number => `${number} matching topics.`, copy: 'Copy code', copied: 'Copied',
-    copyFailed: 'Copy unavailable; select the code manually', open: 'Open navigation', close: 'Close navigation',
+    copyFailed: 'Copy unavailable; select the code manually',
   };
   const storage = {
     get(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } },
@@ -49,42 +49,174 @@
   }
   applyTheme();
   const languageLink = document.querySelector('[data-language-link]');
-  if (languageLink) {
+  const syncLanguage = () => {
+    if (!languageLink) return;
     const target = new URL(languageLink.href);
     const query = new URLSearchParams(location.search).get('q');
     if (query) target.searchParams.set('q', query.slice(0, 160));
-    if (location.hash) target.hash = location.hash;
+    else target.searchParams.delete('q');
+    target.hash = location.hash;
     languageLink.href = target.href;
-  }
-  const menu = document.querySelector('[data-menu-toggle]');
-  const nav = document.querySelector('.site-nav');
-  const closeMenu = (focus = false) => {
-    const wasOpen = menu?.getAttribute('aria-expanded') === 'true';
-    menu?.setAttribute('aria-expanded', 'false');
-    menu?.setAttribute('aria-label', words.open);
-    if (nav) nav.dataset.open = 'false';
-    if (focus && wasOpen) menu.focus();
   };
-  if (menu) {
-    menu.hidden = false;
-    menu.addEventListener('click', () => {
-      const open = menu.getAttribute('aria-expanded') !== 'true';
-      menu.setAttribute('aria-expanded', String(open));
-      menu.setAttribute('aria-label', open ? words.close : words.open);
-      if (nav) nav.dataset.open = String(open);
-      if (open) nav?.querySelector('a')?.focus();
+
+  // With scripts disabled the examples, gallery and complete feature list stay visible.
+  const switcher = document.querySelector('[data-switcher]');
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  function selectScene(id) {
+    if (!switcher) return;
+    scenes.forEach(scene => { scene.hidden = scene.id !== id; });
+    switcher.querySelectorAll('button').forEach(button =>
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === id)));
+  }
+  if (switcher) {
+    switcher.hidden = false;
+    switcher.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      const id = button.getAttribute('aria-controls');
+      selectScene(id);
+      history.replaceState(null, '', '#' + id);
+      syncLanguage();
+    }));
+    selectScene('scene-example');
+  }
+  const imageDialog = document.querySelector('#enlarge');
+  if (imageDialog?.showModal) {
+    document.querySelectorAll('a.frame').forEach(link => link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const image = link.querySelector('img').cloneNode();
+      image.loading = 'eager';
+      imageDialog.querySelector('div').replaceChildren(image);
+      imageDialog.showModal();
+    }));
+  }
+  const filter = document.querySelector('[data-filter]');
+  if (filter) {
+    filter.hidden = false;
+    const buttons = filter.querySelectorAll('button');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      const group = button.dataset.group;
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      document.querySelectorAll('[data-category]').forEach(card => {
+        card.hidden = group !== 'all' && card.dataset.category !== group;
+      });
+    }));
+  }
+  const revealTarget = () => {
+    syncLanguage();
+    if (!location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const scene = target.closest('.scene');
+    if (scene?.hidden) {
+      selectScene(scene.id);
+      target.scrollIntoView();
+    }
+    if (target.matches('details.tool')) target.open = true;
+  };
+  window.addEventListener?.('hashchange', revealTarget);
+  revealTarget();
+  document.querySelectorAll('.technologies a').forEach(link => {
+    link.addEventListener('click', () => {
+      const detail = document.getElementById(link.hash.slice(1));
+      if (detail) detail.open = true;
+    });
+  });
+
+  const taskPicker = document.querySelector('#chooseTask');
+  if (taskPicker) {
+    const fieldset = taskPicker.querySelector('fieldset');
+    const plans = taskPicker.querySelectorAll('.plans article');
+    const selectTask = () => {
+      const choice = fieldset.querySelector('input:checked');
+      if (!choice) return;
+      plans.forEach(plan => { plan.hidden = plan.id !== choice.getAttribute('aria-controls'); });
+    };
+    fieldset.addEventListener('change', selectTask);
+    fieldset.hidden = false;
+    selectTask();
+  }
+
+  // Keep the four explanations and native disclosures readable without JavaScript.
+  const flow = document.querySelector('#architecture .flow');
+  if (flow) {
+    const layers = flow.querySelectorAll('button');
+    const selectLayer = selected => layers.forEach(button => {
+      const active = button === selected;
+      button.setAttribute('aria-pressed', String(active));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
+    });
+    layers.forEach(button => button.addEventListener('click', () => selectLayer(button)));
+    selectLayer(layers[0]);
+    flow.hidden = false;
+  }
+  document.querySelectorAll('#technology .tile').forEach(tile => {
+    const items = tile.querySelectorAll('details');
+    const role = tile.querySelector('.role');
+    const showTool = selected => {
+      items.forEach(item => { if (item !== selected) item.open = false; });
+      role.replaceChildren(selected.querySelector('.info').cloneNode(true));
+    };
+    items.forEach(item => {
+      item.querySelector('summary').addEventListener('click', event => {
+        if (item.open) event.preventDefault();
+      });
+      item.addEventListener('toggle', () => {
+        if (item.open) showTool(item);
+        else if (!tile.querySelector('details[open]')) role.replaceChildren();
+      });
+    });
+    showTool(tile.querySelector('details:target') || tile.querySelector('details[open]') || items[0]);
+    tile.classList.add('interactive');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      tile.addEventListener('pointermove', event => {
+        if (tile.closest('.paused')) return;
+        const rect = tile.getBoundingClientRect();
+        tile.style.setProperty('--x', (event.clientX - rect.left) + 'px');
+        tile.style.setProperty('--y', (event.clientY - rect.top) + 'px');
+      });
+    }
+  });
+  const techMotion = document.querySelector('[data-tech-motion]');
+  if (techMotion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    techMotion.hidden = false;
+    techMotion.addEventListener('click', () => {
+      const paused = document.querySelector('#technology').classList.toggle('paused');
+      document.querySelector('#architecture').classList.toggle('paused', paused);
+      html.classList.toggle('motion-paused', paused);
+      techMotion.textContent = paused ? techMotion.dataset.play : techMotion.dataset.pause;
     });
   }
-  nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
-  document.addEventListener('click', event => {
-    if (event.target instanceof Node && !nav?.contains(event.target) && !menu?.contains(event.target)) closeMenu();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu(true);
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+
+// Native disclosures stay usable without JavaScript. Collapse them on narrow layouts.
+(() => {
+  for (const [selector, threshold] of [['[data-handbook-menu]', 900], ['[data-handbook-outline]', 1199]]) {
+    const disclosure = document.querySelector(selector);
+    if (!disclosure) continue;
+    const compact = window.matchMedia(`(max-width:${threshold}px)`);
+    const adapt = () => { disclosure.open = !compact.matches; };
+    adapt();
+    compact.addEventListener?.('change', adapt);
+  }
+})();
+
+  const searchLink = document.querySelector('[data-search-link]');
+  const searchDialog = document.querySelector('#search-dialog');
+  const searchField = document.querySelector('#search-query');
+  if (searchDialog?.showModal) {
+    searchLink.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const input = document.querySelector('#search-query');
-      if (input) input.focus(); else document.querySelector('[data-search-link]')?.click();
+      searchDialog.showModal();
+      searchField.focus();
+    });
+    searchDialog.querySelector('button[data-close]').addEventListener('click', () => searchDialog.close());
+  }
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && searchLink) {
+      event.preventDefault();
+      if (searchDialog && !searchDialog.open) searchLink.click();
+      else if (searchField) searchField.focus();
+      else searchLink.click();
     }
   });
   document.querySelectorAll('.code-block').forEach(block => {
@@ -130,14 +262,17 @@
     const request = ++requestNumber;
     const query = input.value.trim().slice(0, 160);
     results.replaceChildren();
-    try {
-      const url = new URL(location.href);
-      if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
-      history.replaceState(null, '', url);
-    } catch { /* Search works even when history is restricted. */ }
+    if (!searchDialog) {
+      try {
+        const url = new URL(location.href);
+        if (query) url.searchParams.set('q', query); else url.searchParams.delete('q');
+        history.replaceState(null, '', url);
+        syncLanguage();
+      } catch { /* Search works even when history is restricted. */ }
+    }
     if (!query) { status.textContent = words.initial; return; }
     status.textContent = words.loading;
-    try { await load(); } catch { if (request === requestNumber) status.textContent = words.unavailable; return; }
+    try { await load(); } catch { indexPromise = null; if (request === requestNumber) status.textContent = words.unavailable; return; }
     if (request !== requestNumber) return;
     const terms = normalize(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     const matches = terms.length ? entries.filter(item => terms.every(term => item.normalized.includes(term)))
@@ -146,7 +281,7 @@
     status.textContent = matches.length ? words.count(matches.length) : words.empty;
     matches.forEach(item => {
       const listItem = document.createElement('li');
-      const link = document.createElement('a'); link.href = item.url; link.textContent = item.title;
+      const link = document.createElement('a'); link.href = searchDialog ? new URL(item.url, searchLink.href).href : item.url; link.textContent = item.title;
       const description = document.createElement('p'); description.textContent = item.description;
       listItem.append(link, description); results.append(listItem);
     });
