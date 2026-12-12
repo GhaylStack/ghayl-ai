@@ -532,7 +532,7 @@
       "GhaylAI.Framework.Caching": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
           "Microsoft.AspNetCore.DataProtection.StackExchangeRedis": "[11.0.0, )",
           "Microsoft.Extensions.Caching.Hybrid": "[11.0.1, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[11.0.0, )"
@@ -547,8 +547,8 @@
       "GhaylAI.Framework.Jobs": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Hangfire": "[1.8.25, )",
           "Hangfire.MemoryStorage": "[1.8.1.2, )",
           "Hangfire.PostgreSql": "[1.21.1, )",
@@ -558,7 +558,7 @@
       "GhaylAI.Framework.Mailing": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
           "MailKit": "[5.0.0, )",
           "MimeKit": "[5.0.0, )",
           "SendGrid": "[9.29.3, )"
@@ -568,8 +568,8 @@
         "type": "Project",
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Abstractions": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.1, )",
@@ -583,8 +583,8 @@
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "StackExchange.Redis": "[3.5.0, )"
         }
       },
@@ -593,7 +593,7 @@
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },
       "Asp.Versioning.Mvc": {

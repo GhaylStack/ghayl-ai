@@ -420,7 +420,7 @@
       "GhaylAI.Framework.Caching": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
           "Microsoft.AspNetCore.DataProtection.StackExchangeRedis": "[11.0.0, )",
           "Microsoft.Extensions.Caching.Hybrid": "[11.0.1, )",
           "Microsoft.Extensions.Caching.StackExchangeRedis": "[11.0.0, )"
@@ -435,9 +435,9 @@
       "GhaylAI.Framework.Eventing": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.1, )",
           "RabbitMQ.Client": "[7.3.0, )"
@@ -449,8 +449,8 @@
       "GhaylAI.Framework.Jobs": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Hangfire": "[1.8.25, )",
           "Hangfire.MemoryStorage": "[1.8.1.2, )",
           "Hangfire.PostgreSql": "[1.21.1, )",
@@ -460,7 +460,7 @@
       "GhaylAI.Framework.Mailing": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
           "MailKit": "[5.0.0, )",
           "MimeKit": "[5.0.0, )",
           "SendGrid": "[9.29.3, )"
@@ -470,8 +470,8 @@
         "type": "Project",
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Abstractions": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.1, )",
@@ -485,8 +485,8 @@
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "StackExchange.Redis": "[3.5.0, )"
         }
       },
@@ -495,7 +495,7 @@
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },
       "GhaylAI.Framework.Storage": {
@@ -504,9 +504,9 @@
           "AWSSDK.S3": "[4.1.4, )",
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Quota": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Quota": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )"
         }
       },
       "GhaylAI.Framework.Web": {
@@ -516,12 +516,12 @@
           "Asp.Versioning.Mvc.ApiExplorer": "[10.2.1, )",
           "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
-          "GhaylAI.Framework.Caching": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Jobs": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Mailing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Quota": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Caching": "[1.0.0, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Jobs": "[1.0.0, )",
+          "GhaylAI.Framework.Mailing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Quota": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.0, )",
           "Microsoft.AspNetCore.SignalR.StackExchangeRedis": "[11.0.0, )",
@@ -547,138 +547,138 @@
       "ghaylai.migrations.postgresql": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Auditing": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Automation": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Billing": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Catalog": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Chat": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Knowledge": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Multitenancy": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Notifications": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Organizations": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Tickets": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Webhooks": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Workflows": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing": "[1.0.0, )",
+          "GhaylAI.Modules.Automation": "[1.0.0, )",
+          "GhaylAI.Modules.Billing": "[1.0.0, )",
+          "GhaylAI.Modules.Catalog": "[1.0.0, )",
+          "GhaylAI.Modules.Chat": "[1.0.0, )",
+          "GhaylAI.Modules.Files": "[1.0.0, )",
+          "GhaylAI.Modules.Identity": "[1.0.0, )",
+          "GhaylAI.Modules.Knowledge": "[1.0.0, )",
+          "GhaylAI.Modules.Multitenancy": "[1.0.0, )",
+          "GhaylAI.Modules.Notifications": "[1.0.0, )",
+          "GhaylAI.Modules.Organizations": "[1.0.0, )",
+          "GhaylAI.Modules.Tickets": "[1.0.0, )",
+          "GhaylAI.Modules.Webhooks": "[1.0.0, )",
+          "GhaylAI.Modules.Workflows": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Auditing": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Auditing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Auditing.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Automation": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Modules.Knowledge": "[0.1.0-preview.1, )"
+          "GhaylAI.Modules.Knowledge": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Billing": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Jobs": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Quota": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Billing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Multitenancy.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Reporting.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Jobs": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Quota": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Billing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Multitenancy.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Reporting.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Billing.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Catalog": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Catalog.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Catalog.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Catalog.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Chat": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Storage": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Chat.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Storage": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Chat.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Chat.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Files": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Jobs": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Storage": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Auditing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Jobs": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Storage": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Files.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Identity": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Caching": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Jobs": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Mailing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Storage": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Auditing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Reporting.Contracts": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Caching": "[1.0.0, )",
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Jobs": "[1.0.0, )",
+          "GhaylAI.Framework.Mailing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Storage": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Reporting.Contracts": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.0, )",
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "[11.0.1, )",
@@ -688,19 +688,19 @@
       "GhaylAI.Modules.Identity.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Knowledge": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Auditing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
           "Microsoft.Extensions.AI.Abstractions": "[11.0.1, )",
           "PdfPig": "[0.1.16, )"
         }
@@ -711,64 +711,64 @@
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.AspNetCore": "[10.2.0, )",
           "FluentValidation": "[12.2.0, )",
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Storage": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Billing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Multitenancy.Contracts": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
+          "GhaylAI.Framework.Storage": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Billing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Multitenancy.Contracts": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Multitenancy.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Notifications": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Mailing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Billing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Chat.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Multitenancy.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Notifications.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Tickets.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Workflows.Contracts": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Mailing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Billing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Chat.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Multitenancy.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Notifications.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Tickets.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Workflows.Contracts": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Notifications.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Organizations": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Organizations.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Reporting.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Organizations.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Reporting.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Organizations.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
@@ -776,79 +776,79 @@
         "type": "Project",
         "dependencies": {
           "ClosedXML": "[0.105.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Auditing.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Multitenancy.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Organizations.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Reporting.Contracts": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Multitenancy.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Organizations.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Reporting.Contracts": "[1.0.0, )",
           "Microsoft.Playwright": "[1.65.2, )"
         }
       },
       "GhaylAI.Modules.Reporting.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Tickets": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Jobs": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Organizations.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Reporting.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Tickets.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Jobs": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Organizations.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Reporting.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Tickets.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Tickets.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Webhooks": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Jobs": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Webhooks.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Jobs": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Webhooks.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Webhooks.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
       "GhaylAI.Modules.Workflows": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Persistence": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Web": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Files.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Identity.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Organizations.Contracts": "[0.1.0-preview.1, )",
-          "GhaylAI.Modules.Workflows.Contracts": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Eventing": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Organizations.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Workflows.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Workflows.Contracts": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[0.1.0-preview.1, )",
-          "GhaylAI.Framework.Shared": "[0.1.0-preview.1, )",
+          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },

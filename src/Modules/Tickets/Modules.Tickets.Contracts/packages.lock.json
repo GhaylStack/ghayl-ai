@@ -28,7 +28,7 @@
         "dependencies": {
           "Finbuckle.MultiTenant": "[10.2.0, )",
           "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
-          "GhaylAI.Framework.Core": "[0.1.0-preview.1, )"
+          "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },
       "Finbuckle.MultiTenant": {
