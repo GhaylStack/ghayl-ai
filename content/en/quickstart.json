@@ -1,11 +1,15 @@
 {
   "title": "Local quickstart",
-  "description": "Verify the source archive against SHA256SUMS with sha256sum -c SHA256SUMS before extraction on Linux x86_64. The native launcher uses a local PostgreSQL database. Check the release record for tested installation profiles.",
+  "description": "Prepare Linux, PostgreSQL and the two local models. Sign in and check your first citation.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Verify the source archive against SHA256SUMS with sha256sum -c SHA256SUMS before extraction on Linux x86_64. The native launcher uses a local PostgreSQL database. Check the release record for tested installation profiles.",
+      "text": "Download the source archive and checksums to the same folder on Linux x86-64. Verify the archive before extraction. For a Git checkout, start in the repository root.",
       "lead": true
+    },
+    {
+      "type": "code",
+      "text": "sha256sum -c SHA256SUMS && tar -xzf ghayl-ai-1.0.0.tar.gz && cd ghayl-ai-1.0.0"
     },
     {
       "type": "heading",
@@ -32,6 +36,14 @@
     {
       "type": "heading",
       "text": "2. Prepare and start a local installation"
+    },
+    {
+      "type": "paragraph",
+      "text": "Enter your database connection string at the Bash prompt. Skip this step if the variable is already set."
+    },
+    {
+      "type": "code",
+      "text": "read -rs -p 'DatabaseOptions__ConnectionString: ' DatabaseOptions__ConnectionString\necho\nexport DatabaseOptions__ConnectionString"
     },
     {
       "type": "code",

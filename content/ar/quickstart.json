@@ -1,11 +1,15 @@
 {
   "title": "التشغيل المحلي",
-  "description": "تحقّق من بصمة حزمة المصدر بالأمر sha256sum -c SHA256SUMS قبل فكها على Linux x86_64. يتصل المشغّل بقاعدة PostgreSQL محلية. راجع سجل الإصدار لمعرفة مسارات التثبيت التي خضعت للاختبار.",
+  "description": "جهّز Linux وقاعدة البيانات ونموذجَي البحث والتوليد، ثم سجّل دخولك وافتح أول استشهاد.",
   "blocks": [
     {
       "type": "paragraph",
-      "text": "تحقّق من بصمة حزمة المصدر بالأمر sha256sum -c SHA256SUMS قبل فكها على Linux x86_64. يتصل المشغّل بقاعدة PostgreSQL محلية. راجع سجل الإصدار لمعرفة مسارات التثبيت التي خضعت للاختبار.",
+      "text": "نزّل حزمة المصدر وملف البصمات إلى المجلد نفسه على Linux x86-64. تحقّق من البصمة قبل فك الحزمة. إذا كنت تعمل من نسخة Git فابدأ من جذر المشروع.",
       "lead": true
+    },
+    {
+      "type": "code",
+      "text": "sha256sum -c SHA256SUMS && tar -xzf ghayl-ai-1.0.0.tar.gz && cd ghayl-ai-1.0.0"
     },
     {
       "type": "heading",
@@ -32,6 +36,14 @@
     {
       "type": "heading",
       "text": "٢. جهّز التثبيت المحلي وشغّله"
+    },
+    {
+      "type": "paragraph",
+      "text": "أدخل سلسلة اتصال قاعدة البيانات في Bash عند الطلب. إذا كانت مضبوطة في البيئة فتجاوز هذه الخطوة."
+    },
+    {
+      "type": "code",
+      "text": "read -rs -p 'DatabaseOptions__ConnectionString: ' DatabaseOptions__ConnectionString\necho\nexport DatabaseOptions__ConnectionString"
     },
     {
       "type": "code",
