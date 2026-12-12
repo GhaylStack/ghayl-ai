@@ -6,6 +6,12 @@ React — react.dev/images/brand/logo_dark.svg
 PostgreSQL — postgresql.org/media/img/about/press/elephant.png
 TypeScript — Microsoft TypeScript Website branding
 Node.js — Devicon
+Tailwind CSS — Devicon
+Vite — vite.dev
+EF Core — Microsoft NuGet package icon
+GitHub — github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
+Ghayl AI covers and diagrams adapted from GhaylStack templates
+https://github.com/GhaylStack/ghaylstack/tree/f9c552ffd44e75c12d00747af4a31c101bb4f512/branding/showcase
 Qwen and OpenAI (Whisper) — https://github.com/lobehub/lobe-icons/tree/c71762f85b4eb965f369de91a1063cd5cebbd623/packages/static-svg/icons
 All marks belong to their respective owners. No endorsement implied.
 Tajawal — fonts/OFL.txt

@@ -1,66 +1,82 @@
-![Ghayl AI](branding/showcase/ai-en.png)
+<p align="center">
+  <a href="https://ghaylstack.github.io/ghayl-ai/en/"><img src="branding/showcase/cover.svg" width="100%" alt="Ghayl AI — Ask your documents. Check the source."></a>
+</p>
 
-# Ghayl AI
+<p align="center"><strong>Find the clause behind an answer in Arabic or English.</strong><br>
+Ghayl AI is an open-source workspace for your organization’s documents. Run search and generation on your own infrastructure, open the cited passage and check which version your team reviewed. No paid AI key is required.</p>
 
-Ask a question in Arabic or English, then open the exact passage behind the answer. Your documents and models run on your own infrastructure without a paid AI key.
+<p align="center">
+  <a href="START-HERE.en.md"><strong>Run locally</strong></a> ·
+  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz"><strong>Download v1.0.0</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-ai/docs/en/"><strong>Handbook</strong></a>
+</p>
 
-## Get started
-
-[Run locally](START-HERE.en.md) · [Download v1.0.0](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS) · [Website](https://ghaylstack.github.io/ghayl-ai/en/) · [العربية](README.ar.md)
+<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/">Website</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">Release notes</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS">SHA256SUMS</a></p>
 
 ## Explore Ghayl AI
 
-Earlier live screens with sample data. Select a screenshot to inspect the details.
+[![A saved workflow with a retrieved passage and a link to its source](website/assets/tour/workflow-en.png)](website/assets/tour/workflow-en.png)
 
-<p align="center">
-  <a href="website/assets/tour/workflow-en.png"><img src="website/assets/tour/workflow-en.png" width="48%" alt="Knowledge workflow"></a>
-  <a href="website/assets/tour/audio-en.png"><img src="website/assets/tour/audio-en.png" width="48%" alt="Recording transcription"></a>
-</p>
+<p align="center"><a href="website/assets/tour/audio-en.png">Saved transcript</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/#tour">Walk through a citation</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/#features">Explore features</a></p>
 
-## Included
+These earlier web captures use sample data. Open a result to inspect its source. The workspace supports English and Arabic, right-to-left layouts, and light and dark themes.
 
-| Service | Behavior |
+## What your team can do
+
+| Task | How it works |
 | --- | --- |
-| Knowledge library | Private or tenant-wide collections, explicit member grants and owner-managed changes. |
-| Document ingestion | UTF-8 TXT/Markdown, DOCX and text PDFs, with page/section provenance and bounded uploads. |
-| Local OCR | Printed Arabic/English text from PNG/JPEG and scanned PDF pages using Tesseract and Poppler, when the tools and selected language files are available; citations retain page numbers and OCR labels. |
-| Meeting recordings | Local whisper.cpp transcription of uploaded recordings, with segment timestamps saved as a Knowledge document; requires prepared tools and a multilingual Whisper model. |
-| Document revisions | Replace a file or corrected text with an optional `expectedVersion`; a stale version returns 409 before changes, and a successful replacement invalidates old sources and dependent answers. |
-| Institutional source review | An owner submits a specific version. A different authorized reader can approve or reject it. The source drawer shows the current version’s status. [Review and retention](docs/features/source-approval.md) |
-| Search | Local multilingual semantic or hybrid search, plus an explicit Arabic-normalized lexical mode; only authorized current-version chunks enter retrieval. |
-| Ask Ghayl | Local model answers with validated citation identifiers and source previews; explicit refusal when evidence is absent or model output is invalid. |
-| Document assistants | Summarize or extract fields from a selected document within the documented context limit. |
-| Conversation history | Private to its owner; permissions and versions are rechecked before displaying old answers. |
-| Saved workflows | Manually run ordered retrieve/answer/summarize/extract steps with current permissions and revocable result history. |
-| Local folder connectors | Manually import or update documents from named, operator-approved folders into an owned collection; sources require an explicit tenant allowlist. |
-| Workspace | Arabic/English, RTL, responsive layout, light/dark themes. |
-| Institutional foundation | Identity, roles, organizations, auditing, notifications and an API inherited from GhaylStack. |
+| [Build a library](https://ghaylstack.github.io/ghayl-ai/docs/en/knowledge/) | Paste text or add TXT, Markdown, DOCX and text PDFs to private collections. Grant access to specific members or the whole tenant. |
+| [Find a passage](https://ghaylstack.github.io/ghayl-ai/docs/en/knowledge/#section-2) | Choose word, semantic or hybrid search. Word search works even when the model services are offline. |
+| [Ask, summarize or extract](https://ghaylstack.github.io/ghayl-ai/docs/en/knowledge/#section-3) | Ask a complete question and inspect the citations. Select one document to summarize it or extract fields within the 24,000-character limit. |
+| [Review sources](docs/features/source-approval.md) | The owner submits a version and a different authorized reviewer decides. Editing the document creates a new version that needs its own review. |
+| [Read scans and recordings](https://ghaylstack.github.io/ghayl-ai/docs/en/processing/) | Optional local tools read printed Arabic and English pages or turn an uploaded recording into a searchable transcript with timestamps. |
+| [Repeat a workflow](https://ghaylstack.github.io/ghayl-ai/docs/en/automation/) | Preview and manually run up to eight steps. Import or update documents from an approved local folder. Check results in run history. |
 
-Private collections do not automatically become readable by unrelated tenant administrators. The server checks collection permissions and tenant boundaries before retrieval, before/after generation, and when opening sources or history. Revoked, deleted or replaced evidence causes historical answers to be redacted.
+### From question to source
 
-## First run on Linux x86-64
+In this fictional policy, the retention period begins when a file closes. Ask how long to keep the records, then check the citation for **both the duration and the start date**. If the policy never names an approver, a question about who approves disposal should get no answer.
 
-Start in the extracted source directory. Use .NET SDK 11.0.101, PostgreSQL 18.7, Node.js 24 with npm, Python 3.11+ and a compatible local llama.cpp server. Follow the [setup guide](START-HERE.en.md) to create a separate database, set `DatabaseOptions__ConnectionString` privately and install optional media tools.
+![Example from a private policy to a checked seven-year retention clause](branding/showcase/ai-journey.svg)
+
+## Architecture
+
+![Library, Ask Ghayl and workflows use an ASP.NET Core 11 API with PostgreSQL, local Qwen models and optional media tools](branding/showcase/ai-architecture.svg)
+
+The API checks the tenant, collection permissions and document version before and after generation. It checks again when you open a citation or your private history. Replacing or deleting a source or revoking access hides dependent answers. Each new question uses current documents, so restate follow-ups in full.
+
+PostgreSQL stores extracted text, versions and history. Keep original files and recordings separately. [Versioned search index](docs/features/knowledge-versioned-index.md) · [Access rules](https://ghaylstack.github.io/ghayl-ai/docs/en/security/)
+
+## Run locally · v1.0.0
+
+The verified installation runs on Linux x86-64. Use .NET SDK 11.0.101, PostgreSQL 18.7, Node.js 24 with npm, Python 3.11+ and a compatible local llama.cpp server. Follow the [setup guide](START-HERE.en.md) to check the archive, create a separate database and set `DatabaseOptions__ConnectionString` privately. Replace the server path below and run from the extracted directory.
 
 ```sh
 python3 scripts/prepare-local.py --skip-media
 python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server
 ```
 
-Open [Ghayl AI](http://localhost:5174) and sign in to tenant `root` as `admin@root.com`. The first password comes from `DEMO_PASSWORD` in the private file `deploy/local/.env`. Change it at first use. Use `--seed-demo` only with a disposable database. The local launcher uses Development settings and loopback ports. Do not expose it as a production web server.
+Open [Ghayl AI](http://localhost:5174) and sign in to tenant `root` as `admin@root.com`. Get `DEMO_PASSWORD` from the private file `deploy/local/.env` and change it at first sign-in. Use `--seed-demo` only with a disposable database. Keep this development launcher on loopback.
 
-## Services and support
+<details>
+<summary>Model downloads, hardware and optional tools</summary>
 
-Model weights are separate downloads. The first command checks the pinned SHA-256 of [Qwen3.5-4B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) and [Qwen3 Embedding 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF). The pair uses about 3.38 GB of disk before other dependencies. The measured CUDA profile uses `--chat-gpu-layers 99`, one generation slot and CPU embeddings. CPU-only performance depends on the host. Under **Model & services**, check each service separately. OCR, recording transcription and external connectors have additional prerequisites. Review cited passages before relying on an answer.
+Preparation verifies the SHA-256 of [Qwen3.5-4B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) and [Qwen3 Embedding 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF). The weights alone use about 3.38 GB of disk. The measured CUDA profile used `--chat-gpu-layers 99`, one generation slot and CPU embeddings. Performance varies by host.
 
-## Documentation and verification
+Check each service under **Model & services**. Scans require Tesseract, language data and Poppler for PDF pages. Transcription requires whisper.cpp and a multilingual Whisper model. Compare names and figures with the original recording. Translation is disabled by default. SharePoint, Drive, mail and ERP adapters use simulated data only.
 
-[Handbook](https://ghaylstack.github.io/ghayl-ai/docs/en/) · [Libraries](docs/libraries.md) · [Release notes](https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0) · [Image credits](website/assets/credits.txt)
+</details>
 
-The verified installation is native Linux x86-64. SharePoint, Drive, email and ERP integrations use simulated adapters. Recording translation is disabled by default. Check transcripts against the audio and restate each follow-up question in full.
+## Release checks
 
-See [scope and measured evidence](docs/release-scope.md), [upgrade and restore](START-HERE.en.md#upgrade-and-restore), [limitations](KNOWN-LIMITATIONS.md), [source approval](docs/features/source-approval.md) and [release history](CHANGELOG.md). Keep institutional files, credentials and test reports outside the source archive.
+In the [v1.0.0 evaluation](docs/release-scope.md), the local API completed 50 requests on a fixed synthetic set. The top five search results included the required passages for **40/40** answerable questions. Reviewers found **38/40** answers complete and supported by those passages. The assistant correctly declined **10/10** questions without evidence. Check the cited text for exceptions and dates.
 
-Ghayl AI source uses the [MIT license](LICENSE). Retain [NOTICE](NOTICE) and [third-party notices](THIRD-PARTY-NOTICES.md). Downloaded components carry their own licenses.
+## Documentation and community
 
-This independent application was generated from GhaylStack 1.0.1 at commit `0c3f240225453a945dd9dab3c43df26d3a7fab2f`. Users do not install a second GhaylStack application. Original license and attribution notices are preserved.
+| I want to… | Go to |
+| --- | --- |
+| Start or troubleshoot | [Local quickstart](https://ghaylstack.github.io/ghayl-ai/docs/en/quickstart/) · [Upgrade and restore](START-HERE.en.md#upgrade-and-restore) |
+| Understand the system | [Handbook](https://ghaylstack.github.io/ghayl-ai/docs/en/) · [Libraries](docs/libraries.md) · [Limitations](KNOWN-LIMITATIONS.md) |
+| Prepare a deployment | [Production guide](deploy/production/README.md) · [Change history](CHANGELOG.md) |
+| Report a problem | [Issues](https://github.com/GhaylStack/ghayl-ai/issues) · [Security reports](SECURITY.md) |
+
+Ghayl AI was built from GhaylStack 1.0.1 and runs independently. [MIT license](LICENSE) · [NOTICE](NOTICE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Image credits](website/assets/credits.txt). Downloaded components carry their own licenses.

@@ -46,14 +46,6 @@ def h(en, ar, level=2):
     return bi(en, ar, f"h{level}")
 
 
-def callout(en, ar):
-    return '<div class="callout">' + p(en, ar) + '</div>'
-
-
-def table(headers, rows):
-    return '<div class="table-wrap"><table class="release-table"><thead><tr>' + ''.join('<th scope="col">' + bi(*item) + '</th>' for item in headers) + '</tr></thead><tbody>' + ''.join('<tr>' + ''.join('<td>' + bi(*item) + '</td>' for item in row) + '</tr>' for row in rows) + '</tbody></table></div>'
-
-
 def icon(name):
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>'
 
@@ -112,25 +104,64 @@ def measurement():
 
 def header(prefix, other):
     other_lang = "en" if LANG == "ar" else "ar"
-    return f'''<a class="skip" href="#main">{bi("Skip to content", "الانتقال إلى المحتوى")}</a>
+    sections = [
+        ("tour", "Tour", "الجولة"), ("features", "Features", "الميزات"),
+        ("architecture", "Architecture", "المعمارية"), ("technology", "Tech", "التقنيات"),
+        ("status", "Setup", "التشغيل"),
+    ]
+    if not release_details():
+        sections = sections[1:]
+    links = ''.join(f'<a href="{prefix}{LANG}/#{key}">{t(en,ar)}</a>' for key,en,ar in sections)
+    return f'''<a class="skip" href="#main">{t("Skip to content","الانتقال إلى المحتوى")}</a>
 <header class="site-header"><div class="wrap header-inner">
 <a class="brand" href="{prefix}{LANG}/"><img src="{prefix}assets/ghayl-ai.svg" width="34" height="38" alt=""/><bdi dir="ltr">Ghayl AI</bdi></a>
-<nav class="site-nav" id="site-nav" aria-label="{t('Primary navigation','التنقل الرئيسي')}"><a href="{prefix}{LANG}/#tour">{bi("Tour","جولة")}</a><a href="{prefix}{LANG}/#features">{bi("Product", "المنتج")}</a><a href="{prefix}docs/{LANG}/">{bi("Documentation", "التوثيق")}</a><a href="{prefix}{LANG}/#status">{bi("Services", "الخدمات")}</a><a data-search-link href="{prefix}docs/{LANG}/#search">{bi("Search", "البحث")}</a><a href="https://github.com/GhaylStack/ghayl-ai">GitHub</a></nav>
-<div class="header-controls"><a class="control" data-language-link href="{other}" lang="{other_lang}" hreflang="{other_lang}" aria-label="{t('Read this page in Arabic','اقرأ هذه الصفحة بالإنجليزية')}">{t('العربية','EN')}</a><button type="button" class="control" data-theme-toggle aria-pressed="false" aria-label="{t('Toggle dark mode','تبديل الوضع الداكن')}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></button><button type="button" class="control menu-toggle" data-menu-toggle aria-controls="site-nav" aria-expanded="false" aria-label="{t('Open navigation','فتح التنقل')}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header>'''
+<nav class="site-nav" id="site-nav" aria-label="{t('Primary navigation','التنقل الرئيسي')}">{links}<a href="{prefix}docs/{LANG}/">{t("Docs","التوثيق")}</a></nav>
+<div class="header-controls">
+<a class="control" data-language-link href="{other}" lang="{other_lang}" hreflang="{other_lang}" aria-label="{t('Read this page in Arabic','اقرأ هذه الصفحة بالإنجليزية')}">{t('العربية','English')}</a>
+<a class="control" data-search-link href="{prefix}docs/{LANG}/#search" aria-keyshortcuts="Control+k Meta+k" aria-label="{t('Search documentation','البحث في التوثيق')}">{icon("search")}<kbd>Ctrl K</kbd></a>
+<button type="button" class="control" data-theme-toggle aria-pressed="false" aria-label="{t('Toggle dark mode','تبديل الوضع الداكن')}" hidden>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path class="moon" d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+<a class="git" href="https://github.com/GhaylStack/ghayl-ai"><img src="{prefix}assets/tech/github.png" alt="GitHub" width="22" height="22"/></a></div>
+</div></header>'''
 
 
 def footer(prefix):
     return f'''<footer class="footer"><div class="wrap footer-row"><div>{bi("Ghayl AI · Local knowledge, with its sources.", "غيل AI · معرفة محلية، بمصادرها.")}</div><div class="footer-links"><a href="{prefix}docs/{LANG}/security/">{bi("Access boundaries", "حدود الوصول")}</a><a href="{prefix}docs/{LANG}/validation/">{bi("Validation notes", "ملاحظات التحقق")}</a><a href="{prefix}assets/release.json">{bi("Release record", "سجل الإصدار")}</a><a href="{prefix}assets/credits.txt">{bi("Image credits","مصادر الصور")}</a><a href="{prefix}assets/fonts/OFL.txt">{bi("Font license", "ترخيص الخط")}</a></div></div></footer>'''
 
 
+def search_box(prefix, modal=False):
+    docs = f"{prefix}docs/{LANG}/"
+    content = f'''<h2 id="search-title">{t("Search documentation","ابحث في التوثيق")}</h2>
+<form class="docs-search" role="search" action="{docs}" method="get" data-search-index="{prefix}docs/search-{LANG}.json">
+<div class="search-row"><input id="search-query" name="q" type="search" maxlength="160" autocomplete="off" aria-label="{t('Search words','كلمات البحث')}" placeholder="{t('Try permissions, OCR or Qwen','جرّب صلاحيات أو تفريغ أو Qwen')}"/>
+<button class="btn" type="submit">{t('Search','ابحث')}</button></div></form>
+<p class="search-status" role="status" aria-live="polite"></p><ul class="search-results"></ul>'''
+    if modal:
+        return f'''<dialog id="search-dialog" aria-labelledby="search-title">
+<button type="button" data-close class="control" aria-label="{t('Close','إغلاق')}">×</button>
+{content}<a href="{docs}">{t("Browse all topics","جميع الموضوعات")}</a></dialog>'''
+    return content + f'<noscript>{t("Search needs JavaScript. All topics are listed below.","يحتاج البحث إلى JavaScript. تصفّح الموضوعات أدناه.")}</noscript>'
+
+
 def layout(title, content, prefix, other, description="", redirect=None):
     other_lang = "en" if LANG == "ar" else "ar"
+    search = "" if 'id="search-query"' in content else search_box(prefix, modal=True)
     robots = "index,follow" if release_details() else "noindex,nofollow"
     redirect_data = ""
     if redirect:
         redirect_data = f' data-redirect-ar="{escape(redirect["ar"],quote=True)}" data-redirect-en="{escape(redirect["en"],quote=True)}"'
+    meta = ""
+    if 'class="hero"' in content:
+        url = f"https://ghaylstack.github.io/ghayl-ai/{LANG}/"
+        summary = t("Search your own documents in Arabic and English and inspect each citation.",
+                    "ابحث في مستنداتك بالعربية والإنجليزية وراجع مصدر كل إجابة.")
+        meta = (f'<link rel="canonical" href="{url}"/><meta property="og:url" content="{url}"/>'
+                f'<meta property="og:title" content="Ghayl AI · {escape(title)}"/>'
+                f'<meta property="og:description" content="{summary}"/>'
+                '<meta property="og:type" content="website"/>'
+                '<meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/>')
     return f'''<!doctype html>
-<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title><link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}</body></html>'''
+<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v=journey1"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v=journey1"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}{search}</body></html>'''
 
 
 def render_blocks(blocks):
@@ -177,8 +208,8 @@ def source_note(slug, prefix):
     source = json_file("content/source-map.json")
     paths = source["references"][slug]
     source_base = source.get("publicPinnedBase") if source.get("visibility") == "public" else None
-    lines = ''.join('<li>' + (f'<a href="{escape(source_base+path,quote=True)}"><code>{escape(path)}</code></a>' if source_base else f'<code dir="ltr">{escape(path)}</code>') + '</li>' for path in paths)
-    return f'''<section class="source-note"><h2>{t('Source and evidence references','مراجع المصدر والدليل')}</h2>{p("These files describe the reviewed application revision. Each measurement applies to the specific configuration and revision tested.", "توضح هذه الملفات سلوك النسخة التي خضعت للمراجعة. تخص كل نتيجة الإعداد والنسخة اللذين اختُبرا.")}<p><code dir="ltr">{escape(source['reviewedCommit'])}</code></p><ul>{lines}</ul><p><a href="{prefix}content/source-map.json">{t('Reviewed source map','خريطة المصدر المراجع')}</a> · <a href="{prefix}assets/release.json">{t('Release and acceptance record','سجل الإصدار والقبول')}</a></p></section>'''
+    lines = ''.join('<li>' + (f'<a href="{escape(source_base+path,quote=True)}"><code dir="ltr">{escape(path)}</code></a>' if source_base else f'<code dir="ltr">{escape(path)}</code>') + '</li>' for path in paths)
+    return f'''<details class="source-note"><summary>{t('Source and evidence references','مراجع المصدر والدليل')}</summary>{p("These files describe the reviewed application revision. Each measurement applies to the specific configuration and revision tested.", "توضح هذه الملفات سلوك النسخة التي خضعت للمراجعة. تخص كل نتيجة الإعداد والنسخة اللذين اختُبرا.")}<p><code dir="ltr">{escape(source['reviewedCommit'])}</code></p><ul>{lines}</ul><p><a href="{prefix}content/source-map.json">{t('Reviewed source map','خريطة المصدر المراجع')}</a> · <a href="{prefix}assets/release.json">{t('Release and acceptance record','سجل الإصدار والقبول')}</a></p></details>'''
 
 
 def release_evidence(prefix):
@@ -201,9 +232,8 @@ def document(slug, page):
     for target, label in [(index-1,t("Previous", "السابق")), (index+1,t("Next", "التالي"))]:
         if 0 <= target < len(PAGES):
             name,en,ar=PAGES[target];neighbours.append(f'<a href="../{name}/">{label}: {escape(t(en,ar))}</a>')
-    content = f'<main id="main" class="wrap docs-layout">{nav}<article class="doc-content"><div class="eyebrow">{t("GHAYL AI DOCUMENTATION", "توثيق غيل AI")}</div><h1>{escape(page["title"])}</h1>{table_contents}{body}'
-    if slug == "quickstart":
-        content += release_links()
+    downloads = release_links() if slug == "quickstart" else ""
+    content = f'<main id="main" class="wrap docs-layout">{nav}<article class="doc-content"><div class="eyebrow">{t("GHAYL AI DOCUMENTATION", "توثيق غيل AI")}</div><h1>{escape(page["title"])}</h1>{downloads}{table_contents}{body}'
     if slug == "validation":
         content += release_evidence(prefix)
     content += source_note(slug,prefix) + '<div class="doc-next">' + ''.join(neighbours) + '</div></article></main>'
@@ -212,10 +242,21 @@ def document(slug, page):
 
 
 def docs_index(pages):
-    title=t("Documentation", "التوثيق")
-    search=f'''<section id="search" class="search-panel"><h2>{t('Search the documentation','ابحث في التوثيق')}</h2><form class="docs-search" role="search" action="./" method="get" data-search-index="../search-{LANG}.json"><label for="search-query">{t('Search words','كلمات البحث')}</label><div class="search-row"><input id="search-query" name="q" type="search" maxlength="160" autocomplete="off" placeholder="{t('Try: permissions, OCR, model','جرّب: صلاحيات، تفريغ، نموذج')}"/><button class="btn" type="submit">{t('Search','ابحث')}</button></div></form><p class="search-status" role="status" aria-live="polite"></p><ul class="search-results"></ul><noscript><p>{t('Search needs JavaScript. All seven topics remain available below.','يحتاج البحث إلى JavaScript. تبقى الموضوعات السبعة كاملة متاحة أدناه.')}</p></noscript></section>'''
-    cards=''.join(f'<article class="card"><h2><a href="{slug}/">{escape(page["title"])}</a></h2><p>{escape(page["description"])}</p></article>'for slug,page in pages.items())
-    content=f'<main id="main" class="wrap docs-index"><div class="eyebrow">Ghayl AI</div><h1>{title}</h1>' + p("Seven practical topics. Every article has a complete Arabic and English page; code and commands stay in their technical reading direction.","سبعة موضوعات عملية. لكل مقالة صفحة عربية وإنجليزية كاملة، وتبقى الأكواد والأوامر باتجاه قراءتها التقني.","lead") +search+'<section class="topic-grid" aria-label="'+t("All topics","جميع الموضوعات")+'">'+cards+'</section></main>'
+    title=t("Ghayl AI handbook", "دليل غيل AI")
+    search = '<section id="search" class="search-panel">' + search_box("../../") + '</section>'
+    groups = [
+        ("Start here", "ابدأ هنا", ["quickstart", "knowledge"]),
+        ("Work with documents", "العمل على المستندات", ["processing", "automation"]),
+        ("Operate and verify", "التشغيل والتحقق", ["security", "models", "validation"]),
+    ]
+    cards = ""
+    for en, ar, slugs in groups:
+        cards += h(en, ar) + '<div class="topic-grid">'
+        for slug in slugs:
+            page = pages[slug]
+            cards += f'<article class="card"><h3><a href="{slug}/">{escape(page["title"])}</a></h3><p>{escape(page["description"])}</p></article>'
+        cards += '</div>'
+    content=f'<main id="main" class="wrap docs-index"><div class="eyebrow">Ghayl AI</div><h1>{title}</h1>' + p("Run Ghayl AI, check your first citation or configure a local model.","شغّل غيل AI، أو راجع أول استشهاد، أو اضبط نموذجًا محليًا.","lead") +search+'<section class="topics" aria-label="'+t("All topics","جميع الموضوعات")+'">'+cards+'</section></main>'
     return layout(title,content,"../../",f'../{"en"if LANG=="ar"else"ar"}/')
 
 
@@ -238,10 +279,8 @@ def main():
         for slug,page in pages.items():write(f"docs/{lang}/{slug}/index.html",document(slug,page))
         write(f"docs/{lang}/index.html",docs_index(pages))
         write(f"docs/search-{lang}.json",json.dumps([{"id":slug,"title":page["title"],"description":page["description"],"text":plain_text(page),"url":f"{slug}/"}for slug,page in pages.items()],ensure_ascii=False,indent=2)+"\n")
-        homepage=home()
-        for slug,_,_ in PAGES:homepage=homepage.replace(f'href="docs/{slug}.html"',f'href="../docs/{lang}/{slug}/"')
-        homepage=homepage.replace('src="assets/', 'src="../assets/')
-        write(f"{lang}/index.html",layout(t("Your knowledge within your workspace","معرفتك داخل مساحة عملك"),homepage,"../",f'../{"en"if lang=="ar"else"ar"}/'))
+        homepage=home(pages)
+        write(f"{lang}/index.html",layout(t("Ask your documents and check the source","اسأل مستنداتك وراجع المصدر"),homepage,"../",f'../{"en"if lang=="ar"else"ar"}/'))
     LANG="ar"
     write("index.html",entry("ar/","en/",""))
     write("docs/index.html",entry("ar/","en/","../","Choose documentation language","اختر لغة التوثيق"))
@@ -253,89 +292,241 @@ def main():
 
 # The homepage has its own compact product composition below; article content is in content/{ar,en}.
 
+def guide(topic, section=None):
+    return f"../docs/{LANG}/{topic}/" + (f"#section-{section}" if section else "")
+
+
+def heading(index, label, title, intro):
+    return (f'<div class="section-heading"><div class="eyebrow"><bdi>{index:02}</bdi> / {t(*label)}</div>'
+            f'{h(*title)}{p(*intro)}</div>')
+
+
+def metrics():
+    details = release_details()
+    if not details:
+        return ""
+    version, evaluation, _ = details
+    counts = [
+        ("retrieval", "Required passages in top five", "الدليل ضمن أول خمس نتائج"),
+        ("factualStrict", "Complete, supported answers", "إجابات مكتملة وموثّقة"),
+        ("abstention", "Correct refusals", "امتناع صحيح عند غياب الدليل"),
+    ]
+    figures = "".join(
+        f'<div><strong dir="ltr">{evaluation[key]["passed"]}/{evaluation[key]["total"]}</strong>{t(en, ar)}</div>'
+        for key, en, ar in counts
+    )
+    return f'''<section class="wrap metrics" id="results">
+<div><h2>{t("Local API evaluation","تقييم محلي للإصدار")} <bdi>v{version}</bdi></h2>
+<a href="{guide('validation')}">{evaluation["completed"]} {t("fixed test questions","سؤالًا تجريبيًا ثابتًا")} {t("→","←")}</a></div>{figures}</section>'''
+
+
 def tour():
     if not release_details():
         return ""
-    items = [
-        ("workflow", "Inspect a saved workflow run", "راجع سجل تشغيل مسار المعرفة"),
-        ("audio", "Turn a recording into a searchable document", "حوّل التسجيل إلى مستند قابل للبحث"),
+    labels = [
+        ("example", "Ask Ghayl", "اسأل غيل"),
+        ("workflow", "Workflow history", "سجل المسارات"),
+        ("audio", "Recordings", "التسجيلات"),
     ]
-    figures = ""
-    for key, en, ar in items:
+    choices = ''.join(f'<button type="button" aria-controls="scene-{key}" aria-pressed="{str(key=="example").lower()}">{t(en,ar)}</button>'
+                      for key, en, ar in labels)
+    gallery = ""
+    for key, title, copy, target in [
+        ("workflow", ("Inspect a run", "راجع نتيجة المسار"),
+         ("Open the retrieved source from a saved run. If its version or your access changes, the affected result is hidden.",
+          "افتح المصدر من سجل تشغيل المسار. إذا تغيّر الإصدار أو سُحبت صلاحيتك، يحجب النظام النتيجة التي اعتمدت على هذا المصدر."),
+         guide("automation", 2)),
+        ("audio", ("Search a recording", "ابحث في تسجيل"),
+         ("Save the transcript and segment times in your library. Keep the original audio to check names and numbers.",
+          "احفظ التفريغ وتوقيت المقاطع في المكتبة. احتفظ بالتسجيل الأصلي لمراجعة الأسماء والأرقام."),
+         guide("processing", 2)),
+    ]:
         path = f"../assets/tour/{key}-{LANG}.png"
-        figures += (f'<figure><a href="{path}"><img loading="lazy" src="{path}" alt="{t(en,ar)}"/></a>'
-                    f'<figcaption>{t(en,ar)}</figcaption></figure>')
-    return figures
+        w, height = (390, 844) if LANG == "ar" else (1440, 1000)
+        gallery += f'''<figure class="scene capture" id="scene-{key}">
+<a href="{path}" aria-label="{t("Open full screenshot","افتح اللقطة كاملة")}"><img loading="lazy" src="{path}" width="{w}" height="{height}" alt="{t(*title)}"/></a>
+<figcaption><small>{t("Earlier web capture · Sample data","لقطة سابقة لواجهة الويب · بيانات تجريبية")}</small>
+{h(*title,3)}{p(*copy)}<a href="{target}">{t("Read the guide →","اقرأ الدليل ←")}</a></figcaption></figure>'''
+    title = heading(1, ("PRODUCT TOUR", "جولة في المنتج"),
+                    ("Follow an answer to its source.", "تتبّع الإجابة إلى مصدرها."),
+                    ("Start with a sample policy, then explore two screens from the web app.",
+                     "ابدأ بسياسة تجريبية، ثم استكشف شاشتين من تطبيق الويب."))
+    return f'''<section class="wrap section" id="tour">{title}
+<div class="choices" data-switcher role="group" aria-label="{t("Choose a view","اختر العرض")}" hidden>{choices}</div>
+<div class="scene case" id="scene-example">
+<div class="case-question">
+<small>{t("Illustrative example · Fictional policy","مثال توضيحي · سياسة افتراضية")}</small>
+{h("How long do we keep records?", "كم نحتفظ بالسجلات؟",3)}
+<div class="answer"><img src="../assets/ghayl-ai.svg" alt="" width="30" height="32"/>
+<div><strong dir="ltr">Ghayl AI</strong>{p("Seven years from the date the file closes.", "سبع سنوات من تاريخ إغلاق الملف.")}</div></div>
+<a href="#citation">{t("Inspect citation [1] →","راجع الاستشهاد [1] ←")}</a>
+</div>
+<div class="clause" id="citation" tabindex="-1">
+<div class="clause-top">{icon("source")} <b>{t("Records policy","سياسة حفظ السجلات")}</b><bdi>{t("Version 1","الإصدار 1")}</bdi></div>
+<blockquote>{t("Keep records for seven years","تُحفظ السجلات سبع سنوات")} <mark>{t("from the date the file closes.","من تاريخ إغلاق الملف.")}</mark></blockquote>
+<details><summary>{t("Who approves disposal?","من يعتمد إتلاف السجلات؟")}</summary>
+{p("The policy names no approver. With only this source, the assistant should decline to name one.",
+   "لم تسمِّ السياسة من يعتمد الإتلاف. إذا كانت المصدر الوحيد، فالمتوقع أن يمتنع المساعد عن تحديد شخص.")}</details>
+<a href="{guide('knowledge',7)}">{t("Reproduce this example locally →","طبّق المثال محليًا ←")}</a>
+</div></div>{gallery}</section>'''
+
+
+def directory():
+    groups = [
+        ("all", "All", "الكل"), ("library","Library","المكتبة"),
+        ("assistant","Assistant","المساعد"), ("operations","Workflows & media","المسارات والوسائط"),
+    ]
+    cards = [
+        ("library","library","Collections","المجموعات",
+         "Add text, Markdown, DOCX or PDF. Choose specific readers or share with your organization.",
+         "أضف نصًا أو مستندات Markdown وDOCX وPDF. اختر قرّاء محدّدين أو شارك المجموعة مع المؤسسة.","knowledge",1),
+        ("library","shield","Source approval","اعتماد المصادر",
+         "An owner submits a version. A second authorized reader approves or rejects it. Edits need a new review.",
+         "يقدّم المالك إصدارًا ويعتمده أو يرفضه مراجع آخر مخوّل. يحتاج الإصدار المعدّل إلى مراجعة جديدة.","knowledge",5),
+        ("library","source","Versions and history","الإصدارات والسجل",
+         "Reopen an answer and the server checks every source again. Losing access hides dependent answers.",
+         "عند فتح إجابة قديمة يعيد الخادم فحص مصادرها. إذا فقدت صلاحية الوصول حُجبت الإجابة المرتبطة بها.","security",2),
+        ("assistant","search","Three ways to search","ثلاث طرق للبحث",
+         "Look for exact terms, related meanings or both. Word search also works without a model.",
+         "ابحث بالكلمات أو بالمعنى أو اجمع بينهما. يمكنك البحث بالكلمات حتى عند توقّف النماذج.","knowledge",2),
+        ("assistant","source","Cited answers","إجابات بمصادرها",
+         "Ask in Arabic or English. Open a passage and check the document version, page or section.",
+         "اسأل بالعربية أو الإنجليزية، ثم افتح المقطع وراجع إصدار المستند والصفحة أو القسم.","knowledge",4),
+        ("assistant","library","Summaries and fields","التلخيص والاستخراج",
+         "Select one document of up to 24,000 characters to summarize or extract fields such as dates.",
+         "اختر مستندًا لا يتجاوز 24 ألف حرف لتلخيصه أو استخراج حقول منه مثل التواريخ.","knowledge",3),
+        ("operations","workflow","Knowledge workflows","مسارات المعرفة",
+         "Review and start up to eight steps manually. Choose what happens when a step finds no evidence.",
+         "راجع ما يصل إلى ثماني خطوات ثم شغّلها يدويًا. حدّد المسار التالي عند غياب الدليل.","automation",1),
+        ("operations","library","Local folders","المجلدات المحلية",
+         "Import and refresh files from an approved folder. External account connectors use simulated data only.",
+         "استورد ملفات مجلد معتمد وحدّثها يدويًا. تعمل موصلات الحسابات الخارجية ببيانات محاكاة فقط.","automation",4),
+        ("operations","language","Scans and recordings","الصور والتسجيلات",
+         "Read printed pages or transcribe an uploaded recording with local tools. Check the result against the original.",
+         "اقرأ الصفحات المطبوعة أو فرّغ تسجيلًا مرفوعًا بأدوات محلية. راجع النتيجة مع الأصل.","processing",1),
+    ]
+    filters = ''.join(f'<button type="button" data-group="{key}" aria-pressed="{str(key=="all").lower()}">{t(en,ar)}</button>'
+                      for key,en,ar in groups)
+    items = ''.join(f'<article class="card" data-category="{group}"><div class="card-icon">{icon(symbol)}</div>'
+                    f'<h3><a href="{guide(doc,section)}">{t(en,ar)} <span aria-hidden="true">{t("↗","↖")}</span></a></h3>'
+                    f'{p(de,da)}</article>' for group,symbol,en,ar,de,da,doc,section in cards)
+    title = heading(2, ("FEATURE DIRECTORY","دليل الميزات"), ("What can you do with Ghayl AI?", "ماذا يمكنك أن تفعل مع غيل AI؟"),
+                    ("Choose a task to open its guide.", "اختر المهمة لفتح شرحها في الدليل."))
+    return f'''<section id="features" class="section tinted"><div class="wrap">{title}
+<div class="choices" role="group" data-filter aria-label="{t("Filter features","تصفية الميزات")}" hidden>{filters}</div>
+<div class="cards">{items}</div></div></section>'''
+
+
+def architecture():
+    title = heading(3, ("ARCHITECTURE","المعمارية"), ("How a question travels.","كيف يصل السؤال إلى إجابة؟"),
+                    ("The web app sends a question to your local API. Each request uses the current user’s permissions.",
+                     "ترسل واجهة الويب السؤال إلى خادم مؤسستك. يخضع كل طلب لصلاحيات المستخدم الحالية."))
+    nodes = [
+        ("React", "Ask in the browser", "السؤال من المتصفح", "Select a collection and write the full question.", "اختر مجموعة واكتب السؤال كاملًا.", "react.svg"),
+        ("ASP.NET Core 11", "Check access", "فحص الصلاحيات", "Limit retrieval to readable, current documents.", "يقصر الخادم البحث على الإصدارات التي يحق لك قراءتها.", "net.svg"),
+        ("PostgreSQL", "Retrieve evidence", "استرجاع الدليل", "Rank passages by words, meaning or both.", "يرتّب التطبيق المقاطع بالكلمات أو بالمعنى أو بكليهما.", "pg-small.png"),
+        ("Qwen · llama.cpp", "Generate and verify", "التوليد والتحقق", "Check citations and access again before saving.", "يعيد الخادم فحص الاستشهادات والصلاحيات قبل الحفظ.", "qwen-color.svg"),
+    ]
+    steps = "".join(f'<li><img loading="lazy" src="../assets/tech/{file}" alt="" width="36" height="36"/>'
+                    f'<bdi>{name}</bdi>{h(en,ar,3)}{p(de,da)}</li>' for name,en,ar,de,da,file in nodes)
+    return f'''<section class="section wrap" id="architecture">{title}<ol class="path">{steps}</ol>
+<div class="support"><a href="{guide('security',2)}">{t("When access changes","عند تغيّر الصلاحيات")}</a>
+<a href="{guide('knowledge',6)}">{t("When evidence is missing","عند غياب الدليل")}</a></div></section>'''
+
+
+# Only the technologies used by this product are listed. A missing mark uses a text label.
+TOOLS = [
+    ("Qwen","qwen-color.svg","Qwen3.5-4B generates answers. Qwen3 Embedding 0.6B powers semantic retrieval.","يولّد Qwen3.5-4B الإجابات ويخدم Qwen3 Embedding 0.6B البحث الدلالي.","models"),
+    ("Whisper","openai.svg","Optional whisper.cpp transcription saves searchable text and segment times.","يحفظ التفريغ الاختياري بواسطة whisper.cpp نصًا قابلًا للبحث وتوقيت المقاطع.","processing"),
+    (".NET","net.svg","ASP.NET Core 11 serves the API and checks tenant and collection access.","تدير ASP.NET Core 11 واجهة التطبيق وتتحقق من المؤسسة وصلاحيات المجموعات.","security"),
+    ("PostgreSQL","pg-small.png","Stores extracted passages, versions and history. Keep originals separately.","تحفظ القاعدة المقاطع المستخرجة والإصدارات والسجل. احتفظ بالأصول منفصلة.","knowledge"),
+    ("React","react.svg","Renders the bilingual web workspace and the source drawer.","تعرض مساحة العمل ولوحة المصادر باللغتين.","knowledge"),
+    ("TypeScript","typescript.svg","Defines the web client’s document, citation and workflow data types.","تحدّد أنواع بيانات المستندات والاستشهادات والمسارات في الواجهة.","automation"),
+    ("Node.js","nodejs.svg","Runs npm and the dashboard build tools on the development machine.","يشغّل npm وأدوات بناء لوحة التحكم على جهاز التطوير.","quickstart"),
+    ("llama.cpp",None,"Runs separate local servers for generation and text embeddings.","يشغّل خادمين محليين منفصلين للتوليد والتضمين.","models"),
+    ("Tesseract",None,"Reads printed Arabic and English text from images with local language data.","يقرأ النص العربي والإنجليزي المطبوع من الصور بملفات لغة محلية.","processing"),
+    ("Poppler",None,"Converts scanned PDF pages to images for optical character recognition.","يحوّل صفحات PDF الممسوحة إلى صور لقراءة نصوصها.","processing"),
+    ("FFmpeg",None,"Converts optional recording formats into the local transcriber’s audio format.","يحوّل صيغ التسجيلات الإضافية إلى الصيغة التي تقبلها أداة التفريغ.","processing"),
+    ("EF Core","ef.png","Maps Knowledge and Automation records to PostgreSQL through Npgsql.","يربط بيانات المعرفة والمسارات بجداول PostgreSQL عبر Npgsql.","quickstart"),
+    ("Vite","vitejs.svg","Builds the dashboard and serves the local development interface.","يبني لوحة التحكم ويقدّم واجهة التطوير المحلية.","quickstart"),
+    ("Tailwind CSS","tailwindcss.svg","Styles the responsive web workspace alongside its component styles.","ينسّق واجهة الويب المتجاوبة مع أنماط مكوّناتها.","quickstart"),
+]
+
+
+def tech_strip():
+    items = ''.join(f'<a href="#tech-{i}"><img src="../assets/tech/{file}" width="32" height="32" alt=""/><bdi>{name}</bdi></a>'
+                    for i,(name,file,*_) in enumerate(TOOLS[:7]))
+    return f'<div class="wrap technologies">{items}</div>'
 
 
 def technology():
-    marks = [
-        ("qwen-color.svg", "Qwen"), ("openai.svg", "Whisper"),
-        ("net.svg", ".NET"), ("pg-small.png", "PostgreSQL"),
-        ("react.svg", "React"), ("typescript.svg", "TypeScript"), ("nodejs.svg", "Node.js"),
-    ]
-    return "".join(f'<span><img src="../assets/tech/{file}" width="32" height="32" alt=""/><bdi>{name}</bdi></span>'
-                   for file, name in marks)
+    title = heading(4, ("TECHNOLOGY","التقنيات"), ("Inside the local stack.", "تقنيات التشغيل المحلي."),
+                    ("Select a component to see its role and related documentation.",
+                     "اختر مكوّنًا لمعرفة دوره وفتح الدليل المرتبط به."))
+    tiles = ""
+    for i,(name,file,en,ar,doc) in enumerate(TOOLS):
+        mark = (f'<img loading="lazy" src="../assets/tech/{file}" width="32" height="32" alt=""/>' if file
+                else icon({"llama.cpp":"workflow","Tesseract":"language","Poppler":"source","FFmpeg":"workflow"}[name]))
+        tiles += f'''<details class="tool" id="tech-{i}"><summary>{mark}<bdi>{name}</bdi></summary>
+{p(en,ar)}<a href="{guide(doc)}">{t("Related guide →","الدليل المرتبط ←")}</a></details>'''
+    return f'<section id="technology" class="section tinted"><div class="wrap">{title}<div class="tools">{tiles}</div></div></section>'
 
 
-def home():
-    cards = [
-        ("library", "Your document library", "مكتبة مستنداتك", "Organize text, Markdown, DOCX and text PDFs in private or shared collections.", "نظّم النصوص وملفات Markdown وDOCX وPDF النصية في مجموعات خاصة أو مشتركة.", "knowledge"),
-        ("search", "Find by words or meaning", "ابحث بالكلمات أو المعنى", "Choose text, semantic or hybrid retrieval. The interface shows the active method and local-service availability.", "اختر البحث النصي أو الدلالي أو الهجين. تعرض الواجهة الطريقة الفعلية وتوافر الخدمات المحلية.", "knowledge"),
-        ("source", "Answers with evidence", "إجابات مع دليلها", "Ask, summarize and extract with inspectable citations. Insufficient evidence and unavailable services are visible outcomes.", "اسأل ولخّص واستخرج مع استشهادات قابلة للفحص. يظهر نقص الدليل وتعطل الخدمة بوضوح.", "knowledge"),
-        ("shield", "Private conversations", "محادثات خاصة", "Ask each question in full. Opening a past answer checks your access and the document version again.", "اكتب كل سؤال كاملًا. عند فتح إجابة سابقة يتحقق النظام مجددًا من صلاحيتك وإصدار المستند.", "security"),
-        ("workflow", "Repeat a saved process", "كرّر خطوات محفوظة", "Review a saved plan, run it manually and check the outcome. Import documents from an approved local folder.", "راجع خطة محفوظة وشغّلها يدويًا وتحقق من النتيجة. واستورد مستندات من مجلد محلي معتمد.", "automation"),
-        ("language", "Scans and recordings", "المسح والتسجيلات", "Read printed pages with Tesseract and Poppler, or transcribe recordings with whisper.cpp. Review names and numbers against the original.", "استخرج النص المطبوع باستخدام Tesseract وPoppler أو فرّغ التسجيلات باستخدام whisper.cpp. راجع الأسماء والأرقام في الأصل.", "processing"),
-    ]
-    card_html = ''.join(f'<article class="card"><div class="card-icon">{icon(key)}</div>{h(en,ar,3)}{p(desc_en,desc_ar)}<a href="docs/{doc}.html">{bi("Read the documentation →", "اقرأ التوثيق ←")}</a></article>' for key,en,ar,desc_en,desc_ar,doc in cards)
-    checkpoint, result = measurement()
-    states = [
-        (("Document knowledge", "معرفة المستندات"), checkpoint, result),
-        (("Automation", "الأتمتة"), ("Manual workflows", "مسارات تُشغّل يدويًا"), ("Import files from an approved local folder. The SharePoint, Drive, mail and ERP adapters use synthetic data in tests only.", "استورد ملفات من مجلد محلي معتمد. تستخدم موصلات SharePoint وDrive والبريد وERP بيانات اصطناعية في الاختبارات فقط.")),
-        (("Scans and meetings", "المسح والاجتماعات"), ("Local tools required", "تحتاج إلى أدوات محلية"), ("Install Arabic and English OCR data and a multilingual Whisper model. Check the transcript against the audio, especially for dialects and overlapping speech.", "ثبّت بيانات التعرّف على النصوص بالعربية والإنجليزية ونموذج Whisper متعدد اللغات. طابق التفريغ مع الصوت، خصوصًا مع اللهجات وتداخل المتحدثين.")),
-        (("Search", "البحث"), ("Text, semantic and hybrid", "نصي ودلالي وهجين"), ("Text search works without embeddings. Semantic and hybrid search require a separate embedding model.", "يعمل البحث النصي دون تضمينات. يحتاج البحث الدلالي والهجين إلى نموذج تضمين مستقل.")),
-    ]
+def setup(pages):
     details = release_details()
-    if details:
-        profiles = {"native": ("Linux x86_64 (native)", "Linux x86_64 (تشغيل أصلي)"), "compose": ("Compose", "Compose")}
-        scope = ", ".join(t(*profiles[key]) for key in details[2])
-        headline = t("Verified installation", "التثبيت المتحقق منه")
-        note = f'<p class="small-note">{headline} · <bdi>{escape(scope)}</bdi></p>'
-    else:
-        note = p("Ghayl AI v1.0.0 is under verification. Download links are unavailable.", "يجري التحقق من غيل AI v1.0.0. روابط التنزيل غير متاحة حاليًا.", "small-note")
-    resources = ""
-    if details:
-        version = details[0]
+    if not details:
+        return '<section class="section wrap" id="status">' + p("Release verification is pending.", "التحقّق من الإصدار قيد المراجعة.") + '</section>'
+    title = heading(5, ("GET STARTED", "ابدأ هنا"), ("Run Ghayl AI locally.", "شغّل غيل AI محليًا."),
+                    ("The verified setup uses Linux x86-64. Prepare PostgreSQL and llama.cpp first. The two model downloads use about 3.38 GB.",
+                     "اختُبر التشغيل على Linux x86-64. جهّز PostgreSQL وخادم llama.cpp أولًا. يشغل ملفّا النموذجين نحو 3.38 غيغابايت."))
+    command = next(b for b in pages['quickstart']['blocks'] if b['type']=='code' and b['text'].startswith("python3 scripts/prepare-local.py --skip-media"))
+    example = render_blocks([command])[0]
+    return f'''<section class="section wrap" id="status"><div class="split"><div>{title}
+<a class="btn btn-primary" href="{guide('quickstart')}">{t("Full setup guide →","دليل التشغيل الكامل ←")}</a></div>
+<div class="launch">{h("From the extracted directory","داخل مجلد المصدر",3)}
+{p("Set the database connection privately and replace the server path. This starts the app without optional media setup.",
+   "اضبط اتصال قاعدة البيانات بشكل خاص واستبدل مسار الخادم. يتجاوز هذا الإعداد تجهيز أدوات الوسائط الاختيارية.")}
+{example}</div></div></section>'''
+
+
+def currents():
+    # The family site's wadi contours. Keep the paths decorative and outside the text flow.
+    paths = []
+    for n in range(23):
+        d = (f"M-40 {270+5*n} C250 {480-4*n} 370 {70+11*n} 615 {205+3*n} "
+             f"S980 {345-11*n} 1240 {90+6*n}")
+        paths.append(f'<path d="{d}"/>')
+        if n in (2, 10, 19):
+            paths.append(f'<path class="glint" style="animation-delay:-{n*.43:.2f}s" d="{d}"/>')
+    return '<svg class="current" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">' + ''.join(paths) + '</svg>'
+
+
+def home(pages):
+    resources = links = ""
+    if release_details():
+        version = release_details()[0]
         base = "https://github.com/GhaylStack/ghayl-ai/releases"
         resources = (f'<a href="{base}/tag/v{version}">{t("Release notes","تفاصيل الإصدار")}</a>'
                      f'<a href="{base}/download/v{version}/SHA256SUMS">SHA256SUMS</a>')
+        links = f'<a href="#tour">{t("Explore the workspace","جولة في الواجهات")}</a><a href="#results">{t("Evaluation","نتائج التقييم")}</a>'
     return f'''<main id="main">
-<section class="hero"><div class="wrap hero-grid">
+<section class="hero"><div class="wrap hero-grid">{currents()}
 <div class="intro">
-<div class="eyebrow">{t("SELF-HOSTED · ARABIC & ENGLISH","استضافة ذاتية · العربية والإنجليزية")}</div>
-<h1><bdi dir="ltr">Ghayl AI</bdi><br/><em>{t("Ask your documents","اسأل مستنداتك")}</em></h1>
-{p("Ask a question in Arabic or English. Open the cited passage, check the document version and share the source with your team.", "اطرح سؤالك بالعربية أو الإنجليزية، وافتح المقطع الذي استندت إليه الإجابة. تحقّق من إصدار المستند وشارك المصدر مع فريقك.", "hero-copy")}
-<div class="actions"><a class="btn btn-primary" href="docs/quickstart.html">{t("Run locally →","شغّل محليًا ←")}</a>{release_links(hero=True)}</div>
+<div class="eyebrow">{t("OPEN SOURCE · SELF-HOSTED AI","مفتوح المصدر · يعمل داخل مؤسستك")}</div>
+<h1><bdi dir="ltr">Ghayl AI</bdi><br/><em>{t("Ask your documents.","اسأل مستنداتك.")}</em></h1>
+{p("Ask in Arabic or English. Open the cited passage and check the version your team reviewed. Your documents and models stay on your infrastructure.",
+   "اسأل بالعربية أو الإنجليزية، وافتح المقطع الذي استندت إليه الإجابة وتحقّق من الإصدار الذي راجعه فريقك. تبقى مستنداتك ونماذجك على خوادمك.", "hero-copy")}
+<div class="actions"><a class="btn btn-primary" href="{guide('quickstart')}">{t("Run locally →","شغّل محليًا ←")}</a>{release_links(hero=True)}</div>
 </div>
 <div class="wadi"><img src="../assets/wadi-800.webp" width="800" height="800" fetchpriority="high"
 srcset="../assets/wadi-480.webp 480w, ../assets/wadi-800.webp 800w, ../assets/wadi-1200.webp 1200w"
-sizes="(max-width:760px) 91vw, (max-width:1275px) 43vw, 545px"
-alt="{t("Ghayl AI above an illuminated wadi","رمز Ghayl AI فوق مياه الوادي المضيئة")}"/>
+sizes="(max-width:510px) 91vw, (max-width:850px) 460px, (max-width:1275px) 41vw, 522px"
+alt="{t("The Ghayl AI mark above an illuminated wadi","شعار غيل AI فوق مياه الوادي المضيئة")}"/>
 <svg class="water" viewBox="0 0 420 420" aria-hidden="true"><path pathLength="100" d="M207 313 C194 316 184 319 201 321 S244 324 235 329 S161 340 178 345 S275 351 245 361 S145 375 183 384 S259 397 198 418"/><path pathLength="100" d="M210 314 C190 318 196 320 216 322 S254 327 230 332 S166 340 188 346 S273 350 252 361 S155 377 194 385 S269 399 221 420"/></svg>
 </div>
-<div class="support"><a href="#tour">{t("Explore the workspace","جولة في الواجهات")}</a>{resources}</div>
+<div class="support">{links}<a href="../docs/{LANG}/">{t("Handbook","دليل الاستخدام")}</a>{resources}</div>
 </div></section>
-<div class="wrap technologies" id="technology">{technology()}</div>
-<section class="section wrap" id="tour">{h("Inside Ghayl AI","داخل Ghayl AI")}
-{p("Earlier live screens with sample data. Select a view to see it full size.", "لقطات من تشغيل سابق ببيانات تجريبية. اختر صورة لعرضها بالحجم الكامل.")}
-<div class="screens">{tour()}</div></section>
-<section id="features" class="section"><div class="wrap"><div class="section-heading">{bi("DOCUMENTS FIRST", "المستندات أولًا", "div", 'class="eyebrow"')}{h("A practical workspace for institutional knowledge", "مساحة عملية لمعرفة المؤسسة")}{p("The document, its owner and its current permissions remain part of every answer.", "يبقى المستند ومالكه وصلاحياته الحالية جزءًا من مسار كل إجابة.")}</div><div class="cards">{card_html}</div></div></section>
-<section class="section tinted"><div class="wrap split"><div>{bi("A CLEAR PATH TO AN ANSWER", "مسار واضح إلى الإجابة", "div", 'class="eyebrow"')}{h("From document to evidence-backed work", "من المستند إلى عمل يستند إلى الدليل")}{p("Keep the deployment local while making the reasoning traceable to the material each user can access.", "أبقِ التشغيل محليًا، واجعل الإجابة قابلة للتتبع إلى المواد التي يحق لكل مستخدم الوصول إليها.")}{callout("Initial setup downloads dependencies and model weights. Document extraction, embedding and generation then use your configured local services.", "يحتاج الإعداد الأول إلى تنزيل الاعتمادات وأوزان النماذج. بعد ذلك تستخدم معالجة المستندات والتضمين والتوليد خدماتك المحلية المهيّأة.")}</div><div class="flow-list">{''.join(f'<div class="flow-row"><span class="flow-number">{n}</span><div>{h(en,ar,3)}{p(de,da)}</div></div>' for n,en,ar,de,da in [(1,"Collect","اجمع","Create a collection and add supported documents.","أنشئ مجموعة وأضف المستندات المدعومة."),(2,"Authorize","حدّد الصلاحيات","Keep it private or share through explicit collection access.","احتفظ بخصوصيتها أو شاركها بصلاحيات وصول صريحة."),(3,"Ask and inspect","اسأل وافحص","Retrieve evidence, generate an answer, then open its current source.","استرجع الدليل، وولّد الإجابة، ثم افتح مصدرها الحالي."),(4,"Repeat deliberately","كرّر بوضوح","Save explicit knowledge steps in a bounded workflow.","احفظ خطوات معرفة صريحة في مسار محدود المهام.")])}</div></div></section>
-<section id="status" class="section"><div class="wrap"><div class="section-heading">{bi("LOCAL SERVICES", "الخدمات المحلية", "div", 'class="eyebrow"')}{h("What each service needs", "ما تحتاجه كل خدمة")}{p("Check the status of each service in the dashboard. A running application can still need a model download or a local tool.", "راجع حالة كل خدمة في لوحة التحكم. قد يحتاج التطبيق بعد تشغيله إلى تنزيل نموذج أو تثبيت أداة محلية.")}{note}</div>
-{p("Use .NET SDK 11.0.101, PostgreSQL 18.7, Python 3.11+, Node.js 24 and npm. Run Qwen3.5-4B Q4_K_M for generation and Qwen3-Embedding-0.6B Q8_0 for semantic search through llama.cpp. Allow about 3.38 GB for the weights alone.", "جهّز ‎.NET SDK 11.0.101 وPostgreSQL 18.7 وPython 3.11 أو أحدث وNode.js 24 مع npm. شغّل Qwen3.5-4B Q4_K_M للتوليد وQwen3-Embedding-0.6B Q8_0 للبحث الدلالي عبر llama.cpp. تحتاج الأوزان وحدها إلى نحو 3.38 غيغابايت.")}
-<a href="docs/models.html">{t("Model setup and licenses","إعداد النماذج وتراخيصها")}</a>
-{table([("Area","المجال"),("Status","الحالة"),("Details","التفاصيل")],states)}</div></section>
-<section class="section"><div class="wrap closing">{h("Start with the operating boundaries", "ابدأ بفهم حدود التشغيل")}{p("Learn how to set up your library, choose who can read each collection and check the limits of local models.", "تعلّم إعداد المكتبة وتحديد من يمكنه قراءة كل مجموعة ومراجعة حدود النماذج المحلية.")}<div class="actions"><a class="btn btn-primary" href="docs/quickstart.html">{bi("Open the documentation", "افتح التوثيق")}</a><a class="btn" href="docs/validation.html">{bi("Read validation limits", "اقرأ حدود التحقق")}</a></div></div></section></main>'''
+{tech_strip()}{metrics()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}</main>'''
 
 
 if __name__ == "__main__":

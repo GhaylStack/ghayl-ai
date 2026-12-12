@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="664" viewBox="0 0 1200 664" role="img" aria-labelledby="title desc" >
+<title id="title">Local architecture</title>
+<desc id="desc">The Knowledge library stores extracted text and provenance. Retain original files and audio separately.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071827"/><stop offset=".53" stop-color="#0B263A"/><stop offset="1" stop-color="#071827"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#193C50"/><stop offset="1" stop-color="#10293B"/></linearGradient>
+ <linearGradient id="api" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0E6268"/><stop offset="1" stop-color="#0D3D54"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#12B8C4" stop-opacity=".13"/><stop offset="1" stop-color="#12B8C4" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#6793AA" stroke-opacity=".055" fill="none"/></pattern>
+</defs>
+<rect width="1200" height="664" rx="22" fill="url(#bg)"/>
+<rect width="1200" height="664" rx="22" fill="url(#grid)"/>
+<circle cx="597" cy="355" r="325" fill="url(#shine)"/>
+<rect x="46" y="44" width="4" height="65" rx="2" fill="#12B8C4"/>
+<text x="66" y="68" text-anchor="start" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="34" font-weight="700" fill="#F2FBFF">Local architecture</text>
+<text x="66" y="107" text-anchor="start" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="19" fill="#B0CAD9">The web workspace sends each task to the API with the user’s identity.</text>
+<g fill="none" stroke="#356C7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M219 268V300H600V341M600 268V341M981 268V300H600"/>
+ <path d="M600 466V493H219V518M600 493V518M600 493H981V518"/>
+</g>
+<g fill="none" stroke="#44D9D9" stroke-opacity=".95" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 15">
+ <path d="M219 268V300H600V341M600 268V341M981 268V300H600"/>
+ <path d="M600 466V493H219V518M600 493V518M600 493H981V518"/>
+</g>
+<g>
+ <rect x="60" y="151" width="318" height="117" rx="18" fill="url(#panel)" stroke="#30576C" stroke-width="1.6"/>
+ <rect x="61" y="152" width="316" height="4" rx="2" fill="#12B8C4"/>
+ <text x="219" y="209" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="28" font-weight="700" fill="#EFFAFF">Library</text>
+ <text x="219" y="244" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17" fill="#B6CCD9">Collections and documents</text>
+ </g>
+<g>
+ <rect x="441" y="151" width="318" height="117" rx="18" fill="url(#panel)" stroke="#30576C" stroke-width="1.6"/>
+ <rect x="442" y="152" width="316" height="4" rx="2" fill="#12B8C4"/>
+ <text x="600" y="209" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="28" font-weight="700" fill="#EFFAFF">Ask Ghayl</text>
+ <text x="600" y="244" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17" fill="#B6CCD9">Search and cited answers</text>
+ </g>
+<g>
+ <rect x="822" y="151" width="318" height="117" rx="18" fill="url(#panel)" stroke="#30576C" stroke-width="1.6"/>
+ <rect x="823" y="152" width="316" height="4" rx="2" fill="#2D7085"/>
+ <text x="981" y="209" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="28" font-weight="700" fill="#EFFAFF">Workflows</text>
+ <text x="981" y="244" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17" fill="#B6CCD9">Reviewed manual runs</text>
+ </g>
+<rect x="330" y="341" width="540" height="125" rx="19" fill="url(#api)" stroke="#33B7C2" stroke-width="1.6"/>
+<rect x="502" y="355" width="196" height="26" rx="13" fill="#093C4B" stroke="#208B97"/>
+<text x="600" y="373" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="13" font-weight="700" fill="#8FF2F1">ACCESS CHECKS</text>
+<text x="600" y="414" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-weight="700" font-size="30" fill="#F2FDFF">ASP.NET Core 11 API</text>
+<text x="600" y="444" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="19" fill="#C8E7EA">Tenant · Permissions · Current revision</text>
+<g>
+ <rect x="60" y="518" width="318" height="89" rx="16" fill="#112C41" stroke="#30566A" stroke-width="1.5"/>
+ <circle cx="87" cy="548" r="5" fill="#45DDE4"/>
+ <text x="219" y="555" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="25" font-weight="700" fill="#EFFAFF">PostgreSQL</text>
+ <text x="219" y="586" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17" fill="#B6CCD9">Text, versions and history</text>
+ </g>
+<g>
+ <rect x="441" y="518" width="318" height="89" rx="16" fill="#112C41" stroke="#30566A" stroke-width="1.5"/>
+ <circle cx="468" cy="548" r="5" fill="#45DDE4"/>
+ <text x="600" y="555" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="25" font-weight="700" fill="#EFFAFF">llama.cpp</text>
+ <text x="600" y="586" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17" fill="#B6CCD9">Local Qwen models</text>
+ </g>
+<g>
+ <rect x="822" y="518" width="318" height="89" rx="16" fill="#112C41" stroke="#30566A" stroke-width="1.5"/>
+ <circle cx="849" cy="548" r="5" fill="#45DDE4"/>
+ <text x="981" y="555" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="25" font-weight="700" fill="#EFFAFF">Optional media</text>
+ <text x="981" y="586" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="17" fill="#B6CCD9">OCR and transcription</text>
+ </g>
+<circle cx="58" cy="639" r="4" fill="#45DDE4"/>
+<text x="73" y="644" text-anchor="start" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16" fill="#ABC5D2">The Knowledge library stores extracted text and provenance. Retain original files and audio separately.</text>
+</svg>

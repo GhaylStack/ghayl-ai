@@ -14,6 +14,8 @@ node --check website/assets/site.js
 node website/scripts/test-search.cjs
 ```
 
+The product tour combines a fictional policy example and two older live captures in each language. The nine feature links target specific handbook sections. The home page obtains its evaluation counts from the validated release record. Global search and the handbook share a local index. The header link opens the handbook when dialog support is absent. Check the guide links whenever you reorder headings.
+
 Edit paired blocks in `content/ar/` and `content/en/` and regenerate. Keep commands identical in both languages. The generator writes the homepages, documentation, fallback pages and full-text search indexes. The validator checks local links, HTML structure, language pairs, search data and source paths. It reports external URLs without fetching them. Check links to the published package and release independently.
 
 For local preview, copy the site export into a directory named `ghayl-ai` under an otherwise empty parent. Run `python3 -m http.server 8000 --bind 127.0.0.1` from that parent. Open `http://127.0.0.1:8000/ghayl-ai/`. Check the language switch on a deep article, search in both languages, theme switching and the recovery links on `404.html`.

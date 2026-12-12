@@ -87,6 +87,23 @@
         "Model unavailable: generation fails explicitly while independently available document search remains usable.",
         "Access changed: retry with current sources; stale content is not used to complete the answer."
       ]
+    },
+    {
+      "type": "heading",
+      "text": "Check your first citation"
+    },
+    {
+      "type": "paragraph",
+      "text": "Use this fictional policy in a private collection with the local answer model running."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Add a text document titled “Records policy” with the sentence “Keep records for seven years from the date the file closes.”",
+        "Select that collection and ask “How long do we keep records, and when does the period start?” Open the source and verify the duration, start date and version.",
+        "Ask “Who approves disposal?” The text names no approver. Check that the assistant declines to name one.",
+        "Edit the text, save a new version and reopen your history. Check that the earlier answer is hidden, then repeat the full question to use the current version."
+      ]
     }
   ]
 }

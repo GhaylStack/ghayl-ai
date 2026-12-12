@@ -1,5 +1,10 @@
 # المكتبات وأدوارها · Libraries and roles
 
+> **[Ghayl AI v1.0.0](release-scope.md)** · [تقنيات الإصدار وأدوارها](https://ghaylstack.github.io/ghayl-ai/ar/#technology) · [Current components and roles](https://ghaylstack.github.io/ghayl-ai/en/#technology)
+>
+> يصف الجرد أدناه نسخة سابقة. راجع تقرير الإصدار أعلاه لمعرفة نتائج التحقق اللاحقة وإعداد التشغيل المعتمد.
+> This inventory records an earlier development snapshot. The release report above covers subsequent acceptance results and the tested configuration.
+
 هذا جرد **للملفات الفعلية في نسخة غيل AI المستعادة في 5 ديسمبر 2026**. يعرض نسخة كل تثبيت مركزي في .NET، والنسخة المحلولة لكل تبعية مباشرة في واجهتَي Dashboard وAdmin. لا تعني كلمة «موجودة» أن المكتبة تدخل كل عملية تشغيل أو أن كل مسار موروث جرى اختباره.
 
 المراجع الحاكمة: [تثبيتات NuGet](../src/Directory.Packages.props)، [SDK](../global.json)، [Dashboard](../clients/dashboard/package.json) و[قفل Dashboard](../clients/dashboard/package-lock.json)، [Admin](../clients/admin/package.json) و[قفل Admin](../clients/admin/package-lock.json). نتائج التشغيل منفصلة في [التحقق](validation.md).

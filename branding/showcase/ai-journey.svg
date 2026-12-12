@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="375" viewBox="0 0 1200 375" role="img" aria-labelledby="title desc" >
+<title id="title">From question to source</title>
+<desc id="desc">Illustrative example with fictional records. Review the cited version before using an answer.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071827"/><stop offset=".53" stop-color="#0C2539"/><stop offset="1" stop-color="#071B2D"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#193A4D"/><stop offset="1" stop-color="#10293B"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#12B8C4" stop-opacity=".17"/><stop offset="1" stop-color="#12B8C4" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#7BA5B7" stroke-opacity=".055" stroke-width="1"/></pattern>
+</defs>
+<rect width="1200" height="375" rx="21" fill="url(#bg)"/>
+<rect width="1200" height="375" rx="21" fill="url(#grid)"/>
+<circle cx="1110" cy="70" r="220" fill="url(#glow)"/>
+<rect x="42" y="42" width="4" height="61" rx="2" fill="#12B8C4"/>
+<text x="61" y="66" text-anchor="start" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="32" font-weight="700" fill="#F1FBFF">From question to source</text>
+<text x="61" y="101" text-anchor="start" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="18" fill="#AACBD9">A sample retention policy in a private collection</text>
+<rect x="1024" y="43" width="136" height="29" rx="14.5" fill="#0A4052" stroke="#226C77"/>
+<text x="1092" y="62" text-anchor="middle" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-weight="700" font-size="13" fill="#7FE7ED">KNOWLEDGE</text>
+<path d="M247 238H267" stroke="#4AA2A9" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M261 233L267 238L261 243" stroke="#5CE7E7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M476 238H496" stroke="#4AA2A9" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M490 233L496 238L490 243" stroke="#5CE7E7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M705 238H725" stroke="#4AA2A9" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M719 233L725 238L719 243" stroke="#5CE7E7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M934 238H954" stroke="#4AA2A9" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M948 233L954 238L948 243" stroke="#5CE7E7" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g>
+ <rect x="40" y="155" width="205" height="166" rx="17" fill="url(#panel)" stroke="#294E63" stroke-width="1.5"/>
+ <rect x="41" y="156" width="203" height="4" rx="2" fill="#12B8C4" opacity=".65"/>
+ <rect x="60" y="174" width="47" height="29" rx="10" fill="#104B60" stroke="#266E79"/>
+ <text x="83.5" y="194" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#78ECED">01</text>
+ <g transform="translate(211,190)" fill="none" stroke="#53DCE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-10" width="18" height="21" rx="3"/><path d="M-5 -4H5M-5 1H3M-5 6H2"/></g>
+ <text x="60" y="249" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" direction="ltr" fill="#F4FBFF">Collect</text>
+ <text x="60" y="278" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">Add the policy</text>
+ <text x="60" y="300" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">to your library</text>
+ </g>
+<g>
+ <rect x="269" y="155" width="205" height="166" rx="17" fill="url(#panel)" stroke="#294E63" stroke-width="1.5"/>
+ <rect x="270" y="156" width="203" height="4" rx="2" fill="#12B8C4" opacity=".65"/>
+ <rect x="289" y="174" width="47" height="29" rx="10" fill="#104B60" stroke="#266E79"/>
+ <text x="312.5" y="194" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#78ECED">02</text>
+ <g transform="translate(440,190)" fill="none" stroke="#53DCE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -1L-2 5L9 -7"/><circle cx="0" cy="0" r="12"/></g>
+ <text x="289" y="249" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" direction="ltr" fill="#F4FBFF">Set access</text>
+ <text x="289" y="278" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">Choose who can</text>
+ <text x="289" y="300" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">read the policy</text>
+ </g>
+<g>
+ <rect x="498" y="155" width="205" height="166" rx="17" fill="url(#panel)" stroke="#294E63" stroke-width="1.5"/>
+ <rect x="499" y="156" width="203" height="4" rx="2" fill="#12B8C4" opacity=".65"/>
+ <rect x="518" y="174" width="47" height="29" rx="10" fill="#104B60" stroke="#266E79"/>
+ <text x="541.5" y="194" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#78ECED">03</text>
+ <g transform="translate(669,190)" fill="none" stroke="#53DCE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="-11" y="-8" width="22" height="18" rx="3"/><path d="M-6 -3H6M-6 2H3"/></g>
+ <text x="518" y="249" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" direction="ltr" fill="#F4FBFF">Ask</text>
+ <text x="518" y="278" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">How long do we</text>
+ <text x="518" y="300" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">keep records?</text>
+ </g>
+<g>
+ <rect x="727" y="155" width="205" height="166" rx="17" fill="url(#panel)" stroke="#294E63" stroke-width="1.5"/>
+ <rect x="728" y="156" width="203" height="4" rx="2" fill="#12B8C4" opacity=".65"/>
+ <rect x="747" y="174" width="47" height="29" rx="10" fill="#104B60" stroke="#266E79"/>
+ <text x="770.5" y="194" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#78ECED">04</text>
+ <g transform="translate(898,190)" fill="none" stroke="#53DCE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="12"/><path d="M0 -7V0L5 4"/></g>
+ <text x="747" y="249" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" direction="ltr" fill="#F4FBFF">Answer</text>
+ <text x="747" y="278" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">Seven years after</text>
+ <text x="747" y="300" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">the file closes [1]</text>
+ </g>
+<g>
+ <rect x="956" y="155" width="205" height="166" rx="17" fill="url(#panel)" stroke="#168B9A" stroke-width="1.5"/>
+ <rect x="957" y="156" width="203" height="4" rx="2" fill="#45DDE4" opacity="1"/>
+ <rect x="976" y="174" width="47" height="29" rx="10" fill="#104B60" stroke="#266E79"/>
+ <text x="999.5" y="194" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#78ECED">05</text>
+ <g transform="translate(1127,190)" fill="none" stroke="#53DCE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="12"/><path d="M-6 0L-1 5L7 -5"/></g>
+ <text x="976" y="249" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" direction="ltr" fill="#F4FBFF">Verify</text>
+ <text x="976" y="278" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">Open [1] and check</text>
+ <text x="976" y="300" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="16.5" text-anchor="start" direction="ltr" fill="#BBD0DE">the start date</text>
+ </g>
+<circle cx="56" cy="351" r="4" fill="#45DDE4"/>
+<text x="71" y="356" text-anchor="start" direction="ltr" font-family="'Segoe UI', Tahoma, Arial, sans-serif" font-size="15" fill="#A3C1D0">Illustrative example with fictional records. Review the cited version before using an answer.</text>
+</svg>

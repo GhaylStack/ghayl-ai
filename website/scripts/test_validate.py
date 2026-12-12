@@ -136,6 +136,12 @@ class PublicationContractTests(unittest.TestCase):
                         for link in links:
                             self.assertEqual(valid,'https://github.com/GhaylStack/ghayl-ai/releases/'+link in html)
                         self.assertEqual(valid,'content="index,follow"' in html)
+                    home=(root/f'{lang}/index.html').read_text(encoding='utf-8')
+                    self.assertEqual(valid, 'id="results"' in home)
+                    self.assertEqual(valid, 'id="tour"' in home)
+                    self.assertEqual(valid, '36/40' in home and '9/10' in home)
+                    self.assertEqual(valid, f'assets/tour/workflow-{lang}.png' in home)
+                    self.assertFalse(validator.validate_site(root)['errors'])
                     validation=(root/f'docs/{lang}/validation/index.html').read_text(encoding='utf-8')
                     self.assertEqual(valid,'href="../../../evidence/synthetic-summary.json"' in validation)
     def test_broken_local_fragment_is_detected_by_static_validation(self):
