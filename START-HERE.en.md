@@ -27,6 +27,17 @@ Create a new PostgreSQL database and a dedicated login that owns it and can crea
 read -rs -p 'DatabaseOptions__ConnectionString: ' DatabaseOptions__ConnectionString
 echo
 export DatabaseOptions__ConnectionString
+```
+
+For a checkout whose `python3 scripts/run-native.py --help` lists `--check`, run this before starting or upgrading. The original v1.0.0 archive lacks these flags.
+
+```sh
+python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --check
+```
+
+The check probes the SDK, Node, npm and server executable. It checks required settings, GGUF file signatures and free loopback ports 5080, 5174, 8099 and 8100. Lexical mode skips the embedding model and port 8100. Use the same model and retrieval options as your launch command. Resolve any errors first. This step does not install packages, connect to PostgreSQL, migrate data or run inference. Run the following command separately to start the application.
+
+```sh
 python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server
 ```
 
@@ -64,6 +75,8 @@ python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --no
 ```
 
 ## Upgrade and restore
+
+For a checkout with the new flags, use `python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --check-backup ghaylai.dump` after creating the backup and preparing the new directory. It includes the local checks and verifies that `pg_restore` can read the archive catalog. Complete the isolated restore below to test the actual data. If preparation detects earlier bundled weights, `python3 scripts/prepare-local.py --skip-media --upgrade-bundled-models` preserves each recognized old file under a checksum-based name before replacement. For custom weights, use `--skip-model` and pass explicit model paths to the launcher.
 
 1. Stop writers. Record the version, database owner, storage provider and configuration. Back up PostgreSQL with `pg_dump -Fc -f ghaylai.dump ghaylai` using your private PostgreSQL login. Verify with `pg_restore --list ghaylai.dump`. Back up local API storage under `src/Host/GhaylAI.Api/wwwroot`, the active ASP.NET Data Protection key ring, private environment file and operator settings together. Secure the originals of documents and audio separately. Protect backup hashes and encrypted copies outside the web root.
 2. Test in an isolated directory and a **new empty** database first. Restore with `pg_restore --exit-on-error --no-owner -d ghaylai_restore ghaylai.dump` as its owner. Restore the matching keys, stored files and configuration. Use the restored database in the connection string. For a new version start without `--no-build` and without demo seeding. The migrator applies pending schema changes.

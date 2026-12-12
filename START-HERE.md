@@ -27,6 +27,17 @@ python3 scripts/prepare-local.py --skip-media
 read -rs -p 'DatabaseOptions__ConnectionString: ' DatabaseOptions__ConnectionString
 echo
 export DatabaseOptions__ConnectionString
+```
+
+إذا ظهر الخيار `--check` عند تنفيذ `python3 scripts/run-native.py --help`، شغّل الفحص التالي قبل التشغيل أو الترقية. لا يتضمن أرشيف الإصدار الأصلي v1.0.0 هذه الخيارات.
+
+```sh
+python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --check
+```
+
+يفحص الأمر أدوات ‎.NET وNode وnpm وملف تشغيل الخادم والإعدادات المطلوبة وترويسة ملفات GGUF وتوفر المنافذ المحلية 5080 و5174 و8099 و8100. يتجاوز البحث اللفظي نموذج التضمين والمنفذ 8100. استخدم خيارات النماذج والبحث نفسها عند الفحص والتشغيل. عالج أي خطأ أولًا. لا يثبّت الفحص حزمًا ولا يتصل بقاعدة البيانات ولا يرحّل البيانات ولا يولّد إجابات. شغّل التطبيق بعد ذلك بأمر مستقل.
+
+```sh
 python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server
 ```
 
@@ -64,6 +75,8 @@ python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --no
 ```
 
 ## الترقية والاستعادة
+
+في النسخ التي تدعم الفحص، نفّذ `python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server --check-backup ghaylai.dump` بعد إنشاء النسخة الاحتياطية وتجهيز المجلد الجديد. يجري الأمر الفحص المحلي ويتحقق من قدرة `pg_restore` على قراءة فهرس الأرشيف. أكمل تجربة الاستعادة المعزولة أدناه للتحقق من البيانات نفسها. إذا اكتشف التحضير نماذج قديمة مرفقة، يحتفظ الأمر `python3 scripts/prepare-local.py --skip-media --upgrade-bundled-models` بنسخة من كل ملف قديم معروف باسم يتضمن جزءًا من بصمته قبل استبداله. للنماذج المخصّصة استخدم `--skip-model` وحدّد مساراتها عند التشغيل.
 
 1. أوقف الكتابة وسجّل الإصدار ومالك القاعدة ومزوّد التخزين والإعدادات. استخدم بيانات دخول PostgreSQL الخاصة مع `pg_dump -Fc -f ghaylai.dump ghaylai` وافحص الأرشيف عبر `pg_restore --list ghaylai.dump`. احفظ ملفات التخزين المحلي في `src/Host/GhaylAI.Api/wwwroot` ومفاتيح ASP.NET Data Protection الفعلية وملف الإعداد الخاص وإعدادات المشغّل معًا. احتفظ بأصول المستندات والتسجيلات منفصلة. احمِ النسخ المشفرة وبصماتها خارج مجلد الويب.
 2. اختبر أولًا في مجلد معزول وقاعدة جديدة فارغة. نفذ `pg_restore --exit-on-error --no-owner -d ghaylai_restore ghaylai.dump` بحساب مالك القاعدة الجديدة. أعد المفاتيح والملفات والإعدادات المتطابقة، ووجّه سلسلة الاتصال إلى القاعدة المستعادة. للإصدار الجديد شغّل دون `--no-build` ودون بيانات تجريبية لتطبيق الترحيلات.

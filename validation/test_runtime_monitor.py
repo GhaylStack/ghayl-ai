@@ -58,7 +58,8 @@ class MonitorTests(unittest.TestCase):
         p.kill()
         p.wait(timeout=3)
         result = m.finish()
-        self.assertEqual(result['before_shutdown']['processes'][0]['exit_code'], -9)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertEqual(result['before_shutdown']['processes'][0]['exit_code'], p.returncode)
         self.assertEqual(result['cgroup_event_deltas']['memory.events']['oom_kill'], 0)
 
     def test_proc_status_reads_only_whitelisted_fields(self):

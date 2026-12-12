@@ -1,50 +1,45 @@
-# Development and project generation
+# Developing Ghayl AI
 
-Aspire builds PostgreSQL locally. Read the [migration guide](deploy/docker/postgres/README.md) before switching volumes.
+[Local setup](START-HERE.en.md) · [التشغيل المحلي](START-HERE.md) · [Release scope](docs/release-scope.md)
 
+This repository contains the Ghayl AI application. For project generation, see [GhaylStack](https://github.com/GhaylStack/ghaylstack). For a full local run, follow the Linux x86-64 setup guide above, including PostgreSQL and the model services.
 
-Start with the commands in the README. The web and .NET Playwright versions match. Install their shared Chromium build with the README command. The application targets .NET 11, EF Core 11.0.0, Aspire 17.0.0 and Finbuckle 10.2.0. Keep NuGet and npm versions aligned with the project files and the checked-in npm locks. Install the platform's ASP.NET development certificate using `dotnet dev-certs https --trust` where supported. Keep local keys in user secrets or environment variables.
+يحتوي هذا المستودع على تطبيق غيل AI. اتبع دليل التشغيل المحلي أعلاه لإعداد قاعدة البيانات والنماذج على لينكس. لإنشاء مشروع جديد راجع مستودع غيل ستاك.
 
-## The g command
+## API and tests
 
-Install the .NET 11 SDK, Git, Node.js with npm and Docker. Check for a shell alias named `g` before installing. The CLI does not modify shell profiles.
+From the repository root in Bash, use the SDK selected by `global.json` and the same projects as [backend CI](.github/workflows/backend.yml).
 
-```sh
-dotnet tool install --global GhaylAI.CLI
-g doctor
-g new MyCompany
+```bash
+for project in src/Host/GhaylAI.Api/GhaylAI.Api.csproj src/Tests/{Knowledge,Automation}.Tests/*.csproj; do
+  dotnet restore "$project" --locked-mode --configfile NuGet.Config || exit 1
+  dotnet build "$project" -c Release --no-restore || exit 1
+  if [[ "$project" == src/Tests/* ]]; then
+    dotnet test "$project" -c Release --no-build || exit 1
+  fi
+done
 ```
 
-Use `g new` for interactive choices. A named project uses both React clients and Aspire by default. The optional `--mobile` client is experimental. Use `--skip-install` to defer npm installation and `--git false` to skip repository initialization. Follow the generated README to start the application.
+Check the skipped tests in the output. These checks alone do not establish live model accuracy.
 
-To test local packages, pack both projects into one directory and run `bash src/Tools/CLI/smoke.sh /absolute/path/to/packages`.
+## Dashboard
 
-## Local CLI
+Use Node.js 24 and npm. The [dashboard CI](.github/workflows/frontend.yml) exercises sample API responses.
 
-These CLI and packaging commands apply to the starter kit repository. Generated applications omit the CLI and package project. Build the kit source and install the template from your own local package. The CLI accepts an output directory and can add the mobile app. Use a new directory for each run.
-
-```sh
-dotnet build src/GhaylAI.slnx -c Release
-dotnet pack templates/GhaylAI.NET.StarterKit.csproj -c Release -o ./nupkgs
-dotnet new install ./nupkgs/GhaylAI.NET.StarterKit.1.0.1.nupkg
-dotnet src/Tools/CLI/bin/Release/net11.0/GhaylAI.CLI.dll new SampleDesk --output ../SampleDesk --mobile --non-interactive --skip-install --git false
+```bash
+cd clients/dashboard
+npm ci
+npm run build
+npm run lint
+npx --no-install playwright install chromium --only-shell
+npx --no-install playwright test tests/knowledge tests/automation --project=chromium --workers=1
 ```
 
-Omit `--mobile` for the web and backend project. From the output directory use its README with its own solution and AppHost names. Install both web apps with npm ci. Mobile development requires the Expo-compatible Android SDK and emulator or Apple's supported Mac toolchain. See the mobile README.
-
-The CLI portable PDB includes its C# sources, so it can be debugged from a local checkout without a Git remote. The .NET SDK supplies Source Link for supported Git hosts.
-
-## Checks
-
-Run `dotnet test src/GhaylAI.slnx -c Release` with Docker running. Install Chromium for backend print tests as described in the README. In each web app run `npm run build`, `npm run lint`, `npx playwright install chromium` and `npx playwright test`. In the mobile app run `npm ci`, `npm test`, `npm run typecheck` and `npm run lint`.
+## Development notes
 
 The API uses independent tenant and permission checks. DbMigrator owns migrations and seeding. Keep module references behind Contracts. Use synthetic data when reproducing issues and check tenant boundaries before submitting a change.
 
 AppHost uses the HTTPS launch profile for both React API proxies. Read the allocated RustFS and Mailpit endpoints in Aspire. To enable pgAdmin on port 5050 for a local Development run, set `DevelopmentTools__PgAdmin=true`. Valkey runs by default. Both administration tools are off by default and excluded in Production and publish mode. To start the optional RedisInsight UI on port 5540, set the AppHost environment variable `DevelopmentTools__RedisInsight=true` after reviewing its terms. If those ports are occupied, map just the host ports in your local AppHost, leaving the resource target ports unchanged.
-
-## Mobile development
-
-Generate with the mobile option to include the Expo app. From clients/mobile run npm ci, set EXPO_PUBLIC_API_URL to the development API origin and run npm start. The included mobile README describes emulator networking, native builds and device prerequisites.
 
 ## Testing the delivered database image
 
@@ -52,24 +47,25 @@ Set `GN_TEST_POSTGRES_IMAGE` as described in the database guide to test the loca
 
 For native PDF rendering, install the matching Chromium locally with the Playwright script in the built API output. To isolate the browser, set `PLAYWRIGHT_BROWSERS_PATH` to the same dedicated absolute directory when installing it and when running the API or tests. Use `PLAYWRIGHT_SKIP_BROWSER_GC=1` if your machine also has Playwright browsers for other projects.
 
-## Create an independent application
-
-Run these commands from a clean checkout or extracted source archive. Use an empty output directory. The short name ghayl remains an alias.
-
-```sh
-dotnet pack templates/GhaylAI.NET.StarterKit.csproj -o ./nupkgs
-dotnet new install ./nupkgs/GhaylAI.NET.StarterKit.1.0.1.nupkg
-dotnet new ghaylai -n MyCompany -o ../MyCompany
-```
-
-Follow the generated README. Use --mobile true to include Expo or --frontend false --aspire false for a backend-only solution. Review application IDs, signing, contact details and branding before shipping. Retain third-party notices. Maintainers should stage intended source changes, run `python templates/manifest.py` and review the allowlist before packing.
-
 ## Troubleshooting
 
 Check Docker Linux mode, registry access and available disk space if a container fails. Inspect the migrator and seed logs in Aspire before diagnosing a waiting API. Use a distinct LocalResources__Prefix for a separate dataset. Stop competing development servers on ports 5173 and 5174. Trust the local development certificate if the browser rejects HTTPS. Install Chromium with the Playwright script from the same Release build when PDF rendering fails. Mailpit captures development mail locally.
 
-## إنشاء مشروع مستقل
+## Optional live Arabic regression
 
-نفّذ أوامر الحزمة أعلاه ثم اتبع ملف README في المشروع الناتج. لإضافة الهاتف استخدم الخيار `--mobile true`. عند تعذّر الإقلاع، راجع سجلات الترحيل وتهيئة البيانات في Aspire وتأكد من تشغيل Docker وتوفر منافذ الواجهات. تظهر منافذ التخزين والبريد المحلي في لوحة Aspire. استخدم بادئة مستقلة لكل مجموعة بيانات واحتفظ بنسخة احتياطية قبل النقل.
+Use a disposable local PostgreSQL instance with a fresh root tenant, a mail sink and local model services. Start the launcher as described in [the setup guide](START-HERE.en.md). From another Bash shell in the checkout, enter the disposable admin password when prompted.
 
-Publication jobs require explicit repository variables ENABLE_DEV_CONTAINER_PUBLISH or ENABLE_RELEASE_PUBLISH set to true. Leave both unset during validation. Normal build and test jobs remain enabled.
+```bash
+(
+  read -rs -p 'Test admin password: ' GHAYL_AI_TEST_ADMIN_PASSWORD
+  echo
+  export GHAYL_AI_TEST_ADMIN_PASSWORD
+  GHAYL_AI_TEST_ALLOW_MUTATIONS=1 python3 validation/arabic_answer_check.py
+)
+```
+
+The test uses only `http://127.0.0.1:5080` and the root tenant. It creates a private synthetic collection, checks a seven-year answer, replaces the document with a three-year rule, checks the old citation is unavailable, verifies the new answer and asks about a missing approver. It requests deletion of the test collection in a final cleanup step. Discard the database after testing. The narrow phrase and citation checks do not estimate general Arabic accuracy.
+
+### اختبار الإجابات العربية محليًا
+
+استخدم قاعدة بيانات مؤقتة منفصلة للتجربة وحساب المسؤول في المؤسسة `root` مع ملتقط بريد محلي. شغّل التطبيق وفق [دليل التشغيل](START-HERE.md)، ثم نفّذ الأوامر أعلاه في نافذة Bash ثانية وأدخل كلمة مرور مسؤول التجربة عند الطلب. يفحص الاختبار تطابق الإجابة والاقتباس عند تغيير مدة الاحتفاظ من سبع سنوات إلى ثلاث، وتعذّر فتح الاقتباس القديم، والامتناع عند غياب اسم صاحب صلاحية الإتلاف. يطلب حذف المجموعة الخاصة بعد الاختبار. تخلّص من قاعدة التجربة بعد الانتهاء. تتعلق النتيجة بهذه الحالات المحددة فقط.

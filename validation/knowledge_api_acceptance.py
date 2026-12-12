@@ -162,6 +162,22 @@ class Client:
         return self.request('POST', KNOWLEDGE+f'/collections/{collection_id}/documents/upload',
                             raw=b''.join(parts), content_type='multipart/form-data; boundary='+boundary, expected=expected)
 
+def citation_errors(client, citations):
+    failures=[]
+    for cite in citations:
+        try:
+            _,source=client.request('GET',cite['sourceUrl'])
+            candidates=[s for s in source['sections'] if s['chunkId']==cite['chunkId']]
+            if source['id']!=cite['documentId'] or source['version']!=cite['documentVersion'] or not candidates:
+                failures.append('identity/version/chunk mismatch')
+            elif compact(cite['quote']) != compact(candidates[0]['text']):
+                failures.append('citation quote differs from source')
+            elif cite.get('pageNumber')!=candidates[0].get('pageNumber'):
+                failures.append('page mismatch')
+        except Exception as error:
+            failures.append(str(error))
+    return failures
+
 def compact(value):
     return re.sub(r'\s+', ' ', value or '').strip()
 
@@ -366,20 +382,7 @@ class Harness:
             self.check('Validate '+label,status in (400,422))
 
     def cite_integrity(self, client, citations):
-        failures=[]
-        for cite in citations:
-            try:
-                _,source=client.request('GET',cite['sourceUrl'])
-                candidates=[s for s in source['sections'] if s['chunkId']==cite['chunkId']]
-                if source['id']!=cite['documentId'] or source['version']!=cite['documentVersion'] or not candidates:
-                    failures.append('identity/version/chunk mismatch')
-                elif compact(cite['quote']) != compact(candidates[0]['text']):
-                    failures.append('citation quote differs from source')
-                elif cite.get('pageNumber')!=candidates[0].get('pageNumber'):
-                    failures.append('page mismatch')
-            except Exception as error:
-                failures.append(str(error))
-        return failures
+        return citation_errors(client, citations)
 
     def evaluate_questions(self):
         for index,case in enumerate(self.questions):

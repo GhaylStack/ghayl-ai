@@ -9,12 +9,63 @@ import argparse
 import os
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+
+PRIVATE_KEYS = {
+    "DatabaseOptions__ConnectionString", "DEMO_PASSWORD", "JWT_SIGNING_KEY",
+    "POSTGRES_PASSWORD", "PGPASSWORD", "HANGFIRE_PASSWORD", "JwtOptions__SigningKey",
+    "Seed__DefaultAdminPassword", "Seed__DemoPassword", "HangfireOptions__Password",
+}
+
+
+def tool_environment(source):
+    # Windows uppercases names in os.environ. Never pass differently cased
+    # copies of app credentials to the frontend, model servers or version probes.
+    private = {key.casefold() for key in PRIVATE_KEYS}
+    return {key: value for key, value in source.items() if key.casefold() not in private}
+
+
+def check_host(args, tools, dotnet, npm):
+    """Probe local dependencies only, without starting services or migrating."""
+    def probe(label, command, prefix=None):
+        try:
+            result = subprocess.run(command, cwd=ROOT, env=tools, timeout=20,
+                                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE if prefix else subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL, check=True)
+        except (OSError, subprocess.SubprocessError):
+            raise RuntimeError(f"{label} check failed. Check installation and permissions.") from None
+        if prefix and not result.stdout.strip().startswith(prefix):
+            raise RuntimeError(f"{label} version does not match the project.")
+
+    probe(".NET SDK 11", [dotnet, "--version"], b"11.")
+    # Match the engine constraint of Vite in clients/dashboard/package-lock.json.
+    probe("Node.js (use Node 24)", ["node", "-e",
+          "const [m,n]=process.versions.node.split('.').map(Number);"
+          "process.exit((m===20&&n>=19)||(m===22&&n>=12)||m>22?0:1)"])
+    probe("npm", [npm, "--version"])
+    probe("llama-server", [str(Path(args.llama_server).resolve()), "--version"])
+    ports = [5080, 5174, 8099]
+    if args.retrieval_mode != "lexical":
+        ports.append(8100)
+    for port in ports:
+        with socket.socket() as sock:
+            try:
+                sock.bind(("127.0.0.1", port))
+            except OSError:
+                raise RuntimeError(f"Loopback port {port} unavailable. Stop the conflicting service.") from None
+    if args.check_backup:
+        archive = args.check_backup.resolve()
+        if not archive.is_file():
+            raise RuntimeError("Supply a PostgreSQL archive file for --check-backup.")
+        probe("PostgreSQL archive listing (pg_restore)", ["pg_restore", "--list", str(archive)])
+        print("Archive catalog readable. Test a full restore separately.")
+    print("Local checks passed. Database connectivity, migrations and model inference are untested.")
 
 
 def main() -> None:
@@ -32,6 +83,9 @@ def main() -> None:
     parser.add_argument("--retrieval-mode", choices=("lexical", "semantic", "hybrid"), default="semantic")
     parser.add_argument("--seed-demo", action="store_true", help="Explicitly create synthetic demo tenants/accounts")
     parser.add_argument("--no-build", action="store_true", help="Use existing compiled API and migrator")
+    parser.add_argument("--check", action="store_true", help="Check local prerequisites and ports, then exit")
+    parser.add_argument("--check-backup", type=Path, metavar="ARCHIVE",
+                        help="Also run pg_restore --list on a local archive. Implies --check.")
     args = parser.parse_args()
     if not 0 <= args.reasoning_budget <= 512:
         parser.error("--reasoning-budget must be between 0 and 512.")
@@ -39,27 +93,43 @@ def main() -> None:
     embedding_dimensions = args.embedding_dimensions or (1024 if args.embedding_profile == "Qwen3" else 768)
     semantic_floor = args.minimum_semantic_score if args.minimum_semantic_score is not None else (0 if args.embedding_profile == "Qwen3" else 0.72)
     env = os.environ.copy()
-    connection = env.get("DatabaseOptions__ConnectionString")
-    if not connection:
+    # os.environ is case-insensitive on Windows but its plain dict copy is not.
+    connection = os.environ.get("DatabaseOptions__ConnectionString")
+    if not connection or not connection.strip():
         parser.error("Set DatabaseOptions__ConnectionString to an existing local test PostgreSQL database.")
     private = ROOT / "deploy/local/.env"
     if not private.exists():
         parser.error("Run python scripts/prepare-local.py first to generate local secrets and the model.")
     settings = {}
-    for line in private.read_text(encoding="utf-8").splitlines():
+    for number, line in enumerate(private.read_text(encoding="utf-8-sig").splitlines(), 1):
         if line.strip() and not line.lstrip().startswith("#"):
-            key, value = line.split("=", 1)
+            key, separator, value = line.partition("=")
+            if not separator or not key.strip():
+                parser.error(f"Malformed local configuration at line {number}. Expected KEY=value.")
             settings[key] = value  # literal data, never shell evaluation
     for key in ("JWT_SIGNING_KEY", "DEMO_PASSWORD", "HANGFIRE_PASSWORD"):
-        if not settings.get(key):
+        if not settings.get(key, "").strip():
             parser.error(f"Missing {key} in local configuration")
     dotnet, npm = shutil.which("dotnet"), shutil.which("npm")
     if not dotnet or not npm:
         parser.error("Install .NET SDK 11.0.100 or a compatible patch, and Node/npm.")
-    if not Path(args.model).is_file() or not Path(args.llama_server).is_file():
-        parser.error("Model and llama-server must be existing local files.")
-    if args.retrieval_mode != "lexical" and not Path(args.embedding_model).is_file():
-        parser.error("Semantic/hybrid retrieval requires an embedding model. Run prepare-local.py or use --retrieval-mode lexical.")
+    if not Path(args.llama_server).is_file() or not os.access(args.llama_server, os.X_OK):
+        parser.error("Supply a local executable with --llama-server.")
+    models = [args.model] if args.retrieval_mode == "lexical" else [args.model, args.embedding_model]
+    for model in models:
+        if not Path(model).is_file():
+            parser.error("Missing local model. Run prepare-local.py or supply the required model paths.")
+        with Path(model).open("rb") as stream:
+            if stream.read(4) != b"GGUF":
+                parser.error("Expected a GGUF model. Verify the model downloads before starting.")
+    if args.no_build:
+        for host in ("GhaylAI.Api", "GhaylAI.DbMigrator"):
+            if not (ROOT / f"src/Host/{host}/bin/Debug/net11.0/{host}.dll").is_file():
+                parser.error(f"Missing {host} build. Run without --no-build.")
+    tool_env = tool_environment(os.environ)
+    if args.check or args.check_backup:
+        check_host(args, tool_env, dotnet, npm)
+        return
     env.update({
         "DOTNET_ENVIRONMENT": "Development", "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_CLI_TELEMETRY_OPTOUT": "true", "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
@@ -88,20 +158,23 @@ def main() -> None:
     # Operators can override each optional local service without changing source files.
     media_root = ROOT / ".data/meetings"
     whisper_cli = media_root / "whisper.cpp-96ec4d9823e9d0211944172da35f9f29134af990/build/bin/whisper-cli"
-    env.setdefault("DOTNET_PROCESSOR_COUNT", "2")
-    env.setdefault("Knowledge__Ocr__Enabled", "true")
-    env.setdefault("Knowledge__Ocr__TessdataDirectory", str(ROOT / ".data/ocr/tessdata"))
-    env.setdefault("Knowledge__Meetings__Enabled", "true")
-    env.setdefault("Knowledge__Meetings__WhisperCliPath", str(whisper_cli))
-    env.setdefault("Knowledge__Meetings__ModelPath", str(media_root / "ggml-base.bin"))
-    env.setdefault("Knowledge__Meetings__FfmpegPath", shutil.which("ffmpeg") or "ffmpeg")
+    defaults = {
+        "DOTNET_PROCESSOR_COUNT": "2",
+        "Knowledge__Ocr__Enabled": "true",
+        "Knowledge__Ocr__TessdataDirectory": str(ROOT / ".data/ocr/tessdata"),
+        "Knowledge__Meetings__Enabled": "true",
+        "Knowledge__Meetings__WhisperCliPath": str(whisper_cli),
+        "Knowledge__Meetings__ModelPath": str(media_root / "ggml-base.bin"),
+        "Knowledge__Meetings__FfmpegPath": shutil.which("ffmpeg") or "ffmpeg",
+    }
+    for key, value in defaults.items():
+        if key not in os.environ:
+            env[key] = value
 
     # Only the API and migrator need database credentials and generated application secrets.
-    tool_env = os.environ.copy()
-    for key in ("DatabaseOptions__ConnectionString", "DEMO_PASSWORD", "JWT_SIGNING_KEY",
-                "POSTGRES_PASSWORD", "HANGFIRE_PASSWORD", "JwtOptions__SigningKey", "Seed__DefaultAdminPassword",
-                "Seed__DemoPassword", "HangfireOptions__Password"):
-        tool_env.pop(key, None)
+    if os.name == "nt":
+        # Avoid duplicate .NET options if a user supplied a differently cased key.
+        env = {key.upper(): value for key, value in env.items()}
     tool_env["VITE_API_BASE_URL"] = env["VITE_API_BASE_URL"]
 
     def execute(command, cwd=ROOT, *, app=False):

@@ -33,6 +33,8 @@ jobs:
           global-json-file: global.json
           check-latest: false
           cache: false
+      - name: Test local setup, upgrades and monitoring with synthetic inputs
+        run: python3 -m unittest discover -s validation -p 'test_*.py'
       - name: Build API and run Knowledge and Automation tests
         run: |
           for project in src/Host/GhaylAI.Api/GhaylAI.Api.csproj src/Tests/{Knowledge,Automation}.Tests/*.csproj; do
