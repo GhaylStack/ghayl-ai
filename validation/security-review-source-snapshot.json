@@ -1,0 +1,194 @@
+{
+  "captured_at_utc": "2026-12-04T23:43:03.352455+00:00",
+  "review_date_oman": "2026-12-05",
+  "review_type": "read-only source review; no build or API test run in this review",
+  "git_head": null,
+  "caveat": "Working-tree source hashes identify this review; git HEAD may not include concurrent implementation edits. Remediation may occur after this snapshot.",
+  "files": [
+    {
+      "path": "clients/dashboard/src/api/knowledge.ts",
+      "sha256": "7ef20bf0a12d7851a18f5eb34342383d479561a5e3b620a44d8890e5acb49b68",
+      "bytes": 5229
+    },
+    {
+      "path": "clients/dashboard/src/pages/knowledge/knowledge-page.tsx",
+      "sha256": "1de89e49e187345ecbe69f5b3e0d1c0a29969da8d715c9db290e1ab214e63338",
+      "bytes": 66752
+    },
+    {
+      "path": "src/BuildingBlocks/Persistence/Context/BaseDbContext.cs",
+      "sha256": "d7c986a35b45009386582adc3993de88fd8fde74c42bbd2343261ebcb4064097",
+      "bytes": 4602
+    },
+    {
+      "path": "src/BuildingBlocks/Persistence/PersistenceExtensions.cs",
+      "sha256": "a7cbca6da4aa1d20f1fdc855bc8d552b756153e14fc9493f1c5f0b56cd6a29e9",
+      "bytes": 3582
+    },
+    {
+      "path": "src/BuildingBlocks/Persistence/TenantIsolationExtensions.cs",
+      "sha256": "adaf96d5502ea0e3fb52c3f2cec23ca20e2b3ae7608a806e110ba06f23fa1b79",
+      "bytes": 2317
+    },
+    {
+      "path": "src/BuildingBlocks/Web/Auth/CurrentUserMiddleware.cs",
+      "sha256": "d548071cc83edd31052d1ffe7050ded2ec274ebd793033822ca0c31d1c77dce2",
+      "bytes": 1325
+    },
+    {
+      "path": "src/BuildingBlocks/Web/Extensions.cs",
+      "sha256": "f78d59c2034dd5658443c7a277a7c562abf6af443cf9df847700626e34e3eb3f",
+      "bytes": 17355
+    },
+    {
+      "path": "src/BuildingBlocks/Web/RateLimiting/Extensions.cs",
+      "sha256": "f93e0860695b067fb8864df365dfcf020b48e3af3eec9323e2061994df51779f",
+      "bytes": 7145
+    },
+    {
+      "path": "src/Host/GhaylAI.Api/appsettings.Production.json",
+      "sha256": "8ee7a9d2c0dbaa4e656ccd67a130d6fb80f77774c4fa361c9d4e7b39d9ec850e",
+      "bytes": 3183
+    },
+    {
+      "path": "src/Host/GhaylAI.Api/appsettings.json",
+      "sha256": "a272fd4a907667e25a8c36453564f589e75f951773bf7335fa4c51439419ae3b",
+      "bytes": 5910
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing/AuditingModule.cs",
+      "sha256": "38a0c88c89d26decdd172b19f31cfe77348a0202f2433eac03337e2e396c75f1",
+      "bytes": 4949
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing/Infrastructure/Http/AuditHttpMiddleware.cs",
+      "sha256": "765580d9a0c594dc43e2f419ca3a5e31947beef25dbde870dcb0fd2996badfcd",
+      "bytes": 8124
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing/Infrastructure/Http/HttpBodyReader.cs",
+      "sha256": "f323d9a7c464b7e04a0403db88225c46a7c6883db90f45aaef2f8d70c6fcedc2",
+      "bytes": 3060
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing/Infrastructure/Serialization/JsonMaskingService.cs",
+      "sha256": "642c022583d6de7c6b72413f18d88a24e492f333e15e07e384ffc950c2a8ce64",
+      "bytes": 2206
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing/Persistence/AuditingSaveChangesInterceptor.cs",
+      "sha256": "5daea7fe19ff11a770a08f59568646a25fccde1818f2328cbef225f540df222f",
+      "bytes": 3142
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing/Persistence/EntityDiffBuilder.cs",
+      "sha256": "441aae9f54d37b892d5853abd2b014e43e72f3a10f1f83f41d71834cc959a4e7",
+      "bytes": 6658
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing.Contracts/AuditHttpOptions.cs",
+      "sha256": "61fb7c132485d5f84ffd40816b968c97bd9badb3b3a17bf9006a126b47b0ab18",
+      "bytes": 742
+    },
+    {
+      "path": "src/Modules/Auditing/Modules.Auditing.Contracts/IAuditExempt.cs",
+      "sha256": "c3389049a32baa4b9d08bcfb05e36f83f968a7f354af3f742cdac5c10a12e9e7",
+      "bytes": 645
+    },
+    {
+      "path": "src/Modules/Identity/Modules.Identity/Services/UserProfileService.cs",
+      "sha256": "4d31e0af4c3ca119e4f0a99a2438c226a3b425cda2ad78d50ee725752fef99d2",
+      "bytes": 12705
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Contracts/KnowledgeContracts.cs",
+      "sha256": "2fb87da4b339680c4e89b2df0688512fc6d8f0554262a6bb2ebca67c1d0c84f4",
+      "bytes": 2414
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Data/KnowledgeDbContext.cs",
+      "sha256": "08f698122dd3f463838621f2b8a2464dba7542b9347722e660a44763bc9eac1e",
+      "bytes": 3891
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Data/KnowledgeDbInitializer.cs",
+      "sha256": "afb3a8660ebddaefb25cfb38894cbd779a445b465490620ea19e561be343f9b7",
+      "bytes": 587
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Domain/KnowledgeEntities.cs",
+      "sha256": "921be9d91ae3597c3acfe796f0964b47e7fc3fb771b189b9af2f696df009c335",
+      "bytes": 3191
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/KnowledgeModule.cs",
+      "sha256": "8514c478f00d5535aa6bbf09c2ce63c038bab92e8b8b4eaadb5aea3086f9e229",
+      "bytes": 9304
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/KnowledgeOptions.cs",
+      "sha256": "3e23ee7072eec1575c850399b400a56c12b15057a2e378e602b37ed0bd03458b",
+      "bytes": 750
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/KnowledgePermissions.cs",
+      "sha256": "003694fc808d24fc11fa94014b4a700db15f28aedd8fb95a068b09e605c418db",
+      "bytes": 632
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Localization/KnowledgeResources.cs",
+      "sha256": "e3f453e85c7c9c0e29d5beed450b1f7076b0117dffa3cf0b20b6e46a01706df2",
+      "bytes": 272
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/DocumentExtractor.cs",
+      "sha256": "dabbbfbbef7b7d3d7cd2d05a6755e2511f3ea273ceedbd602f622a96eff7289c",
+      "bytes": 9754
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAccess.cs",
+      "sha256": "0ecd7907e6b127454772cd0ec042a8a4eea4f6b08ede5669da2ee6481f4899b5",
+      "bytes": 2497
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs",
+      "sha256": "0370d26a8852b1d2442efc572f79134f90cdf54d2ca0e58056e30af9775de8a7",
+      "bytes": 13200
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeCollections.cs",
+      "sha256": "a04354e7a94fe4a9e63eba17ea6448e732f2a7dcadd219bc2dc2ba201d052491",
+      "bytes": 5592
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeDocuments.cs",
+      "sha256": "81cf4e64af82c86b6623bef68c38bbb9269ed874541b7ed1aa8ae37edbd52e84",
+      "bytes": 6384
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeFilePolicy.cs",
+      "sha256": "51855c1a3c4d620e9192a532712585b55a64bad7677a98e865ea4760af72cdff",
+      "bytes": 1644
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeHistory.cs",
+      "sha256": "677c0bbc75bdf496da4a07b6373b4bc675e97e7d235a71749ba8ac11fc44a1d4",
+      "bytes": 1973
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeValidation.cs",
+      "sha256": "08a4fe2571a0e38b8e03b8f8f1a12a73b185fec2c1ad7da4e15324e410f358de",
+      "bytes": 1189
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/LexicalKnowledgeRetriever.cs",
+      "sha256": "b9ce7e24240c3cc84a88899b54c4c33eb8ba11eb7d66ab66411ed0cf3309240e",
+      "bytes": 6390
+    },
+    {
+      "path": "src/Modules/Knowledge/Modules.Knowledge/Services/LocalModelChatClient.cs",
+      "sha256": "4b54a1d8aa8d5705f92f328a4b5eca96fa710987cb29dd22e77782fe847cd63e",
+      "bytes": 7031
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "status": "PREPARED_NOT_INFERRED",
+  "dataset": "google/fleurs",
+  "dataset_revision": "70bb2e84b976b7e960aa89f1c648e09c59f894dd",
+  "configuration": "ar_eg",
+  "split": "test",
+  "selection": "First three regular .wav members in the pinned archive's order, selected before inference.",
+  "selection_depends_on_model_output": false,
+  "sample_count": 3,
+  "archive": {
+    "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ar_eg/audio/test.tar.gz",
+    "published_bytes": 243532527,
+    "published_sha256": "787dc348725c0924ff58c8e379d4ef41a7e488dc2ab2990a0eba4a063856edb1",
+    "full_archive_sha256_verified": false,
+    "gzip_full_crc_verified": false,
+    "http_status": 206,
+    "content_range": "bytes 0-16777215/243532527",
+    "compressed_bytes_consumed_by_reader": 2068480,
+    "consumed_prefix_sha256": "9671ab1550c5d329b3e2b38beedc779aeba49badb12ec90ce82edd59d0885e5d",
+    "note": "Only a gzip/tar prefix was consumed, stopping after three WAV members. Per-WAV hashes are local measurements, not independent upstream per-file checksums. Reader bytes do not measure network buffering."
+  },
+  "sources": [
+    {
+      "file": "test.tsv",
+      "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/ar_eg/test.tsv",
+      "bytes": 324236,
+      "sha256": "af9b9aa3f99c39f90e7f8417f10f2f45a7f783441c6a27abfc2c1bededed4af1",
+      "sha256_verified": true
+    },
+    {
+      "file": "README.md",
+      "url": "https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/README.md",
+      "bytes": 385614,
+      "sha256": "688f79f2a5c731af3796e9f683eb02f9b3f09d040decd8c5625d0f37098e71c6",
+      "sha256_verified": true
+    },
+    {
+      "file": "fleurs-loader.py",
+      "url": "https://huggingface.co/datasets/google/fleurs/resolve/4683b04af03d2d9549064c7d72060a9a94bb6046/fleurs.py",
+      "bytes": 12592,
+      "sha256": "25b9b502e29e82d64af85b0f12f6d20825a5b09c29696cb5f3de4fecee45d788",
+      "sha256_verified": true
+    },
+    {
+      "file": "FLORES-101-README.md",
+      "url": "https://raw.githubusercontent.com/facebookresearch/flores/172ce452dea2aa81b8164279812116731f7b86a5/README.md",
+      "bytes": 9940,
+      "sha256": "3645338f66700fa09adc73841f4dc1500b1543fedecd940abbe7a2976ac935e9",
+      "sha256_verified": true
+    },
+    {
+      "file": "FLORES-101-LICENSE",
+      "url": "https://raw.githubusercontent.com/facebookresearch/flores/172ce452dea2aa81b8164279812116731f7b86a5/LICENSE",
+      "bytes": 20146,
+      "sha256": "387de84dbfb3abdbf918f748b5bf74f9c3d8ee64d13cd61af00fc68db88cdc35",
+      "sha256_verified": true
+    }
+  ],
+  "tsv_git_blob_sha1_verified": "2ba16a9f43f6fee262819f2bee5fd6662a748d98",
+  "tsv_columns": [
+    "id",
+    "file_name",
+    "raw_transcription",
+    "transcription",
+    "character_sequence",
+    "num_samples",
+    "gender"
+  ],
+  "tsv_schema_reference_revision": "4683b04af03d2d9549064c7d72060a9a94bb6046",
+  "attribution": {
+    "fleurs": "Conneau, Ma, Khanuja, Zhang, Axelrod, Dalmia, Riesa, Rivera and Bapna (2022), FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech.",
+    "fleurs_paper": "https://arxiv.org/abs/2205.12446",
+    "fleurs_card_license": "CC-BY-4.0",
+    "fleurs_license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "text_origin": "FLORES-101; Goyal, Gao, Chaudhary, Chen, Wenzek, Ju, Krishnan, Ranzato, Guzman and Fan (2022).",
+    "flores101_license": "CC-BY-SA-4.0",
+    "flores101_license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "flores101_license_evidence": "https://github.com/facebookresearch/flores/blob/172ce452dea2aa81b8164279812116731f7b86a5/LICENSE",
+    "changes": "Three complete WAV files extracted without audio edits. Raw and normalized text columns are copied unchanged from the pinned official TSV. Later evaluation normalization is disclosed separately.",
+    "endorsement": "No endorsement by the dataset authors, Google, Meta or OpenAI is implied."
+  },
+  "scope_limits": [
+    "Three read-speech samples are not a representative Arabic meeting benchmark.",
+    "The ar_eg dataset configuration and forced ASR language ar do not measure automatic language detection or all Arabic dialects.",
+    "No Whisper inference or transcription-quality measurement has been performed by this preparation script.",
+    "Audio and reference text remain outside Git; application-code licensing does not relicense these datasets."
+  ],
+  "total_duration_seconds": 38.34,
+  "inference_executed": false,
+  "samples": [
+    {
+      "selection_index": 1,
+      "archive_member": "test/10019390257075855641.wav",
+      "file": "audio/10019390257075855641.wav",
+      "bytes": 522298,
+      "sha256": "40d979a6239fc08951f387c671fb5fc46fffdc5df823ed1dbdb809bc75e26620",
+      "audio": {
+        "format": "IEEE_FLOAT",
+        "sample_rate": 16000,
+        "channels": 1,
+        "bits_per_sample": 32,
+        "num_samples": 130560,
+        "duration_seconds": 8.16
+      },
+      "reference_sha256": "ddbb180d071b3292e528e81a131aa79b80cdef27950740fbb33540740934a740"
+    },
+    {
+      "selection_index": 2,
+      "archive_member": "test/10035416633083120372.wav",
+      "file": "audio/10035416633083120372.wav",
+      "bytes": 906298,
+      "sha256": "318e95704f15e5050d5f3703172415c5e9d7f83495c3589590e8c4ca8b2628f6",
+      "audio": {
+        "format": "IEEE_FLOAT",
+        "sample_rate": 16000,
+        "channels": 1,
+        "bits_per_sample": 32,
+        "num_samples": 226560,
+        "duration_seconds": 14.16
+      },
+      "reference_sha256": "d48ac6d5a80ae2a3a4b3213d54df2f04c26e06c526cdebc47ace44ed1e38f2af"
+    },
+    {
+      "selection_index": 3,
+      "archive_member": "test/10080665469720750912.wav",
+      "file": "audio/10080665469720750912.wav",
+      "bytes": 1025338,
+      "sha256": "cca59df14be2fc8fd0f064dd7ad524878db5e976b03634db7833f0268e18a058",
+      "audio": {
+        "format": "IEEE_FLOAT",
+        "sample_rate": 16000,
+        "channels": 1,
+        "bits_per_sample": 32,
+        "num_samples": 256320,
+        "duration_seconds": 16.02
+      },
+      "reference_sha256": "70831a1f06b4ebe6debe1a10ebef14cc5591327b0cfba378f214ab334dc65ce3"
+    }
+  ],
+  "validation": {
+    "preparer_executed": true,
+    "wav_header_and_tsv_frame_count_match": true,
+    "syntax": "PASS",
+    "metric_normalization_checks": 10,
+    "inference": "NOT_RUN",
+    "audio_or_reference_text_committed": false
+  }
+}

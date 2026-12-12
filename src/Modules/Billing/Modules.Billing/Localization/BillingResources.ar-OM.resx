@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Billing.InvoiceNotFound" xml:space="preserve">
+    <value>?? ??? ?????? ??? ???????? {0}.</value>
+  </data>
+  <data name="Billing.PlanNotFound" xml:space="preserve">
+    <value>?? ??? ?????? ??? ????? {0}.</value>
+  </data>
+  <data name="Billing.PlanNotFoundForTenant" xml:space="preserve">
+    <value>?? ??? ?????? ??? ????? {0} ???????? {1}.</value>
+  </data>
+  <data name="Billing.ActivePlanNotFound" xml:space="preserve">
+    <value>?? ??? ?????? ??? ??? ???? ???????? {0}.</value>
+  </data>
+  <data name="Billing.TopupRequestNotFound" xml:space="preserve">
+    <value>?? ??? ?????? ??? ??? ????? ?????? {0}.</value>
+  </data>
+  <data name="Billing.TopupRequestNotFoundOrNotPending" xml:space="preserve">
+    <value>?? ??? ?????? ??? ??? ????? ?????? {0} ?? ??? ??? ??????.</value>
+  </data>
+  <data name="Billing.OnlyRootOperatorMayGenerateInvoices" xml:space="preserve">
+    <value>يمكن لمشغّل الجذر فقط إنشاء الفواتير.</value>
+  </data>
+  <data name="Billing.CannotRejectTopupForOtherTenant" xml:space="preserve">
+    <value>لا يمكن رفض طلب تعبئة رصيد لمستأجر آخر.</value>
+  </data>
+  <data name="Billing.CannotApproveTopupForOtherTenant" xml:space="preserve">
+    <value>لا يمكن اعتماد طلب تعبئة رصيد لمستأجر آخر.</value>
+  </data>
+  <data name="Billing.TopupRequestCannotBeRejected" xml:space="preserve">
+    <value>?? ???? ??? ??? ????? ?????? {0} ??????? {1}.</value>
+  </data>
+  <data name="Billing.WalletCurrencyMismatch" xml:space="preserve">
+    <value>Cannot credit a {0} top-up to a {1} wallet.</value>
+  </data>
+  <data name="TopupRequestStatus.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="TopupRequestStatus.Invoiced" xml:space="preserve">
+    <value>Invoiced</value>
+  </data>
+  <data name="TopupRequestStatus.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="TopupRequestStatus.Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="TopupRequestStatus.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Billing.TopupCurrencyMismatch" xml:space="preserve">
+    <value>العملة المطلوبة {0} لا تتطابق مع عملة المحفظة {1}. حدّث بيانات المحفظة وحاول مرة أخرى.</value>
+  </data>
+  <data name="Billing.TopupAmountPrecision" xml:space="preserve">
+    <value>يجب ألا يتجاوز المبلغ بعملة {0} عدد {1} من الخانات العشرية.</value>
+  </data>
+  <data name="Billing.WalletPendingCurrencyConflict" xml:space="preserve">
+    <value>توجد طلبات شحن معلّقة بعملات مختلفة. تواصل مع مسؤول الفوترة.</value>
+  </data>
+  <data name="InvoicePrint.Title" xml:space="preserve"><value>فاتورة</value></data>
+  <data name="InvoicePrint.BilledTo" xml:space="preserve"><value>فاتورة إلى</value></data>
+  <data name="InvoicePrint.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="InvoicePrint.Purpose" xml:space="preserve"><value>الغرض</value></data>
+  <data name="InvoicePrint.Period" xml:space="preserve"><value>الفترة</value></data>
+  <data name="InvoicePrint.Generated" xml:space="preserve"><value>تاريخ الإنشاء</value></data>
+  <data name="InvoicePrint.IssuedDate" xml:space="preserve"><value>تاريخ الإصدار</value></data>
+  <data name="InvoicePrint.Due" xml:space="preserve"><value>تاريخ الاستحقاق</value></data>
+  <data name="InvoicePrint.Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="InvoicePrint.Qty" xml:space="preserve"><value>الكمية</value></data>
+  <data name="InvoicePrint.UnitPrice" xml:space="preserve"><value>سعر الوحدة</value></data>
+  <data name="InvoicePrint.Amount" xml:space="preserve"><value>المبلغ</value></data>
+  <data name="InvoicePrint.Subtotal" xml:space="preserve"><value>المجموع الفرعي</value></data>
+  <data name="InvoicePrint.Notes" xml:space="preserve"><value>ملاحظات</value></data>
+  <data name="InvoicePrint.Draft" xml:space="preserve"><value>مسودة</value></data>
+  <data name="InvoicePrint.Issued" xml:space="preserve"><value>صادرة</value></data>
+  <data name="InvoicePrint.Paid" xml:space="preserve"><value>مدفوعة</value></data>
+  <data name="InvoicePrint.Void" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="InvoicePrint.Usage" xml:space="preserve"><value>استخدام</value></data>
+  <data name="InvoicePrint.Subscription" xml:space="preserve"><value>اشتراك</value></data>
+</root>

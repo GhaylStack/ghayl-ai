@@ -1,0 +1,42 @@
+using GhaylAI.Framework.Core.Context;
+using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Chat.Contracts.v1.Commands;
+using GhaylAI.Modules.Chat.Data;
+using GhaylAI.Modules.Chat.Features.v1.Internal;
+using GhaylAI.Modules.Chat.Localization;
+using GhaylAI.Modules.Chat.Services;
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+
+namespace GhaylAI.Modules.Chat.Features.v1.Messages.EditMessage;
+
+public sealed class EditMessageCommandHandler(
+    ChatDbContext db,
+    ICurrentUser currentUser,
+    ChatMessageRealtime realtime)
+    : ICommandHandler<EditMessageCommand, Unit>
+{
+    public async ValueTask<Unit> Handle(EditMessageCommand cmd, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(cmd);
+        var userId = currentUser.GetUserId();
+        if (userId == Guid.Empty) throw new UnauthorizedException("no current user").Localized("Error.NoCurrentUser");
+        var currentUserId = userId.ToString();
+
+        var message = await db.Messages.FirstOrDefaultAsync(m => m.Id == cmd.MessageId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new NotFoundException("Message not found.").Localized<ChatResources>("Chat.MessageNotFound");
+
+        // Verify membership through the parent channel (don't leak existence to non-members).
+        var channel = await db.Channels.FirstOrDefaultAsync(c => c.Id == message.ChannelId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new NotFoundException("Message not found.").Localized<ChatResources>("Chat.MessageNotFound");
+        channel.RequireMember(currentUserId);
+
+        message.Edit(cmd.Body, currentUserId); // domain enforces author-only
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await realtime.PublishAsync(channel.Id, cancellationToken).ConfigureAwait(false);
+        return Unit.Value;
+    }
+}

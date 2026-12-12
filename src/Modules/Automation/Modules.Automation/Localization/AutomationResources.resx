@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="automation_invalid_text" xml:space="preserve">
+    <value>Complete the required text within the field limit.</value>
+  </data>
+  <data name="automation_revision_changed" xml:space="preserve">
+    <value>The item changed. Refresh before retrying.</value>
+  </data>
+  <data name="automation_invalid_run_key" xml:space="preserve">
+    <value>The run request is invalid. Open a new execution preview.</value>
+  </data>
+  <data name="automation_preview_changed" xml:space="preserve">
+    <value>The workflow preview changed. Review it before running again.</value>
+  </data>
+  <data name="automation_run_not_running" xml:space="preserve">
+    <value>This run has already finished or needs review.</value>
+  </data>
+  <data name="automation_workflow_running" xml:space="preserve">
+    <value>This workflow is still running.</value>
+  </data>
+  <data name="automation_busy" xml:space="preserve">
+    <value>The execution capacity is busy. Try again after the current operation finishes.</value>
+  </data>
+  <data name="automation_previous_source_missing" xml:space="preserve">
+    <value>The preceding step did not provide a document.</value>
+  </data>
+  <data name="automation_step_limit" xml:space="preserve">
+    <value>A workflow must contain one to eight steps within the configured limit.</value>
+  </data>
+  <data name="automation_invalid_step" xml:space="preserve">
+    <value>Check the task, collection, document selection and language for each step.</value>
+  </data>
+  <data name="automation_source_unavailable" xml:space="preserve">
+    <value>This document source is not available for the current workspace.</value>
+  </data>
+  <data name="automation_source_entry_limit" xml:space="preserve">
+    <value>The source folder has too many entries.</value>
+  </data>
+  <data name="automation_source_path_rejected" xml:space="preserve">
+    <value>The source path is outside its approved boundary.</value>
+  </data>
+  <data name="automation_source_depth_limit" xml:space="preserve">
+    <value>The source folder exceeds the permitted nesting depth.</value>
+  </data>
+  <data name="automation_source_duplicate_path" xml:space="preserve">
+    <value>The source contains duplicate document paths.</value>
+  </data>
+  <data name="automation_source_file_size" xml:space="preserve">
+    <value>A source document is empty or exceeds the permitted file size.</value>
+  </data>
+  <data name="automation_source_size_limit" xml:space="preserve">
+    <value>The source exceeds the configured document-count or total-size limit.</value>
+  </data>
+  <data name="automation_source_changed" xml:space="preserve">
+    <value>A source file changed during scanning. Retry the sync.</value>
+  </data>
+  <data name="automation_source_link_rejected" xml:space="preserve">
+    <value>Symbolic links are not permitted in document sources.</value>
+  </data>
+  <data name="automation_connector_scope_immutable" xml:space="preserve">
+    <value>An existing connector keeps its original source and collection.</value>
+  </data>
+  <data name="automation_connector_exists" xml:space="preserve">
+    <value>This source is already connected to the selected collection.</value>
+  </data>
+  <data name="automation_connector_running" xml:space="preserve">
+    <value>This connector is already synchronizing.</value>
+  </data>
+</root>

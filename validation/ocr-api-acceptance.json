@@ -1,0 +1,105 @@
+{
+  "started_at_utc": "2026-12-05T11:25:55.622614+00:00",
+  "status": "PASS_AUTOMATED_SCOPE_ONLY",
+  "scope": "Real HTTP ingestion, OCR provenance, source isolation and optimistic document replacement on synthetic fixtures.",
+  "generation": "NOT_RUN",
+  "general_ocr_accuracy": "NOT_ASSESSED",
+  "checks": [
+    {
+      "name": "anonymous_access_denied",
+      "status": "PASS"
+    },
+    {
+      "name": "local_ocr_and_pdf_renderer_available",
+      "status": "PASS"
+    },
+    {
+      "name": "arabic_and_english_language_data_available",
+      "status": "PASS"
+    },
+    {
+      "name": "image_formats_advertised",
+      "status": "PASS"
+    },
+    {
+      "name": "arabic.png_fixture_checksum",
+      "status": "PASS"
+    },
+    {
+      "name": "arabic.png_known_text_recognized",
+      "status": "PASS"
+    },
+    {
+      "name": "arabic_fixture_quantity_retained",
+      "status": "PASS"
+    },
+    {
+      "name": "arabic.png_ocr_provenance",
+      "status": "PASS"
+    },
+    {
+      "name": "arabic.png_other_tenant_denied",
+      "status": "PASS"
+    },
+    {
+      "name": "english.jpg_fixture_checksum",
+      "status": "PASS"
+    },
+    {
+      "name": "english.jpg_known_text_recognized",
+      "status": "PASS"
+    },
+    {
+      "name": "english.jpg_ocr_provenance",
+      "status": "PASS"
+    },
+    {
+      "name": "english.jpg_other_tenant_denied",
+      "status": "PASS"
+    },
+    {
+      "name": "pdf_embedded_page_preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "pdf_scanned_page_preserves_physical_page",
+      "status": "PASS"
+    },
+    {
+      "name": "matching_expected_version_publishes_next_version",
+      "status": "PASS"
+    },
+    {
+      "name": "stale_text_replacement_conflicts",
+      "status": "PASS"
+    },
+    {
+      "name": "stale_upload_replacement_conflicts",
+      "status": "PASS"
+    },
+    {
+      "name": "conflicts_preserve_reviewed_version",
+      "status": "PASS"
+    },
+    {
+      "name": "old_source_version_is_unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "temporary_collection_deleted",
+      "status": "PASS"
+    }
+  ],
+  "cleanup_errors": [],
+  "reported_ocr_capability": {
+    "enabled": true,
+    "imagesAvailable": true,
+    "scannedPdfAvailable": true,
+    "languages": [
+      "ara",
+      "eng"
+    ],
+    "reason": null
+  },
+  "finished_at_utc": "2026-12-05T11:25:59.720933+00:00"
+}

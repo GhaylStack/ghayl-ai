@@ -1,0 +1,48 @@
+using System.Collections.ObjectModel;
+using GhaylAI.Framework.Persistence;
+using GhaylAI.Framework.Storage.Services;
+using GhaylAI.Modules.Files.Contracts.v1.DTOs;
+using GhaylAI.Modules.Files.Contracts.v1.Queries;
+using GhaylAI.Modules.Files.Data;
+using GhaylAI.Modules.Files.Domain;
+using GhaylAI.Modules.Files.Features.v1.Internal;
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+
+namespace GhaylAI.Modules.Files.Features.v1.ListSharedFiles;
+
+/// <summary>
+/// Returns Public, Available files belonging to the built-in tenant-wide owner types so the SPA
+/// can render a "Shared in tenant" surface alongside "My files". Tenant scoping is handled by
+/// the framework's BaseDbContext (schema-per-tenant), not by a WHERE clause here.
+/// </summary>
+public sealed class ListSharedFilesQueryHandler(FilesDbContext db, IStorageService storage)
+    : IQueryHandler<ListSharedFilesQuery, ReadOnlyCollection<FileAssetDto>>
+{
+    // Free-standing tenant files (not bound to a domain entity). Catalog/Tickets/Chat attachments
+    // are excluded — their visibility follows the owning entity's access policy, not a share decision.
+    private static readonly string[] SharedOwnerTypes = ["MyFiles", "User"];
+
+    public async ValueTask<ReadOnlyCollection<FileAssetDto>> Handle(ListSharedFilesQuery q, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(q);
+
+        var page = Math.Max(1, q.Page);
+        var pageSize = Math.Clamp(q.PageSize, 1, 100);
+
+        var rows = await db.FileAssets.AsNoTracking()
+            .Where(f => f.Visibility == Visibility.Public
+                && f.Status == FileAssetStatus.Available
+                && SharedOwnerTypes.Contains(f.OwnerType))
+            .OrderByDescending(f => f.CreatedAtUtc)
+            .Skip(PaginationExtensions.GetOffset(page, pageSize))
+            .Take(pageSize)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows
+            .Select(f => FileAssetMapper.ToDto(f, FileAssetMapper.PublishedUrl(f, storage)))
+            .ToList()
+            .AsReadOnly();
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "purpose": "Synthetic OCR fixtures authored for Ghayl AI tests; no personal or production documents.",
+  "font_note": "Noto Naskh Arabic and DejaVu Sans; font binaries are not distributed with the fixtures.",
+  "fixtures": [
+    {
+      "file": "arabic.png",
+      "expected_text": "مدة الاحتفاظ بالسجلات سبع سنوات",
+      "width": 1800,
+      "height": 360,
+      "font": "NotoNaskhArabic-Regular.ttf",
+      "sha256": "97260f9d8f43e9354cbe350c6e229cd98028f16a5cae84fc7eec0dbfc29f724f"
+    },
+    {
+      "file": "english.jpg",
+      "expected_text": "Records retention is seven years.",
+      "width": 1800,
+      "height": 360,
+      "font": "DejaVuSans.ttf",
+      "sha256": "0e1a5022a99cea347bdf64204ddd4b64dd8148effa1b1209b8a25719c759ce2c"
+    }
+  ]
+}

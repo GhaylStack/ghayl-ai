@@ -1,0 +1,72 @@
+{
+  "status": "PASS_ACTUAL_BROWSER_SCOPE",
+  "scope": "Three real local feature journeys: workflow execution/history/source revocation, connector configuration without UI sync, and Arabic OCR correction plus English recording transcription with a retained Arabic mobile result. No mocked APIs or answer-model inference.",
+  "started_at_utc": "2026-12-05T11:11:21.331Z",
+  "duration_ms": 37497.205,
+  "passed": 3,
+  "failed": 0,
+  "skipped": 0,
+  "flaky": 0,
+  "source_local_commit": "7ceef02",
+  "application_remote_source_commit": "127bb4627a81bc8fff76602ecceb509837fd45f7",
+  "backend_source_tree_sha": "88d7dd92fd05540e09cd2651b8251dfbe8a0c10f",
+  "dashboard_product_source_tree_sha": "60965fa73323d34231ae7213e75ef6aab762cd92",
+  "browser_report_sha256": "c3030f001582095a8b6146f4093c16139c0c4b1bb8458ac82eff827d28b865fb",
+  "trace": "off",
+  "video": "off",
+  "screenshots": [
+    {
+      "name": "automation-01-live-retrieval-desktop-light",
+      "path": "docs/screenshots/live-features/automation-01-live-retrieval-desktop-light-d877d32afd8f00b503002264f32f33fc6df5ca5b.png",
+      "sha256": "39d80589ca5ebc5aede04ce724d2c55011fd23503065eeaf7e6b90e63200d3a7",
+      "reviewed": false
+    },
+    {
+      "name": "automation-02-live-authorized-source",
+      "path": "docs/screenshots/live-features/automation-02-live-authorized-source-2a1d546af16153809a55af77b2c60f5046edaba1.png",
+      "sha256": "abfd7e256cf81ad43aeab4a235eac7d8d85a2ba8289eb2fa297363e0ae0c7a87",
+      "reviewed": false
+    },
+    {
+      "name": "automation-03-live-arabic-mobile-dark-history",
+      "path": "docs/screenshots/live-features/automation-03-live-arabic-mobile-dark-history-16fe8fadd1f83c3154db75cefb6b39f8020a4653.png",
+      "sha256": "6818e672278f94e0a0776d4017ab787c98cac77845a331e16ff39cbd67979198",
+      "reviewed": false
+    },
+    {
+      "name": "automation-04-live-history-source-removed",
+      "path": "docs/screenshots/live-features/automation-04-live-history-source-removed-207b38c6e464444dabed3e281b1f4ddb5d45faf5.png",
+      "sha256": "f9cf5b1ef7f030a9d0b1a72cc6f6a01304fe6aeb25e7c6b7a14a9c068b3f4462",
+      "reviewed": false
+    },
+    {
+      "name": "automation-05-live-approved-connector-configuration",
+      "path": "docs/screenshots/live-features/automation-05-live-approved-connector-configuration-80ee53040c2960a57dbd834caf830d8ec02aa79c.png",
+      "sha256": "e313fd6033ab4a795bb3d250b0af741ac0d5470c18ff0e5d376e383f624ba971",
+      "reviewed": false
+    },
+    {
+      "name": "feature-01-actual-arabic-ocr",
+      "path": "docs/screenshots/live-features/feature-01-actual-arabic-ocr-20a013b1c51fc9a1a726f60544334efc49b3678a.png",
+      "sha256": "8e1fecc88a101f72b1e40a31e228eb8c8bc0ea1e9b8892c3aaec110e1d703a71",
+      "reviewed": false
+    },
+    {
+      "name": "feature-02-actual-saved-transcript",
+      "path": "docs/screenshots/live-features/feature-02-actual-saved-transcript-5e3822a612ed662d2503f416c41da92954bf1b79.png",
+      "sha256": "2c5457ab03c11b6d002687ef981654210af082a745790b556dae8c8829500228",
+      "reviewed": false
+    },
+    {
+      "name": "feature-03-live-arabic-mobile-saved-transcript",
+      "path": "docs/screenshots/live-features/feature-03-live-arabic-mobile-saved-transcript-4d61c7baa226623776a39c48b5622d9283728d5d.png",
+      "sha256": "91697ea6b13688368e567887658fbeb50785f4320f6db470bd4497350d197bd1",
+      "reviewed": false
+    }
+  ],
+  "limitations": [
+    "Generation was deliberately offline; these cases do not establish answer correctness.",
+    "Mobile automation and meeting screenshots in this run show only part of the inner scrolling region; the next combined run will scroll the respective result into view.",
+    "Screenshot visual review is recorded independently from automated assertions."
+  ]
+}

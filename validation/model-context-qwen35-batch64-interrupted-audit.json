@@ -1,0 +1,552 @@
+{
+  "schema_version": 1,
+  "audited_at_utc": "2026-12-05T11:41:16.069994+00:00",
+  "status": "PARTIAL_AUDIT_OF_INTERRUPTED_BATCH64_RUN",
+  "capture_run_id": "20261205T112519",
+  "evaluation_run_id": "20261205T112941-57fb5f",
+  "scope": "Actual model request bodies for three Meetings tasks, one Automation workflow and the first three observed evaluation requests. This interrupted run did not complete fifty-question generation or live UI.",
+  "requested_test_configuration": {
+    "generation_model": "Qwen3.5-4B Q4_K_M",
+    "embedding_model": "Qwen3-Embedding-0.6B Q8_0",
+    "context_tokens": 8192,
+    "batch_tokens": 512,
+    "microbatch_tokens": 64,
+    "reasoning_budget_tokens": 128,
+    "api_generation_timeout_seconds": 120,
+    "max_output_tokens": 1200,
+    "parallel_slots": 1,
+    "prompt_cache_ram_mib": 0,
+    "note": "Test configuration recorded by the operator and launch harness; no completed execution manifest was emitted by this interrupted run. No product-default adoption or causal performance claim is implied."
+  },
+  "receipts": [
+    {
+      "kind": "ocr",
+      "path": "validation/ocr-api-qwen35-batch64-acceptance.json",
+      "sha256": "fed0e0547b8e67c3cea0c4ecd8d9bd2509dd67979281fae4fc218b5a0cafb197"
+    },
+    {
+      "kind": "meetings",
+      "path": "validation/meeting-api-qwen35-batch64-acceptance.json",
+      "sha256": "857b5fc3aa7acd0b4ba257fe78427146f47549bd8ec6f5d7cd6411494ccfd3b9"
+    },
+    {
+      "kind": "automation",
+      "path": "validation/automation-api-qwen35-batch64-acceptance.json",
+      "sha256": "3966fff2075492e806024646a8a51eb5d1c0d95d89449d5aeced2fb741ece266"
+    },
+    {
+      "kind": "progress",
+      "path": "validation/generation-qwen35-batch64-interrupted-progress.json",
+      "sha256": "65c276d985fb44bb45f19459d4bef2e9e4dffe628f720c6551b4d4338ac81925"
+    }
+  ],
+  "counts": {
+    "planned_evaluation_questions": 50,
+    "persisted_evaluation_attempt_rows": 2,
+    "evaluation_model_requests_observed": 3,
+    "evaluation_api_answers_confirmed": 1,
+    "evaluation_api_http_errors_recorded": 1,
+    "evaluation_requests_in_flight_at_interrupt": 1,
+    "evaluation_cases_not_seen_in_wire_or_progress": 47,
+    "total_model_request_bodies": 7,
+    "total_model_response_bodies": 6,
+    "completed_model_responses": 6,
+    "total_api_answers_confirmed_including_features": 5,
+    "late_model_completion_not_received_as_api_answer": 1
+  },
+  "feature_receipts": {
+    "ocr": {
+      "status": "PASS_AUTOMATED_SCOPE_ONLY",
+      "checks": 21,
+      "cleanup_errors": 0,
+      "scope": "Actual local OCR HTTP fixture and access/correction checks; no general OCR accuracy claim."
+    },
+    "meetings": {
+      "status": "PASS_AUTOMATED_SCOPE_ONLY",
+      "checks": 13,
+      "generation_tasks_confirmed": 3,
+      "cleanup_errors": 0,
+      "factual_accuracy": "NOT_GRADED_BY_CONTEXT_AUDIT"
+    },
+    "automation": {
+      "status": "PASS",
+      "checks": 47,
+      "generation_answer_steps_confirmed": 1,
+      "cleanup_errors": 0,
+      "factual_accuracy": "NOT_GRADED_BY_CONTEXT_AUDIT"
+    }
+  },
+  "wire_requests": [
+    {
+      "sequence": 1,
+      "purpose": "meetings_answer",
+      "request_sha256": "3f8f0beb740081721579e67d4a364674a21eb9649d4d1f6c8fb110f922e442e6",
+      "request_bytes": 3283,
+      "question_sha256": "dabc5623c9633b6eac5fadebb2bc34c719792684e948988e06a9d7760401dda3",
+      "system_template_sha256": "42e0b830e61e60a56366e394ce6525c2cedae77670edf895c7f3123a469473b3",
+      "context_characters": 522,
+      "evidence_count": 2,
+      "evidence_bundle_sha256": "177ffaf85e2da0408e11fcbd56636e6d0080c1ef06816ac179385ffb31c623d1",
+      "response_captured": true,
+      "api_answer_confirmed": true,
+      "disposition": "API_ANSWER_CONFIRMED",
+      "response_sha256": "420cd4087ccc4d14f2cf5cc1e1e7882f76c4d32d0d7172fd4e5177ce7918a9fd",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 176,
+        "prompt_tokens": 602,
+        "total_tokens": 778,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 602,
+        "prompt_ms": 17812.376,
+        "prompt_per_token_ms": 29.588664451827242,
+        "prompt_per_second": 33.796726500720624,
+        "predicted_n": 176,
+        "predicted_ms": 48451.904,
+        "predicted_per_token_ms": 276.8680228571429,
+        "predicted_per_second": 3.611829165681497
+      },
+      "total_model_milliseconds": 66264.28
+    },
+    {
+      "sequence": 2,
+      "purpose": "meetings_summarize",
+      "request_sha256": "59a5968bc398b333f4a357ada49e3d78a2b4fe1ad3ead07a34f10a45cb322029",
+      "request_bytes": 3597,
+      "question_sha256": "f32be91cc2ef956dd74b464572b28b955369f0e1d486e5cccf92ee7c996f2126",
+      "system_template_sha256": "d4f8e137f922a7b145f5c91a311da762c042772ab965e736c1f931c408c62f7f",
+      "context_characters": 748,
+      "evidence_count": 3,
+      "evidence_bundle_sha256": "c4246e000f4adef40ec37bd1cf7e6895325246ef41caa0de19e25791745b58ca",
+      "response_captured": true,
+      "api_answer_confirmed": true,
+      "disposition": "API_ANSWER_CONFIRMED",
+      "response_sha256": "1edd2aab63c5d70fc3cca61eb6cf87ff3ca699bbe968fefbfd47ab1e14cdd05a",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 195,
+        "prompt_tokens": 644,
+        "total_tokens": 839,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 644,
+        "prompt_ms": 16120.953,
+        "prompt_per_token_ms": 25.032535714285714,
+        "prompt_per_second": 39.948010517740485,
+        "predicted_n": 195,
+        "predicted_ms": 38986.852,
+        "predicted_per_token_ms": 200.96315463917526,
+        "predicted_per_second": 4.976036536625219
+      },
+      "total_model_milliseconds": 55107.805
+    },
+    {
+      "sequence": 3,
+      "purpose": "meetings_extract",
+      "request_sha256": "543783fde16cf9f3cdac4c8cd430de74ecbf810542907ff9ef21d0e6e9dcb6d0",
+      "request_bytes": 3602,
+      "question_sha256": "ccddec08fdd9d06d9ece38a9fa6dcb417b7809863b9cfe90a7c374a3a8e90f6e",
+      "system_template_sha256": "6266c3c6d1d4013bfbe66045a6c85cb3ae7c8d9462e1300e57a6020f4bf0a58e",
+      "context_characters": 763,
+      "evidence_count": 3,
+      "evidence_bundle_sha256": "c4246e000f4adef40ec37bd1cf7e6895325246ef41caa0de19e25791745b58ca",
+      "response_captured": true,
+      "api_answer_confirmed": true,
+      "disposition": "API_ANSWER_CONFIRMED",
+      "response_sha256": "13e2e2b8cd2ff4b9fbc002653d3a8b7e1635902b03cd8e757af3e9f7b67308e5",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 183,
+        "prompt_tokens": 647,
+        "total_tokens": 830,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 647,
+        "prompt_ms": 18159.095,
+        "prompt_per_token_ms": 28.06660741885626,
+        "prompt_per_second": 35.62952889447409,
+        "predicted_n": 183,
+        "predicted_ms": 30959.145,
+        "predicted_per_token_ms": 170.1051923076923,
+        "predicted_per_second": 5.878715319819071
+      },
+      "total_model_milliseconds": 49118.240000000005
+    },
+    {
+      "sequence": 4,
+      "purpose": "automation_answer",
+      "request_sha256": "b20cbeaa70171472dec5865f666018450e3ec4aef4052b78b8dcb2039209ec8a",
+      "request_bytes": 2993,
+      "question_sha256": "ec6db5daa25a4e749a5ee9b2614955b2cdb7c7ca1581b3c5021d0dfb1e96ece2",
+      "system_template_sha256": "42e0b830e61e60a56366e394ce6525c2cedae77670edf895c7f3123a469473b3",
+      "context_characters": 339,
+      "evidence_count": 1,
+      "evidence_bundle_sha256": "d024566d2e501cdfce7e67e60ee2203d2f283133bd74a3f9b42ff9809095ddf9",
+      "response_captured": true,
+      "api_answer_confirmed": true,
+      "disposition": "API_ANSWER_CONFIRMED",
+      "response_sha256": "30b8bcfbc17cf79423e49f9c974c218ee739dac6e6a40a09da0ae97f034e79ad",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 170,
+        "prompt_tokens": 497,
+        "total_tokens": 667,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 497,
+        "prompt_ms": 12727.835,
+        "prompt_per_token_ms": 25.609325955734406,
+        "prompt_per_second": 39.04827490299804,
+        "predicted_n": 170,
+        "predicted_ms": 31856.588,
+        "predicted_per_token_ms": 188.50052071005916,
+        "predicted_per_second": 5.305025133262859
+      },
+      "total_model_milliseconds": 44584.422999999995
+    },
+    {
+      "sequence": 5,
+      "purpose": "Q001",
+      "request_sha256": "06fd95cbd6b3c304363216eb2ba93d4f4174ed26601b765cb78d06158b2e98f2",
+      "request_bytes": 8524,
+      "question_sha256": "006f8a95f0bcaa20d4222e06e8e78daaec16f1d44f62e77907e3b2db37c35d00",
+      "system_template_sha256": "3a820db61c6e308e71f7535c7a46246ab1cc839e659f3284dd6bce4866884371",
+      "context_characters": 1618,
+      "evidence_count": 5,
+      "evidence_bundle_sha256": "433f3b2ae39c3b269bade2e0311cf05ee21f52f21eedddd5c6ae56dceabf38df",
+      "response_captured": true,
+      "api_answer_confirmed": true,
+      "disposition": "API_ANSWER_CONFIRMED",
+      "response_sha256": "0a76e9ab36756c98db9d6f139152fcabb79a29b26b108e7315ae0a0e150acf6d",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 262,
+        "prompt_tokens": 1051,
+        "total_tokens": 1313,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 1051,
+        "prompt_ms": 25281.946,
+        "prompt_per_token_ms": 24.055134157944813,
+        "prompt_per_second": 41.5711670296266,
+        "predicted_n": 262,
+        "predicted_ms": 52506.69,
+        "predicted_per_token_ms": 201.17505747126438,
+        "predicted_per_second": 4.970795150103729
+      },
+      "total_model_milliseconds": 77788.636
+    },
+    {
+      "sequence": 6,
+      "purpose": "Q002",
+      "request_sha256": "2e13f41df779294f819f1319f62ce773654ed08f69198936e7de8a38ce8b6fe8",
+      "request_bytes": 8362,
+      "question_sha256": "2c1b7a34a41a2582c15b3eb38cd6e1fe63a1cee94235b676200dd66864e8a742",
+      "system_template_sha256": "3a820db61c6e308e71f7535c7a46246ab1cc839e659f3284dd6bce4866884371",
+      "context_characters": 1754,
+      "evidence_count": 5,
+      "evidence_bundle_sha256": "4bb287d4a875977521334c996f231d2cd71b7c68c5397dd8c74eea049d5dd914",
+      "response_captured": true,
+      "api_answer_confirmed": false,
+      "disposition": "LATE_COMPLETION_AFTER_API_HTTP_503",
+      "response_sha256": "7e56b524c2fc2f6cc6d562789ed7468abea8f1fb1e55a95cc5b31aea4c5c4cd7",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 217,
+        "prompt_tokens": 1012,
+        "total_tokens": 1229,
+        "prompt_tokens_details": {
+          "cached_tokens": 383
+        }
+      },
+      "timings": {
+        "cache_n": 383,
+        "prompt_n": 629,
+        "prompt_ms": 18384.561,
+        "prompt_per_token_ms": 29.22823688394277,
+        "prompt_per_second": 34.21349033028311,
+        "predicted_n": 217,
+        "predicted_ms": 121554.824,
+        "predicted_per_token_ms": 562.7538148148147,
+        "predicted_per_second": 1.776975959423873
+      },
+      "total_model_milliseconds": 139939.385
+    },
+    {
+      "sequence": 7,
+      "purpose": "Q003",
+      "request_sha256": "6edd19318b64f6dad83abf1a8ee20bc7d6205eb924a1e5ff723318672e1175c2",
+      "request_bytes": 8068,
+      "question_sha256": "90872a7dab224ea07c1dd0ca9ad330f99db951a009c8c62cd403a351b0c3bb58",
+      "system_template_sha256": "3a820db61c6e308e71f7535c7a46246ab1cc839e659f3284dd6bce4866884371",
+      "context_characters": 1682,
+      "evidence_count": 5,
+      "evidence_bundle_sha256": "b72798c3ff601da2e05a0893be933557ae7f14bf499a496196db14ec09b80cf8",
+      "response_captured": false,
+      "api_answer_confirmed": false,
+      "disposition": "IN_FLIGHT_AT_INTERRUPT"
+    }
+  ],
+  "input_contract_checks": {
+    "exact_system_then_user_roles": true,
+    "no_prior_answer_history": true,
+    "context_fields_only_question_and_evidence": true,
+    "evidence_fields_only_number_title_page_section_text": true,
+    "strict_json_schema_with_additional_properties_false": true,
+    "question_matches_feature_harness_or_evaluation_case": true,
+    "gold_marker_names_checked": [
+      "required_facts_for_review",
+      "gold_evidence",
+      "gold_answer",
+      "security_cases.json"
+    ],
+    "gold_marker_hits": [],
+    "limits_scope": "Observed request bodies are between 2993 and 8524 bytes and contain at most 5 evidence chunks. The capture proxy itself does not enforce a byte cap."
+  },
+  "feature_evidence_checks": {
+    "meeting_transcript_sha256": "37d003a932256f11d07e00d0c1478443140ea5e87d817b0f8bc577c1d2aa2e1b",
+    "meeting_speech_matches_actual_transcription_receipt_after_removing_markdown_headings": true,
+    "meeting_preamble_matches_product_formatter_exactly": true,
+    "all_three_meeting_requests_accounted_for_by_same_actual_source": true,
+    "automation_wire_evidence_matches_returned_current_source_citation_fields_exactly": true
+  },
+  "evaluation_evidence_checks": [
+    {
+      "case_id": "Q001",
+      "persisted_api_attempt_record": true,
+      "exact_wire_to_report_evidence_match": true,
+      "expected_fixture_tenant_acl_and_current_source_content_match": true,
+      "api_document_identity_and_version_check_available": true,
+      "sources": [
+        {
+          "number": 1,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "63c29115e8d98c7338731bd498da09518e449b12f8e267444e44cb3938fcdeeb"
+        },
+        {
+          "number": 2,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "ab9d11cc652b7f04e3f1ab03c739486627e2d280033b3b3bbb855d2e2592526b"
+        },
+        {
+          "number": 3,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "9db208e98acc4eee36177ae0ed753788d1e798a7320f7dcc0278903cc11c281a"
+        },
+        {
+          "number": 4,
+          "fixture_source_path": "corpus/SIDR-PROC-005.v1.md",
+          "expected_version": 1,
+          "quote_sha256": "b86670d746f6028db3cec3a310c7d7c1e8a05e18cb1a504cbb6db55580ca624e"
+        },
+        {
+          "number": 5,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "f36e64dd7260c0fe8e274366b9b22236c2fc1212fb1ac02e07258252e026f324"
+        }
+      ]
+    },
+    {
+      "case_id": "Q002",
+      "persisted_api_attempt_record": true,
+      "exact_wire_to_report_evidence_match": true,
+      "expected_fixture_tenant_acl_and_current_source_content_match": true,
+      "api_document_identity_and_version_check_available": true,
+      "sources": [
+        {
+          "number": 1,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "f36e64dd7260c0fe8e274366b9b22236c2fc1212fb1ac02e07258252e026f324"
+        },
+        {
+          "number": 2,
+          "fixture_source_path": "corpus/SIDR-PROC-005.v1.md",
+          "expected_version": 1,
+          "quote_sha256": "3123a3cab893724402d004cf74d2534a80b9cfe39ed10ab0e3d1018d89df6125"
+        },
+        {
+          "number": 3,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "63c29115e8d98c7338731bd498da09518e449b12f8e267444e44cb3938fcdeeb"
+        },
+        {
+          "number": 4,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "9db208e98acc4eee36177ae0ed753788d1e798a7320f7dcc0278903cc11c281a"
+        },
+        {
+          "number": 5,
+          "fixture_source_path": "corpus/SIDR-PROC-004.v1.md",
+          "expected_version": 1,
+          "quote_sha256": "ffa22abaebbf9d783b3a914e7d00dedf949c3848cbd44b4068a9325ee4a4dec4"
+        }
+      ]
+    },
+    {
+      "case_id": "Q003",
+      "persisted_api_attempt_record": false,
+      "exact_wire_to_report_evidence_match": null,
+      "expected_fixture_tenant_acl_and_current_source_content_match": true,
+      "api_document_identity_and_version_check_available": false,
+      "sources": [
+        {
+          "number": 1,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "9db208e98acc4eee36177ae0ed753788d1e798a7320f7dcc0278903cc11c281a"
+        },
+        {
+          "number": 2,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "0a2be26f61f13be53d5bc3676b17ed282599b6d197858188e6815e9bc71b1701"
+        },
+        {
+          "number": 3,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "ab9d11cc652b7f04e3f1ab03c739486627e2d280033b3b3bbb855d2e2592526b"
+        },
+        {
+          "number": 4,
+          "fixture_source_path": "corpus/SIDR-PROC-001.v2.md",
+          "expected_version": 2,
+          "quote_sha256": "f36e64dd7260c0fe8e274366b9b22236c2fc1212fb1ac02e07258252e026f324"
+        },
+        {
+          "number": 5,
+          "fixture_source_path": "corpus/SIDR-PROC-004.v1.md",
+          "expected_version": 1,
+          "quote_sha256": "ffa22abaebbf9d783b3a914e7d00dedf949c3848cbd44b4068a9325ee4a4dec4"
+        }
+      ]
+    }
+  ],
+  "evidence_interpretation": [
+    "For Q001 and Q002, all 5 evidence objects match the API progress report exactly by number, title, page, section, text; documentId/documentVersion are checked from that API report against the expected fixture source/version.",
+    "Independent corpus comparison ignores whitespace only because source extraction groups adjacent structural Markdown blocks; all remaining source characters are present in the corresponding pinned fixture document.",
+    "Q003 has no persisted API row. Its 5 evidence texts map uniquely to allowed current fixture documents, but the model wire contains no runtime document IDs or versions. This content check cannot replace the missing API result or post-generation authorization check.",
+    "The actual API harness receipts assert current-source citation ownership for feature answers. Wire evidence has no tenant, documentId or documentVersion fields; no such fields are invented in this audit."
+  ],
+  "interruption": {
+    "operator_reported_command_exit_code": 130,
+    "operator_reported_action": "Ctrl-C after Q002 HTTP 503 and review of Q001",
+    "completed_execution_manifest_present": false,
+    "process_exit_manifest_present": false,
+    "q003_last_logged_generated_token_count": 116,
+    "q003_response_file_present": false,
+    "main_evaluation_fixture_cleanup": "UNVERIFIED",
+    "service_shutdown": "UNVERIFIED",
+    "feature_fixture_cleanup": "Completed and reported separately by all three feature harnesses; does not prove main-evaluation cleanup."
+  },
+  "sampled_resources": {
+    "sample_count": 276,
+    "interval_target_seconds": 2,
+    "last_sample_seconds": 555.0,
+    "named_main_processes": {
+      "model": {
+        "peak_rss_kib": 3630204,
+        "peak_anon_kib": 1792924,
+        "peak_file_kib": 2691712,
+        "major_faults_max": 20129
+      },
+      "embedding": {
+        "peak_rss_kib": 925588,
+        "peak_anon_kib": 297652,
+        "peak_file_kib": 634896,
+        "major_faults_max": 216
+      },
+      "api": {
+        "peak_rss_kib": 345100,
+        "peak_anon_kib": 172896,
+        "peak_file_kib": 115580,
+        "major_faults_max": 2070
+      },
+      "postgres": {
+        "peak_rss_kib": 19396,
+        "peak_anon_kib": 700,
+        "peak_file_kib": 5324,
+        "major_faults_max": 2
+      }
+    },
+    "minimum_host_memavailable_kib": 1713008,
+    "kv_rs_compute_checkpoint_sizes": "NOT_LOGGED_AT_VERBOSITY_3",
+    "causal_memory_diagnosis": "NOT_ESTABLISHED",
+    "scope": "Four named main PIDs only, excluding their complete descendant trees. Host MemAvailable is not a cgroup limit. Peaks are independent sample maxima; no sum is a measured simultaneous full-stack peak."
+  },
+  "initial_request_comparison": {
+    "identical_model_request_body_sha256": "3f8f0beb740081721579e67d4a364674a21eb9649d4d1f6c8fb110f922e442e6",
+    "initial_implicit_batch_settings_model_milliseconds": 108338.071,
+    "batch512_micro64_model_milliseconds": 66264.28,
+    "prompt_tokens_both": 602,
+    "completion_tokens_both": 176,
+    "interpretation": "Observed timings on one identical request. Runs were sequential in a shared, uncontrolled memory environment; this is not a causal batch-size experiment or product throughput guarantee."
+  },
+  "sanitization": {
+    "files_scanned": 17,
+    "unique_known_configured_secret_values_checked": 4,
+    "files_matching_known_values": 0,
+    "files_matching_jwt_like_values": 0,
+    "private_capture_modes_verified": true,
+    "raw_headers_included": false,
+    "request_or_evidence_text_included": false,
+    "answer_or_reasoning_text_included": false,
+    "scope": "Exact known-configuration and token-pattern checks on these receipts and captured bodies, not a universal forensic guarantee."
+  },
+  "harness_limitations": [
+    "The diagnostic proxy permits 180 seconds upstream while the API has a 120-second deadline and does not propagate client disconnect. Q002 demonstrates a completed wire response after API timeout; it is not counted as an API answer.",
+    "The interrupted run produced no final execution/process-exit manifest, so successful shutdown and main-fixture cleanup are not asserted.",
+    "The current observations must not be combined with prior Qwen3/E5 trials or later digit-normalization/template runs as if they were one accepted full evaluation."
+  ],
+  "release_conclusion": "NO_RELEASE_ACCEPTANCE. One persisted evaluation API answer, one recorded API timeout, and one interrupted in-flight request cannot establish 50-question factual quality, abstention, live UI acceptance or production performance.",
+  "fixture_inputs": [
+    {
+      "path": "evals/manifest.json",
+      "sha256": "356b99384a640fc55b95bf05e53959a595c0e816589bcbe6bb4d90478faf79c4"
+    },
+    {
+      "path": "evals/questions.json",
+      "sha256": "4d84cdcb6cee62bb5c98033a2c75c0c403d3b0c4849bf0dc8bf5639b1714f335"
+    },
+    {
+      "path": "evals/corpus/SIDR-PROC-001.v2.md",
+      "sha256": "eb5f50500655fc7353aaf637ab803beb1ef77715ffddece53c1aa66b152e32cb"
+    },
+    {
+      "path": "evals/corpus/SIDR-PROC-004.v1.md",
+      "sha256": "ecb4bff0b883b24c4a0a4c7c02236d27f3e7189fd151a7f702dfeda475d41d47"
+    },
+    {
+      "path": "evals/corpus/SIDR-PROC-005.v1.md",
+      "sha256": "1e38247bd8cbd934169820204b873e40845255ccd72f928b76550292647d7feb"
+    }
+  ]
+}

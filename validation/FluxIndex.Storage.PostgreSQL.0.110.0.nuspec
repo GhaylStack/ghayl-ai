@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>FluxIndex.Storage.PostgreSQL</id>
+    <version>0.110.0</version>
+    <authors>iyulab</authors>
+    <license type="expression">MIT</license>
+    <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
+    <icon>icon.png</icon>
+    <readme>README.md</readme>
+    <projectUrl>https://github.com/iyulab/FluxIndex</projectUrl>
+    <description>PostgreSQL with pgvector storage provider for FluxIndex</description>
+    <releaseNotes>https://github.com/iyulab/FluxIndex/releases/tag/v0.110.0</releaseNotes>
+    <copyright>Copyright © 2025 FluxIndex</copyright>
+    <tags>FluxIndex PostgreSQL pgvector VectorStore Storage</tags>
+    <repository type="git" url="https://github.com/iyulab/FluxIndex" commit="59944e14c4d9e7fdc6ccd6b6a344a65e8e3fadc2" />
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="FluxIndex.Core" version="[0.110.0]" exclude="Build,Analyzers" />
+        <dependency id="FluxIndex.SDK" version="[0.110.0]" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Extensions.DependencyInjection.Abstractions" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Extensions.Hosting" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Microsoft.Extensions.Logging.Abstractions" version="11.0.0" exclude="Build,Analyzers" />
+        <dependency id="Npgsql.EntityFrameworkCore.PostgreSQL" version="10.0.3" exclude="Build,Analyzers" />
+        <dependency id="Pgvector.EntityFrameworkCore" version="0.3.0" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

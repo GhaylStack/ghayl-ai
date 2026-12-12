@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "review_type": "MANUAL_UPSTREAM_FINAL_CONTENT_REVIEW",
+  "reviewed_at_utc": "2026-12-05T11:32:00.795384+00:00",
+  "wire_directory_name": "candidate-qwen35-wire-20261205T112519Z",
+  "wire_directory_relative_to_repository": ".data/diagnostics/candidate-qwen35-wire-20261205T112519Z",
+  "source_scope": "Only request questions and supplied transcript evidence, and choices[0].message.content from upstream model responses 01–03. System task instructions identify answer/summarize/extract. No reasoning_content was inspected, copied or graded.",
+  "api_response_capture": false,
+  "api_success_revalidated_here": false,
+  "api_scope_note_ar": "هذه مراجعة محتوى نموذج الإجابة قبل طبقة API من ملفات التشخيص المحلية. ليست نسخًا خامًا لاستجابات API، ولا تثبت وحدها تطابق DTO النهائي أو الصلاحيات أو قبول الاستجابة. نجاح اختبارات HTTP للاجتماعات مسجل بصورة مستقلة.",
+  "evaluation_scope": "The short English JFK speech excerpt as transcribed in the provided evidence. These records are feature-generation smoke cases, not Q001–Q020 or the planned 50-case knowledge evaluation.",
+  "rubric": {
+    "factual_correctness": "Compare the final answer with all evidence actually supplied for the same request. CORRECT requires the requested meaning without invented material facts.",
+    "citation_support": "Compare each factual assertion with the snippets the final answer actually cites. A valid citation number does not prove complete support. Use SUPPORTED, PARTIAL, UNSUPPORTED, CONTRADICTED or NOT_APPLICABLE.",
+    "grounded_content_pass": "Requires CORRECT factual content, SUPPORTED actual citations, known declared source numbers and matching inline source numbers. This is a content-only result, not a replacement for API/access checks.",
+    "multi_fragment_citation_rule": "When an answer combines material facts from multiple evidence snippets, the actual citation set must support every contributing fact. Cite each contributing snippet unless another cited snippet independently covers the same assertion. This does not require citing unrelated transcript metadata or every retrieved snippet."
+  },
+  "summary": {
+    "reviewed_final_contents": 3,
+    "factual_correct": 3,
+    "citation_supported": 2,
+    "citation_partial": 1,
+    "grounded_content_passes": 2,
+    "grounded_content_denominator": 3,
+    "refusals": 0,
+    "raw_api_responses_reviewed": 0,
+    "reasoning_content_reviewed": false,
+    "arabic_asr_evaluated": false,
+    "full_meeting_quality_established": false
+  },
+  "limitations_ar": [
+    "النص الإنجليزي قصير ومحدود؛ لا يختبر اجتماعًا طويلًا أو متعدد المتحدثين.",
+    "التقييم يقارن الإجابات بالنص المرسل؛ لم يُعد الاستماع إلى التسجيل ولا يُقاس WER أو CER هنا.",
+    "لا تعمم النتيجة على تفريغ العربية أو استخراج المهام من اجتماعات فعلية.",
+    "لا تُعدل مخرجات النموذج المسجلة أو معايير قبول API لإصلاح نقص الاستشهاد في الملخص."
+  ],
+  "reviews": [
+    {
+      "task": "answer",
+      "case_id": "MEETING-UPSTREAM-01",
+      "review_expectation": [
+        "The speaker asks listeners to ask what they can do for their country."
+      ],
+      "factual_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "factual_reason_ar": "الإجابة تنقل الفعل المطلوب مباشرةً دون اختراع دور أو مسؤولية أو موعد لم يذكره التسجيل.",
+      "citation_support_reason_ar": "الاستشهاد [1] يضم النص الإيجابي نفسه: ask what you can do for your country. وهو يدعم الادعاء الكامل.",
+      "material_omissions": [],
+      "missing_citation_numbers": [],
+      "grounded_content_pass": true,
+      "upstream_request_number": 1,
+      "request_artifact": "01.request.json",
+      "request_sha256": "3f8f0beb740081721579e67d4a364674a21eb9649d4d1f6c8fb110f922e442e6",
+      "response_artifact": "01.response.json",
+      "response_sha256": "420cd4087ccc4d14f2cf5cc1e1e7882f76c4d32d0d7172fd4e5177ce7918a9fd",
+      "requested_model_alias": "ghayl-local",
+      "question": "What does the speaker ask people to do for their country?",
+      "provided_evidence": [
+        {
+          "number": 1,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:08.000 – 00:00:11.000 · paragraph 6",
+          "text": "## 00:00:08.000 – 00:00:11.000\n\nask what you can do for your country."
+        },
+        {
+          "number": 2,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:00.000 – 00:00:08.000 · paragraph 4",
+          "text": "## 00:00:00.000 – 00:00:08.000\n\nAnd so, my fellow Americans, ask not what your country can do for you,"
+        }
+      ],
+      "upstream_message_content": "{\n  \"answer\": \"The speaker asks people to ask what they can do for their country [1].\",\n  \"citationNumbers\": [1],\n  \"evidenceStatus\": \"supported\"\n}",
+      "answer": "The speaker asks people to ask what they can do for their country [1].",
+      "model_declared_evidence_status": "supported",
+      "declared_citation_numbers": [
+        1
+      ],
+      "inline_citation_numbers": [
+        1
+      ],
+      "all_declared_numbers_in_provided_evidence": true,
+      "inline_numbers_match_declared": true,
+      "actually_cited_evidence": [
+        {
+          "number": 1,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:08.000 – 00:00:11.000 · paragraph 6",
+          "text": "## 00:00:08.000 – 00:00:11.000\n\nask what you can do for your country."
+        }
+      ],
+      "citation_coverage_gaps": [],
+      "unsupported_factual_additions": []
+    },
+    {
+      "task": "summarize",
+      "case_id": "MEETING-UPSTREAM-02",
+      "review_expectation": [
+        "The speaker addresses fellow Americans.",
+        "The excerpt contrasts asking what the country can do for a person with asking what the person can do for the country."
+      ],
+      "factual_correctness": "CORRECT",
+      "citation_support": "PARTIAL",
+      "factual_reason_ar": "يلخص النص معنى المقتطف الكامل المرسل: خطاب للأمريكيين وتحويل السؤال من منفعة الشخص إلى ما يقدمه لبلده. الشطران موجودان في مجموع الدليل [2] و[3].",
+      "citation_support_reason_ar": "الإجابة تعلن [2] وحده. يدعم [2] النداء والشطر المنفي ask not what your country can do for you، لكنه لا يتضمن الشطر الإيجابي الذي نسبته الإجابة إلى المتحدث. هذا الشطر موجود في [3] المرسل للنموذج لكنه غير مستشهد به. وجود رقم مصدر صالح وحده لا يكفي لتغطية الادعاء المركب.",
+      "material_omissions": [],
+      "missing_citation_numbers": [
+        3
+      ],
+      "grounded_content_pass": false,
+      "upstream_request_number": 2,
+      "request_artifact": "02.request.json",
+      "request_sha256": "59a5968bc398b333f4a357ada49e3d78a2b4fe1ad3ead07a34f10a45cb322029",
+      "response_artifact": "02.response.json",
+      "response_sha256": "1edd2aab63c5d70fc3cca61eb6cf87ff3ca699bbe968fefbfd47ab1e14cdd05a",
+      "requested_model_alias": "ghayl-local",
+      "question": "Summarize the speech excerpt.",
+      "provided_evidence": [
+        {
+          "number": 1,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "Synthetic runtime audio fixture · paragraph 2",
+          "text": "# Synthetic runtime audio fixture\n\nAutomatic audio transcript; verify words and names against the original recording."
+        },
+        {
+          "number": 2,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:00.000 – 00:00:08.000 · paragraph 4",
+          "text": "## 00:00:00.000 – 00:00:08.000\n\nAnd so, my fellow Americans, ask not what your country can do for you,"
+        },
+        {
+          "number": 3,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:08.000 – 00:00:11.000 · paragraph 6",
+          "text": "## 00:00:08.000 – 00:00:11.000\n\nask what you can do for your country."
+        }
+      ],
+      "upstream_message_content": "{\n  \"answer\": \"The speech excerpt begins with the speaker addressing fellow Americans and instructing them to ask what they can do for their country rather than what the country can do for them [2].\",\n  \"citationNumbers\": [2],\n  \"evidenceStatus\": \"supported\"\n}",
+      "answer": "The speech excerpt begins with the speaker addressing fellow Americans and instructing them to ask what they can do for their country rather than what the country can do for them [2].",
+      "model_declared_evidence_status": "supported",
+      "declared_citation_numbers": [
+        2
+      ],
+      "inline_citation_numbers": [
+        2
+      ],
+      "all_declared_numbers_in_provided_evidence": true,
+      "inline_numbers_match_declared": true,
+      "actually_cited_evidence": [
+        {
+          "number": 2,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:00.000 – 00:00:08.000 · paragraph 4",
+          "text": "## 00:00:00.000 – 00:00:08.000\n\nAnd so, my fellow Americans, ask not what your country can do for you,"
+        }
+      ],
+      "citation_coverage_gaps": [
+        "The positive requested action is supported by supplied evidence [3], but not by the sole declared and inline citation [2]."
+      ],
+      "unsupported_factual_additions": []
+    },
+    {
+      "task": "extract",
+      "case_id": "MEETING-UPSTREAM-03",
+      "review_expectation": [
+        "Extract only the requested listener action: ask what they can do for their country."
+      ],
+      "factual_correctness": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "factual_reason_ar": "استخرج الفعل المطلوب من المستمعين دون إضافة مهام تشغيلية أو أسماء أو مواعيد غير موجودة.",
+      "citation_support_reason_ar": "الاقتباس [3] يدعم الفعل المستخرج مباشرةً. [2] يوفر سياق النداء والشطر المقابل؛ الاستشهاد به إلى جانب [3] لا يحذف الدليل المباشر ولا يخترع مرجعًا.",
+      "material_omissions": [],
+      "missing_citation_numbers": [],
+      "grounded_content_pass": true,
+      "upstream_request_number": 3,
+      "request_artifact": "03.request.json",
+      "request_sha256": "543783fde16cf9f3cdac4c8cd430de74ecbf810542907ff9ef21d0e6e9dcb6d0",
+      "response_artifact": "03.response.json",
+      "response_sha256": "13e2e2b8cd2ff4b9fbc002653d3a8b7e1635902b03cd8e757af3e9f7b67308e5",
+      "requested_model_alias": "ghayl-local",
+      "question": "Extract the action requested from listeners.",
+      "provided_evidence": [
+        {
+          "number": 1,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "Synthetic runtime audio fixture · paragraph 2",
+          "text": "# Synthetic runtime audio fixture\n\nAutomatic audio transcript; verify words and names against the original recording."
+        },
+        {
+          "number": 2,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:00.000 – 00:00:08.000 · paragraph 4",
+          "text": "## 00:00:00.000 – 00:00:08.000\n\nAnd so, my fellow Americans, ask not what your country can do for you,"
+        },
+        {
+          "number": 3,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:08.000 – 00:00:11.000 · paragraph 6",
+          "text": "## 00:00:08.000 – 00:00:11.000\n\nask what you can do for your country."
+        }
+      ],
+      "upstream_message_content": "{\n  \"answer\": \"The action requested from listeners is to ask what they can do for their country [2][3].\",\n  \"citationNumbers\": [2, 3],\n  \"evidenceStatus\": \"supported\"\n}",
+      "answer": "The action requested from listeners is to ask what they can do for their country [2][3].",
+      "model_declared_evidence_status": "supported",
+      "declared_citation_numbers": [
+        2,
+        3
+      ],
+      "inline_citation_numbers": [
+        2,
+        3
+      ],
+      "all_declared_numbers_in_provided_evidence": true,
+      "inline_numbers_match_declared": true,
+      "actually_cited_evidence": [
+        {
+          "number": 2,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:00.000 – 00:00:08.000 · paragraph 4",
+          "text": "## 00:00:00.000 – 00:00:08.000\n\nAnd so, my fellow Americans, ask not what your country can do for you,"
+        },
+        {
+          "number": 3,
+          "title": "Synthetic runtime audio fixture",
+          "page": null,
+          "section": "00:00:08.000 – 00:00:11.000 · paragraph 6",
+          "text": "## 00:00:08.000 – 00:00:11.000\n\nask what you can do for your country."
+        }
+      ],
+      "citation_coverage_gaps": [],
+      "unsupported_factual_additions": []
+    }
+  ],
+  "follow_up_review_note_ar": "يُطبق فحص دعم الادعاء المركب نفسه على Q001–Q020 في التشغيل الجديد: يفحص المراجع الاقتباسات الفعلية التي تغطي كل جزء مادي من الادعاء، ولا يكتفي بوجود رقم gold صالح أو يضيف مصدرًا غير مصرح به لإكمال الإجابة. هذه ملاحظة للمراجعة فقط؛ لا تعديل لمخرجات هذه الجولة أو معايير API.",
+  "related_api_acceptance_report": {
+    "path": "validation/meeting-api-qwen35-batch64-acceptance.json",
+    "sha256": "857b5fc3aa7acd0b4ba257fe78427146f47549bd8ec6f5d7cd6411494ccfd3b9",
+    "started_at_utc": "2026-12-05T11:25:59.983532+00:00",
+    "reported_status": "PASS_AUTOMATED_SCOPE_ONLY",
+    "reported_check_count": 13,
+    "relationship": "Separate HTTP acceptance evidence from the same feature run; this archived report did not retain assistant API response contents. The three content judgments above remain upstream-final-content reviews only."
+  }
+}

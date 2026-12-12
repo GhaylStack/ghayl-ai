@@ -1,0 +1,17 @@
+{
+  "fixture_validation": "PASS",
+  "document_version_files": 20,
+  "logical_documents": 19,
+  "current_published_versions": 19,
+  "answerable_questions": 40,
+  "insufficient_evidence_questions": 10,
+  "question_languages": {
+    "ar": 39,
+    "en": 11
+  },
+  "specified_security_scenarios": 16,
+  "rag_evaluation": "NOT_RUN",
+  "application_security_tests": "NOT_RUN",
+  "pdf_docx_ocr_extraction": "NOT_RUN",
+  "errors": []
+}

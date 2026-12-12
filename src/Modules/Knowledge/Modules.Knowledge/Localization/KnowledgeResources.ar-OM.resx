@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="A collection may grant access to at most 100 individual users." xml:space="preserve">
+    <value>الحد الأقصى لقائمة الوصول الفردية ١٠٠ مستخدم. يمكن مشاركة المجموعة على مستوى المؤسسة.</value>
+  </data>
+  <data name="A conversation keeps its original collection scope. Start a new conversation to change scope." xml:space="preserve">
+    <value>تحتفظ المحادثة بنطاق مجموعتها الأصلي. ابدأ محادثة جديدة لتغيير المجموعة.</value>
+  </data>
+  <data name="An access recipient is unavailable in this institution." xml:space="preserve">
+    <value>أحد المستخدمين المحددين غير متاح في هذه المؤسسة.</value>
+  </data>
+  <data name="Choose a document for summarization or structured extraction." xml:space="preserve">
+    <value>اختر مستندًا للتلخيص أو استخراج المعلومات.</value>
+  </data>
+  <data name="DocumentId must be a UUID." xml:space="preserve">
+    <value>معرّف المستند غير صالح.</value>
+  </data>
+  <data name="Limit must be between 1 and 10." xml:space="preserve">
+    <value>يجب أن يكون عدد النتائج بين ١ و١٠.</value>
+  </data>
+  <data name="Supported files are UTF-8 TXT, Markdown, DOCX and text PDF. Scanned documents require OCR and are not supported by this extraction path." xml:space="preserve">
+    <value>الصيغ المدعومة: TXT بترميز UTF-8 وMarkdown وDOCX وPDF النصي. لا يدعم هذا المسار قراءة المستندات الممسوحة ضوئيًا.</value>
+  </data>
+  <data name="Task must be answer, summarize or extract; language must be ar or en." xml:space="preserve">
+    <value>اختر الإجابة أو التلخيص أو الاستخراج، واللغة العربية أو الإنجليزية.</value>
+  </data>
+  <data name="Text files must use UTF-8 encoding." xml:space="preserve">
+    <value>يجب حفظ الملف النصي بترميز UTF-8.</value>
+  </data>
+  <data name="The DOCX XML exceeds the extraction limits." xml:space="preserve">
+    <value>يتجاوز المحتوى الداخلي لملف DOCX حدود المعالجة الآمنة.</value>
+  </data>
+  <data name="The DOCX archive exceeds the extraction limits." xml:space="preserve">
+    <value>يتجاوز ملف DOCX حدود المعالجة الآمنة.</value>
+  </data>
+  <data name="The DOCX archive is invalid." xml:space="preserve">
+    <value>ملف DOCX غير صالح.</value>
+  </data>
+  <data name="The DOCX document XML is invalid." xml:space="preserve">
+    <value>بنية مستند DOCX غير صالحة.</value>
+  </data>
+  <data name="The DOCX document has no text body." xml:space="preserve">
+    <value>لا يحتوي مستند DOCX على نص قابل للقراءة.</value>
+  </data>
+  <data name="The PDF exceeds the configured page limit." xml:space="preserve">
+    <value>عدد صفحات PDF يتجاوز الحد المحدد للمعالجة.</value>
+  </data>
+  <data name="The collection changed. Reload it before saving access changes." xml:space="preserve">
+    <value>تغيّرت المجموعة. أعد تحميلها قبل حفظ تعديلات الوصول.</value>
+  </data>
+  <data name="The document changed while it was being replaced. Reload it and retry." xml:space="preserve">
+    <value>تغيّر المستند أثناء الاستبدال. أعد تحميله ثم حاول مجددًا.</value>
+  </data>
+  <data name="The document exceeds the upload size limit." xml:space="preserve">
+    <value>حجم المستند يتجاوز الحد المسموح للرفع.</value>
+  </data>
+  <data name="The document is empty." xml:space="preserve">
+    <value>المستند فارغ.</value>
+  </data>
+  <data name="The file field is required." xml:space="preserve">
+    <value>اختيار الملف مطلوب.</value>
+  </data>
+  <data name="The local model configuration is invalid. Remote endpoints require explicit administrator configuration." xml:space="preserve">
+    <value>إعدادات النموذج المحلي غير صالحة. يتطلب الربط بخادم آخر إعدادًا صريحًا من المسؤول.</value>
+  </data>
+  <data name="The local model could not complete this request." xml:space="preserve">
+    <value>تعذّر على النموذج المحلي إكمال الطلب.</value>
+  </data>
+  <data name="The local model is unavailable. Start the configured model service; document search remains available." xml:space="preserve">
+    <value>النموذج المحلي غير متاح. شغّل خدمة النموذج؛ يمكنك مواصلة البحث في المستندات.</value>
+  </data>
+  <data name="The local model returned an empty response." xml:space="preserve">
+    <value>أعاد النموذج المحلي إجابة فارغة.</value>
+  </data>
+  <data name="The local model returned an incomplete response." xml:space="preserve">
+    <value>أعاد النموذج المحلي إجابة غير مكتملة.</value>
+  </data>
+  <data name="The local model returned an invalid response." xml:space="preserve">
+    <value>أعاد النموذج المحلي إجابة غير صالحة.</value>
+  </data>
+  <data name="The local model timed out. Document search remains available." xml:space="preserve">
+    <value>انتهت مهلة النموذج المحلي. يمكنك مواصلة البحث في المستندات.</value>
+  </data>
+  <data name="This PDF contains scanned pages. OCR is not enabled; upload a searchable text PDF or DOCX." xml:space="preserve">
+    <value>يتضمن PDF صفحات ممسوحة ضوئيًا. ارفع نسخة نصية قابلة للبحث أو ملف DOCX؛ التعرف الضوئي غير مفعّل.</value>
+  </data>
+  <data name="This document exceeds the full-document context limit. Ask a focused question using collection search." xml:space="preserve">
+    <value>المستند أكبر من سعة المعالجة الكاملة للنموذج. اطرح سؤالًا محددًا باستخدام البحث في المجموعة.</value>
+  </data>
+  <data name="This file is not a DOCX document." xml:space="preserve">
+    <value>هذا الملف ليس مستند DOCX صالحًا.</value>
+  </data>
+  <data name="This local lexical index is too large for a single request. Choose a smaller collection." xml:space="preserve">
+    <value>نطاق البحث أكبر من سعة الطلب الواحد. اختر مجموعة أصغر.</value>
+  </data>
+  <data name="Upload a multipart form with a file field." xml:space="preserve">
+    <value>ارفع ملفًا باستخدام حقل الملف.</value>
+  </data>
+  <data name="Upload one file within the configured size limit." xml:space="preserve">
+    <value>ارفع ملفًا واحدًا ضمن الحد المسموح لحجم الرفع.</value>
+  </data>
+  <data name="Visibility must be private or tenant; the description may contain at most 2000 characters." xml:space="preserve">
+    <value>اختر وصولًا خاصًا أو على مستوى المؤسسة. الحد الأقصى للوصف ٢٠٠٠ حرف.</value>
+  </data>
+  <data name="Knowledge.RequiredText" xml:space="preserve">
+    <value>أدخل قيمة صالحة لا تتجاوز {0} حرفًا.</value>
+  </data>
+  <data name="The PDF is encrypted. Upload an accessible text PDF." xml:space="preserve">
+    <value>ملف PDF مشفّر. ارفع ملف PDF نصيًا يمكن الوصول إلى محتواه.</value>
+  </data>
+  <data name="The PDF format is invalid or unsupported." xml:space="preserve">
+    <value>تنسيق ملف PDF غير صالح أو غير مدعوم.</value>
+  </data>
+  <data name="The semantic search timed out. Select a smaller collection, use lexical search, or retry." xml:space="preserve">
+    <value>انتهت مهلة البحث الدلالي. اختر مجموعة أصغر أو استخدم البحث اللفظي أو أعد المحاولة.</value>
+  </data>
+  <data name="The semantic retrieval configuration is invalid." xml:space="preserve">
+    <value>إعداد البحث الدلالي غير صالح. راجع إعدادات الخادم.</value>
+  </data>
+  <data name="Retrieval mode must be lexical, semantic or hybrid." xml:space="preserve">
+    <value>يجب أن تكون طريقة البحث نصية أو دلالية أو هجينة.</value>
+  </data>
+  <data name="This local semantic index is too large for a single request. Choose a smaller collection." xml:space="preserve">
+    <value>تتجاوز المجموعة حد البحث الدلالي المحلي للطلب الواحد. اختر مجموعة أصغر.</value>
+  </data>
+  <data name="The embedding service returned no passage vectors." xml:space="preserve">
+    <value>لم تُرجع خدمة التمثيل الدلالي بيانات للمقطع.</value>
+  </data>
+  <data name="The embedding service returned inconsistent vector dimensions." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي بيانات بأبعاد غير متوافقة.</value>
+  </data>
+  <data name="The embedding service returned invalid vector values." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي بيانات غير صالحة.</value>
+  </data>
+  <data name="The embedding service returned an empty vector." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي نتيجة فارغة.</value>
+  </data>
+  <data name="The question exceeds the embedding token limit. Use a shorter, focused question." xml:space="preserve">
+    <value>يتجاوز السؤال حد المعالجة الدلالية. اكتب سؤالًا أقصر وأكثر تحديدًا.</value>
+  </data>
+  <data name="The local embedding tokenizer returned an invalid response." xml:space="preserve">
+    <value>أعادت خدمة تقسيم النص الدلالي المحلية استجابة غير صالحة.</value>
+  </data>
+  <data name="The local embedding tokenizer returned invalid tokens." xml:space="preserve">
+    <value>أعادت خدمة تقسيم النص الدلالي المحلية رموزًا غير صالحة.</value>
+  </data>
+  <data name="The local embedding service returned unexpected vector dimensions." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي المحلية بيانات بأبعاد غير متوقعة.</value>
+  </data>
+  <data name="The local embedding service returned invalid vector values." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي المحلية بيانات غير صالحة.</value>
+  </data>
+  <data name="The local embedding service returned an empty vector." xml:space="preserve">
+    <value>أعادت خدمة التمثيل الدلالي المحلية نتيجة فارغة.</value>
+  </data>
+  <data name="The local embedding tokenizer does not support the configured E5 prefix." xml:space="preserve">
+    <value>لا تتوافق خدمة تقسيم النص المحلية مع بادئة نموذج E5 المحددة.</value>
+  </data>
+  <data name="A document chunk exceeds the local embedding window limit." xml:space="preserve">
+    <value>يتجاوز أحد مقاطع المستند حد المعالجة الدلالية المحلية.</value>
+  </data>
+  <data name="The local embedding service could not complete this request. Select lexical search or restore the embedding service." xml:space="preserve">
+    <value>تعذر على خدمة البحث الدلالي المحلية إكمال الطلب. اختر البحث النصي أو أعد تشغيل الخدمة.</value>
+  </data>
+  <data name="The local embedding service is unavailable. Select lexical search or start the configured embedding service." xml:space="preserve">
+    <value>خدمة البحث الدلالي المحلية غير متاحة. اختر البحث النصي أو شغّل الخدمة المحددة.</value>
+  </data>
+  <data name="The local embedding service timed out. Select lexical search or retry." xml:space="preserve">
+    <value>انتهت مهلة خدمة البحث الدلالي المحلية. اختر البحث النصي أو أعد المحاولة.</value>
+  </data>
+  <data name="The local embedding service returned an invalid response." xml:space="preserve">
+    <value>أعادت خدمة البحث الدلالي المحلية استجابة غير صالحة.</value>
+  </data>
+  <data name="The local embedding configuration is invalid. Remote endpoints require explicit administrator configuration." xml:space="preserve">
+    <value>إعداد خدمة البحث الدلالي المحلية غير صالح. تتطلب العناوين البعيدة تفعيلًا صريحًا من مسؤول الخادم.</value>
+  </data>
+  <data name="The local embedding service returned an oversized response." xml:space="preserve">
+    <value>تجاوزت استجابة خدمة البحث الدلالي المحلية الحد المسموح.</value>
+  </data>
+  <data name="Supported files are UTF-8 TXT, Markdown, DOCX, PDF, PNG and JPEG. Images and scanned pages require local OCR." xml:space="preserve">
+    <value>الملفات المدعومة هي TXT بترميز UTF-8 وMarkdown وDOCX وPDF وPNG وJPEG. تحتاج الصور والصفحات الممسوحة إلى التعرّف الضوئي المحلي.</value>
+  </data>
+  <data name="Document text exceeds the configured extraction limit." xml:space="preserve">
+    <value>يتجاوز نص المستند الحد المسموح للاستخراج.</value>
+  </data>
+  <data name="Local OCR is disabled. Enable it to upload images or scanned PDF pages." xml:space="preserve">
+    <value>التعرّف الضوئي المحلي معطل. فعّله لرفع الصور أو صفحات PDF الممسوحة.</value>
+  </data>
+  <data name="The local OCR tool could not start." xml:space="preserve">
+    <value>تعذر تشغيل أداة التعرّف الضوئي المحلية.</value>
+  </data>
+  <data name="The local OCR tool is unavailable. Install the configured OCR dependencies." xml:space="preserve">
+    <value>أداة التعرّف الضوئي المحلية غير متاحة. ثبّت اعتمادياتها المحددة في الإعدادات.</value>
+  </data>
+  <data name="Local OCR timed out. Try fewer pages or a smaller image." xml:space="preserve">
+    <value>انتهت مهلة التعرّف الضوئي المحلي. جرّب عددًا أقل من الصفحات أو صورة أصغر.</value>
+  </data>
+  <data name="Local OCR output exceeds the configured extraction limit." xml:space="preserve">
+    <value>يتجاوز النص الناتج من التعرّف الضوئي المحلي الحد المسموح للاستخراج.</value>
+  </data>
+  <data name="The rendered OCR page exceeds the configured file limit." xml:space="preserve">
+    <value>تتجاوز صورة الصفحة المحوّلة للتعرّف الضوئي حد حجم الملف المسموح.</value>
+  </data>
+  <data name="The local OCR process could not be stopped." xml:space="preserve">
+    <value>تعذر إيقاف عملية التعرّف الضوئي المحلية.</value>
+  </data>
+  <data name="The image exceeds the configured OCR dimension or pixel limit." xml:space="preserve">
+    <value>تتجاوز أبعاد الصورة أو عدد بكسلاتها الحدود المحددة للتعرّف الضوئي.</value>
+  </data>
+  <data name="The uploaded image is not a supported PNG or JPEG." xml:space="preserve">
+    <value>الصورة المرفوعة ليست ملف PNG أو JPEG مدعومًا.</value>
+  </data>
+  <data name="Animated images are not supported by local OCR." xml:space="preserve">
+    <value>لا يدعم التعرّف الضوئي المحلي الصور المتحركة.</value>
+  </data>
+  <data name="The PDF exceeds the configured OCR page limit." xml:space="preserve">
+    <value>يتجاوز ملف PDF عدد الصفحات المسموح للتعرّف الضوئي.</value>
+  </data>
+  <data name="Local OCR is unavailable. Check the configured tools and language data in the service status." xml:space="preserve">
+    <value>التعرّف الضوئي المحلي غير متاح. راجع حالة الأدوات وبيانات اللغات في حالة الخدمة.</value>
+  </data>
+  <data name="The PDF page could not be rendered for local OCR." xml:space="preserve">
+    <value>تعذر تحويل صفحة PDF إلى صورة للتعرّف الضوئي المحلي.</value>
+  </data>
+  <data name="The image could not be read by local OCR." xml:space="preserve">
+    <value>تعذرت قراءة الصورة بالتعرّف الضوئي المحلي.</value>
+  </data>
+  <data name="Local OCR found no readable text on a scanned page or image." xml:space="preserve">
+    <value>لم يعثر التعرّف الضوئي المحلي على نص مقروء في إحدى الصفحات الممسوحة أو الصورة.</value>
+  </data>
+  <data name="Local OCR temporary storage is unavailable." xml:space="preserve">
+    <value>التخزين المؤقت للتعرّف الضوئي المحلي غير متاح.</value>
+  </data>
+  <data name="The PDF page dimensions are invalid or exceed the OCR limit." xml:space="preserve">
+    <value>أبعاد صفحة PDF غير صالحة أو تتجاوز الحد المسموح للتعرّف الضوئي.</value>
+  </data>
+  <data name="ExpectedVersion must be a positive integer." xml:space="preserve">
+    <value>يجب أن يكون رقم الإصدار المتوقع عددًا صحيحًا موجبًا.</value>
+  </data>
+  <data name="Another recording is being transcribed. Retry when it finishes." xml:space="preserve">
+    <value>يجري تفريغ تسجيل آخر. أعد المحاولة بعد انتهائه.</value>
+  </data>
+  <data name="Choose Arabic, English, or automatic language detection." xml:space="preserve">
+    <value>اختر العربية أو الإنجليزية أو اكتشاف اللغة تلقائيًا.</value>
+  </data>
+  <data name="Choose a supported audio file format." xml:space="preserve">
+    <value>اختر ملفًا صوتيًا بإحدى الصيغ المدعومة.</value>
+  </data>
+  <data name="Install local ffmpeg to transcribe this audio format, or upload PCM 16-bit mono 16 kHz WAV." xml:space="preserve">
+    <value>ثبّت ffmpeg محليًا لتفريغ هذه الصيغة، أو ارفع WAV أحادي القناة بتنسيق PCM ‏16 بت وتردد 16 كيلوهرتز.</value>
+  </data>
+  <data name="Local audio processing exceeded its time or output limit. Use a shorter recording." xml:space="preserve">
+    <value>تجاوزت معالجة الصوت المحلية مهلة التشغيل أو حد المخرجات. استخدم تسجيلًا أقصر.</value>
+  </data>
+  <data name="Local transcription is unavailable. Check meeting status and install the configured tool and model." xml:space="preserve">
+    <value>التفريغ المحلي غير متاح. راجع حالة الاجتماعات وثبّت الأداة والنموذج المحددين في الإعدادات.</value>
+  </data>
+  <data name="No speech was transcribed from this recording." xml:space="preserve">
+    <value>لم تُستخرج كلمات من هذا التسجيل.</value>
+  </data>
+  <data name="Temporary audio cleanup failed. Contact the administrator." xml:space="preserve">
+    <value>تعذر حذف ملفات الصوت المؤقتة. تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="The audio exceeds the configured duration limit." xml:space="preserve">
+    <value>تتجاوز مدة التسجيل الحد المحدد في الإعدادات.</value>
+  </data>
+  <data name="The audio file is malformed or truncated." xml:space="preserve">
+    <value>ملف الصوت غير صالح أو غير مكتمل.</value>
+  </data>
+  <data name="The audio tool output exceeds the configured limit." xml:space="preserve">
+    <value>تتجاوز مخرجات أداة الصوت الحد المحدد في الإعدادات.</value>
+  </data>
+  <data name="The audio upload form is malformed or exceeds its size limit." xml:space="preserve">
+    <value>طلب رفع الصوت غير صالح أو يتجاوز حد الحجم المسموح.</value>
+  </data>
+  <data name="The audio upload form is malformed." xml:space="preserve">
+    <value>طلب رفع الصوت غير صالح.</value>
+  </data>
+  <data name="The detected language is not the requested Arabic or English language." xml:space="preserve">
+    <value>اللغة المكتشفة لا تطابق العربية أو الإنجليزية المطلوبة.</value>
+  </data>
+  <data name="The local audio tool could not be started. Check its installation." xml:space="preserve">
+    <value>تعذر بدء أداة الصوت المحلية. تحقق من تثبيتها.</value>
+  </data>
+  <data name="The local audio tool did not create a valid output file." xml:space="preserve">
+    <value>لم تُنشئ أداة الصوت المحلية ملف نتائج صالحًا.</value>
+  </data>
+  <data name="The local audio tool failed. Check the audio format and installed model." xml:space="preserve">
+    <value>فشلت أداة الصوت المحلية. تحقق من صيغة التسجيل والنموذج المثبت.</value>
+  </data>
+  <data name="The transcript exceeds the configured segment or text limit." xml:space="preserve">
+    <value>يتجاوز التفريغ حد المقاطع أو النص المحدد في الإعدادات.</value>
+  </data>
+  <data name="The transcription tool returned invalid JSON output." xml:space="preserve">
+    <value>أعادت أداة التفريغ مخرجات JSON غير صالحة.</value>
+  </data>
+  <data name="The transcription tool returned invalid timestamps or text." xml:space="preserve">
+    <value>أعادت أداة التفريغ توقيتات أو نصًا غير صالح.</value>
+  </data>
+  <data name="Upload one audio file within the configured size limit." xml:space="preserve">
+    <value>ارفع ملفًا صوتيًا واحدًا ضمن حد الحجم المحدد في الإعدادات.</value>
+  </data>
+  <data name="Use a valid PCM 16-bit mono 16 kHz WAV file, or enable local ffmpeg conversion." xml:space="preserve">
+    <value>استخدم WAV صالحًا أحادي القناة بتنسيق PCM ‏16 بت وتردد 16 كيلوهرتز، أو فعّل التحويل المحلي بواسطة ffmpeg.</value>
+  </data>
+  <data name="The audio file is malformed or unsupported by the local decoder." xml:space="preserve">
+    <value>ملف الصوت غير صالح أو غير مدعوم بواسطة أداة فك الصوت المحلية.</value>
+  </data>
+  <data name="The local audio process did not stop within its termination limit. Contact the administrator." xml:space="preserve">
+    <value>لم تتوقف عملية الصوت المحلية ضمن مهلة الإنهاء. تواصل مع مسؤول النظام.</value>
+  </data>
+  <data name="The local model is busy. Try again shortly; document search remains available." xml:space="preserve">
+    <value>النموذج المحلي مشغول حاليًا. أعد المحاولة بعد قليل؛ يظل البحث في المستندات متاحًا.</value>
+  </data>
+  <data name="An expected document version requires a document and a positive version number." xml:space="preserve">
+    <value>عند تحديد الإصدار المتوقع، اختر مستندًا وأدخل رقم إصدار موجبًا.</value>
+  </data>
+  <data name="Choose approve, reject or revoke." xml:space="preserve">
+    <value>اختر اعتماد الإصدار أو رفضه أو سحب اعتماده.</value>
+  </data>
+  <data name="Submit this source version before reviewing it." xml:space="preserve">
+    <value>قدّم هذا الإصدار من المصدر قبل مراجعته.</value>
+  </data>
+  <data name="Only an approved source can be revoked." xml:space="preserve">
+    <value>يتطلب سحب الاعتماد مصدرًا معتمدًا.</value>
+  </data>
+  <data name="This source version already has a final review decision." xml:space="preserve">
+    <value>صدر قرار نهائي بشأن هذا الإصدار من المصدر.</value>
+  </data>
+  <data name="This source version has changed. Reopen the current source." xml:space="preserve">
+    <value>تغيّر إصدار المصدر. افتح الإصدار الحالي.</value>
+  </data>
+  <data name="The reviewed content no longer matches this source." xml:space="preserve">
+    <value>لم يعد المحتوى المراجع مطابقًا لهذا المصدر.</value>
+  </data>
+  <data name="Recorded translation is disabled by the administrator." xml:space="preserve">
+    <value>الترجمة المحلية للتسجيلات معطّلة في إعدادات المسؤول.</value>
+  </data>
+  <data name="The supported recording translation target is English (en)." xml:space="preserve">
+    <value>اللغة المدعومة لترجمة التسجيلات هي الإنجليزية (en).</value>
+  </data>
+  <data name="Select Arabic as the source language for recorded translation." xml:space="preserve">
+    <value>اختر العربية لغةً للتسجيل المطلوب ترجمته.</value>
+  </data>
+  <data name="The local audio tool returned a different processing mode." xml:space="preserve">
+    <value>أعادت أداة الصوت المحلية نتيجةً من وضع معالجة مختلف.</value>
+  </data>
+  <data name="Recorded translation requires a multilingual Whisper model." xml:space="preserve">
+    <value>تتطلب ترجمة التسجيلات نموذج Whisper متعدد اللغات.</value>
+  </data>
+</root>

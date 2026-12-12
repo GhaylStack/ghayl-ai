@@ -1,0 +1,89 @@
+{
+  "docling": {
+    "source_url": "https://pypi.org/pypi/docling/json",
+    "version": "2.156.0",
+    "license": null,
+    "license_expression": "MIT",
+    "requires_python": "<4.0,>=3.10",
+    "requires_dist": [
+      "docling-slim[standard]==2.156.0",
+      "docling-slim[models-asr-inline]==2.156.0; extra == \"asr\"",
+      "docling-slim[format-audio]==2.156.0; extra == \"audio\"",
+      "docling-slim[feat-ocr-easyocr]==2.156.0; extra == \"easyocr\"",
+      "docling-slim[format-html-render]==2.156.0; extra == \"htmlrender\"",
+      "docling-slim[feat-ocr-mac]==2.156.0; extra == \"ocrmac\"",
+      "docling-slim[models-onnxruntime]==2.156.0; extra == \"onnxruntime\"",
+      "docling-slim[feat-ocr-rapidocr-onnx]==2.156.0; extra == \"rapidocr\"",
+      "docling-slim[models-remote]==2.156.0; extra == \"remote-serving\"",
+      "docling-slim[feat-ocr-tesserocr]==2.156.0; extra == \"tesserocr\"",
+      "docling-slim[models-vlm-inline]==2.156.0; extra == \"vlm\"",
+      "docling-slim[format-xml-xbrl]==2.156.0; extra == \"xbrl\""
+    ]
+  },
+  "docling-serve": {
+    "source_url": "https://pypi.org/pypi/docling-serve/json",
+    "version": "1.41.0",
+    "license": "MIT",
+    "license_expression": null,
+    "requires_python": ">=3.10",
+    "requires_dist": [
+      "docling-slim[format-opendocument,models-remote,service-client,standard]<3.0.0,>=2.152.0",
+      "docling-core>=2.103.0",
+      "docling-jobkit[azure,gcloudstorage,gdrive,ray,rq,vlm]<4,>=3.10.0",
+      "fastapi[standard]<1.0.0,>=0.138.0",
+      "httpx~=0.28",
+      "pydantic~=2.10",
+      "pydantic-settings~=2.4",
+      "python-multipart<0.1.0,>=0.0.14",
+      "typer~=0.12",
+      "uvicorn[standard]<1.0.0,>=0.29.0",
+      "websockets<18.0,>=14.0",
+      "scalar-fastapi>=1.0.3",
+      "docling-mcp>=1.0.0",
+      "opentelemetry-api<2.0.0,>=1.36.0",
+      "opentelemetry-sdk<2.0.0,>=1.36.0",
+      "opentelemetry-exporter-otlp>=1.15.0",
+      "opentelemetry-instrumentation-fastapi<1.0.0,>=0.57b0",
+      "opentelemetry-exporter-prometheus>=0.57b0",
+      "prometheus-client>=0.21.0",
+      "tesserocr~=2.7; extra == \"tesserocr\"",
+      "easyocr>=1.7; extra == \"easyocr\"",
+      "rapidocr<4.0.0,>=3.3; extra == \"rapidocr\"",
+      "onnxruntime<2.0.0,>=1.7.0; extra == \"rapidocr\"",
+      "flash-attn~=2.8.2; sys_platform == \"linux\" and extra == \"flash-attn\""
+    ]
+  },
+  "qwen3_4b_gguf": {
+    "source_url": "https://huggingface.co/api/models/Qwen/Qwen3-4B-GGUF",
+    "revision_sha": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+    "license": "apache-2.0",
+    "last_modified": "2025-05-21T06:32:23.000Z",
+    "files": [
+      "Qwen3-4B-Q4_K_M.gguf",
+      "Qwen3-4B-Q5_0.gguf",
+      "Qwen3-4B-Q5_K_M.gguf",
+      "Qwen3-4B-Q6_K.gguf",
+      "Qwen3-4B-Q8_0.gguf"
+    ]
+  },
+  "qwen3_06b_gguf": {
+    "source_url": "https://huggingface.co/api/models/Qwen/Qwen3-0.6B-GGUF",
+    "revision_sha": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "license": "apache-2.0",
+    "last_modified": "2025-05-09T07:15:43.000Z",
+    "files": [
+      "Qwen3-0.6B-Q8_0.gguf"
+    ]
+  },
+  "llama_latest": {
+    "source_url": "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest",
+    "tag_name": "v1.1.1",
+    "published_at": "2026-12-04T08:21:49Z",
+    "html_url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1",
+    "prerelease": false
+  },
+  "pgvector_latest": {
+    "source_url": "https://api.github.com/repos/pgvector/pgvector/releases/latest",
+    "error": "HTTP Error 404: Not Found"
+  }
+}

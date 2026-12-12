@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Organizations.Missing" xml:space="preserve"><value>The requested organization record is unavailable.</value></data>
+  <data name="Organizations.Duplicate" xml:space="preserve"><value>This code or name is already in use.</value></data>
+  <data name="Organizations.Inactive" xml:space="preserve"><value>Choose an active unit or parent.</value></data>
+  <data name="Organizations.Cycle" xml:space="preserve"><value>A unit cannot be placed beneath itself or its descendants.</value></data>
+  <data name="Organizations.Dependencies" xml:space="preserve"><value>Resolve the active or scheduled dependencies before deactivating this unit.</value></data>
+  <data name="Organizations.Overlap" xml:space="preserve"><value>The membership period conflicts with an existing assignment.</value></data>
+  <data name="Organizations.Period" xml:space="preserve"><value>Enter a valid effective period.</value></data>
+  <data name="Organizations.Field.Id" xml:space="preserve"><value>Unit</value></data>
+  <data name="Organizations.Field.TypeId" xml:space="preserve"><value>Unit type</value></data>
+  <data name="Organizations.Field.UserId" xml:space="preserve"><value>User</value></data>
+  <data name="Organizations.Field.RecordId" xml:space="preserve"><value>Assignment</value></data>
+  <data name="Organizations.Field.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Organizations.Field.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Organizations.Field.ArabicName" xml:space="preserve"><value>Arabic name</value></data>
+  <data name="Organizations.Field.Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Organizations.Field.Permission" xml:space="preserve"><value>Permission</value></data>
+  <data name="Organizations.Field.ValidFromUtc" xml:space="preserve"><value>Effective from</value></data>
+  <data name="Organizations.Field.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Organizations.Field.PageNumber" xml:space="preserve"><value>Page number</value></data>
+  <data name="Organizations.Field.PageSize" xml:space="preserve"><value>Page size</value></data>
+</root>

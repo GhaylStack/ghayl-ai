@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "review_type": "MANUAL_VISUAL_REVIEW_OF_SAVED_ACTUAL_BROWSER_SCREENSHOTS",
+  "reviewed_at_utc": "2026-12-05T11:21:01.056406+00:00",
+  "review_method": "Inspected each original saved PNG individually, one image per viewing call. Read file hashes and PNG dimensions separately. No browser run, image editing, production changes or model inference performed by this review.",
+  "source_capture_report": {
+    "path": "validation/feature-live-browser-validation.json",
+    "sha256": "00c7bc3a4962828a22f2f9236a805f21bc4957f187160263d776638c0094628e",
+    "browser_started_at_utc": "2026-12-05T11:11:21.331Z",
+    "source_local_commit": "7ceef02",
+    "browser_report_sha256": "c3030f001582095a8b6146f4093c16139c0c4b1bb8458ac82eff827d28b865fb",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "summary": {
+    "images_reviewed": 8,
+    "checksums_matched": 8,
+    "approved_for_stated_visual_scope": 3,
+    "approved_with_visible_limitations": 2,
+    "recapture_required_for_intended_result_evidence": 3,
+    "approved_as_complete_mobile_result_views": 0,
+    "generation_quality_assessed": false,
+    "new_scroll_capture_changes_exercised_in_these_images": false
+  },
+  "scope_note_ar": "هذا قبول للنطاق البصري المكتوب لكل صورة، ولا يحل محل اختبار الصلاحيات أو دقة الإجابة أو التفريغ. تُحفظ نتيجة الرحلات الحية 3/3 كما هي، بينما تُرفض الصور الثلاث المقصوصة كدليل عرض كامل للنتائج على الهاتف.",
+  "images": [
+    {
+      "name": "automation-01-live-retrieval-desktop-light",
+      "path": "docs/screenshots/live-features/automation-01-live-retrieval-desktop-light-d877d32afd8f00b503002264f32f33fc6df5ca5b.png",
+      "sha256": "39d80589ca5ebc5aede04ce724d2c55011fd23503065eeaf7e6b90e63200d3a7",
+      "width": 1440,
+      "height": 1000,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "APPROVED_FOR_STATED_VISUAL_SCOPE",
+      "approved_scope": [
+        "واجهة سطح مكتب إنجليزية فاتحة تعرض مسارًا محفوظًا من خطوة استرجاع واحدة.",
+        "سجل تشغيل بحالة Completed ونتيجة تحتوي اقتباسًا مرقمًا ثنائي اللغة لسياسة حفظ اصطناعية."
+      ],
+      "visible_findings": [
+        "الاسم والزر وسجل التشغيل والاقتباس جميعها ظاهرة دون قص للمحتوى الأساسي.",
+        "يوجد خطأ صياغي صغير في عداد خطوة واحدة: 1 steps؛ لا يغيّر دلالة النتيجة."
+      ],
+      "not_established_by_image": [
+        "جودة إجابة نموذج لغوي أو تنفيذ خطوة توليد.",
+        "تطبيق صلاحيات المصدر على الخادم؛ يُراجع ذلك في دليل HTTP والاختبار الحي."
+      ],
+      "suggested_caption_ar": "استرجاع مصدر اصطناعي ضمن مسار معرفة محفوظ؛ تظهر نتيجة التشغيل والاقتباس."
+    },
+    {
+      "name": "automation-02-live-authorized-source",
+      "path": "docs/screenshots/live-features/automation-02-live-authorized-source-2a1d546af16153809a55af77b2c60f5046edaba1.png",
+      "sha256": "abfd7e256cf81ad43aeab4a235eac7d8d85a2ba8289eb2fa297363e0ae0c7a87",
+      "width": 1440,
+      "height": 1000,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "APPROVED_FOR_STATED_VISUAL_SCOPE",
+      "approved_scope": [
+        "فتح نافذة المصدر من نتيجة المسار.",
+        "ظهور عنوان المصدر وقسمه والنص الاصطناعي الكامل في هذه العينة، بالعربية والإنجليزية."
+      ],
+      "visible_findings": [
+        "النافذة مقروءة ومكتملة داخل الإطار، والخلفية معتمة بما يميز المصدر المفتوح."
+      ],
+      "not_established_by_image": [
+        "إثبات مستقل للتحقق من ACL أو رقم إصدار المصدر؛ الصورة تعرض المحتوى ولا تعرض تحقق الخادم."
+      ],
+      "suggested_caption_ar": "فتح المصدر المسترجع وقراءة نصه من داخل نتيجة المسار."
+    },
+    {
+      "name": "automation-03-live-arabic-mobile-dark-history",
+      "path": "docs/screenshots/live-features/automation-03-live-arabic-mobile-dark-history-16fe8fadd1f83c3154db75cefb6b39f8020a4653.png",
+      "sha256": "6818e672278f94e0a0776d4017ab787c98cac77845a331e16ff39cbd67979198",
+      "width": 390,
+      "height": 844,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "RECAPTURE_REQUIRED_FOR_INTENDED_RESULT_EVIDENCE",
+      "approved_scope": [
+        "واجهة عربية باتجاه RTL ومظهر داكن بعرض 390 بكسل.",
+        "ظهور تعريف المسار وأزراره وسجل تشغيل بحالة مكتمل."
+      ],
+      "visible_findings": [
+        "تبدأ منطقة نتائج التشغيل عند الحافة السفلية؛ الاقتباس نفسه خارج الصورة.",
+        "اللقطة أُخذت قبل تعديل التمرير؛ لا يعتمد اسم الملف دليلًا على ظهور النتيجة كاملة."
+      ],
+      "not_established_by_image": [
+        "عرض المصدر أو الاقتباس على الهاتف.",
+        "قراءة نتيجة السجل كاملة."
+      ],
+      "required_recapture": "إظهار منطقة نتائج التشغيل داخل حاوية التمرير قبل التصوير؛ تعديل الاختبار اللاحق لم يُشغّل في هذه الصور."
+    },
+    {
+      "name": "automation-04-live-history-source-removed",
+      "path": "docs/screenshots/live-features/automation-04-live-history-source-removed-207b38c6e464444dabed3e281b1f4ddb5d45faf5.png",
+      "sha256": "f9cf5b1ef7f030a9d0b1a72cc6f6a01304fe6aeb25e7c6b7a14a9c068b3f4462",
+      "width": 390,
+      "height": 844,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "RECAPTURE_REQUIRED_FOR_INTENDED_RESULT_EVIDENCE",
+      "approved_scope": [
+        "السياق العام لواجهة مسارات المعرفة العربية الداكنة على الهاتف."
+      ],
+      "visible_findings": [
+        "رسالة حجب النتيجة بعد حذف المصدر غير ظاهرة في الإطار.",
+        "تبدو اللقطة مثل حالة السجل السابقة؛ لا يمكن تمييز الحجب بصريًا من هذه الصورة وحدها."
+      ],
+      "not_established_by_image": [
+        "ظهور رسالة الحجب للمستخدم.",
+        "غياب الاقتباس من منطقة النتائج بعد سحب المصدر؛ ذلك ناجح في assertions ولكنه غير معروض هنا."
+      ],
+      "required_recapture": "تمرير منطقة النتائج التي تحتوي رسالة الحجب إلى العرض قبل التصوير."
+    },
+    {
+      "name": "automation-05-live-approved-connector-configuration",
+      "path": "docs/screenshots/live-features/automation-05-live-approved-connector-configuration-80ee53040c2960a57dbd834caf830d8ec02aa79c.png",
+      "sha256": "e313fd6033ab4a795bb3d250b0af741ac0d5470c18ff0e5d376e383f624ba971",
+      "width": 1440,
+      "height": 1000,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "APPROVED_FOR_STATED_VISUAL_SCOPE",
+      "approved_scope": [
+        "موصل محفوظ ظاهر ضمن صفحة مصادر المستندات.",
+        "حالة Not synced وسجل No syncs yet وزر Sync now ظاهرة بوضوح."
+      ],
+      "visible_findings": [
+        "المحتوى الأساسي واضح ومكتمل في الإطار.",
+        "الواجهة تصرح بأن المزامنة يدوية وتوضح بقاء المستندات المستوردة عند فقد المصدر."
+      ],
+      "not_established_by_image": [
+        "تنفيذ المزامنة أو الاستيراد من هذه الواجهة.",
+        "نجاح الجدولة التلقائية أو إعداد موصل HTTP خارجي."
+      ],
+      "suggested_caption_ar": "إعداد موصل مستندات محفوظ قبل أول مزامنة؛ لم تُطلب المزامنة في هذه الرحلة الحية."
+    },
+    {
+      "name": "feature-01-actual-arabic-ocr",
+      "path": "docs/screenshots/live-features/feature-01-actual-arabic-ocr-20a013b1c51fc9a1a726f60544334efc49b3678a.png",
+      "sha256": "8e1fecc88a101f72b1e40a31e228eb8c8bc0ea1e9b8892c3aaec110e1d703a71",
+      "width": 1440,
+      "height": 1000,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "APPROVED_WITH_VISIBLE_LIMITATIONS",
+      "approved_scope": [
+        "درج مصدر يحدد الملف arabic.png والإصدار 1 والصفحة 1.",
+        "وجود نص عربي مستخرج من صورة، مع تنبيه واضح لمراجعة الأسماء والأرقام والصياغة مقابل الأصل."
+      ],
+      "visible_findings": [
+        "تنبيه provenance والنص والصفحة والنسخة ظاهرة.",
+        "إشعار نجاح عابر يحجب جزءًا من وصف درج المصدر أعلى الصورة؛ لا يحجب تنبيه OCR أو النص."
+      ],
+      "not_established_by_image": [
+        "دقة OCR حرفيًا أو خلوه من الأخطاء.",
+        "حفظ التصحيح في الإصدار 2؛ الصورة تمثل الإصدار 1 قبل التصحيح."
+      ],
+      "suggested_caption_ar": "نص عربي مستخرج من صورة، مع رقم الصفحة والإصدار وتنبيه المراجعة البشرية.",
+      "optional_capture_polish": "لصورة عرض أوضح، انتظر زوال إشعار النجاح دون تغيير محتوى المصدر."
+    },
+    {
+      "name": "feature-02-actual-saved-transcript",
+      "path": "docs/screenshots/live-features/feature-02-actual-saved-transcript-5e3822a612ed662d2503f416c41da92954bf1b79.png",
+      "sha256": "2c5457ab03c11b6d002687ef981654210af082a745790b556dae8c8829500228",
+      "width": 1440,
+      "height": 1000,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "APPROVED_WITH_VISIBLE_LIMITATIONS",
+      "approved_scope": [
+        "حفظ تفريغ تسجيل JFK الإنجليزي في المكتبة وظهور النص مع مواضع زمنية.",
+        "تعطيل التلخيص واستخراج المهام أثناء توقف نموذج الإجابة، مع شرح السبب.",
+        "ظهور تذكير مراجعة الأسماء والأرقام والمواعيد قبل اعتماد النص."
+      ],
+      "visible_findings": [
+        "بداية التفريغ الفعلية واضحة، ويظهر عنوان المقطع الزمني التالي عند أسفل الصورة.",
+        "المقطع الأخير ليس ظاهرًا كاملًا؛ الصورة ليست عرضًا كاملًا لكل التسجيل.",
+        "صياغة 1 minutes وعلامتا Markdown الخام # و## ظاهرتان؛ ملاحظتان تحريريتان لا تمنعان قراءة النص."
+      ],
+      "not_established_by_image": [
+        "دقة تفريغ العربية أو اجتماع متعدد المتحدثين.",
+        "جودة ملخص أو استخراج مهام؛ الزران معطلان ولم يُطلب التوليد في هذا التشغيل.",
+        "النص الكامل لجميع المقاطع خارج الإطار."
+      ],
+      "suggested_caption_ar": "بداية النص المحفوظ لتسجيل إنجليزي مع التوقيت؛ يظهر تنبيه المراجعة وتعطيل التوليد عند توقف نموذجه."
+    },
+    {
+      "name": "feature-03-live-arabic-mobile-saved-transcript",
+      "path": "docs/screenshots/live-features/feature-03-live-arabic-mobile-saved-transcript-4d61c7baa226623776a39c48b5622d9283728d5d.png",
+      "sha256": "91697ea6b13688368e567887658fbeb50785f4320f6db470bd4497350d197bd1",
+      "width": 390,
+      "height": 844,
+      "reviewed": true,
+      "checksum_matches_capture_report": true,
+      "decision": "RECAPTURE_REQUIRED_FOR_INTENDED_RESULT_EVIDENCE",
+      "approved_scope": [
+        "واجهة الاجتماعات العربية الداكنة بعرض 390 بكسل.",
+        "حالة جاهزية التفريغ ونموذج الإدخال وعنوان التسجيل واختيار ملف JFK ظاهرة."
+      ],
+      "visible_findings": [
+        "الصورة تنتهي داخل بطاقة رفع الملف؛ بطاقة النص المفرغ غير ظاهرة.",
+        "التبديل دون reload حافظ على النص وفق الاختبار، لكن هذه اللقطة لا تعرضه."
+      ],
+      "not_established_by_image": [
+        "عرض التفريغ المحفوظ على الهاتف.",
+        "ظهور التوقيت أو تنبيه مراجعة النص داخل بطاقة النتائج على الهاتف."
+      ],
+      "required_recapture": "تمرير meeting-transcript إلى العرض قبل التصوير؛ لا يُعتمد عنوان هذه الصورة بوصفه إثباتًا بصريًا للنص المحفوظ."
+    }
+  ]
+}

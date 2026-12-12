@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "audited_at_utc": "2026-12-05T11:31:22.323200+00:00",
+  "status": "PARTIAL_AUDIT_OF_FAILED_FEATURE_RUN",
+  "run_id": "20261205T111813",
+  "scope": "Two actual model HTTP request bodies from the initial Qwen3.5 generation-enabled Meetings feature run. The 50-question evaluation and live UI did not start.",
+  "application_execution_source": {
+    "local_commit": "2f05cd9705051ed6a7802bc5540be36ab0330df8",
+    "backend_source_tree_sha": "88d7dd92fd05540e09cd2651b8251dfbe8a0c10f",
+    "note": "Copied from the execution receipt; this local commit is not represented as a published remote commit."
+  },
+  "receipts": [
+    {
+      "path": "validation/generation-qwen35-initial-feature-execution.json",
+      "sha256": "a61a417b77d97e4c0ae2801b126db897ade603d0b3f22503acde4fbed522b5ef"
+    },
+    {
+      "path": "validation/meeting-api-qwen35-initial-generation-failure.json",
+      "sha256": "ddf81b13a9c11e00844b40db6402d7dce4ff1011199b3f79f408ab0df8820c6a"
+    }
+  ],
+  "observed_counts": {
+    "model_request_bodies": 2,
+    "model_response_bodies": 2,
+    "completed_generation_responses": 1,
+    "generation_answers_confirmed_by_api_harness": 1,
+    "provider_error_responses": 1,
+    "fifty_question_evaluation_attempts": 0
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "task": "answer",
+      "request_sha256": "3f8f0beb740081721579e67d4a364674a21eb9649d4d1f6c8fb110f922e442e6",
+      "question_sha256": "dabc5623c9633b6eac5fadebb2bc34c719792684e948988e06a9d7760401dda3",
+      "system_prompt_sha256": "42e0b830e61e60a56366e394ce6525c2cedae77670edf895c7f3123a469473b3",
+      "system_prompt_characters": 1981,
+      "context_characters": 522,
+      "evidence_count": 2,
+      "evidence_text_sha256": [
+        "da2991ac5bdcb4888f05cdb46489f350af011736e48455577a9f2f6edff5203e",
+        "58ccb2a9aaadd55bcd5036be41c2a20c2ca1b6c988e75bcc9c73cb22621b4420"
+      ],
+      "evidence_text_characters": [
+        69,
+        102
+      ],
+      "max_output_tokens": 1200,
+      "temperature": 0,
+      "stream": false
+    },
+    {
+      "sequence": 2,
+      "task": "summarize",
+      "request_sha256": "59a5968bc398b333f4a357ada49e3d78a2b4fe1ad3ead07a34f10a45cb322029",
+      "question_sha256": "f32be91cc2ef956dd74b464572b28b955369f0e1d486e5cccf92ee7c996f2126",
+      "system_prompt_sha256": "d4f8e137f922a7b145f5c91a311da762c042772ab965e736c1f931c408c62f7f",
+      "system_prompt_characters": 1987,
+      "context_characters": 748,
+      "evidence_count": 3,
+      "evidence_text_sha256": [
+        "ed6e772f88e183cf2bf99d57e8d36e45eea68ccfe9c61b21633ce1d5fa642e68",
+        "58ccb2a9aaadd55bcd5036be41c2a20c2ca1b6c988e75bcc9c73cb22621b4420",
+        "da2991ac5bdcb4888f05cdb46489f350af011736e48455577a9f2f6edff5203e"
+      ],
+      "evidence_text_characters": [
+        117,
+        102,
+        69
+      ],
+      "max_output_tokens": 1200,
+      "temperature": 0,
+      "stream": false
+    }
+  ],
+  "context_checks": {
+    "roles_are_exactly_system_then_user": true,
+    "no_conversation_history_messages": true,
+    "context_keys_are_exactly_question_and_evidence": true,
+    "evidence_keys_are_exactly_number_title_page_section_text": true,
+    "strict_json_schema_present": true,
+    "speech_evidence_matches_actual_transcript_sha256": true,
+    "transcript_sha256": "37d003a932256f11d07e00d0c1478443140ea5e87d817b0f8bc577c1d2aa2e1b",
+    "matching_method": "For the chronological summary evidence, remove Markdown heading lines and trim each segment; join the two speech segments with one space. The resulting SHA256 exactly matches the hash recorded from the actual transcription API response. The answer evidence contains the same two complete Markdown speech chunks in retrieval order.",
+    "preamble_matches_product_markdown_formatter_exactly": true,
+    "title_matches_feature_fixture": true,
+    "gold_marker_names_checked": [
+      "required_facts_for_review",
+      "gold_evidence",
+      "gold_answer",
+      "security_cases.json"
+    ],
+    "gold_marker_hits": [],
+    "no_gold_leakage_scope": "Only these two synthetic feature requests were inspected. Exact transcript provenance and the product-generated preamble account for all evidence text; this is not a completed 50-question context audit."
+  },
+  "authorization_evidence": {
+    "wire_has_document_id_or_version_fields": false,
+    "api_harness_confirmed_fresh_authorized_source_read": true,
+    "api_harness_confirmed_current_source_lexical_retrieval": true,
+    "api_harness_confirmed_answer_citations_use_expected_document_and_current_version": true,
+    "summary_answer_returned": false,
+    "limitations": "Identity/version checks are assertions in the actual API harness receipt, not fields visible in the model wire. The receipt stores transcript hashes and check names but not raw document IDs. This feature run does not replace the tenant/ACL/revision acceptance suite."
+  },
+  "generation": {
+    "first_response_finish_reason": "stop",
+    "first_response_usage": {
+      "completion_tokens": 176,
+      "prompt_tokens": 602,
+      "total_tokens": 778,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "first_response_timings": {
+      "cache_n": 0,
+      "prompt_n": 602,
+      "prompt_ms": 15375.522,
+      "prompt_per_token_ms": 25.540734219269105,
+      "prompt_per_second": 39.1531422477884,
+      "predicted_n": 176,
+      "predicted_ms": 92962.549,
+      "predicted_per_token_ms": 531.2145657142858,
+      "predicted_per_second": 1.8824785021761827
+    },
+    "first_response_total_model_milliseconds": 108338.071,
+    "second_api_error_http_status": 503,
+    "second_wire_response": "503 server is shutting down; no generated answer",
+    "factual_accuracy_review": "NOT_PERFORMED_BY_THIS_AUDIT",
+    "strict_schema_and_current_citations_are_not_factual_acceptance": true
+  },
+  "resource_observations": {
+    "sample_interval_target_seconds": 2,
+    "sample_count": 139,
+    "last_sample_seconds": 279.3,
+    "named_main_processes": {
+      "model": {
+        "peak_rss_kib": 3180948,
+        "peak_anon_kib": 1884320,
+        "peak_file_kib": 1388772,
+        "major_faults_max": 30738
+      },
+      "embedding": {
+        "peak_rss_kib": 831824,
+        "peak_anon_kib": 290780,
+        "peak_file_kib": 632964,
+        "major_faults_max": 26
+      },
+      "api": {
+        "peak_rss_kib": 305864,
+        "peak_anon_kib": 130936,
+        "peak_file_kib": 108708,
+        "major_faults_max": 1638
+      },
+      "postgres": {
+        "peak_rss_kib": 19312,
+        "peak_anon_kib": 696,
+        "peak_file_kib": 5244,
+        "major_faults_max": 2
+      }
+    },
+    "minimum_host_memavailable_kib": 1843732,
+    "kv_buffer_bytes": "NOT_LOGGED",
+    "compute_buffer_bytes": "NOT_LOGGED",
+    "context_checkpoint_bytes": "NOT_LOGGED",
+    "resource_cause": "NOT_ESTABLISHED",
+    "limitations": [
+      "Samples cover the four named main PIDs, not their whole process trees. PostgreSQL workers, media tools and browser descendants are not a full-stack peak.",
+      "MemAvailable is host-wide; the cgroup memory controller was not exposed under /sys/fs/cgroup.",
+      "Anonymous/file peaks are independent sample maxima and must not be summed as a simultaneous observation.",
+      "Verbosity 3 omitted KV/RS/compute/checkpoint allocation sizes. Major faults and declining file residency show page-in activity but do not establish its cause."
+    ]
+  },
+  "capture_harness_review": {
+    "headers_captured": false,
+    "request_and_response_files_private_modes": true,
+    "known_configured_secret_scan": {
+      "files_scanned": 6,
+      "unique_configured_values_checked": 4,
+      "files_with_matches": 0
+    },
+    "jwt_like_value_scan_files_with_matches": 0,
+    "material_limitations": [
+      "The proxy upstream timeout is 180 seconds while the API generation timeout is 120; client disconnect does not cancel the upstream request. A late wire response must never count as an API answer.",
+      "The diagnostic proxy has no explicit body-byte cap. The observed requests were small, but the implementation is not a general bounded capture service.",
+      "The resource sampler rewrites its JSON non-atomically, so a concurrent read can briefly fail."
+    ]
+  },
+  "release_conclusion": "NO_RELEASE_ACCEPTANCE. This audit accounts for the observed feature evidence and preserves the failed/incomplete run; it does not establish 50-question generation quality, abstention, full-stack performance or public-site readiness."
+}

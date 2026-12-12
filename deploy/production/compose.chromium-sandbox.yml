@@ -1,0 +1,5 @@
+# Optional Playwright policy for the API process and its browser children.
+services:
+  api:
+    security_opt:
+      - "seccomp=${GHAYL_PROD_CHROMIUM_SECCOMP:?Set the absolute path of the verified Playwright seccomp profile}"

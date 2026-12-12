@@ -1,0 +1,19 @@
+using GhaylAI.Framework.Web.Idempotency;
+using GhaylAI.Framework.Shared.Identity.Authorization;
+using GhaylAI.Modules.Workflows.Contracts;
+using GhaylAI.Modules.Workflows.Contracts.v1;
+using Mediator;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+
+namespace GhaylAI.Modules.Workflows.Features.v1.CreateWorkflowRequest;
+
+public static class CreateWorkflowRequestEndpoint
+{
+    internal static RouteHandlerBuilder MapCreateWorkflowRequestEndpoint(this IEndpointRouteBuilder endpoints) =>
+        endpoints.MapPost("/requests", async (CreateWorkflowRequestCommand command, IMediator mediator, CancellationToken ct) =>
+            Results.Ok(await mediator.Send(command, ct).ConfigureAwait(false)))
+            .WithName("CreateWorkflowRequest").RequirePermission(WorkflowPermissions.Request)
+            .WithIdempotency();
+}

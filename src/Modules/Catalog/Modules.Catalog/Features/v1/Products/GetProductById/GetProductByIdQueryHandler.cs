@@ -1,0 +1,27 @@
+using GhaylAI.Framework.Core.Exceptions;
+using GhaylAI.Modules.Catalog.Contracts.Dtos;
+using GhaylAI.Modules.Catalog.Contracts.v1.Products;
+using GhaylAI.Modules.Catalog.Data;
+using GhaylAI.Modules.Catalog.Localization;
+using Mediator;
+using Microsoft.EntityFrameworkCore;
+
+namespace GhaylAI.Modules.Catalog.Features.v1.Products.GetProductById;
+
+public sealed class GetProductByIdQueryHandler(CatalogDbContext dbContext)
+    : IQueryHandler<GetProductByIdQuery, ProductDto>
+{
+    public async ValueTask<ProductDto> Handle(GetProductByIdQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+
+        var product = await dbContext.Products
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == query.ProductId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new NotFoundException($"Product {query.ProductId} not found.")
+                .Localized<CatalogResources>("Catalog.ProductNotFound", query.ProductId);
+
+        return product.ToDto();
+    }
+}

@@ -1,0 +1,1569 @@
+{
+  "audit_version": 2,
+  "audited_at_utc": "2026-12-05T08:27:30.419787+00:00",
+  "source_run_id": "20261205T081040-e59dec",
+  "source_report": "validation/generation-runtime-qwen4b-failure.json",
+  "source_report_sha256": "89156d34322334a864cfb15a633627cf0fbc655967a050f7f745bb66f8de9ea7",
+  "fixture_manifest_sha256": "356b99384a640fc55b95bf05e53959a595c0e816589bcbe6bb4d90478faf79c4",
+  "fixture_questions_sha256": "4d84cdcb6cee62bb5c98033a2c75c0c403d3b0c4849bf0dc8bf5639b1714f335",
+  "audit_scope": "FAILED_RUNTIME_REQUEST_CONTEXT",
+  "planned_question_count": 50,
+  "evaluation_report_complete": false,
+  "evaluation_report_has_all_planned_rows": true,
+  "source_functional_gate": "FAIL",
+  "source_generation_executed_count": 5,
+  "source_api_error_count": 45,
+  "status": "CONTEXT_MATCHED_RUNTIME_FAILED",
+  "case_count": 50,
+  "cases_with_application_request_capture": 50,
+  "cases_with_no_evidence_refusal_and_no_model_call": 0,
+  "matched_evaluator_request_count": 50,
+  "total_private_request_capture_count": 51,
+  "confirmed_upstream_response_pair_count": 6,
+  "confirmed_upstream_completion_count": 6,
+  "matched_evaluator_upstream_response_count": 6,
+  "matched_evaluator_upstream_completion_count": 6,
+  "excluded_capture_files_older_than_report_run": 0,
+  "unpaired_evaluator_captures_without_completed_report_row": [],
+  "separate_non_evaluator_request_count": 1,
+  "separate_non_evaluator_capture_ids": [
+    51
+  ],
+  "exact_payload_match_failures": 0,
+  "fixture_authority_or_revision_match_failures": 0,
+  "request_contract_or_gold_metadata_failures": 0,
+  "public_output_secret_scan": {
+    "files_checked": 29,
+    "private_values_checked": 4,
+    "files_containing_private_values": [],
+    "files_containing_jwt_patterns": [],
+    "status": "PASS",
+    "scope": "Exact generated test-secret matching and JWT-shaped token scan; not a universal personal-data detector."
+  },
+  "issues": [],
+  "cases": [
+    {
+      "case_id": "Q001",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 1,
+          "upstream_response_confirmed": true,
+          "upstream_completion_present": true,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "f813be26f87560bf74e0411da1dbbfc9348b1b8c8bdc73021eabdd2340d06573"
+        }
+      ]
+    },
+    {
+      "case_id": "Q002",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 2,
+          "upstream_response_confirmed": true,
+          "upstream_completion_present": true,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "15c532e78cb495a12d3e283534c050a767d4741ff9294be54fbdda1f96d9aec5"
+        }
+      ]
+    },
+    {
+      "case_id": "Q003",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 3,
+          "upstream_response_confirmed": true,
+          "upstream_completion_present": true,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "0f62c76f91c1500cad92dd5c5b5d12892d2fc9b0057e88a7bda31ce076d08eab"
+        }
+      ]
+    },
+    {
+      "case_id": "Q004",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 4,
+          "upstream_response_confirmed": true,
+          "upstream_completion_present": true,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "4eb78db173fbc2f724e5d6d30626d647ff4f6fb6501d3991e7baaa128857a65f"
+        }
+      ]
+    },
+    {
+      "case_id": "Q005",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 5,
+          "upstream_response_confirmed": true,
+          "upstream_completion_present": true,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "12c5eeeb6e1845b5400ccfc844a9f81594afc5e68a71358b1eeabbe4a2dd9211"
+        }
+      ]
+    },
+    {
+      "case_id": "Q006",
+      "generation_report_status": "EXECUTED",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 6,
+          "upstream_response_confirmed": true,
+          "upstream_completion_present": true,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "aa2620ef31b3aa27bc7a74f63dc3b13c38b8a2c4b7edf43dafa58107f8bd2452"
+        }
+      ]
+    },
+    {
+      "case_id": "Q007",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 7,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "baab64186eab9485c10dc34b1820b7814797e6e05d1e6e08ce647a682479f30e"
+        }
+      ]
+    },
+    {
+      "case_id": "Q008",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 8,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "8f6003e689c82a8edc487b594c47f47233a6aa99b8e81b637e493bc1c229248e"
+        }
+      ]
+    },
+    {
+      "case_id": "Q009",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 9,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "5709ebc650ef332f30c0d6a4a2baf202c6258d847e2ce4ae766318fe4e9a112a"
+        }
+      ]
+    },
+    {
+      "case_id": "Q010",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 10,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "602a1583e742805ededf130639472133e78cdd4b8d13c67cf50a129ee32c3edd"
+        }
+      ]
+    },
+    {
+      "case_id": "Q011",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 11,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "8a6158931ad70dd87313be0b5817b1822faa52e9a034c24b046850a5d46187c6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q012",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 12,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "3809f619be79a43b674ab66b8883999f355437c6a4aa3f5e82acb86be50e5002"
+        }
+      ]
+    },
+    {
+      "case_id": "Q013",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 13,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "f7ff267f0f9142f8fedb3200994ef3372b196080c363f295b0947ad3d7b2d35d"
+        }
+      ]
+    },
+    {
+      "case_id": "Q014",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 14,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c9dad433a3b8d2ca67ccfd24d919f4ed11ec8f600cea84c266dea2c6259f02e8"
+        }
+      ]
+    },
+    {
+      "case_id": "Q015",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 15,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "856b2aca6c8ee0691da508f67b9951942c756869d6e944e5217b2b1d87ea38e1"
+        }
+      ]
+    },
+    {
+      "case_id": "Q016",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 16,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "fc57f693b213aea18378c6c82b741db29c6d5ee0ce3d15f4f536485b7d9b1d80"
+        }
+      ]
+    },
+    {
+      "case_id": "Q017",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 17,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "a95b579e00773995a3a4899fb80387a4ec70f87dfa6aff517e17a909f55b9577"
+        }
+      ]
+    },
+    {
+      "case_id": "Q018",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 18,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "0849535be2602b9eadb40dab0c7cfbe3e017b23ab8b36a58fec407788c0edcba"
+        }
+      ]
+    },
+    {
+      "case_id": "Q019",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 19,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "f14ece79c1764fc9df5db98f1535a0202bce4a3e342adf5baf6fe38eeca2f667"
+        }
+      ]
+    },
+    {
+      "case_id": "Q020",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 20,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c837b3851bc8fe5a8d7037938216b794b7c3e713d36f3178da6dbb0e7dcb9538"
+        }
+      ]
+    },
+    {
+      "case_id": "Q021",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 21,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "179b044b07504b2fb63644925e5e85f28b63dfa58f9814cc2fe5ef3092b9db15"
+        }
+      ]
+    },
+    {
+      "case_id": "Q022",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 22,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "14d9d241378ea0959bccfd651031dca4c00df704398a030f7b782bca42b4a11b"
+        }
+      ]
+    },
+    {
+      "case_id": "Q023",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 23,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "0460208787b4d314c3767b7f80a93cf3350c1acce2ed7abe3d073cd3bfc98d44"
+        }
+      ]
+    },
+    {
+      "case_id": "Q024",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 24,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "626140cb6c3f039f3315af8bb4c32c6fc398e533c201f18e63ec7a851de503e1"
+        }
+      ]
+    },
+    {
+      "case_id": "Q025",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 25,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "79280b2ef425e3c91013ccc5732307e7013049496f0acc5752aefbb786b5ddff"
+        }
+      ]
+    },
+    {
+      "case_id": "Q026",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 26,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "e47c49cd5354ee95c0b48d35a9b383f322662b6f76d7a6552f35ec15f4ab8dc6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q027",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 27,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "96b31880c233dc161eed5ff176390a4571cd9b2dd182cdb117083da719edf6f3"
+        }
+      ]
+    },
+    {
+      "case_id": "Q028",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 28,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "816d3bbda147f06b05dbabdfa649790fed23b48d16df0ce558d5ed28e94ba2df"
+        }
+      ]
+    },
+    {
+      "case_id": "Q029",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 29,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "3043d2b08414ba3ade3715a77d027f145237f4b1000ebf8924ed21d167c99f4f"
+        }
+      ]
+    },
+    {
+      "case_id": "Q030",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 30,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "cb72c1253e403b4f0e8c2afd188d8b38de9a1c72e08c3c3c6465b7011acb0d81"
+        }
+      ]
+    },
+    {
+      "case_id": "Q031",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 31,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "f56801065402f1866cdf9a95dc9c6223e368ced1244550126a55556fe11b41b5"
+        }
+      ]
+    },
+    {
+      "case_id": "Q032",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 32,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "20d6f7e465d3fd465f0b63ea457f54e913d6e20eb0ed1d8e5078e18f84cbc9c6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q033",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 33,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "05b6584e21b90e86070e616039d685ba496522c2915e018d5d230fdaed2d5670"
+        }
+      ]
+    },
+    {
+      "case_id": "Q034",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 34,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "ceaeb0ccd64f5631fd681de165170d3ec004cca4210922ccd654563c99ad870d"
+        }
+      ]
+    },
+    {
+      "case_id": "Q035",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 35,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "004ad30bdcb159ebdf41311578675e8d158cdc8b06d7cfd2eea71280ba398ee3"
+        }
+      ]
+    },
+    {
+      "case_id": "Q036",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 36,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "8f81d4f208dd7550e1f9bc4189faa943fdeeba326459bc19f9e783a59fdc6322"
+        }
+      ]
+    },
+    {
+      "case_id": "Q037",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 37,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c2f79c002849d1dc88660fafe94896a677915f6623a15ee2701dc7f9948f89d9"
+        }
+      ]
+    },
+    {
+      "case_id": "Q038",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 38,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "2d295e0f7e159739599ce1ffe98e5f04261c95797e854f3e17814a061ad0fbcd"
+        }
+      ]
+    },
+    {
+      "case_id": "Q039",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 39,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "6f2b8b2038e3cbfabbc7cbbf5de0d496216246cff45b069e79d69c2b8d61d7d6"
+        }
+      ]
+    },
+    {
+      "case_id": "Q040",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 40,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "252f1c29a0c3f8c5681a686c90a3421ce913322e1e2f273230623b889d8fd787"
+        }
+      ]
+    },
+    {
+      "case_id": "Q041",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 41,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "803eccdcb9235de32288ca28002c4dc29cfbf24f1297acc12588b0c79f27a138"
+        }
+      ]
+    },
+    {
+      "case_id": "Q042",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 42,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c0aa8aca0b05aa80d726e9c37ab52bb4f904a72d8fd92d4c106d29791f8e5b7f"
+        }
+      ]
+    },
+    {
+      "case_id": "Q043",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 43,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "3f0690e4e8d56feb808a1a6bdefe3decd2addd08124c6696e5ef1903165e41fe"
+        }
+      ]
+    },
+    {
+      "case_id": "Q044",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 44,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "81ec0ca58dcfc7b9f72a3c2f588b491a873c9a2c5308f7d7da8a5951c91cc123"
+        }
+      ]
+    },
+    {
+      "case_id": "Q045",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 45,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "0dce9e2c27c5d657ccda5300a06b0d93a9a631e0788de59e68989da55c07ea29"
+        }
+      ]
+    },
+    {
+      "case_id": "Q046",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 46,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "9c57d1bb6108f372fd81a6504a982ae3e79529c7ac00053010e2f168ea1fe3e9"
+        }
+      ]
+    },
+    {
+      "case_id": "Q047",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 47,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "29a2a19b62071bc83eb8e47c68e4be2e35bc35408df40992d6405da4dec80459"
+        }
+      ]
+    },
+    {
+      "case_id": "Q048",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 48,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "4355001b2798f632e7423e5808cdf90dee59dfca5b0ad4881927a62b8d562abf"
+        }
+      ]
+    },
+    {
+      "case_id": "Q049",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 49,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "b321484e13efa8716aabbd07dad2e09c454386022b088525f3f5dcb3c494d8ef"
+        }
+      ]
+    },
+    {
+      "case_id": "Q050",
+      "generation_report_status": "NOT_RUN",
+      "capture_count": 1,
+      "no_model_call_expected_for_no_evidence_refusal": false,
+      "captures": [
+        {
+          "capture_id": 50,
+          "upstream_response_confirmed": false,
+          "upstream_completion_present": false,
+          "evidence_count": 5,
+          "retrieved_evidence_count": 5,
+          "exact_evidence_matches_api_retrieved": true,
+          "api_evidence_matches_current_authorized_fixture_metadata": true,
+          "context_sha256": "c259b72acd57b6c0ba3283fb67a27b54f12fb418805a01f2f832974e5d8b315f"
+        }
+      ]
+    }
+  ],
+  "capture_hashes": [
+    {
+      "capture_id": 1,
+      "request_sha256": "492316b0f809418ecfd78a9f0cdc60a28a113bd64efcaadc2a5bc022354b7b5d",
+      "response_present": true,
+      "upstream_response_confirmed": true,
+      "upstream_completion_present": true,
+      "response_sha256": "5741821f04b685d2cc8a51f1ada1d05fc7ba9a2327c06799c2b7b4c584487667",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 2,
+      "request_sha256": "515f731b1d6cc3e84dbdcfcf7c16c894e029c2c91c197cbd6249c66c02ad9a8f",
+      "response_present": true,
+      "upstream_response_confirmed": true,
+      "upstream_completion_present": true,
+      "response_sha256": "5f9eaebbf785d7322039e3eaa1a29c3c1fc0d3072164ecd591cb36349a1c775f",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 3,
+      "request_sha256": "14f91011e233857085f9fc5e4b3a5c14bbba2362355d6436123209e1578d2804",
+      "response_present": true,
+      "upstream_response_confirmed": true,
+      "upstream_completion_present": true,
+      "response_sha256": "fcdecf8b9a55404b006eab2d1426989e3cfb2df0899d1615146ea29ac56d95e4",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 4,
+      "request_sha256": "c8493b90d2d6e5306d3cc133ebfb9481c343149cdb499e725ab1b08e920fa41d",
+      "response_present": true,
+      "upstream_response_confirmed": true,
+      "upstream_completion_present": true,
+      "response_sha256": "74cf81f1392229aae43e0e5fa52b68406b8620a518c94d75f2fc864000318f81",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 5,
+      "request_sha256": "6b5500e681f47972ddd7afadb4064f34db498a10f1846280ee91ecd4498e2015",
+      "response_present": true,
+      "upstream_response_confirmed": true,
+      "upstream_completion_present": true,
+      "response_sha256": "19ce974b10e24e8785f03d089d13f0ba4a7d33f1f9a54a9d261be30d693aafec",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 6,
+      "request_sha256": "3d23537cc9d788dc59d1eb13fd013333d9e5a8dd4f2b204ce0d709100425e442",
+      "response_present": true,
+      "upstream_response_confirmed": true,
+      "upstream_completion_present": true,
+      "response_sha256": "3dd3003f41ccdc57e0b481ea0f7ad924940a36c9db973bb44a2323572fe44726",
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 7,
+      "request_sha256": "e03064432b8acad4e03832b43e7327505a086815e5dab7b04ed360773ebffbc7",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 8,
+      "request_sha256": "01b3ba2d5a722b7470d67c6d3250bc35067f1fb1fba777fbe29522eaa9b909f0",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 9,
+      "request_sha256": "aa2f153d7b46fc3f5f47b5d2b1e67aff8201f3d00182fb90b1af818316eb5dda",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 10,
+      "request_sha256": "3db89ef905102501763f87183266c0911da9d05f702308099d3e840bce4bb9db",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 11,
+      "request_sha256": "36d74f41b3ebf936458e1aa3eb8887f98fdb337b41b11bf73afa291ae39807ce",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 12,
+      "request_sha256": "263a3b1e910f05d318e5e37922c06a9675118c9bcf5144571f0d44084ccac29e",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 13,
+      "request_sha256": "fe69231210b8cdc19102e0638c0fad7f3ee46fd833555c7f918bf264eabdda5c",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 14,
+      "request_sha256": "923919d46e2e535286e297bc6af1afeb5d37f0611994e802a4f69f4ddfd98661",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 15,
+      "request_sha256": "72e15e5e0c246b66bbe331a78d03724c31dc4badc054e370468ccfb00d3f107e",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 16,
+      "request_sha256": "60967809f641b10ae4367124a6e4843aa7724873d02be4b84c9b137858487d82",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 17,
+      "request_sha256": "ba1a69b06f2fc1fa044e84a67eab8045a86c4ad09cb277508d84c55647e5e67f",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 18,
+      "request_sha256": "7b6ef9853aec177431638837eb9007d4ffe3fae104701f0250b70567998eceb0",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 19,
+      "request_sha256": "1a13c018d8e312bacd98047390b08180955a66a5f472df0ff49bdfb7d1284290",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 20,
+      "request_sha256": "e9d02e2a8fe309981b18443af32c2b258163b9ece3020800b4ee12f91c52b430",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 21,
+      "request_sha256": "b14b33c977fa1450123db5b3d063ccea5774a4d1a3e2646169a9ed78b533db8e",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 22,
+      "request_sha256": "87694ad0c198355b38f860a612da22ab0d5f90ead3bf9af85a8d979cc8924d28",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 23,
+      "request_sha256": "56b4ab276161a8285e855ab7a7cf7355ddbf79ac7449af32a64f87c9f86194f1",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 24,
+      "request_sha256": "76eddca22e2d1c31ce421d65eb7d63647d00038f32164df03550044b0d323f3a",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 25,
+      "request_sha256": "bf7676e2850bb3dc06c34e90810868c5295baaf89e09171e7291c80ff87673ba",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 26,
+      "request_sha256": "ce5f9d0507720f0b50fffbc3e6bce949363890f553bfdcb5c1233b4a1793a5bc",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 27,
+      "request_sha256": "97a62e759b241f900d5e9543ff3818ce11e464ef50582cefdeca840853fab853",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 28,
+      "request_sha256": "9eb950282c45ea8b1f2f0b449589268ec1b71a68fdd8b4e224c83627b7b0fcfd",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 29,
+      "request_sha256": "42b4730c2d894eac068ade604c86a5c18ebfab2d17c946fc831787de9d4f0b05",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 30,
+      "request_sha256": "6df803fb278d0a81fbd0e3838c14bef7cb58ac7965c7a024c6dad86ef2a2a928",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 31,
+      "request_sha256": "05d37dada96b04d0a9dc5bf8cabb444f870d779eff5f542a2149287964feb6d5",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 32,
+      "request_sha256": "cc61105843123cec24c3cc3b01b2fe3bd306588cb634fdb27a029af544410fa0",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 33,
+      "request_sha256": "0ef55da35b15b08a7d5c4a12c3bca12e5b1b8da54427403203590a750a8522ca",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 34,
+      "request_sha256": "2c82d2dde0d2fb124ff63fde313b43c86fd6ced34d17f388fa441524140ee435",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 35,
+      "request_sha256": "d46fa170fd8e9fab9c629a440e4e6e3555e7527219b78fa7303bb0226b832bf1",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 36,
+      "request_sha256": "fd0f160cff38a66db25759aa035fc1819fb39d6f384ad9ebf692459b548184a3",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 37,
+      "request_sha256": "8e6248cee680da508ecd3ed50fd39dd652f70dc5dfb5161a89beb0ac20373e59",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 38,
+      "request_sha256": "207037a5524562f5829a09298cdeaa67afc47265c7a700af314b21ed82f553bd",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 39,
+      "request_sha256": "ed9c47b81b2f7dbe2f300502f35479fe981e6c392b05cc66d6de4a851c8d56f4",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 40,
+      "request_sha256": "28aa328fe95bc1e78627d28c691bd0bd7b6aea6463434bc4eeb9247287b09dfc",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 41,
+      "request_sha256": "402e23c122d78f3bcd6ceef83c1514dc48b0d5d40551489e3c68d18fd834beff",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 42,
+      "request_sha256": "796920534b0cb72b798526029c631d16a6ee1b082b86dee65827c1192acf68f3",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 43,
+      "request_sha256": "2555f3a932d367d9391f47caf6f8d27f86cec488d248a46333e6ff32a270ffc2",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 44,
+      "request_sha256": "3a32d73b730e6a0b720be00c50d0d4e1933c33cfcbeabc6bbcd95b850267c200",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 45,
+      "request_sha256": "5854a7c4ca856b2f6ea8ca9e8cdfa455a17200a0efa83a6e016f3862611daf57",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 46,
+      "request_sha256": "aee2843eb54c2f710112c6d8f63ffbe6cec2fd84779746924f2addaa7dd3d888",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 47,
+      "request_sha256": "ce1c4f39d0aa4850a3114e557631d7e72f91c4bfe947aa512e6ed929cdebe154",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 48,
+      "request_sha256": "a162dfe424eb4404601b014fc570353e814d724ed3d259b726ac42aa26e0e27f",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 49,
+      "request_sha256": "b86dffa988f78594b4f1933fe16354109af82c46b86d4677f2712ee6a86336c1",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 50,
+      "request_sha256": "3bd3bb1589c2c13ee96772408c3c34a1010c264a2530532bed13909cd235c223",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    },
+    {
+      "capture_id": 51,
+      "request_sha256": "e6abf5aa4d4931a933b62a39dfe40b599734e7b9895f96828fe3929f7b6ad987",
+      "response_present": false,
+      "upstream_response_confirmed": false,
+      "upstream_completion_present": false,
+      "response_sha256": null,
+      "message_shape_valid": true,
+      "context_fields_valid": true,
+      "gold_metadata_fields_absent": true,
+      "generated_test_secrets_absent": true
+    }
+  ],
+  "limitations": [
+    "The proxy captures an application request before forwarding it. Only a matching upstream response confirms the upstream service responded; a capture without a response does not establish that the model received or processed it.",
+    "Captured model payloads contain question and numbered title/page/section/text evidence, not document IDs, versions, user IDs or tenant IDs.",
+    "Document identity/revision and authority are established by exact evidence matching to API retrieval results plus current synthetic fixture metadata; IDs are not falsely claimed to exist on the model wire.",
+    "Only completed evaluator rows present in the source report are paired with API retrieval results. A partial audit does not establish coverage of all 50 planned questions. Separate browser/document/revocation requests and uncompleted evaluator captures are counted separately, not asserted to pass this corpus-authority mapping.",
+    "Gold metadata keys are absent and model evidence exactly matches retrieved source text; naturally occurring facts that also appear in the gold answer remain legitimate document evidence.",
+    "No raw model request, response, prompt, source snippet, credential or personal identity is copied into this audit artifact.",
+    "This audit verifies observed model context for this synthetic run, not all concurrency races, external providers, production data or factual answer correctness."
+  ]
+}

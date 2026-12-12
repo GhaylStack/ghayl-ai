@@ -1,0 +1,214 @@
+{
+  "status": "PASS",
+  "scope": "Merged Knowledge and Automation tests plus API and DbMigrator builds; not all repository test projects, HTTP, Docker, browser or full answer-quality acceptance.",
+  "source_local_commit": "921ea95e9dc771d4a7cb4bc789213c47a882b545",
+  "backend_source_tree_sha": "3fedf708d76da3e4fda8c393019b19df5c713b16",
+  "started_at_utc": "2026-12-05T10:29:29.596085+00:00",
+  "finished_at_utc": "2026-12-05T10:42:43.254608+00:00",
+  "tests": {
+    "knowledge": {
+      "total": 200,
+      "executed": 200,
+      "passed": 200,
+      "failed": 0,
+      "not_executed": 0,
+      "trx_sha256": "23da626a3fb7cba79e1a3c281abde80c5b74345bb7ac5297f9cbbace82a9fef0",
+      "native_fixtures": [
+        {
+          "name": "Knowledge.Tests.OcrNativeTests.Actual_Arabic_PNG_and_English_JPEG_are_recognized(fileName: \"arabic.png\", expected: \"مدة الاحتفاظ بالسجلات سبع سنوات\", maximumEdits: 3)",
+          "outcome": "Passed",
+          "duration": "00:00:00.2140000"
+        },
+        {
+          "name": "Knowledge.Tests.MeetingRuntimeTests.Real_native_process_timeout_and_cancellation_terminate_within_a_bounded_grace_period",
+          "outcome": "Passed",
+          "duration": "00:00:01.2780000"
+        },
+        {
+          "name": "Knowledge.Tests.OcrNativeTests.Actual_scanned_PDF_page_is_rendered_and_keeps_its_original_page_number",
+          "outcome": "Passed",
+          "duration": "00:00:00.8000000"
+        },
+        {
+          "name": "Knowledge.Tests.OcrNativeTests.Actual_Arabic_PNG_and_English_JPEG_are_recognized(fileName: \"english.jpg\", expected: \"Records retention is seven years.\", maximumEdits: 0)",
+          "outcome": "Passed",
+          "duration": "00:00:00.3240000"
+        },
+        {
+          "name": "Knowledge.Tests.MeetingRuntimeTests.Real_whisper_model_transcribes_the_pinned_English_fixture_and_stores_searchable_evidence",
+          "outcome": "Passed",
+          "duration": "00:00:05.4810000"
+        }
+      ]
+    },
+    "automation": {
+      "total": 18,
+      "executed": 18,
+      "passed": 18,
+      "failed": 0,
+      "not_executed": 0,
+      "trx_sha256": "4bdba7bf8d7678d074ed358eda11b15986996dfd73aa37390394ac3282e49055",
+      "native_fixtures": []
+    }
+  },
+  "builds": {
+    "api": {
+      "status": "PASS",
+      "warnings": 0,
+      "errors": 0,
+      "assembly_sha256": "d2db301da09f016c76d99b358bd3260d04135d2bdee1dc9e277b74474a06a734"
+    },
+    "migrator": {
+      "status": "PASS",
+      "warnings": 0,
+      "errors": 0,
+      "assembly_sha256": "90ac9d5aae03931d18b3d9eb1fd569b6d6e5618ca72e7b9fafa8656caedd5572"
+    }
+  },
+  "steps": [
+    {
+      "name": "knowledge-restore",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "restore",
+        "src/Tests/Knowledge.Tests/Knowledge.Tests.csproj",
+        "--configfile",
+        "NuGet.Config",
+        "--ignore-failed-sources",
+        "-p:NuGetAudit=false",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.577,
+      "log_sha256": "40d104602671164ab3958225da3e1c8cabd55f0251d6df6bc911d9d5a24f44ce"
+    },
+    {
+      "name": "knowledge-tests",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "test",
+        "src/Tests/Knowledge.Tests/Knowledge.Tests.csproj",
+        "--no-restore",
+        "--logger",
+        "trx;LogFileName=knowledge-combined.trx",
+        "--results-directory",
+        "/workspace/scratch/bb7c4347931a/ghayl-ai/.data/validation/merged",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 113.065,
+      "log_sha256": "ecde298311c0aaea5737f18a65c7653671f52d0a90ad8f4c93368909058635ad"
+    },
+    {
+      "name": "automation-restore",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "restore",
+        "src/Tests/Automation.Tests/Automation.Tests.csproj",
+        "--configfile",
+        "NuGet.Config",
+        "--ignore-failed-sources",
+        "-p:NuGetAudit=false",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.681,
+      "log_sha256": "3e3901ff1d179de7e6f003cceca03c33514c0f8583ecc40a90c1b50557ecdcf1"
+    },
+    {
+      "name": "automation-tests",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "test",
+        "src/Tests/Automation.Tests/Automation.Tests.csproj",
+        "--no-restore",
+        "--logger",
+        "trx;LogFileName=automation-combined.trx",
+        "--results-directory",
+        "/workspace/scratch/bb7c4347931a/ghayl-ai/.data/validation/merged",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 104.816,
+      "log_sha256": "22141acf12ba339e079a99cc5715ad3be54f288b91e14fa6464e66e2a322206c"
+    },
+    {
+      "name": "api-restore",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "restore",
+        "src/Host/GhaylAI.Api/GhaylAI.Api.csproj",
+        "--configfile",
+        "NuGet.Config",
+        "--ignore-failed-sources",
+        "-p:NuGetAudit=false",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.41,
+      "log_sha256": "e327f8cf81f4c992964aa7c2f639b723460e7c2a7955a05e8d3fb93cf99cf2fa"
+    },
+    {
+      "name": "api-build",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "build",
+        "src/Host/GhaylAI.Api/GhaylAI.Api.csproj",
+        "--no-restore",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 229.773,
+      "log_sha256": "137caf938d8800b104fd1cfe59a43808b573c36fd42c0b4ea94d808fe9159e15"
+    },
+    {
+      "name": "migrator-restore",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "restore",
+        "src/Host/GhaylAI.DbMigrator/GhaylAI.DbMigrator.csproj",
+        "--configfile",
+        "NuGet.Config",
+        "--ignore-failed-sources",
+        "-p:NuGetAudit=false",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.988,
+      "log_sha256": "059725cf2b1c27c43b88cc01878cba164ec8f05627f361bf2d2b8544b38d57a3"
+    },
+    {
+      "name": "migrator-build",
+      "command": [
+        "/workspace/scratch/592e4b59a54a/.tooling/dotnet/dotnet",
+        "build",
+        "src/Host/GhaylAI.DbMigrator/GhaylAI.DbMigrator.csproj",
+        "--no-restore",
+        "--disable-build-servers",
+        "-m:1",
+        "-p:UseSharedCompilation=false"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 330.341,
+      "log_sha256": "2f2e2199e956efc687a4c52c6eced6042dfd3d9014b427b33412336a56051e7e"
+    }
+  ],
+  "limitations": [
+    "Selected unit/service tests and native fixtures do not establish full API integration or generated-answer correctness.",
+    "Finbuckle10.2.0 informational notice is not an MSBuild warning; resolved license evidence is separate."
+  ]
+}

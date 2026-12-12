@@ -1,0 +1,170 @@
+name: Private preview checks (manual)
+
+# Intentionally manual: no hosted runner, push, PR, schedule, or publication job.
+# See docs/ci.md before registering the dedicated self-hosted runner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghayl-ai-private-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CI: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: "true"
+  DOTNET_CLI_USE_MSBUILD_SERVER: "0"
+  MSBUILDDISABLENODEREUSE: "1"
+  DOTNET_PROCESSOR_COUNT: "2"
+  AWS_EC2_METADATA_DISABLED: "true"
+  AZURE_TOKEN_CREDENTIALS: EnvironmentCredential
+  GHAYL_OCR_NATIVE_TESTS: "0"
+  GHAYL_MEETING_WHISPER_CLI: ""
+  GHAYL_MEETING_MODEL: ""
+  GHAYL_MEETING_FIXTURE: ""
+  GHAYL_MEETING_FFMPEG: ""
+  GHAYL_AI_E2E_FEATURES: "false"
+  GHAYL_AI_TEST_ALLOW_MUTATIONS: "0"
+
+jobs:
+  backend:
+    name: Build API and test knowledge / automation
+    if: >-
+      github.event.repository.private == true &&
+      github.repository == 'GhaylStack/ghayl-ai' &&
+      (github.ref == 'refs/heads/work/r3-dec11-integrated' || github.ref == 'refs/heads/main')
+    runs-on: [self-hosted, linux, x64, ghayl-ai-ci]
+    timeout-minutes: 45
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pinned .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          check-latest: false
+          cache: false
+      - name: Restore application and test dependencies
+        run: |
+          projects=(
+            src/Host/GhaylAI.Api/GhaylAI.Api.csproj
+            src/Host/GhaylAI.DbMigrator/GhaylAI.DbMigrator.csproj
+            src/Host/GhaylAI.PdfWorker/GhaylAI.PdfWorker.csproj
+            src/Tests/Knowledge.Tests/Knowledge.Tests.csproj
+            src/Tests/Automation.Tests/Automation.Tests.csproj
+          )
+          for project in "${projects[@]}"; do
+            dotnet restore "$project" --locked-mode --configfile NuGet.Config --disable-build-servers -m:1 -p:UseSharedCompilation=false
+          done
+          dotnet tool restore --configfile NuGet.Config
+      - name: Build deployable .NET projects in sequence
+        run: |
+          projects=(
+            src/Host/GhaylAI.Api/GhaylAI.Api.csproj
+            src/Host/GhaylAI.DbMigrator/GhaylAI.DbMigrator.csproj
+            src/Host/GhaylAI.PdfWorker/GhaylAI.PdfWorker.csproj
+          )
+          for project in "${projects[@]}"; do
+            dotnet build "$project" --configuration Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false
+          done
+      - name: Run knowledge and automation tests without native models
+        run: |
+          dotnet test src/Tests/Knowledge.Tests/Knowledge.Tests.csproj --configuration Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false --logger 'trx;LogFileName=knowledge-ci.trx'
+          dotnet test src/Tests/Automation.Tests/Automation.Tests.csproj --configuration Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false --logger 'trx;LogFileName=automation-ci.trx'
+      - name: Check committed EF model snapshots without a database
+        run: |
+          for context in KnowledgeDbContext AutomationDbContext; do
+            dotnet ef migrations has-pending-model-changes --project src/Host/GhaylAI.Migrations.PostgreSQL/GhaylAI.Migrations.PostgreSQL.csproj --startup-project src/Host/GhaylAI.Api/GhaylAI.Api.csproj --context "$context" --configuration Release --no-build
+          done
+
+  dashboard:
+    name: Build, lint, and test mocked dashboard journeys
+    needs: backend
+    runs-on: [self-hosted, linux, x64, ghayl-ai-ci]
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=768
+    defaults:
+      run:
+        shell: bash
+        working-directory: clients/dashboard
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          check-latest: false
+          package-manager-cache: false
+      - name: Install locked dashboard dependencies
+        run: npm ci
+      - name: Build dashboard
+        run: npm run build
+      - name: Lint dashboard
+        run: npm run lint
+      - name: Install the locked Playwright Chromium revision
+        run: npx --no-install playwright install chromium
+      - name: Run mocked knowledge, meetings, and automation UI tests
+        run: npx --no-install playwright test tests/knowledge tests/meetings tests/automation --project=chromium --workers=1
+
+  website:
+    name: Validate public website files without publishing
+    needs: dashboard
+    runs-on: [self-hosted, linux, x64, ghayl-ai-ci]
+    timeout-minutes: 10
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The source map refers to a pinned, earlier application commit.
+          fetch-depth: 0
+      - name: Set up Node.js for the static JavaScript syntax check
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          check-latest: false
+          package-manager-cache: false
+      - name: Generate deterministic public pages
+        run: python3 website/scripts/generate.py
+      - name: Validate links, source references, search, and release metadata
+        run: python3 website/scripts/validate.py --source-root .
+      - name: Verify committed website matches its generator
+        run: |
+          git diff --exit-code -- website
+          test -z "$(git ls-files --others --exclude-standard -- website)"
+      - name: Check public JavaScript syntax
+        run: node --check website/assets/site.js
+
+  api-image:
+    name: Build API image locally without publishing or running it
+    needs: website
+    runs-on: [self-hosted, linux, x64, ghayl-ai-ci]
+    timeout-minutes: 45
+    env:
+      CI_IMAGE: ghayl-ai-ci:${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build API image and native runtime binaries
+        run: docker build --progress=plain --file src/Host/GhaylAI.Api/Dockerfile --tag "$CI_IMAGE" .
+      - name: Remove only this run's local image tag
+        if: always()
+        run: |
+          if docker image inspect "$CI_IMAGE" >/dev/null 2>&1; then
+            docker image rm "$CI_IMAGE"
+          fi

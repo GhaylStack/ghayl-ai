@@ -1,0 +1,216 @@
+name: ghayl-ai-production
+
+x-host-env: &host-env
+  DOTNET_ENVIRONMENT: Production
+  DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylai;Username=ghaylai;Password=${GHAYL_PROD_DB_PASSWORD:?Set the PostgreSQL password};GSS Encryption Mode=Disable
+  CachingOptions__Redis: redis,password=${GHAYL_PROD_REDIS_PASSWORD:?Set the Valkey password}
+  JwtOptions__SigningKey: ${GHAYL_PROD_JWT_KEY:?Set the signing key}
+  TenantLifecycle__EnforceExpiration: "true"
+
+# Bash is supplied by the existing Ubuntu API and llama.cpp images.
+x-http-health: &http-health
+  test:
+    - CMD
+    - /bin/bash
+    - -ec
+    - |
+      exec 3<>"/dev/tcp/127.0.0.1/$$HEALTH_PORT"
+      printf 'GET %s HTTP/1.0\r\nHost: localhost\r\n\r\n' "$$HEALTH_PATH" >&3
+      IFS= read -r status <&3
+      [[ "$$status" == HTTP/*" 200 "* ]]
+  interval: 10s
+  timeout: 4s
+  start_period: 30s
+  retries: 30
+
+services:
+  postgres:
+    image: ${GHAYL_PROD_POSTGRES_IMAGE:?Set the prepared PostgreSQL 18 image}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [data]
+    environment:
+      POSTGRES_DB: ghaylai
+      POSTGRES_USER: ghaylai
+      POSTGRES_PASSWORD: ${GHAYL_PROD_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, ghaylai, -d, ghaylai]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  redis:
+    image: ${GHAYL_PROD_REDIS_IMAGE:?Set the prepared Valkey image}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [data]
+    environment:
+      REDISCLI_AUTH: ${GHAYL_PROD_REDIS_PASSWORD}
+    command: [valkey-server, --appendonly, "yes", --requirepass, "${GHAYL_PROD_REDIS_PASSWORD}"]
+    volumes:
+      - key-ring:/data
+    healthcheck:
+      test: [CMD-SHELL, 'test "$$(valkey-cli --raw PING)" = PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  migrator:
+    image: ${GHAYL_PROD_MIGRATOR_IMAGE:?Set the prepared DbMigrator image}
+    pull_policy: never
+    networks: [data]
+    environment: *host-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: [apply]
+
+  chat:
+    image: ${GHAYL_PROD_LLAMA_IMAGE:?Set the prepared llama.cpp image}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [models]
+    environment:
+      HEALTH_PORT: "8099"
+      HEALTH_PATH: /health
+    volumes:
+      - type: bind
+        source: ${GHAYL_PROD_ASSETS:?Set the absolute prepared asset directory}/models/ghayl.gguf
+        target: /models/ghayl.gguf
+        read_only: true
+        bind: { create_host_path: false }
+    command: ["-m", "/models/ghayl.gguf", "--host", "0.0.0.0", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4", "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0", "--flash-attn", "on", "--no-webui", "--chat-template-kwargs", '{"enable_thinking":true}', "--reasoning", "on", "--reasoning-budget", "128", "--reasoning-format", "deepseek"]
+    healthcheck: *http-health
+
+  embedding:
+    image: ${GHAYL_PROD_LLAMA_IMAGE}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [models]
+    environment:
+      HEALTH_PORT: "8100"
+      HEALTH_PATH: /health
+    volumes:
+      - type: bind
+        source: ${GHAYL_PROD_ASSETS}/models/embedding.gguf
+        target: /models/embedding.gguf
+        read_only: true
+        bind: { create_host_path: false }
+    command: ["-m", "/models/embedding.gguf", "--host", "0.0.0.0", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling", "last", "-c", "2049", "-b", "2048", "-ub", "2048", "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"]
+    healthcheck: *http-health
+
+  api:
+    image: ${GHAYL_PROD_API_IMAGE:?Set the prepared API image}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [edge, data, models]
+    depends_on:
+      migrator: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      chat: { condition: service_healthy }
+      embedding: { condition: service_healthy }
+    environment:
+      <<: *host-env
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      AllowedHosts: "${GHAYL_PROD_API_HOST:?Set the API hostname};localhost;127.0.0.1"
+      TrustedProxyOptions__KnownProxies__0: ${GHAYL_PROD_PROXY_IP:?Set the proxy IP as seen by the API}
+      CorsOptions__AllowAll: "false"
+      CorsOptions__AllowedOrigins__0: https://${GHAYL_PROD_ADMIN_HOST:?Set the admin hostname}
+      CorsOptions__AllowedOrigins__1: https://${GHAYL_PROD_DASHBOARD_HOST:?Set the dashboard hostname}
+      FrontendOptions__AllowedOrigins__0: https://${GHAYL_PROD_ADMIN_HOST}
+      FrontendOptions__AllowedOrigins__1: https://${GHAYL_PROD_DASHBOARD_HOST}
+      FrontendOptions__DefaultOrigin: https://${GHAYL_PROD_DASHBOARD_HOST}
+      Storage__Provider: local
+      HangfireOptions__Username: ${GHAYL_PROD_JOBS_USER:?Set the jobs dashboard username}
+      HangfireOptions__Password: ${GHAYL_PROD_JOBS_PASSWORD:?Set the jobs dashboard password}
+      OpenTelemetryOptions__Exporter__Otlp__Enabled: "false"
+      MailOptions__Smtp__Host: "${GHAYL_PROD_SMTP_HOST:-}"
+      MailOptions__Smtp__Port: "${GHAYL_PROD_SMTP_PORT:-587}"
+      MailOptions__Smtp__Security: "${GHAYL_PROD_SMTP_SECURITY:-StartTls}"
+      MailOptions__Smtp__UserName: "${GHAYL_PROD_SMTP_USER:-}"
+      MailOptions__Smtp__Password: "${GHAYL_PROD_SMTP_PASSWORD:-}"
+      MailOptions__From: "${GHAYL_PROD_MAIL_FROM:-}"
+      Knowledge__Generation__Endpoint: http://chat:8099/v1
+      Knowledge__Generation__Model: ghayl-local
+      Knowledge__Generation__AllowRemoteEndpoint: "true"
+      Knowledge__Retrieval__Mode: semantic
+      Knowledge__Retrieval__MinimumSemanticScore: "0"
+      Knowledge__Embedding__Endpoint: http://embedding:8100/v1
+      Knowledge__Embedding__Model: ghayl-embed
+      Knowledge__Embedding__Profile: Qwen3
+      Knowledge__Embedding__Dimensions: "1024"
+      Knowledge__Embedding__MaxInputTokens: "2048"
+      Knowledge__Embedding__AllowRemoteEndpoint: "true"
+      Knowledge__Ocr__Enabled: "true"
+      Knowledge__Ocr__TessdataDirectory: /assets/tessdata
+      Knowledge__Meetings__Enabled: "true"
+      Knowledge__Meetings__WhisperCliPath: /opt/whisper/whisper-cli
+      Knowledge__Meetings__ModelPath: /assets/ggml-base.bin
+      Knowledge__Meetings__FfmpegPath: /usr/bin/ffmpeg
+      HEALTH_PORT: "8080"
+      HEALTH_PATH: /health/ready
+    ports:
+      - "127.0.0.1:${GHAYL_PROD_API_PORT:-8080}:8080"
+    volumes:
+      - type: bind
+        source: ${GHAYL_PROD_FILES:?Set the absolute persistent file directory}/uploads
+        target: /app/wwwroot/uploads
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${GHAYL_PROD_FILES}/public
+        target: /app/wwwroot/public
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${GHAYL_PROD_FILES}/private
+        target: /app/wwwroot/private
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${GHAYL_PROD_ASSETS}/ocr/tessdata
+        target: /assets/tessdata
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${GHAYL_PROD_ASSETS}/meetings/ggml-base.bin
+        target: /assets/ggml-base.bin
+        read_only: true
+        bind: { create_host_path: false }
+    healthcheck: *http-health
+
+  admin:
+    image: ${GHAYL_PROD_ADMIN_IMAGE:?Set the prepared admin image}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      FSH_API_URL: https://${GHAYL_PROD_API_HOST}
+    ports:
+      - "127.0.0.1:${GHAYL_PROD_ADMIN_PORT:-8081}:80"
+
+  dashboard:
+    image: ${GHAYL_PROD_DASHBOARD_IMAGE:?Set the prepared dashboard image}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [edge]
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      FSH_API_URL: https://${GHAYL_PROD_API_HOST}
+    ports:
+      - "127.0.0.1:${GHAYL_PROD_DASHBOARD_PORT:-8082}:80"
+
+networks:
+  edge:
+  data:
+    internal: true
+  models:
+    internal: true
+
+volumes:
+  database:
+  key-ring:

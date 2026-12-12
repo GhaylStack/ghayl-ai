@@ -1,0 +1,38 @@
+{
+  "model": "Qwen/Qwen3.5-4B",
+  "format": "GGUF Q4_K_M",
+  "license": "Apache-2.0",
+  "upstream_model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "artifact_repository": "unsloth/Qwen3.5-4B-GGUF",
+  "artifact_revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+  "artifact_filename": "Qwen3.5-4B-Q4_K_M.gguf",
+  "artifact_sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "artifact_bytes": 2740937888,
+  "mode": "bounded-thinking",
+  "reasoning_budget_tokens": 128,
+  "reasoning_format": "deepseek",
+  "configured_context_tokens": 8192,
+  "threads": 4,
+  "parallel_slots": 1,
+  "prompt_cache_ram_mib": 0,
+  "kv_cache_type": "q8_0",
+  "flash_attention": "on",
+  "batch_tokens": 2048,
+  "microbatch_tokens": 512,
+  "license_url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+  "acceptance_state": "DEVELOPMENT_CANDIDATE_FULL_ACCEPTANCE_BLOCKED",
+  "verification": "Published LFS size and SHA-256 matched the downloaded local file. Isolated requests and bounded-thinking comparisons are retained in qwen35-candidate-probe.json. Subsequent integrated runs did not establish acceptance: the default-batch attempt timed out on the second meeting task. A batch512/micro64 retry passed 13 meeting and 47 automation API checks, then returned an incorrect threshold answer for Q001 and HTTP503 for Q002; Q003 was in flight when the operator stopped the run. Only two question attempts were checkpointed, so no full-set factual rate is claimed. Prompt and runtime adjustments require new measured acceptance.",
+  "integrated_attempts": [
+    {
+      "report": "validation/generation-qwen35-initial-feature-execution.json",
+      "status": "FAILED_BEFORE_50_QUESTIONS"
+    },
+    {
+      "report": "validation/model-context-qwen35-batch64-interrupted-audit.json",
+      "status": "INTERRUPTED_AFTER_QUALITY_AND_TIMEOUT_BLOCKERS",
+      "batch_tokens": 512,
+      "microbatch_tokens": 64,
+      "generation_timeout_seconds": 120
+    }
+  ]
+}

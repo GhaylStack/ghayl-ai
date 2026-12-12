@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "run_id": "20261205T084548-72047c",
+  "status": "RUNTIME_FAILURE_DIAGNOSED_WITH_CAUSE_UNCONFIRMED",
+  "review_type": "agent_assisted_log_and_resource_review",
+  "reviewed_at_utc": "2026-12-05T09:21:37.101Z",
+  "sources": [
+    {
+      "path": "validation/generation-runtime-qwen4b-q8-failure.json",
+      "sha256": "422ffee9a0be66bf0a1abca152efda5d5f33b7351a0b6b18c40a52f1f0e9ef44"
+    },
+    {
+      "path": ".data/diagnostics/final-wire-q8/resource-samples.json",
+      "sha256": "215b0588dda01a1cd5c4a493adac1d0d043eef4420fb0f1a5dfaa09166d1e37c",
+      "content": "Resource counters only; no model request or response text."
+    },
+    {
+      "path": ".data/acceptance/20261205T084512/model.log",
+      "sha256": "adb3d1b5154c18fec7b7b4434204d1bf71ab73b37fa1e0509631fc9fe4d603f1",
+      "content": "Native runtime timing and process diagnostics."
+    },
+    {
+      "path": "validation/run_native_suite.py",
+      "content": "Harness cleanup occurs after evaluation and UI checks."
+    },
+    {
+      "path": ".data/diagnostics/capture_wire_final.py",
+      "content": "Sampler obtains each child exit status with subprocess.Popen.poll()."
+    }
+  ],
+  "confirmed": {
+    "exit_code": -9,
+    "termination_signal": "SIGKILL (signal 9)",
+    "last_observed_alive_seconds": 1312.1,
+    "first_observed_exited_seconds": 1344.4,
+    "exact_kill_time_unknown": true,
+    "services_still_alive_at_first_exit": [
+      "api",
+      "embedding",
+      "postgres"
+    ],
+    "harness_not_in_final_cleanup_at_first_exit": "The evaluator and later UI checks continued while these services remained alive. The standard finally block stops services in reverse launch order, so this is not evidence of that normal cleanup sequence.",
+    "max_rss_kib": {
+      "model": 3944072,
+      "api": 358324,
+      "embedding": 447136,
+      "postgres": 19312
+    },
+    "max_model_rss_gib": 3.7613601684570312,
+    "max_api_rss_mib": 349.92578125,
+    "minimum_observed_host_mem_available_kib_while_model_alive": 1186800,
+    "model_anon_at_approximately_300_seconds_kib": 2520096,
+    "model_anon_at_last_alive_sample_kib": 2520756,
+    "model_anon_growth_from_approximately_300_seconds_kib": 660,
+    "model_file_resident_at_approximately_300_seconds_kib": 729292,
+    "model_file_resident_at_last_alive_sample_kib": 3304,
+    "model_major_faults_first": 23,
+    "model_major_faults_last": 54450,
+    "last_observed_samples_user_ticks_unchanged": {
+      "from_seconds": 1218.5,
+      "to_seconds": 1312.1,
+      "user_ticks": 357907,
+      "system_ticks_from": 37712,
+      "system_ticks_to": 44102
+    },
+    "model_log_completed_requests": 22,
+    "last_six_decode_rates_tokens_per_second": [
+      6.51,
+      0.61,
+      0.6,
+      0.44,
+      4.44,
+      5.67
+    ],
+    "host_available_before_and_after_exit_kib": {
+      "last_alive": 1257420,
+      "first_exited": 3988508
+    },
+    "sample_count": 650
+  },
+  "diagnosis": {
+    "strongest_supported_inference": "Severe reclaim/page-fault pressure is consistent with the slowdown: file-backed resident pages collapse, major faults and system CPU work rise, and user CPU progress stalls. Resource availability improves when the model disappears.",
+    "unbounded_growth_not_demonstrated": "The model's anonymous resident memory grows only 660 KiB from the approximately 300-second sample to the last alive sample. These observations do not show an unbounded per-request heap increase. RSS alone does not rule out every allocation or external resource issue.",
+    "dotnet_heap_hypothesis_not_supported_by_this_run": "The observed API process peaks at about 350 MiB RSS and stays alive; this run does not support a large API heap as the dominant resident allocation.",
+    "exact_sigkill_source_unknown": "SIGKILL may come from an OOM/resource controller or another actor. The captured files contain no kernel OOM record, cgroup memory.events delta, supervisor kill reason, or signal-sender evidence. Do not report OOM as proven.",
+    "attribution_limit": "Host MemAvailable/vmstat include other work, and the process list omits PostgreSQL child processes and unrelated builds/services. The samples cannot identify which activity caused overall pressure."
+  },
+  "minimal_next_diagnosis": [
+    "Stop concurrent builds, native OCR/Whisper work, and other local models before an isolated run.",
+    "Capture the model's actual cgroup path and memory.current, memory.max and memory.events before/after if exposed; retain kernel/supervisor kill diagnostics if available.",
+    "Keep per-service PID/exit status, RSS split, major faults, and pressure counters; record explicit harness termination reasons separately from unexplained -9.",
+    "Use the candidate-only three-request replay to measure contract/content and process footprint, with the existing schema/sampling. It does not establish full-stack stability.",
+    "After model selection, run a bounded full-stack probe with API, PostgreSQL and E5 present, then the complete suite without concurrent builds."
+  ],
+  "limitations": [
+    "This is an agent-assisted diagnosis of one recorded failed run.",
+    "No model raw output or user/document payload is included in this report.",
+    "No runtime, default configuration or model selection was changed by this review."
+  ]
+}

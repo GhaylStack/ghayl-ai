@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Organizations.Missing" xml:space="preserve"><value>السجل التنظيمي المطلوب غير متاح.</value></data>
+  <data name="Organizations.Duplicate" xml:space="preserve"><value>هذا الرمز أو الاسم مستخدم بالفعل.</value></data>
+  <data name="Organizations.Inactive" xml:space="preserve"><value>اختر وحدة أو وحدة أم نشطة.</value></data>
+  <data name="Organizations.Cycle" xml:space="preserve"><value>لا يمكن نقل الوحدة إلى نفسها أو إلى أحد فروعها.</value></data>
+  <data name="Organizations.Dependencies" xml:space="preserve"><value>عالج الارتباطات النشطة أو المجدولة قبل تعطيل هذه الوحدة.</value></data>
+  <data name="Organizations.Overlap" xml:space="preserve"><value>تتعارض فترة العضوية مع انتساب قائم.</value></data>
+  <data name="Organizations.Period" xml:space="preserve"><value>أدخل فترة سريان صحيحة.</value></data>
+  <data name="Organizations.Field.Id" xml:space="preserve"><value>الوحدة</value></data>
+  <data name="Organizations.Field.TypeId" xml:space="preserve"><value>نوع الوحدة</value></data>
+  <data name="Organizations.Field.UserId" xml:space="preserve"><value>المستخدم</value></data>
+  <data name="Organizations.Field.RecordId" xml:space="preserve"><value>الارتباط</value></data>
+  <data name="Organizations.Field.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Organizations.Field.Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="Organizations.Field.ArabicName" xml:space="preserve"><value>الاسم بالعربية</value></data>
+  <data name="Organizations.Field.Description" xml:space="preserve"><value>الوصف</value></data>
+  <data name="Organizations.Field.Permission" xml:space="preserve"><value>الصلاحية</value></data>
+  <data name="Organizations.Field.ValidFromUtc" xml:space="preserve"><value>بداية السريان</value></data>
+  <data name="Organizations.Field.Search" xml:space="preserve"><value>البحث</value></data>
+  <data name="Organizations.Field.PageNumber" xml:space="preserve"><value>رقم الصفحة</value></data>
+  <data name="Organizations.Field.PageSize" xml:space="preserve"><value>حجم الصفحة</value></data>
+</root>

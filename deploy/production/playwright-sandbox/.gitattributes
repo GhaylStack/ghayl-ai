@@ -1,0 +1,4 @@
+# Preserve the three pinned upstream files, including CRLF in the Apache license.
+seccomp_profile.json -text
+LICENSE -text whitespace=cr-at-eol
+NOTICE -text

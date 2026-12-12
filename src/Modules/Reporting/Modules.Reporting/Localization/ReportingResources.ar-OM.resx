@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="directory" xml:space="preserve"><value>المستخدمون والأدوار</value></data>
+  <data name="directoryDesc" xml:space="preserve"><value>الحسابات والأدوار والعضويات التنظيمية الحالية ضمن نطاقك.</value></data>
+  <data name="tickets" xml:space="preserve"><value>التذاكر ومستوى الخدمة</value></data>
+  <data name="ticketsDesc" xml:space="preserve"><value>التذاكر المنشأة ضمن الفترة المحددة بتوقيت UTC ومهل الخدمة المثبّتة عليها.</value></data>
+  <data name="billing" xml:space="preserve"><value>الفوترة والاستهلاك</value></data>
+  <data name="billingDesc" xml:space="preserve"><value>الفواتير والاستهلاك في أشهر الفوترة المشمولة. تُجمع مبالغ الفواتير حسب العملة.</value></data>
+  <data name="user" xml:space="preserve"><value>المستخدم</value></data>
+  <data name="email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="roles" xml:space="preserve"><value>الأدوار</value></data>
+  <data name="accountActive" xml:space="preserve"><value>حساب نشط</value></data>
+  <data name="unit" xml:space="preserve"><value>الوحدة التنظيمية</value></data>
+  <data name="number" xml:space="preserve"><value>التذكرة</value></data>
+  <data name="status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="priority" xml:space="preserve"><value>الأولوية</value></data>
+  <data name="created" xml:space="preserve"><value>الإنشاء (UTC)</value></data>
+  <data name="responseDue" xml:space="preserve"><value>موعد الاستجابة (UTC)</value></data>
+  <data name="responseAt" xml:space="preserve"><value>أول استجابة (UTC)</value></data>
+  <data name="responseStatus" xml:space="preserve"><value>التزام الاستجابة</value></data>
+  <data name="responseEscalation" xml:space="preserve"><value>تصعيد الاستجابة</value></data>
+  <data name="resolutionDue" xml:space="preserve"><value>موعد الحل (UTC)</value></data>
+  <data name="resolutionAt" xml:space="preserve"><value>الحل الفعلي (UTC)</value></data>
+  <data name="resolutionStatus" xml:space="preserve"><value>التزام الحل</value></data>
+  <data name="resolutionEscalation" xml:space="preserve"><value>تصعيد الحل</value></data>
+  <data name="year" xml:space="preserve"><value>السنة</value></data>
+  <data name="month" xml:space="preserve"><value>الشهر</value></data>
+  <data name="item" xml:space="preserve"><value>الفاتورة أو المورد</value></data>
+  <data name="currency" xml:space="preserve"><value>العملة</value></data>
+  <data name="amount" xml:space="preserve"><value>المجموع الفرعي</value></data>
+  <data name="used" xml:space="preserve"><value>الوحدات المستهلكة</value></data>
+  <data name="limit" xml:space="preserve"><value>حد الوحدات</value></data>
+  <data name="from" xml:space="preserve"><value>من</value></data>
+  <data name="to" xml:space="preserve"><value>إلى</value></data>
+  <data name="unitId" xml:space="preserve"><value>الوحدة التنظيمية</value></data>
+  <data name="generated" xml:space="preserve"><value>وقت الإنشاء (UTC)</value></data>
+  <data name="all" xml:space="preserve"><value>كل السجلات المرئية</value></data>
+  <data name="rows" xml:space="preserve"><value>عدد الصفوف</value></data>
+  <data name="total" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="invalid" xml:space="preserve"><value>معاملات التقرير غير صالحة.</value></data>
+  <data name="large" xml:space="preserve"><value>تجاوز التقرير الحدود المقررة. ضيّق عوامل التصفية.</value></data>
+  <data name="busy" xml:space="preserve"><value>جميع عمليات التقارير مشغولة. حاول مجددًا بعد قليل.</value></data>
+  <data name="timeout" xml:space="preserve"><value>تجاوز التقرير المهلة الزمنية.</value></data>
+  <data name="yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="no" xml:space="preserve"><value>لا</value></data>
+  <data name="Open" xml:space="preserve"><value>مفتوحة</value></data>
+  <data name="Closed" xml:space="preserve"><value>مغلقة</value></data>
+  <data name="Resolved" xml:space="preserve"><value>محلولة</value></data>
+  <data name="InProgress" xml:space="preserve"><value>قيد التنفيذ</value></data>
+  <data name="Low" xml:space="preserve"><value>منخفضة</value></data>
+  <data name="Medium" xml:space="preserve"><value>متوسطة</value></data>
+  <data name="High" xml:space="preserve"><value>عالية</value></data>
+  <data name="Critical" xml:space="preserve"><value>حرجة</value></data>
+  <data name="Met" xml:space="preserve"><value>تم الالتزام</value></data>
+  <data name="Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Breached" xml:space="preserve"><value>تم تجاوز المهلة</value></data>
+  <data name="Escalated" xml:space="preserve"><value>تم التصعيد</value></data>
+  <data name="Disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="None" xml:space="preserve"><value>دون تصعيد</value></data>
+  <data name="AwaitingRecipient" xml:space="preserve"><value>بانتظار مستلم</value></data>
+  <data name="Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Inactive" xml:space="preserve"><value>غير نشط</value></data>
+</root>

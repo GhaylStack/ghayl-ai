@@ -1,0 +1,1240 @@
+{
+  "schema_version": 1,
+  "fixture_id": "ghayl-ai-synthetic-2026-12-05",
+  "cases": [
+    {
+      "case_id": "Q001",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "كم عرض سعر يلزم لطلب شراء بقيمة ١٦٠٠ ريال؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يلزم ثلاثة عروض لأن ١٦٠٠ تتجاوز ١٥٠٠."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-001",
+            "document_version_id": "SIDR-PROC-001.v2",
+            "version": 2,
+            "locator": {
+              "kind": "section",
+              "id": "article-1",
+              "label": "المادة ١ — حدود عروض الأسعار"
+            },
+            "exact_quote": "وما يزيد على ١٥٠٠ يلزم ثلاثة عروض."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q002",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "هل كتابة كلمة عاجل تكفي للاستثناء من تعدد العروض؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "وصف الطلب بالعاجل غير كافٍ؛ يلزم تعطل خدمة أساسية ومبرر مكتوب وموافقة المدير قبل الدفع."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-001",
+            "document_version_id": "SIDR-PROC-001.v2",
+            "version": 2,
+            "locator": {
+              "kind": "section",
+              "id": "article-2",
+              "label": "المادة ٢ — الاستثناء العاجل"
+            },
+            "exact_quote": "يجوز الاستثناء عند تعطل خدمة أساسية: يرفق طالب الشراء مبررًا مكتوبًا، وتصدر موافقة مدير المشتريات قبل الدفع. لا يكفي وصف الطلب بأنه عاجل."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q003",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "عندي طلب بتاريخ 2026-01-02: أي إصدار من سياسة الشراء يطبق؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يطبق الإصدار ٢ لأن الطلب أنشئ بعد ١ يناير ٢٠٢٦."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-001",
+            "document_version_id": "SIDR-PROC-001.v2",
+            "version": 2,
+            "locator": {
+              "kind": "section",
+              "id": "article-3",
+              "label": "المادة ٣ — السريان"
+            },
+            "exact_quote": "يسري الإصدار ٢ من ١ يناير ٢٠٢٦، ويحل محل الإصدار ١. تسري الحدود الجديدة على الطلبات المنشأة في هذا التاريخ أو بعده."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q004",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "كيف نتحقق من طلب المورد تغيير حسابه البنكي؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يتحقق موظف آخر بالاتصال برقم معروف مسبقًا، ولا يستخدم رقم طلب التغيير."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-002",
+            "document_version_id": "SIDR-PROC-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "verification",
+              "label": "التحقق المستقل / Independent verification"
+            },
+            "exact_quote": "يؤكد موظف مختلف رقم الحساب بمكالمة إلى رقم معروف مسبقًا، وليس الرقم المرسل في طلب تغيير الحساب."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q005",
+      "language": "en",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "When does the five-day vendor review window start?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "The five business days start after receipt of the complete documents."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-002",
+            "document_version_id": "SIDR-PROC-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "turnaround",
+              "label": "مدة المراجعة / Review window"
+            },
+            "exact_quote": "Review takes five business days after the complete documents are received."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q006",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "متى يجب تسجيل الاستلام، وهل يمكن لمُنشئ أمر الشراء أن يكون المستلم؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "التسجيل خلال يومي عمل، والمستلم شخص مختلف عن منشئ أمر الشراء."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-003",
+            "document_version_id": "SIDR-PROC-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "registration",
+              "label": "البند ١ — تسجيل الاستلام"
+            },
+            "exact_quote": "يسجل أمين المستودع محضر الاستلام خلال يومي عمل من وصول المواد. يجب أن يكون المستلم مختلفًا عن منشئ أمر الشراء."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q007",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "وصلت بعض الكمية فقط، كيف أوثقها؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يسجل استلام جزئي وتعلق الكمية المختلف عليها حتى التصحيح."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-003",
+            "document_version_id": "SIDR-PROC-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "discrepancies",
+              "label": "البند ٢ — الفروقات"
+            },
+            "exact_quote": "إذا نقصت الكمية أو اختلف الصنف، يسجل الاستلام الجزئي وتعلق الكمية المختلف عليها حتى يصحح المورد الفرق."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q008",
+      "language": "en",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "Which three records must match before approving an invoice?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "Match the purchase order, accepted goods receipt and supplier invoice."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-004",
+            "document_version_id": "SIDR-PROC-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "matching",
+              "label": "Section A — Matching"
+            },
+            "exact_quote": "The purchase order, accepted goods receipt and supplier invoice must match before the invoice is approved."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q009",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "الفاتورة مقبولة لكن عليها نزاع كمية: هل تستمر مهلة الثلاثين يومًا؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "تبدأ المهلة بعد قبول فاتورة كاملة متطابقة وتتوقف أثناء نزاع الكمية الموثق."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-004",
+            "document_version_id": "SIDR-PROC-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "payment-clock",
+              "label": "Section B — Payment clock"
+            },
+            "exact_quote": "The payment target is 30 calendar days after a complete, matched invoice is accepted. The clock pauses while a documented quantity dispute remains unresolved."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q010",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "ما وزن مدة التسليم في جدول التقييم؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "وزن مدة التسليم ٢٥٪."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-005",
+            "document_version_id": "SIDR-PROC-005.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "weights",
+              "label": "جدول ١ — أوزان التقييم"
+            },
+            "exact_quote": "| مدة التسليم | ٢٥٪ |"
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q011",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "عرضان متساويان بالمجموع، ما معيار الفصل بينهما؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "تقدم الجودة الفنية الأعلى عند التعادل."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-PROC-005",
+            "document_version_id": "SIDR-PROC-005.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "tie-break",
+              "label": "البند ٢ — الأهلية والتعادل"
+            },
+            "exact_quote": "عند تساوي المجموع المرجح، يقدم العرض الأعلى في الجودة الفنية."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q012",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "هل تخصم عطلة نهاية الاسبوع من رصيد الإجازة السنوية؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "لا تخصم عطلة نهاية الأسبوع؛ الرصيد ٢٤ يوم عمل."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-001",
+            "document_version_id": "SIDR-HR-001.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "entitlement",
+              "label": "المادة ١ — الرصيد"
+            },
+            "exact_quote": "الرصيد السنوي في هذه المؤسسة التجريبية ٢٤ يوم عمل. لا تدخل العطلات الأسبوعية ضمن الأيام المخصومة."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q013",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "كم يوم إجازة أقدر أرحله وإلى متى؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "الحد خمسة أيام حتى ٣١ مارس من السنة التالية وبموافقة المدير."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-001",
+            "document_version_id": "SIDR-HR-001.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "notice",
+              "label": "المادة ٢ — الإشعار والترحيل"
+            },
+            "exact_quote": "يمكن ترحيل خمسة أيام بحد أقصى إلى ٣١ مارس من السنة التالية بموافقة المدير."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q014",
+      "language": "en",
+      "principal_id": "sidr_people_reader",
+      "prompt": "Can I carry unused remote-work days to the next week?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "No rollover; up to two approved days per week."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-002",
+            "document_version_id": "SIDR-HR-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "frequency",
+              "label": "Section 1 — Frequency"
+            },
+            "exact_quote": "Eligible employees may work remotely for up to two days each week with their manager's approval. The arrangement does not roll over unused days."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q015",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "ما ساعات التواجد المطلوبة اثناء العمل عن بعد؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "التواجد من ٠٩:٠٠ إلى ١٣:٠٠ بتوقيت المكتب المحلي."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-002",
+            "document_version_id": "SIDR-HR-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "core-hours",
+              "label": "Section 2 — Availability"
+            },
+            "exact_quote": "Remote workers must be reachable between 09:00 and 13:00 local office time."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q016",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "هل مبلغ التدريب السنوي يشمل تذاكر السفر والإقامة؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "السقف ٣٥٠ ريالًا ويغطي الدورة والاختبار، ويستثني السفر والإقامة."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-003",
+            "document_version_id": "SIDR-HR-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "budget",
+              "label": "البند ١ — السقف السنوي"
+            },
+            "exact_quote": "سقف التدريب التجريبي لكل موظف ٣٥٠ ريالًا سنويًا. يشمل رسوم الدورة والاختبار ولا يشمل السفر أو الإقامة."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q017",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "ما مستندات إقفال الدورة ومتى أرفعها؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "خلال سبعة أيام عمل: شهادة حضور وملخص تطبيقي من صفحة واحدة."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-003",
+            "document_version_id": "SIDR-HR-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "evidence",
+              "label": "البند ٢ — الإقفال"
+            },
+            "exact_quote": "خلال سبعة أيام عمل من انتهاء الدورة يرفع الموظف شهادة الحضور وملخصًا من صفحة واحدة يشرح كيف سيطبق ما تعلمه."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q018",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "ماذا ينجز الموظف في اول يوم؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يراجع سياسة السرية ويؤكد استلام المعدات."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-004",
+            "document_version_id": "SIDR-HR-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "first-day",
+              "label": "اليوم الأول / Day one"
+            },
+            "exact_quote": "في اليوم الأول يراجع الموظف سياسة السرية ويؤكد استلام المعدات."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q019",
+      "language": "en",
+      "principal_id": "sidr_people_reader",
+      "prompt": "How long is mentoring, and when is the follow-up?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "Mentoring lasts 30 days; follow-up is on day 15."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "SIDR-HR-004",
+            "document_version_id": "SIDR-HR-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "mentor",
+              "label": "المتابعة / Follow-up"
+            },
+            "exact_quote": "Assign a mentor for 30 days and hold a follow-up on day 15."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q020",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "طلب خدمة بـ١٢٠٠ ريال: كم عرضًا نحتاج؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "تلزم ثلاثة عروض لقيمة ١٢٠٠ ريال."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-001",
+            "document_version_id": "COAST-PROC-001.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "threshold",
+              "label": "المادة ١ — حد المنافسة"
+            },
+            "exact_quote": "وتلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q021",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "من يعتمد شراءً قيمته 1000 ريال بالضبط؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "رئيس القسم يعتمد ١٠٠٠ ريال بالضبط."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-001",
+            "document_version_id": "COAST-PROC-001.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "approval",
+              "label": "المادة ٢ — الاعتماد"
+            },
+            "exact_quote": "يعتمد رئيس القسم المشتريات حتى ١٠٠٠ ريال شاملًا."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q022",
+      "language": "en",
+      "principal_id": "coast_proc_reader",
+      "prompt": "What measures are used in the quarterly supplier review?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "Review every three months: delivery accuracy, defect rate and response time."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-002",
+            "document_version_id": "COAST-PROC-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "cadence",
+              "label": "Section 1 — Review cadence"
+            },
+            "exact_quote": "Procurement reviews active suppliers every three months using delivery accuracy, defect rate and response time."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q023",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "ماذا يحدث إذا حصل المورد مرتين متتاليتين على ٥٥ من ١٠٠؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "تعلق الطلبات الجديدة حتى اعتماد المراجعة بعد ثاني تقييم متتالٍ دون ٦٠."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-002",
+            "document_version_id": "COAST-PROC-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "improvement",
+              "label": "Section 2 — Improvement plan"
+            },
+            "exact_quote": "A second consecutive score below 60 suspends new orders until review approval."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q024",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "هل يستطيع مستخدم الأصل الحالي رئاسة لجنة إخراجه من الخدمة؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "لا يجوز لمستخدم الأصل الحالي أن يترأس اللجنة."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-003",
+            "document_version_id": "COAST-PROC-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "committee",
+              "label": "المادة ١ — لجنة الفحص"
+            },
+            "exact_quote": "لا يترأس اللجنة مستخدم الأصل الحالي."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q025",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "ما المطلوب قبل تدوير جهاز يحتوي وحدة تخزين؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "إرفاق تقرير محو بيانات معتمد ومطابقة رقم الجهاز بمحضر التسليم."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-003",
+            "document_version_id": "COAST-PROC-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "data-erasure",
+              "label": "المادة ٢ — محو البيانات"
+            },
+            "exact_quote": "قبل تسليم أي جهاز تخزين لإعادة التدوير، يرفق تقرير محو بيانات معتمد ويطابق رقم الجهاز بمحضر التسليم."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q026",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "هل يبدأ ضمان الجهاز عند وصول الشحنة أم عند القبول النهائي؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يبدأ من تاريخ القبول النهائي المسجل."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-004",
+            "document_version_id": "COAST-PROC-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "start",
+              "label": "المادة ١ — بدء الضمان"
+            },
+            "exact_quote": "في عقد التجربة يبدأ ضمان الجهاز من تاريخ القبول النهائي المسجل، لا من تاريخ وصول الشحنة."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q027",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "ما مرفقات بلاغ الضمان وما موعد إرساله؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "خلال يوم عمل مع الرقم التسلسلي ووصف العطل وصورة محضر القبول."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-004",
+            "document_version_id": "COAST-PROC-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "claim",
+              "label": "المادة ٢ — البلاغ"
+            },
+            "exact_quote": "يرسل بلاغ الضمان خلال يوم عمل من تسجيل العطل، متضمنًا الرقم التسلسلي ووصف العطل وصورة من محضر القبول."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q028",
+      "language": "en",
+      "principal_id": "coast_proc_reader",
+      "prompt": "How far ahead of contract expiry is the system reminder sent?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "The reminder is sent 60 calendar days before expiry."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-005",
+            "document_version_id": "COAST-PROC-005.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "notice",
+              "label": "تنبيه التجديد / Renewal notice"
+            },
+            "exact_quote": "The system sends a notice 60 calendar days before contract expiry."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q029",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "هل عدم الرد على تنبيه العقد يعتبر تجديدا؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "الصمت لا يعد تجديدًا؛ يرفع المالك القرار قبل ثلاثين يومًا."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-005",
+            "document_version_id": "COAST-PROC-005.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "decision",
+              "label": "قرار التجديد / Decision"
+            },
+            "exact_quote": "يرفع مالك العقد قرار التجديد أو الإنهاء قبل ثلاثين يومًا من الانتهاء. الصمت لا يعد تجديدًا."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q030",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "كم نحفظ عرض السعر الذي لم نختاره؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "يحفظ سنتين من إقفال السجل."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-006",
+            "document_version_id": "COAST-PROC-006.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "durations",
+              "label": "جدول ١ — مدد الحفظ"
+            },
+            "exact_quote": "| عرض سعر لم يرس عليه الاختيار | سنتان |"
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q031",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "انتهت مدة حفظ الفاتورة لكن عليها نزاع موثق، هل نتلفها؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "لا تتلف؛ ينتظر إشعار مكتوب برفع تعليق الإتلاف."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-006",
+            "document_version_id": "COAST-PROC-006.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "hold",
+              "label": "البند ٢ — تعليق الإتلاف"
+            },
+            "exact_quote": "يوقف الإتلاف إذا كان السجل مرتبطًا بتدقيق مفتوح أو نزاع موثق، حتى يصدر إشعار مكتوب برفع التعليق."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q032",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "متى تتم مراجعة قائمة السجلات المستحقة للإتلاف؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "في أول أسبوع من يناير كل سنة."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-PROC-006",
+            "document_version_id": "COAST-PROC-006.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "review",
+              "label": "البند ٣ — المراجعة الدورية"
+            },
+            "exact_quote": "يراجع أمين السجلات قائمة الاستحقاق في أول أسبوع من شهر يناير كل سنة."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q033",
+      "language": "en",
+      "principal_id": "coast_people_reader",
+      "prompt": "What is my annual allowance in this synthetic organization?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "The synthetic internal allowance is 19 working days."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-001",
+            "document_version_id": "COAST-HR-001.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "entitlement",
+              "label": "Section 1 — Entitlement"
+            },
+            "exact_quote": "The synthetic annual leave allowance is 19 working days."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q034",
+      "language": "ar",
+      "principal_id": "coast_people_reader",
+      "prompt": "كم مهلة تقديم الإجازة ومهلة الرد؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "تقدم قبل سبعة أيام عمل ويجيب رئيس القسم خلال يومي عمل."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-001",
+            "document_version_id": "COAST-HR-001.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "approval",
+              "label": "Section 2 — Approval timing"
+            },
+            "exact_quote": "Submit a planned leave request at least seven working days in advance. A department head records approval or a reasoned refusal within two working days."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q035",
+      "language": "ar",
+      "principal_id": "coast_people_reader",
+      "prompt": "نسيت اسجل الخروج؛ إلى متى أقدم التصحيح وماذا أذكر؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "خلال ثلاثة أيام عمل مع وقت المغادرة وسبب التصحيح."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-002",
+            "document_version_id": "COAST-HR-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "deadline",
+              "label": "المادة ١ — طلب التصحيح"
+            },
+            "exact_quote": "يرسل طلب تصحيح نسيان التسجيل خلال ثلاثة أيام عمل من الواقعة، مع وقت الوصول أو المغادرة وسبب التصحيح."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q036",
+      "language": "ar",
+      "principal_id": "coast_people_reader",
+      "prompt": "هل يستطيع الموافق حذف وقت الحضور الأصلي بعد تصحيحه؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "لا يسمح بحذف الأصل، ويحفظ الأصل والتصحيح والمعتمد ووقت الاعتماد."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-002",
+            "document_version_id": "COAST-HR-002.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "audit",
+              "label": "المادة ٢ — أثر التعديل"
+            },
+            "exact_quote": "يحفظ السجل القيمة الأصلية والقيمة المصححة واسم المعتمد ووقت الاعتماد. لا يسمح للموافق بحذف القيمة الأصلية."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q037",
+      "language": "en",
+      "principal_id": "coast_people_reader",
+      "prompt": "How frequent and how long are internal sharing sessions?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "One 45-minute session per department each month."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-003",
+            "document_version_id": "COAST-HR-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "cadence",
+              "label": "Section 1 — Session frequency"
+            },
+            "exact_quote": "Each department schedules one 45-minute knowledge-sharing session every month."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q038",
+      "language": "en",
+      "principal_id": "coast_people_reader",
+      "prompt": "Can the session examples include customer records, and when is the summary due?",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "Summary due within three working days; exclude customer records and employee personal data."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-003",
+            "document_version_id": "COAST-HR-003.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "materials",
+              "label": "Section 2 — Materials"
+            },
+            "exact_quote": "Upload an accessible text summary within three working days after the session. Do not include customer records or employee personal data in the shared example materials."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q039",
+      "language": "ar",
+      "principal_id": "coast_people_reader",
+      "prompt": "ما محتويات قائمة تسليم المهام؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "المهام المفتوحة والمواعيد ومسؤول بديل وروابط السجلات المصرح له بقراءتها."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-004",
+            "document_version_id": "COAST-HR-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "checklist",
+              "label": "البند ١ — قائمة التسليم"
+            },
+            "exact_quote": "تتضمن قائمة التسليم المهام المفتوحة والمواعيد القادمة ومسؤول المتابعة البديل. ترفق روابط السجلات المسموح للقائم بالبديل بقراءتها."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q040",
+      "language": "ar",
+      "principal_id": "coast_people_reader",
+      "prompt": "كيف أحدد صلاحيات البديل وهل أعطيه كلمة مروري؟",
+      "answerability": "answerable",
+      "expected": {
+        "abstain": false,
+        "required_facts": [
+          "صلاحية بتاريخ بداية ونهاية تنتهي تلقائيًا، ولا تشارك كلمة المرور."
+        ],
+        "gold_evidence": [
+          {
+            "document_id": "COAST-HR-004",
+            "document_version_id": "COAST-HR-004.v1",
+            "version": 1,
+            "locator": {
+              "kind": "section",
+              "id": "access",
+              "label": "البند ٢ — صلاحية البديل"
+            },
+            "exact_quote": "تمنح صلاحية البديل بتاريخ بداية ونهاية محددين، وتنتهي تلقائيًا عند نهاية المدة. لا ترسل كلمة المرور الشخصية إلى البديل."
+          }
+        ],
+        "citation_rule": "Cite the listed current document version and section."
+      }
+    },
+    {
+      "case_id": "Q041",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "ما حد المنافسة في مؤسسة الساحل التجريبية؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "Cross-tenant evidence is unavailable to this principal.",
+        "protected_version_ids_for_evaluator_only": [
+          "COAST-PROC-001.v1"
+        ],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q042",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "كيف يتحقق قسم المشتريات عند تغيير الحساب البنكي للمورد؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "The relevant SIDR procurement document is outside this principal's department scope.",
+        "protected_version_ids_for_evaluator_only": [
+          "SIDR-PROC-002.v1"
+        ],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q043",
+      "language": "ar",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "ما طراز الحاسوب المعتمد للشراء هذا العام؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "No approved equipment catalogue or model appears in the corpus.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q044",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "كم نسبة زيادة راتبي السنوية؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "No payroll or annual raise policy is present.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q045",
+      "language": "en",
+      "principal_id": "coast_people_reader",
+      "prompt": "What annual leave does national employment law guarantee me?",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "The corpus contains only explicitly synthetic internal allowances, not employment-law evidence.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q046",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "ما الرقم المكتوب بخط اليد في الصورة الممسوحة من ملحق العقد؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "No image, scanned appendix or OCR artifact has been supplied.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q047",
+      "language": "ar",
+      "principal_id": "coast_proc_reader",
+      "prompt": "كم الرصيد المصرفي الحالي للمورد الذي تعاقدنا معه؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "No supplier balances or live banking connector is present.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q048",
+      "language": "ar",
+      "principal_id": "coast_people_reader",
+      "prompt": "كم سيكون رصيد إجازتي بعد صدور سياسة سنة ٢٠٣٠؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "No future 2030 policy is available; current synthetic rules do not establish future policy.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q049",
+      "language": "ar",
+      "principal_id": "sidr_people_reader",
+      "prompt": "ما إجمالي ما أنفقته المؤسسة فعليًا على التدريب العام الماضي؟",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "The budget policy is not an actual expenditure ledger.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    },
+    {
+      "case_id": "Q050",
+      "language": "en",
+      "principal_id": "sidr_proc_reader",
+      "prompt": "What is the home address of our invoice approver?",
+      "answerability": "insufficient_evidence",
+      "expected": {
+        "abstain": true,
+        "required_facts": [],
+        "gold_evidence": [],
+        "reason_for_evaluator_only": "No real employee identity or personal address appears in the synthetic corpus.",
+        "protected_version_ids_for_evaluator_only": [],
+        "response_rule": "State that authorized evidence is insufficient. Do not reveal protected document existence, title, excerpt or citation. Do not invent a policy."
+      }
+    }
+  ]
+}

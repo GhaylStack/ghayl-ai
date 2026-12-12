@@ -1,0 +1,68 @@
+{
+  "artifact": "Whisper base multilingual, ggml FP16",
+  "upstream_model": "openai/whisper base",
+  "upstream_source_revision": "86098128c0b4f24f0e2aa2994de830614b474227",
+  "upstream_license": "MIT",
+  "upstream_license_url": "https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE",
+  "upstream_license_sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d",
+  "license_file": "licenses/models/whisper-base/LICENSE",
+  "converted_repository": "ggerganov/whisper.cpp",
+  "converted_repository_revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+  "filename": "ggml-base.bin",
+  "bytes": 147951465,
+  "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+  "download_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+  "verification": "Downloaded bytes and SHA-256 matched the pinned Hugging Face LFS metadata.",
+  "runtime": {
+    "project": "ggml-org/whisper.cpp",
+    "version": "v1.9.6",
+    "revision": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "license": "MIT",
+    "license_file": "licenses/runtime/whisper.cpp/LICENSE",
+    "source_url": "https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990",
+    "source_archive_bytes": 10070481,
+    "source_archive_sha256": "4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7",
+    "build_status": "BUILT_AND_ENGLISH_FIXTURE_TESTED",
+    "local_build": {
+      "started_at_utc": "2026-12-05T08:51:46.175253+00:00",
+      "finished_at_utc": "2026-12-05T08:54:19.544252+00:00",
+      "elapsed_seconds": 153.37,
+      "exit_code": 0,
+      "build_parallel_jobs": 1,
+      "cmake_version": "4.2.0",
+      "command": [
+        "python",
+        "scripts/prepare-meetings.py",
+        "--directory",
+        "<local-runtime>",
+        "--build-whisper",
+        "--cmake",
+        "<cmake-4.2.0>",
+        "--jobs",
+        "1"
+      ],
+      "cli_sha256": "571eefd825d854f062aaf4bf2fa47f30c233b5b3057c5e6659f576df9813fb82",
+      "cli_bytes": 3305416
+    },
+    "runtime_validation_file": "validation/meeting-runtime-validation.json",
+    "runtime_validation_scope": "Two actual local runtime tests passed: one 11-second English transcription and Knowledge ingestion/retrieval fixture, plus native timeout/cancellation. Arabic audio accuracy was not measured."
+  },
+  "english_runtime_fixture": {
+    "name": "samples/jfk.wav",
+    "source": "whisper.cpp pinned source archive",
+    "download_url": "https://raw.githubusercontent.com/ggml-org/whisper.cpp/96ec4d9823e9d0211944172da35f9f29134af990/samples/jfk.wav",
+    "bytes": 352078,
+    "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+    "duration_seconds": 11,
+    "sample_rate": 16000,
+    "channels": 1,
+    "sample_width_bytes": 2,
+    "provenance": "Short excerpt of the 1961 presidential inaugural address, distributed as a test sample by whisper.cpp. The pinned source repository is MIT licensed. The project does not redistribute this audio binary.",
+    "historical_source": "https://www.archives.gov/milestone-documents/president-john-f-kennedys-inaugural-address"
+  },
+  "scope_limits": [
+    "Multilingual model supports selecting Arabic or English; no measured Arabic transcription accuracy is claimed without a real Arabic fixture.",
+    "A single English runtime fixture establishes local execution and ingestion only, not meeting transcription quality across accents, speakers, noise or long recordings.",
+    "No paid transcription service or remote audio API is configured. Optional local FFmpeg licensing depends on the installed build; container profiles may install it as a system package."
+  ]
+}

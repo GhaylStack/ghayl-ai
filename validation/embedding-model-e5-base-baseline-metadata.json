@@ -1,0 +1,22 @@
+{
+  "model": "intfloat/multilingual-e5-base",
+  "format": "GGUF Q8_0",
+  "license": "MIT",
+  "license_source": "upstream model card",
+  "upstream_model_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "artifact_repository": "keisuke-miyako/multilingual-e5-base-gguf-q8_0",
+  "artifact_revision": "f9d31a534c1f17dd08be3b13a14f358610ad1de5",
+  "artifact_filename": "multilingual-e5-base-Q8_0.gguf",
+  "artifact_sha256": "dc1414a859deff8e3bdd22f70e5f81b2fad7566605f0107d35574408720bc104",
+  "artifact_bytes": 303138656,
+  "dimensions": 768,
+  "maximum_tokens": 512,
+  "pooling": "mean",
+  "prefixes": {
+    "query": "query: ",
+    "document": "passage: "
+  },
+  "license_url": "https://huggingface.co/intfloat/multilingual-e5-base/blob/d128750597153bb5987e10b1c3493a34e5a4502a/README.md",
+  "artifact_separate_license_file": null,
+  "verification": "Pinned HF API LFS SHA-256 matched downloaded local file on 2026-12-05; llama.cpp b12977 loaded it and returned 768-dimensional embeddings. Full retrieval comparison is recorded separately."
+}

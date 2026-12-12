@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Knowledge.Tests</RootNamespace>
+    <AssemblyName>Knowledge.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- xUnit discovers public test types and descriptive underscore method names. -->
+    <NoWarn>$(NoWarn);CA1515;CA1861;CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Fixtures/Ocr/*.png;Fixtures/Ocr/*.jpg;Fixtures/Ocr/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3.mtp-off" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <ProjectReference Include="../../Modules/Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
+  </ItemGroup>
+</Project>
+

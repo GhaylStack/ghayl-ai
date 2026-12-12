@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="directory" xml:space="preserve"><value>Users and roles</value></data>
+  <data name="directoryDesc" xml:space="preserve"><value>Accounts, assigned roles and current organizational memberships in your scope.</value></data>
+  <data name="tickets" xml:space="preserve"><value>Tickets and service levels</value></data>
+  <data name="ticketsDesc" xml:space="preserve"><value>Tickets created in the selected UTC date range and their pinned service deadlines.</value></data>
+  <data name="billing" xml:space="preserve"><value>Billing and usage</value></data>
+  <data name="billingDesc" xml:space="preserve"><value>Invoices and metered usage for the selected billing months. Totals are invoice subtotals grouped by currency.</value></data>
+  <data name="user" xml:space="preserve"><value>User</value></data>
+  <data name="email" xml:space="preserve"><value>Email</value></data>
+  <data name="roles" xml:space="preserve"><value>Roles</value></data>
+  <data name="accountActive" xml:space="preserve"><value>Active account</value></data>
+  <data name="unit" xml:space="preserve"><value>Organizational unit</value></data>
+  <data name="number" xml:space="preserve"><value>Ticket</value></data>
+  <data name="status" xml:space="preserve"><value>Status</value></data>
+  <data name="priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="created" xml:space="preserve"><value>Created (UTC)</value></data>
+  <data name="responseDue" xml:space="preserve"><value>Response due (UTC)</value></data>
+  <data name="responseAt" xml:space="preserve"><value>First response (UTC)</value></data>
+  <data name="responseStatus" xml:space="preserve"><value>Response SLA</value></data>
+  <data name="responseEscalation" xml:space="preserve"><value>Response escalation</value></data>
+  <data name="resolutionDue" xml:space="preserve"><value>Resolution due (UTC)</value></data>
+  <data name="resolutionAt" xml:space="preserve"><value>Resolved (UTC)</value></data>
+  <data name="resolutionStatus" xml:space="preserve"><value>Resolution SLA</value></data>
+  <data name="resolutionEscalation" xml:space="preserve"><value>Resolution escalation</value></data>
+  <data name="year" xml:space="preserve"><value>Year</value></data>
+  <data name="month" xml:space="preserve"><value>Month</value></data>
+  <data name="item" xml:space="preserve"><value>Invoice or resource</value></data>
+  <data name="currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="amount" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="used" xml:space="preserve"><value>Units used</value></data>
+  <data name="limit" xml:space="preserve"><value>Unit allowance</value></data>
+  <data name="from" xml:space="preserve"><value>From</value></data>
+  <data name="to" xml:space="preserve"><value>Through</value></data>
+  <data name="unitId" xml:space="preserve"><value>Organizational unit</value></data>
+  <data name="generated" xml:space="preserve"><value>Generated (UTC)</value></data>
+  <data name="all" xml:space="preserve"><value>All visible records</value></data>
+  <data name="rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="total" xml:space="preserve"><value>Total</value></data>
+  <data name="invalid" xml:space="preserve"><value>Invalid report parameters.</value></data>
+  <data name="large" xml:space="preserve"><value>Report limit exceeded. Narrow your filters.</value></data>
+  <data name="busy" xml:space="preserve"><value>All report slots are in use. Try again shortly.</value></data>
+  <data name="timeout" xml:space="preserve"><value>The report exceeded its time limit.</value></data>
+  <data name="yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="no" xml:space="preserve"><value>No</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="High" xml:space="preserve"><value>High</value></data>
+  <data name="Critical" xml:space="preserve"><value>Critical</value></data>
+  <data name="Met" xml:space="preserve"><value>Met</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Breached" xml:space="preserve"><value>Breached</value></data>
+  <data name="Escalated" xml:space="preserve"><value>Escalated</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="None" xml:space="preserve"><value>None</value></data>
+  <data name="AwaitingRecipient" xml:space="preserve"><value>Awaiting recipient</value></data>
+  <data name="Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactive</value></data>
+</root>

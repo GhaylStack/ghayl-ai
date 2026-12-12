@@ -1,0 +1,3 @@
+# Preserve the exact hashed bytes in release summaries and reviewed screenshots.
+evidence/** -text
+assets/captures/** -text

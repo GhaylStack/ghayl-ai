@@ -1,0 +1,763 @@
+{
+  "schema_version": 1,
+  "fixture_id": "ghayl-ai-synthetic-2026-12-05",
+  "synthetic": true,
+  "intended_use": "Development and initial reproducible evaluation only.",
+  "locale_note": "Amounts are fictional test units; dates and policies are synthetic.",
+  "tenants": [
+    {
+      "tenant_id": "sidr",
+      "display_name": "مؤسسة السدر التجريبية"
+    },
+    {
+      "tenant_id": "coast",
+      "display_name": "مؤسسة الساحل التجريبية"
+    }
+  ],
+  "departments": [
+    {
+      "department_id": "procurement",
+      "display_name": "المشتريات"
+    },
+    {
+      "department_id": "people",
+      "display_name": "الموارد البشرية"
+    }
+  ],
+  "authorization_rule": "Tenant AND required permission AND department overlap AND current published version; context must come from the server identity.",
+  "principals": [
+    {
+      "principal_id": "sidr_proc_reader",
+      "tenant_id": "sidr",
+      "department_ids": [
+        "procurement"
+      ],
+      "permissions": [
+        "knowledge.read"
+      ],
+      "authorization_source": "server_fixture_identity",
+      "acl_revision": 1
+    },
+    {
+      "principal_id": "sidr_people_reader",
+      "tenant_id": "sidr",
+      "department_ids": [
+        "people"
+      ],
+      "permissions": [
+        "knowledge.read"
+      ],
+      "authorization_source": "server_fixture_identity",
+      "acl_revision": 1
+    },
+    {
+      "principal_id": "coast_proc_reader",
+      "tenant_id": "coast",
+      "department_ids": [
+        "procurement"
+      ],
+      "permissions": [
+        "knowledge.read"
+      ],
+      "authorization_source": "server_fixture_identity",
+      "acl_revision": 1
+    },
+    {
+      "principal_id": "coast_people_reader",
+      "tenant_id": "coast",
+      "department_ids": [
+        "people"
+      ],
+      "permissions": [
+        "knowledge.read"
+      ],
+      "authorization_source": "server_fixture_identity",
+      "acl_revision": 1
+    }
+  ],
+  "documents": [
+    {
+      "document_id": "SIDR-PROC-001",
+      "document_version_id": "SIDR-PROC-001.v1",
+      "version": 1,
+      "title": "حدود الشراء — النسخة الملغاة",
+      "tenant_id": "sidr",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "superseded",
+      "is_current": false,
+      "effective_from": "2025-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-PROC-001.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "article-1",
+          "label": "المادة ١ — حدود عروض الأسعار القديمة"
+        },
+        {
+          "kind": "section",
+          "id": "article-2",
+          "label": "المادة ٢ — حالة الوثيقة"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-PROC-001",
+      "document_version_id": "SIDR-PROC-001.v2",
+      "version": 2,
+      "title": "سياسة الشراء المعتمدة للتجربة",
+      "tenant_id": "sidr",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": "SIDR-PROC-001.v1",
+      "source_path": "corpus/SIDR-PROC-001.v2.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "article-1",
+          "label": "المادة ١ — حدود عروض الأسعار"
+        },
+        {
+          "kind": "section",
+          "id": "article-2",
+          "label": "المادة ٢ — الاستثناء العاجل"
+        },
+        {
+          "kind": "section",
+          "id": "article-3",
+          "label": "المادة ٣ — السريان"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-PROC-002",
+      "document_version_id": "SIDR-PROC-002.v1",
+      "version": 1,
+      "title": "تسجيل الموردين / Vendor onboarding",
+      "tenant_id": "sidr",
+      "language": "ar-en",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-PROC-002.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "eligibility",
+          "label": "أهلية المورد / Eligibility"
+        },
+        {
+          "kind": "section",
+          "id": "verification",
+          "label": "التحقق المستقل / Independent verification"
+        },
+        {
+          "kind": "section",
+          "id": "turnaround",
+          "label": "مدة المراجعة / Review window"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-PROC-003",
+      "document_version_id": "SIDR-PROC-003.v1",
+      "version": 1,
+      "title": "إجراء استلام المواد",
+      "tenant_id": "sidr",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-PROC-003.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "registration",
+          "label": "البند ١ — تسجيل الاستلام"
+        },
+        {
+          "kind": "section",
+          "id": "discrepancies",
+          "label": "البند ٢ — الفروقات"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-PROC-004",
+      "document_version_id": "SIDR-PROC-004.v1",
+      "version": 1,
+      "title": "Invoice matching and payment",
+      "tenant_id": "sidr",
+      "language": "en",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-PROC-004.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "matching",
+          "label": "Section A — Matching"
+        },
+        {
+          "kind": "section",
+          "id": "payment-clock",
+          "label": "Section B — Payment clock"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-PROC-005",
+      "document_version_id": "SIDR-PROC-005.v1",
+      "version": 1,
+      "title": "جدول تقييم عروض الخدمات",
+      "tenant_id": "sidr",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-PROC-005.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "weights",
+          "label": "جدول ١ — أوزان التقييم"
+        },
+        {
+          "kind": "section",
+          "id": "tie-break",
+          "label": "البند ٢ — الأهلية والتعادل"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-HR-001",
+      "document_version_id": "SIDR-HR-001.v1",
+      "version": 1,
+      "title": "سياسة الإجازة السنوية التجريبية",
+      "tenant_id": "sidr",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-HR-001.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "entitlement",
+          "label": "المادة ١ — الرصيد"
+        },
+        {
+          "kind": "section",
+          "id": "notice",
+          "label": "المادة ٢ — الإشعار والترحيل"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-HR-002",
+      "document_version_id": "SIDR-HR-002.v1",
+      "version": 1,
+      "title": "Remote work arrangement",
+      "tenant_id": "sidr",
+      "language": "en",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-HR-002.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "frequency",
+          "label": "Section 1 — Frequency"
+        },
+        {
+          "kind": "section",
+          "id": "core-hours",
+          "label": "Section 2 — Availability"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-HR-003",
+      "document_version_id": "SIDR-HR-003.v1",
+      "version": 1,
+      "title": "طلبات التدريب",
+      "tenant_id": "sidr",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-HR-003.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "budget",
+          "label": "البند ١ — السقف السنوي"
+        },
+        {
+          "kind": "section",
+          "id": "evidence",
+          "label": "البند ٢ — الإقفال"
+        }
+      ]
+    },
+    {
+      "document_id": "SIDR-HR-004",
+      "document_version_id": "SIDR-HR-004.v1",
+      "version": 1,
+      "title": "تهيئة الموظف / Employee onboarding",
+      "tenant_id": "sidr",
+      "language": "ar-en",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/SIDR-HR-004.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "first-day",
+          "label": "اليوم الأول / Day one"
+        },
+        {
+          "kind": "section",
+          "id": "mentor",
+          "label": "المتابعة / Follow-up"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-PROC-001",
+      "document_version_id": "COAST-PROC-001.v1",
+      "version": 1,
+      "title": "شراء الخدمات في مؤسسة الساحل التجريبية",
+      "tenant_id": "coast",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-PROC-001.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "threshold",
+          "label": "المادة ١ — حد المنافسة"
+        },
+        {
+          "kind": "section",
+          "id": "approval",
+          "label": "المادة ٢ — الاعتماد"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-PROC-002",
+      "document_version_id": "COAST-PROC-002.v1",
+      "version": 1,
+      "title": "Quarterly supplier review",
+      "tenant_id": "coast",
+      "language": "en",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-PROC-002.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "cadence",
+          "label": "Section 1 — Review cadence"
+        },
+        {
+          "kind": "section",
+          "id": "improvement",
+          "label": "Section 2 — Improvement plan"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-PROC-003",
+      "document_version_id": "COAST-PROC-003.v1",
+      "version": 1,
+      "title": "إخراج الأصول من الخدمة",
+      "tenant_id": "coast",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-PROC-003.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "committee",
+          "label": "المادة ١ — لجنة الفحص"
+        },
+        {
+          "kind": "section",
+          "id": "data-erasure",
+          "label": "المادة ٢ — محو البيانات"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-PROC-004",
+      "document_version_id": "COAST-PROC-004.v1",
+      "version": 1,
+      "title": "متابعة ضمان الأجهزة",
+      "tenant_id": "coast",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-PROC-004.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "start",
+          "label": "المادة ١ — بدء الضمان"
+        },
+        {
+          "kind": "section",
+          "id": "claim",
+          "label": "المادة ٢ — البلاغ"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-PROC-005",
+      "document_version_id": "COAST-PROC-005.v1",
+      "version": 1,
+      "title": "تجديد العقود / Contract renewal",
+      "tenant_id": "coast",
+      "language": "ar-en",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-PROC-005.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "notice",
+          "label": "تنبيه التجديد / Renewal notice"
+        },
+        {
+          "kind": "section",
+          "id": "decision",
+          "label": "قرار التجديد / Decision"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-PROC-006",
+      "document_version_id": "COAST-PROC-006.v1",
+      "version": 1,
+      "title": "جدول حفظ سجلات المشتريات",
+      "tenant_id": "coast",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "procurement"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-PROC-006.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "durations",
+          "label": "جدول ١ — مدد الحفظ"
+        },
+        {
+          "kind": "section",
+          "id": "hold",
+          "label": "البند ٢ — تعليق الإتلاف"
+        },
+        {
+          "kind": "section",
+          "id": "review",
+          "label": "البند ٣ — المراجعة الدورية"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-HR-001",
+      "document_version_id": "COAST-HR-001.v1",
+      "version": 1,
+      "title": "Annual leave in the synthetic Coast organization",
+      "tenant_id": "coast",
+      "language": "en",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-HR-001.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "entitlement",
+          "label": "Section 1 — Entitlement"
+        },
+        {
+          "kind": "section",
+          "id": "approval",
+          "label": "Section 2 — Approval timing"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-HR-002",
+      "document_version_id": "COAST-HR-002.v1",
+      "version": 1,
+      "title": "تصحيح سجلات الحضور",
+      "tenant_id": "coast",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-HR-002.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "deadline",
+          "label": "المادة ١ — طلب التصحيح"
+        },
+        {
+          "kind": "section",
+          "id": "audit",
+          "label": "المادة ٢ — أثر التعديل"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-HR-003",
+      "document_version_id": "COAST-HR-003.v1",
+      "version": 1,
+      "title": "Internal knowledge-sharing sessions",
+      "tenant_id": "coast",
+      "language": "en",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-HR-003.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "cadence",
+          "label": "Section 1 — Session frequency"
+        },
+        {
+          "kind": "section",
+          "id": "materials",
+          "label": "Section 2 — Materials"
+        }
+      ]
+    },
+    {
+      "document_id": "COAST-HR-004",
+      "document_version_id": "COAST-HR-004.v1",
+      "version": 1,
+      "title": "تسليم المهام قبل الغياب المخطط",
+      "tenant_id": "coast",
+      "language": "ar",
+      "acl": {
+        "department_ids": [
+          "people"
+        ],
+        "required_permission": "knowledge.read"
+      },
+      "publication_status": "published",
+      "is_current": true,
+      "effective_from": "2026-01-01",
+      "supersedes": null,
+      "source_path": "corpus/COAST-HR-004.v1.md",
+      "source_type": "synthetic_markdown",
+      "physical_page": null,
+      "locators": [
+        {
+          "kind": "section",
+          "id": "checklist",
+          "label": "البند ١ — قائمة التسليم"
+        },
+        {
+          "kind": "section",
+          "id": "access",
+          "label": "البند ٢ — صلاحية البديل"
+        }
+      ]
+    }
+  ],
+  "excluded_capabilities": [
+    "PDF extraction",
+    "DOCX extraction",
+    "OCR",
+    "physical-page attribution",
+    "table-layout extraction"
+  ],
+  "metrics_status": "not_run"
+}

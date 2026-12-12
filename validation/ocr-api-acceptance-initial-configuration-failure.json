@@ -1,0 +1,21 @@
+{
+  "started_at_utc": "2026-12-05T10:44:12.991293+00:00",
+  "status": "FAIL",
+  "scope": "Real HTTP ingestion, OCR provenance, source isolation and optimistic document replacement on synthetic fixtures.",
+  "generation": "NOT_RUN",
+  "general_ocr_accuracy": "NOT_ASSESSED",
+  "checks": [
+    {
+      "name": "anonymous_access_denied",
+      "status": "PASS"
+    },
+    {
+      "name": "local_ocr_and_pdf_renderer_available",
+      "status": "FAIL"
+    }
+  ],
+  "cleanup_errors": [],
+  "error_type": "AssertionError",
+  "failed_check": "local_ocr_and_pdf_renderer_available",
+  "finished_at_utc": "2026-12-05T10:44:14.209750+00:00"
+}

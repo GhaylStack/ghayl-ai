@@ -1,0 +1,31 @@
+{
+  "started_at_utc": "2026-12-05T11:19:00.037483+00:00",
+  "status": "FAIL",
+  "fixture_sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+  "checks": [
+    "configured_tools_available",
+    "malformed_audio_rejected",
+    "unsupported_language_rejected",
+    "real_transcript_returned",
+    "timestamps_in_recording",
+    "fixture_word_observed",
+    "knowledge_document_stored",
+    "fresh_authorized_source_read",
+    "current_source_lexical_retrieval",
+    "answer_returned_current_source_citations",
+    "temporary_collection_deleted"
+  ],
+  "factual_accuracy": "NOT_ASSESSED",
+  "arabic_transcription_accuracy": "NOT_ASSESSED",
+  "assistant_tasks": "REQUESTED",
+  "cleanup_errors": [],
+  "scope": "Real local HTTP transcription, storage and lexical retrieval of one pinned 11-second English fixture; not a meeting-quality benchmark.",
+  "transcription_seconds": 2.873,
+  "segment_count": 2,
+  "duration_seconds": 11,
+  "transcript_sha256": "37d003a932256f11d07e00d0c1478443140ea5e87d817b0f8bc577c1d2aa2e1b",
+  "model": "ggml-base.bin",
+  "error_type": "HTTPError",
+  "error_http_status": 503,
+  "finished_at_utc": "2026-12-05T11:22:52.380468+00:00"
+}

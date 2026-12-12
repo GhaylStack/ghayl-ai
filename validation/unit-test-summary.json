@@ -1,0 +1,25 @@
+{
+  "suite": "Knowledge.Tests",
+  "source": "VSTest TRX",
+  "test_counters": {
+    "total": "88",
+    "executed": "88",
+    "passed": "88",
+    "failed": "0",
+    "error": "0",
+    "timeout": "0",
+    "aborted": "0",
+    "inconclusive": "0",
+    "passedButRunAborted": "0",
+    "notRunnable": "0",
+    "notExecuted": "0",
+    "disconnected": "0",
+    "warning": "0",
+    "completed": "0",
+    "inProgress": "0",
+    "pending": "0"
+  },
+  "date": "2026-12-05",
+  "new_cases": 52,
+  "command": "dotnet test src/Tests/Knowledge.Tests/Knowledge.Tests.csproj --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false --logger 'trx;LogFileName=knowledge.trx'"
+}

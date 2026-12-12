@@ -1,0 +1,81 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="automation_invalid_text" xml:space="preserve">
+    <value>أكمل النص المطلوب ضمن حد الحقل.</value>
+  </data>
+  <data name="automation_revision_changed" xml:space="preserve">
+    <value>تغيّر العنصر. حدّث البيانات قبل إعادة المحاولة.</value>
+  </data>
+  <data name="automation_invalid_run_key" xml:space="preserve">
+    <value>طلب التشغيل غير صالح. افتح معاينة تشغيل جديدة.</value>
+  </data>
+  <data name="automation_preview_changed" xml:space="preserve">
+    <value>تغيّرت معاينة المسار. راجعها قبل إعادة التشغيل.</value>
+  </data>
+  <data name="automation_run_not_running" xml:space="preserve">
+    <value>انتهى هذا التشغيل أو يحتاج إلى مراجعة.</value>
+  </data>
+  <data name="automation_workflow_running" xml:space="preserve">
+    <value>لا يزال هذا المسار قيد التشغيل.</value>
+  </data>
+  <data name="automation_busy" xml:space="preserve">
+    <value>سعة التنفيذ مشغولة. أعد المحاولة بعد انتهاء العملية الحالية.</value>
+  </data>
+  <data name="automation_previous_source_missing" xml:space="preserve">
+    <value>لم توفر الخطوة السابقة مستندًا.</value>
+  </data>
+  <data name="automation_step_limit" xml:space="preserve">
+    <value>يجب أن يتضمن المسار خطوة إلى ثماني خطوات ضمن الحد المهيأ.</value>
+  </data>
+  <data name="automation_invalid_step" xml:space="preserve">
+    <value>تحقق من المهمة والمجموعة واختيار المستند واللغة لكل خطوة.</value>
+  </data>
+  <data name="automation_source_unavailable" xml:space="preserve">
+    <value>مصدر المستندات هذا غير متاح لمساحة العمل الحالية.</value>
+  </data>
+  <data name="automation_source_entry_limit" xml:space="preserve">
+    <value>يحتوي مجلد المصدر عناصر تتجاوز الحد.</value>
+  </data>
+  <data name="automation_source_path_rejected" xml:space="preserve">
+    <value>مسار المصدر خارج نطاقه المعتمد.</value>
+  </data>
+  <data name="automation_source_depth_limit" xml:space="preserve">
+    <value>يتجاوز مجلد المصدر عمق المجلدات المسموح.</value>
+  </data>
+  <data name="automation_source_duplicate_path" xml:space="preserve">
+    <value>يحتوي المصدر مسارات مستندات مكررة.</value>
+  </data>
+  <data name="automation_source_file_size" xml:space="preserve">
+    <value>مستند المصدر فارغ أو يتجاوز الحجم المسموح.</value>
+  </data>
+  <data name="automation_source_size_limit" xml:space="preserve">
+    <value>يتجاوز المصدر الحد المهيأ لعدد المستندات أو حجمها الإجمالي.</value>
+  </data>
+  <data name="automation_source_changed" xml:space="preserve">
+    <value>تغيّر ملف مصدر أثناء الفحص. أعد المزامنة.</value>
+  </data>
+  <data name="automation_source_link_rejected" xml:space="preserve">
+    <value>لا تُسمح الروابط الرمزية في مصادر المستندات.</value>
+  </data>
+  <data name="automation_connector_scope_immutable" xml:space="preserve">
+    <value>يحتفظ الموصل الموجود بمصدره ومجموعته الأصليين.</value>
+  </data>
+  <data name="automation_connector_exists" xml:space="preserve">
+    <value>هذا المصدر متصل بالفعل بالمجموعة المحددة.</value>
+  </data>
+  <data name="automation_connector_running" xml:space="preserve">
+    <value>تجري مزامنة هذا الموصل بالفعل.</value>
+  </data>
+</root>

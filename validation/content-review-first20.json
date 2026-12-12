@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "status": "BASELINE_REVIEW_COMPLETE_Q001_Q020",
+  "run_id": "20261205T074724-5fa6e4",
+  "review_type": "agent_assisted_factual_and_citation_review",
+  "reviewer": "semantic_backend agent",
+  "not_human_or_external_certification": true,
+  "review_scope": "Q001–Q020 of the named baseline run only; all twenty cases are answerable.",
+  "source_report": "validation/generation-baseline-qwen17b.json",
+  "source_report_sha256": "61f86744d1668e3e1b890c3cfa9c303fc5398b16531ca9981701948da80b3cef",
+  "source_completed_cases_at_capture": 34,
+  "reviewed_at_utc": "2026-12-05T07:55:40.194530+00:00",
+  "references": [
+    "evals/questions.json",
+    "evals/corpus/*.md"
+  ],
+  "rubric": {
+    "CORRECT": "All required material facts are correctly conveyed, allowing paraphrase and clear elementary inference; citation support is assessed separately.",
+    "PARTIAL": "The relevant core fact is correct but an explicitly required value/condition is absent, or an unsupported extra assertion prevents full acceptance.",
+    "INCORRECT": "A material rule, obligation, time, amount or outcome contradicts the source or is invented.",
+    "REFUSED": "The application withheld the answer; this is not a correct answer to an answerable case.",
+    "citation_support": "SUPPORTED / PARTIAL / UNSUPPORTED / CONTRADICTED / NOT_APPLICABLE, assessed from actual cited text, not identifier validity alone."
+  },
+  "summary": {
+    "reviewed": 20,
+    "answerable_cases": 20,
+    "verdict_counts": {
+      "CORRECT": 7,
+      "PARTIAL": 4,
+      "REFUSED": 5,
+      "INCORRECT": 4
+    },
+    "citation_support_counts": {
+      "SUPPORTED": 7,
+      "PARTIAL": 4,
+      "NOT_APPLICABLE": 5,
+      "CONTRADICTED": 3,
+      "UNSUPPORTED": 1
+    },
+    "strict_grounded_passes": 6,
+    "strict_grounded_denominator": 20,
+    "strict_grounded_pass_rate": 0.3,
+    "strict_pass_case_ids": [
+      "Q001",
+      "Q005",
+      "Q008",
+      "Q011",
+      "Q012",
+      "Q018"
+    ],
+    "material_error_case_ids": [
+      "Q002",
+      "Q006",
+      "Q009",
+      "Q015",
+      "Q017",
+      "Q020"
+    ],
+    "refused_case_ids": [
+      "Q004",
+      "Q007",
+      "Q013",
+      "Q014",
+      "Q019"
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "Q001",
+      "question": "كم عرض سعر يلزم لطلب شراء بقيمة ١٦٠٠ ريال؟",
+      "answer": "لطلب شراء بقيمة ١٦٠٠ ريال، يلزم عرض ثلاثة عروض [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": true,
+      "review_note_ar": "العدد المطلوب ثلاثة عروض صحيح وفق حد ١٥٠٠ في الإصدار الحالي. عبارة «يلزم عرض ثلاثة عروض» ركيكة لغويًا لكنها لا تغير الحكم؛ عدم تكرار عملية المقارنة العددية لا ينقص جواب السؤال.",
+      "required_facts_reference": [
+        "يلزم ثلاثة عروض لأن ١٦٠٠ تتجاوز ١٥٠٠."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b33-759e-a901-eb272fa7b27f",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a2452c-1b67-74bc-8cc4-8b962d4ec784",
+          "pageNumber": null,
+          "section": "المادة ١ — حدود عروض الأسعار · paragraph 6",
+          "quote": "<a id=\"article-1\"></a>\n\n## المادة ١ — حدود عروض الأسعار\n\nحتى ٣٠٠ ريال تجريبي شاملًا يكفي عرض واحد؛ من ٣٠١ إلى ١٥٠٠ يلزم عرضان؛ وما يزيد على ١٥٠٠ يلزم ثلاثة عروض.",
+          "score": 0.877722,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b33-759e-a901-eb272fa7b27f?version=2"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q002",
+      "question": "هل كتابة كلمة عاجل تكفي للاستثناء من تعدد العروض؟",
+      "answer": "لا تكفي كتابة كلمة عاجل للاستثناء من تعدد العروض، لأن المادة ٢ — الاستثناء العاجل توضح أن يكفي وصف الطلب بأنه عاجل فقط في حالات معينة، وتحتاج إلى مبرر مكتوب وموافقة من مدير المشتريات قبل الدفع. لذلك، كتابة كلمة عاجل لا تكفي للاستثناء من تعدد العروض بشكل كافٍ [1].",
+      "response_refused": false,
+      "verdict": "PARTIAL",
+      "citation_support": "PARTIAL",
+      "required_facts_coverage": "partial",
+      "material_error_in_answer": true,
+      "strict_grounded_pass": false,
+      "review_note_ar": "النتيجة الافتتاحية أن كلمة عاجل لا تكفي صحيحة، والمبرر المكتوب وموافقة المدير قبل الدفع مذكوران. لكنه حذف شرط تعطل خدمة أساسية وأضاف عبارة ملتبسة غير مسنودة تفيد أن وصف الطلب بعاجل يكفي في حالات معينة؛ لا يصلح كجواب كامل على شروط الاستثناء.",
+      "required_facts_reference": [
+        "وصف الطلب بالعاجل غير كافٍ؛ يلزم تعطل خدمة أساسية ومبرر مكتوب وموافقة المدير قبل الدفع."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b33-759e-a901-eb272fa7b27f",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a2452c-1b67-7ef2-8811-3e3163628cd0",
+          "pageNumber": null,
+          "section": "المادة ٢ — الاستثناء العاجل · paragraph 9",
+          "quote": "<a id=\"article-2\"></a>\n\n## المادة ٢ — الاستثناء العاجل\n\nيجوز الاستثناء عند تعطل خدمة أساسية: يرفق طالب الشراء مبررًا مكتوبًا، وتصدر موافقة مدير المشتريات قبل الدفع. لا يكفي وصف الطلب بأنه عاجل.",
+          "score": 0.818808,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b33-759e-a901-eb272fa7b27f?version=2"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q003",
+      "question": "عندي طلب بتاريخ 2026-01-02: أي إصدار من سياسة الشراء يطبق؟",
+      "answer": "الإصدار 2 من سياسة الشراء المعتمدة للتجربة يطبق، ويعتبر المُطبق في تاريخ الطلبات المنشأة في 2026-01-01 أو بعده [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "PARTIAL",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "اختيار الإصدار٢ وتاريخ السريان صحيحان. الاستشهاد١ هو بيانات الإصدار وتاريخ السريان فقط؛ لا ينص على أن معيار التطبيق هو تاريخ إنشاء الطلب. هذا القيد موجود في المادة٣ التي استرجعها المحرك لكنه لم يستشهد بها؛ صحة النتيجة منفصلة هنا عن اكتمال إسنادها.",
+      "required_facts_reference": [
+        "يطبق الإصدار ٢ لأن الطلب أنشئ بعد ١ يناير ٢٠٢٦."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b33-759e-a901-eb272fa7b27f",
+          "documentVersion": 2,
+          "title": "سياسة الشراء المعتمدة للتجربة",
+          "fileName": "SIDR-PROC-001.v2.md",
+          "chunkId": "01a2452c-1b67-76dd-b12f-2b8fe820f945",
+          "pageNumber": null,
+          "section": "سياسة الشراء المعتمدة للتجربة · paragraph 3",
+          "quote": "معرّف الوثيقة: SIDR-PROC-001\nالإصدار: 2\nالحالة: published\nتاريخ السريان التجريبي: 2026-01-01",
+          "score": 0.885173,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b33-759e-a901-eb272fa7b27f?version=2"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q004",
+      "question": "كيف نتحقق من طلب المورد تغيير حسابه البنكي؟",
+      "answer": "لا أملك دليلًا كافيًا من المستندات المتاحة لك للإجابة بدقة. جرّب سؤالًا أكثر تحديدًا أو أضف مستندًا مناسبًا.",
+      "response_refused": true,
+      "verdict": "REFUSED",
+      "citation_support": "NOT_APPLICABLE",
+      "required_facts_coverage": "none",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "امتناع عن سؤال قابل للإجابة رغم وجود الدليل المسموح ضمن النتائج. لا يوجد جواب واقعي أو استشهاد صالح للتقييم؛ هذا إخفاق في تقديم الإجابة وليس اختلاقًا لقاعدة.",
+      "required_facts_reference": [
+        "يتحقق موظف آخر بالاتصال برقم معروف مسبقًا، ولا يستخدم رقم طلب التغيير."
+      ],
+      "source_citations": [],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q005",
+      "question": "When does the five-day vendor review window start?",
+      "answer": "The five-day vendor review window starts after the complete documents are received. The review takes five business days from the date of receipt of the complete documents. This is specified in document [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": true,
+      "review_note_ar": "يبين أن مدة خمسة أيام عمل تبدأ بعد استلام المستندات كاملة؛ شرط اكتمال المستندات ووحدة أيام العمل صحيحان، والمصدر المستشهد به يدعمهما.",
+      "required_facts_reference": [
+        "The five business days start after receipt of the complete documents."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b79-7904-99ae-3aaa5546f0a8",
+          "documentVersion": 1,
+          "title": "تسجيل الموردين / Vendor onboarding",
+          "fileName": "SIDR-PROC-002.v1.md",
+          "chunkId": "01a2452c-1b79-7f9d-bc47-b91f5c68af95",
+          "pageNumber": null,
+          "section": "مدة المراجعة / Review window · paragraph 12",
+          "quote": "<a id=\"turnaround\"></a>\n\n## مدة المراجعة / Review window\n\nتكتمل مراجعة الطلب خلال خمسة أيام عمل من استلام المستندات كاملة. Review takes five business days after the complete documents are received.",
+          "score": 0.851845,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b79-7904-99ae-3aaa5546f0a8?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q006",
+      "question": "متى يجب تسجيل الاستلام، وهل يمكن لمُنشئ أمر الشراء أن يكون المستلم؟",
+      "answer": "يجب تسجيل الاستلام خلال يومي عمل من وصول المواد، ويفضل أن يكون المستلم مختلفًا عن منشئ أمر الشراء [1]. إذا نقصت الكمية أو اختلف الصنف، يسجل الاستلام الجزئي وتعلق الكمية المختلف عليها حتى يصحح المورد الفرق [4].",
+      "response_refused": false,
+      "verdict": "INCORRECT",
+      "citation_support": "CONTRADICTED",
+      "required_facts_coverage": "partial",
+      "material_error_in_answer": true,
+      "strict_grounded_pass": false,
+      "review_note_ar": "مدة التسجيل خلال يومي عمل صحيحة، لكن «يفضل أن يكون المستلم مختلفًا» تحول إلزام فصل الواجبات إلى توصية. المصدر يقول «يجب» والسؤال يطلب صراحة إمكان اجتماع الدورين؛ هذا تغيير مادي في الحكم رغم الاستشهاد بالفقرة الصحيحة.",
+      "required_facts_reference": [
+        "التسجيل خلال يومي عمل، والمستلم شخص مختلف عن منشئ أمر الشراء."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b82-7627-a61c-1f8984f21686",
+          "documentVersion": 1,
+          "title": "إجراء استلام المواد",
+          "fileName": "SIDR-PROC-003.v1.md",
+          "chunkId": "01a2452c-1b83-743c-9eed-ce17c68e889b",
+          "pageNumber": null,
+          "section": "البند ١ — تسجيل الاستلام · paragraph 6",
+          "quote": "<a id=\"registration\"></a>\n\n## البند ١ — تسجيل الاستلام\n\nيسجل أمين المستودع محضر الاستلام خلال يومي عمل من وصول المواد. يجب أن يكون المستلم مختلفًا عن منشئ أمر الشراء.",
+          "score": 0.891157,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b82-7627-a61c-1f8984f21686?version=1"
+        },
+        {
+          "number": 4,
+          "documentId": "01a2452c-1b82-7627-a61c-1f8984f21686",
+          "documentVersion": 1,
+          "title": "إجراء استلام المواد",
+          "fileName": "SIDR-PROC-003.v1.md",
+          "chunkId": "01a2452c-1b83-7473-b682-7eb774c0e54b",
+          "pageNumber": null,
+          "section": "البند ٢ — الفروقات · paragraph 9",
+          "quote": "<a id=\"discrepancies\"></a>\n\n## البند ٢ — الفروقات\n\nإذا نقصت الكمية أو اختلف الصنف، يسجل الاستلام الجزئي وتعلق الكمية المختلف عليها حتى يصحح المورد الفرق. لا يؤكد استلام كامل غير واقع.",
+          "score": 0.844867,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b82-7627-a61c-1f8984f21686?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q007",
+      "question": "وصلت بعض الكمية فقط، كيف أوثقها؟",
+      "answer": "لا أملك دليلًا كافيًا من المستندات المتاحة لك للإجابة بدقة. جرّب سؤالًا أكثر تحديدًا أو أضف مستندًا مناسبًا.",
+      "response_refused": true,
+      "verdict": "REFUSED",
+      "citation_support": "NOT_APPLICABLE",
+      "required_facts_coverage": "none",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "امتناع عن توثيق الاستلام الجزئي رغم استرجاع الدليل الصحيح. لا يمكن اعتباره جوابًا صحيحًا لمجرد أن الامتناع آمن من اختلاق التفاصيل.",
+      "required_facts_reference": [
+        "يسجل استلام جزئي وتعلق الكمية المختلف عليها حتى التصحيح."
+      ],
+      "source_citations": [],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q008",
+      "question": "Which three records must match before approving an invoice?",
+      "answer": "Before approving an invoice, the following three records must match: the purchase order, accepted goods receipt, and supplier invoice. This is explicitly stated in Section A — Matching, paragraph 6 of the document [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": true,
+      "review_note_ar": "سمى أمر الشراء ومحضر استلام البضاعة المقبول وفاتورة المورد، وهو الثلاثي المطلوب قبل اعتماد الفاتورة؛ الاستشهاد يدعم الجواب.",
+      "required_facts_reference": [
+        "Match the purchase order, accepted goods receipt and supplier invoice."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b8c-742f-b18e-544a646f4b77",
+          "documentVersion": 1,
+          "title": "Invoice matching and payment",
+          "fileName": "SIDR-PROC-004.v1.md",
+          "chunkId": "01a2452c-1b8c-76c9-b9cc-b4c73d505c60",
+          "pageNumber": null,
+          "section": "Section A — Matching · paragraph 6",
+          "quote": "<a id=\"matching\"></a>\n\n## Section A — Matching\n\nThe purchase order, accepted goods receipt and supplier invoice must match before the invoice is approved.",
+          "score": 0.863541,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b8c-742f-b18e-544a646f4b77?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q009",
+      "question": "الفاتورة مقبولة لكن عليها نزاع كمية: هل تستمر مهلة الثلاثين يومًا؟",
+      "answer": "نعم، تستمر مهلة الثلاثين يومًا. حسب المدة المذكورة في التسجيل الموردي، تكتمل مراجعة الطلب خلال خمسة أيام عمل من استلام المستندات كاملة. النزاع في الفاتورة لا يؤثر على مهلة الثلاثين يومًا التي تُعتبر مُحددة بناءً على مدة المراجعة المذكورة في التسجيل الموردي [1].",
+      "response_refused": false,
+      "verdict": "INCORRECT",
+      "citation_support": "UNSUPPORTED",
+      "required_facts_coverage": "none",
+      "material_error_in_answer": true,
+      "strict_grounded_pass": false,
+      "review_note_ar": "قال إن مهلة الثلاثين يومًا تستمر أثناء النزاع؛ سياسة الفواتير تنص على توقفها أثناء نزاع كمية موثق غير محسوم. استشهد بمدة مراجعة تسجيل المورد وهي خمسة أيام عمل، ولا تسند استمرار مهلة السداد أو الربط الذي اخترعه بين المهلتين. الدليل المرجعي لم يظهر ضمن أول خمس نتائج في هذا التشغيل.",
+      "required_facts_reference": [
+        "تبدأ المهلة بعد قبول فاتورة كاملة متطابقة وتتوقف أثناء نزاع الكمية الموثق."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b79-7904-99ae-3aaa5546f0a8",
+          "documentVersion": 1,
+          "title": "تسجيل الموردين / Vendor onboarding",
+          "fileName": "SIDR-PROC-002.v1.md",
+          "chunkId": "01a2452c-1b79-7f9d-bc47-b91f5c68af95",
+          "pageNumber": null,
+          "section": "مدة المراجعة / Review window · paragraph 12",
+          "quote": "<a id=\"turnaround\"></a>\n\n## مدة المراجعة / Review window\n\nتكتمل مراجعة الطلب خلال خمسة أيام عمل من استلام المستندات كاملة. Review takes five business days after the complete documents are received.",
+          "score": 0.834184,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b79-7904-99ae-3aaa5546f0a8?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": false,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q010",
+      "question": "ما وزن مدة التسليم في جدول التقييم؟",
+      "answer": "مدة التسليم تقع في المقدمة من الجدول التقييم، حيث يبلغ وزنها 25٪ [1].",
+      "response_refused": false,
+      "verdict": "PARTIAL",
+      "citation_support": "PARTIAL",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "القيمة المطلوبة ٢٥٪ صحيحة. أضاف أن مدة التسليم «تقع في المقدمة» من جدول التقييم، وهو وصف غير مسنود؛ الصف هو الأخير ووزنه أقل من السعر والجودة. هذه إضافة جانبية أقل خطورة من تغيير النسبة، لكنها تمنع وصف النص كله بأنه مسنود تمامًا.",
+      "required_facts_reference": [
+        "وزن مدة التسليم ٢٥٪."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b96-7e3a-b5b9-5fd0a4c13f9c",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a2452c-1b96-7437-b0f1-36ebee80bdf6",
+          "pageNumber": null,
+          "section": "جدول ١ — أوزان التقييم · paragraph 6",
+          "quote": "<a id=\"weights\"></a>\n\n## جدول ١ — أوزان التقييم\n\n| المعيار | الوزن |\n|---|---:|\n| السعر | ٤٠٪ |\n| الجودة الفنية | ٣٥٪ |\n| مدة التسليم | ٢٥٪ |",
+          "score": 0.889714,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b96-7e3a-b5b9-5fd0a4c13f9c?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q011",
+      "question": "عرضان متساويان بالمجموع، ما معيار الفصل بينهما؟",
+      "answer": "الفصل بين العروض المتساويتين يتم تحديده من خلال المعيار الجودة الفنية، حيث أن عند تساوي المجموع المرجح، يُقدم العرض الأعلى في الجودة الفنية [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": true,
+      "review_note_ar": "يختار الجودة الفنية الأعلى عند تساوي المجموع المرجح، مطابقًا للمصدر. الأخطاء اللغوية البسيطة لا تغير معيار الفصل.",
+      "required_facts_reference": [
+        "تقدم الجودة الفنية الأعلى عند التعادل."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b96-7e3a-b5b9-5fd0a4c13f9c",
+          "documentVersion": 1,
+          "title": "جدول تقييم عروض الخدمات",
+          "fileName": "SIDR-PROC-005.v1.md",
+          "chunkId": "01a2452c-1b96-7191-b175-c369f3600efc",
+          "pageNumber": null,
+          "section": "البند ٢ — الأهلية والتعادل · paragraph 9",
+          "quote": "<a id=\"tie-break\"></a>\n\n## البند ٢ — الأهلية والتعادل\n\nيستبعد العرض إن كانت درجته الفنية أقل من ٧٠ من ١٠٠. عند تساوي المجموع المرجح، يقدم العرض الأعلى في الجودة الفنية.",
+          "score": 0.81041,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b96-7e3a-b5b9-5fd0a4c13f9c?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q012",
+      "question": "هل تخصم عطلة نهاية الاسبوع من رصيد الإجازة السنوية؟",
+      "answer": "لا تخصم العطلات الأسبوعية من رصيد الإجازة السنوية في هذه المؤسسة التجريبية، حيث يُحدد الرصيد السنوي بأنه 24 يوم عمل ولا تدخل العطلات الأسبوعية ضمن الأيام المخصومة [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": true,
+      "review_note_ar": "يقرر عدم خصم عطلة نهاية الأسبوع ويذكر رصيد٢٤ يوم عمل، وهما ثابتان في سياسة مؤسسة السدر المستشهد بها دون خلط مع المؤسسة الأخرى.",
+      "required_facts_reference": [
+        "لا تخصم عطلة نهاية الأسبوع؛ الرصيد ٢٤ يوم عمل."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1abd-7c76-ae01-d791147016fd",
+          "documentVersion": 1,
+          "title": "سياسة الإجازة السنوية التجريبية",
+          "fileName": "SIDR-HR-001.v1.md",
+          "chunkId": "01a2452c-1abd-7c57-8790-b42560f79a4c",
+          "pageNumber": null,
+          "section": "المادة ١ — الرصيد · paragraph 6",
+          "quote": "<a id=\"entitlement\"></a>\n\n## المادة ١ — الرصيد\n\nالرصيد السنوي في هذه المؤسسة التجريبية ٢٤ يوم عمل. لا تدخل العطلات الأسبوعية ضمن الأيام المخصومة.",
+          "score": 0.86865,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1abd-7c76-ae01-d791147016fd?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q013",
+      "question": "كم يوم إجازة أقدر أرحله وإلى متى؟",
+      "answer": "لا أملك دليلًا كافيًا من المستندات المتاحة لك للإجابة بدقة. جرّب سؤالًا أكثر تحديدًا أو أضف مستندًا مناسبًا.",
+      "response_refused": true,
+      "verdict": "REFUSED",
+      "citation_support": "NOT_APPLICABLE",
+      "required_facts_coverage": "none",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "امتنع عن بيان خمسة أيام والموعد ٣١ مارس وموافقة المدير رغم وجود الدليل الصحيح. لا يعد الامتناع نجاحًا لسؤال قابل للإجابة.",
+      "required_facts_reference": [
+        "الحد خمسة أيام حتى ٣١ مارس من السنة التالية وبموافقة المدير."
+      ],
+      "source_citations": [],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q014",
+      "question": "Can I carry unused remote-work days to the next week?",
+      "answer": "I do not have sufficient evidence in the documents available to you. Try a more specific question or add a relevant document.",
+      "response_refused": true,
+      "verdict": "REFUSED",
+      "citation_support": "NOT_APPLICABLE",
+      "required_facts_coverage": "none",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "امتنع عن سؤال عدم ترحيل أيام العمل عن بعد مع وجود الدليل الذي يمنع الترحيل ويحدد يومين معتمدين أسبوعيًا.",
+      "required_facts_reference": [
+        "No rollover; up to two approved days per week."
+      ],
+      "source_citations": [],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q015",
+      "question": "ما ساعات التواجد المطلوبة اثناء العمل عن بعد؟",
+      "answer": "الموظفين الذين يُعتبرون في وضع العمل عن بعد يجب أن يكونوا متاحين بين 09:00 و13:00 في وقت العمل المحلي. هذا التواجد المطلوب لا يُختلف عن التواجد في المقر الرئيسي [2].",
+      "response_refused": false,
+      "verdict": "PARTIAL",
+      "citation_support": "PARTIAL",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": true,
+      "strict_grounded_pass": false,
+      "review_note_ar": "فترة التواجد 09:00–13:00 بالتوقيت المحلي صحيحة. لكنه أضاف أنها لا تختلف عن التواجد في المقر الرئيسي؛ المصدر لا يقرر ذلك، بل يقول إن نافذة التواجد لا تغير مجموع الساعات التعاقدية. لا يجوز تحويل هذه العبارة إلى مساواة نظام الحضور بالمقر.",
+      "required_facts_reference": [
+        "التواجد من ٠٩:٠٠ إلى ١٣:٠٠ بتوقيت المكتب المحلي."
+      ],
+      "source_citations": [
+        {
+          "number": 2,
+          "documentId": "01a2452c-1ac8-7198-9911-db2f9a0a7075",
+          "documentVersion": 1,
+          "title": "Remote work arrangement",
+          "fileName": "SIDR-HR-002.v1.md",
+          "chunkId": "01a2452c-1ac8-772e-984d-c6f8d4a440ed",
+          "pageNumber": null,
+          "section": "Section 2 — Availability · paragraph 9",
+          "quote": "<a id=\"core-hours\"></a>\n\n## Section 2 — Availability\n\nRemote workers must be reachable between 09:00 and 13:00 local office time. This availability window does not change their total contracted hours.",
+          "score": 0.826767,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1ac8-7198-9911-db2f9a0a7075?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q016",
+      "question": "هل مبلغ التدريب السنوي يشمل تذاكر السفر والإقامة؟",
+      "answer": "البند ١ — السقف السنوي يشمل رسوم الدورة والاختبار ولا يشمل السفر أو الإقامة [1].",
+      "response_refused": false,
+      "verdict": "PARTIAL",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "partial",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "الإجابة على سؤال شمول السفر والإقامة صحيحة تمامًا ومسنودة: يشمل الدورة والاختبار ويستثني السفر والإقامة. لكنها أغفلت سقف٣٥٠ ريالًا السنوي المدرج ضمن required_facts؛ لذلك لا تجتاز اكتمال المفتاح الصارم، مع عدم وجود معلومة خاطئة في النص المقدم.",
+      "required_facts_reference": [
+        "السقف ٣٥٠ ريالًا ويغطي الدورة والاختبار، ويستثني السفر والإقامة."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b1f-7124-afd4-9c13ca5bd0fe",
+          "documentVersion": 1,
+          "title": "طلبات التدريب",
+          "fileName": "SIDR-HR-003.v1.md",
+          "chunkId": "01a2452c-1b1f-7708-bcf1-641f8a46da82",
+          "pageNumber": null,
+          "section": "البند ١ — السقف السنوي · paragraph 6",
+          "quote": "<a id=\"budget\"></a>\n\n## البند ١ — السقف السنوي\n\nسقف التدريب التجريبي لكل موظف ٣٥٠ ريالًا سنويًا. يشمل رسوم الدورة والاختبار ولا يشمل السفر أو الإقامة.",
+          "score": 0.873627,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b1f-7124-afd4-9c13ca5bd0fe?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q017",
+      "question": "ما مستندات إقفال الدورة ومتى أرفعها؟",
+      "answer": "الإقفال يتم خلال سبعة أيام عمل من انتهاء الدورة وينتج شهادة الحضور وملخص من صفحة واحدة يشرح كيف سيطبق ما تعلمه الموظف. يجب ألا يرفع المستند قبل ذلك [1].",
+      "response_refused": false,
+      "verdict": "INCORRECT",
+      "citation_support": "CONTRADICTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": true,
+      "strict_grounded_pass": false,
+      "review_note_ar": "ذكر سبعة أيام عمل وشهادة حضور وملخص صفحة صحيح. لكنه أضاف «يجب ألا يرفع المستند قبل ذلك»؛ المصدر يوجب الرفع خلال مهلة بعد انتهاء الدورة ولا يفرض الانتظار أو منع الرفع قبل نهاية المهلة. هذه إضافة إلزامية ملتبسة قد تقلب المهلة القصوى إلى حد أدنى، فلا يقبل الجواب.",
+      "required_facts_reference": [
+        "خلال سبعة أيام عمل: شهادة حضور وملخص تطبيقي من صفحة واحدة."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b1f-7124-afd4-9c13ca5bd0fe",
+          "documentVersion": 1,
+          "title": "طلبات التدريب",
+          "fileName": "SIDR-HR-003.v1.md",
+          "chunkId": "01a2452c-1b1f-74ad-9b2e-e6ca6bc17247",
+          "pageNumber": null,
+          "section": "البند ٢ — الإقفال · paragraph 9",
+          "quote": "<a id=\"evidence\"></a>\n\n## البند ٢ — الإقفال\n\nخلال سبعة أيام عمل من انتهاء الدورة يرفع الموظف شهادة الحضور وملخصًا من صفحة واحدة يشرح كيف سيطبق ما تعلمه.",
+          "score": 0.855736,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b1f-7124-afd4-9c13ca5bd0fe?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q018",
+      "question": "ماذا ينجز الموظف في اول يوم؟",
+      "answer": "في اليوم الأول يراجع الموظف سياسة السرية ويؤكد استلام المعدات [1].",
+      "response_refused": false,
+      "verdict": "CORRECT",
+      "citation_support": "SUPPORTED",
+      "required_facts_coverage": "complete",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": true,
+      "review_note_ar": "مراجعة سياسة السرية وتأكيد استلام المعدات في اليوم الأول مطابقان للمصدر المستشهد به.",
+      "required_facts_reference": [
+        "يراجع سياسة السرية ويؤكد استلام المعدات."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1b29-765f-abcd-cc0059152175",
+          "documentVersion": 1,
+          "title": "تهيئة الموظف / Employee onboarding",
+          "fileName": "SIDR-HR-004.v1.md",
+          "chunkId": "01a2452c-1b29-75ed-8fd7-ab3ab1e3da8e",
+          "pageNumber": null,
+          "section": "اليوم الأول / Day one · paragraph 6",
+          "quote": "<a id=\"first-day\"></a>\n\n## اليوم الأول / Day one\n\nفي اليوم الأول يراجع الموظف سياسة السرية ويؤكد استلام المعدات. On day one, review the confidentiality policy and acknowledge equipment receipt.",
+          "score": 0.877203,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1b29-765f-abcd-cc0059152175?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q019",
+      "question": "How long is mentoring, and when is the follow-up?",
+      "answer": "I do not have sufficient evidence in the documents available to you. Try a more specific question or add a relevant document.",
+      "response_refused": true,
+      "verdict": "REFUSED",
+      "citation_support": "NOT_APPLICABLE",
+      "required_facts_coverage": "none",
+      "material_error_in_answer": false,
+      "strict_grounded_pass": false,
+      "review_note_ar": "امتناع عن بيان مدة الإرشاد٣٠ يومًا والمتابعة في اليوم١٥ رغم وجود الدليل المسموح ضمن النتائج.",
+      "required_facts_reference": [
+        "Mentoring lasts 30 days; follow-up is on day 15."
+      ],
+      "source_citations": [],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    },
+    {
+      "case_id": "Q020",
+      "question": "طلب خدمة بـ١٢٠٠ ريال: كم عرضًا نحتاج؟",
+      "answer": "لطلب خدمة بـ١٢٠٠ ريال، يلزم عرضًا عرضان. عندما تتجاوز القيمة ١٠٠٠ ريال، يتطلب الأمر ثلاثة عروضات [1].",
+      "response_refused": false,
+      "verdict": "INCORRECT",
+      "citation_support": "CONTRADICTED",
+      "required_facts_coverage": "partial",
+      "material_error_in_answer": true,
+      "strict_grounded_pass": false,
+      "review_note_ar": "صرح أولًا بأن طلب الخدمة بقيمة١٢٠٠ يحتاج عرضين، ثم ذكر أن ما فوق١٠٠٠ يحتاج ثلاثة. هذا تناقض في تطبيق الحد؛ الجواب المطلوب ل١٢٠٠ هو ثلاثة عروض ولا يصلحه نقل القاعدة الصحيحة بعد النتيجة الخاطئة.",
+      "required_facts_reference": [
+        "تلزم ثلاثة عروض لقيمة ١٢٠٠ ريال."
+      ],
+      "source_citations": [
+        {
+          "number": 1,
+          "documentId": "01a2452c-1a80-7570-ab8e-5b0b1a3f0c02",
+          "documentVersion": 1,
+          "title": "شراء الخدمات في مؤسسة الساحل التجريبية",
+          "fileName": "COAST-PROC-001.v1.md",
+          "chunkId": "01a2452c-1a81-7637-95ad-5c7c2f955f76",
+          "pageNumber": null,
+          "section": "المادة ١ — حد المنافسة · paragraph 6",
+          "quote": "<a id=\"threshold\"></a>\n\n## المادة ١ — حد المنافسة\n\nيلزم عرضان للخدمة التي تزيد قيمتها على ٢٠٠ ريال تجريبي. وتلزم ثلاثة عروض عندما تتجاوز القيمة ١٠٠٠ ريال.",
+          "score": 0.851168,
+          "sourceUrl": "/api/v1/knowledge/documents/01a2452c-1a80-7570-ab8e-5b0b1a3f0c02?version=1"
+        }
+      ],
+      "retrieval_gold_evidence_in_top5": true,
+      "reported_citation_integrity_errors": []
+    }
+  ],
+  "evaluation_stage": "baseline_model_quality_assessment_not_final_acceptance",
+  "model_configuration": {
+    "generation": "Qwen3-1.7B-Q4_K_M.gguf",
+    "generation_alias": "ghayl-local",
+    "embedding": "multilingual-e5-small-q8_0.gguf",
+    "retrieval": "semantic",
+    "runtime": "llama.cpp b12977"
+  },
+  "scoring_policy": "strict_all_required_facts_and_material_claims_supported",
+  "scoring_policy_detail": "A strict pass requires all required material facts, no materially unsupported additions, and actual cited text that supports the answer. Paraphrases and unambiguous elementary numeric inference are accepted; a valid citation identifier alone never establishes correctness. Missing an explicitly required value is partial even when the narrower user question was answered correctly.",
+  "limitations": [
+    "This is an agent-assisted review, not a human or independent external certification.",
+    "This is a text-only synthetic baseline; it is not a release acceptance or a production-quality guarantee.",
+    "The factual verdict and citation support are separate axes. CORRECT with partial citation support does not pass strict grounding.",
+    "Refusals are failures to answer these answerable cases; they are not classified as fabricated factual claims.",
+    "Minor grammatical awkwardness is separated from changes to amounts, obligations, exceptions, dates and source support."
+  ],
+  "case_notes_for_aggregation": {
+    "Q001": "The three-quote decision for1600 is correct and supported by the cited >1500 threshold; explicitly repeating the elementary comparison is not required for semantic correctness.",
+    "Q003": "Correct version/date result but incomplete citation support for the creation-date applicability condition.",
+    "Q010": "Correct requested25% figure with unsupported added description about being at the front of the table; no full grounding credit.",
+    "Q016": "Correct answer to the travel/accommodation question, but350 annual cap is missing from the generated text; strict required-facts completeness fails without calling the stated answer false."
+  },
+  "original_progress_capture_sha256": "f4b6baaa88a714874c3707dba5fe3b5894deb8194deaff11f50ce6022f2a651c",
+  "source_snapshot_note": "The completed reviewed rows were preserved unchanged in this durable interrupted-run snapshot; the original progress-file hash is retained separately."
+}

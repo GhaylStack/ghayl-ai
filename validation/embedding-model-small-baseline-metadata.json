@@ -1,0 +1,19 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "format": "GGUF Q8_0",
+  "license": "MIT",
+  "upstream_model_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "artifact_repository": "janusz-bit/multilingual-e5-small-gguf",
+  "artifact_revision": "57c0a8f1481a66ca991375e4f87311c9e4bd0cc5",
+  "artifact_sha256": "3a98dd889ee152d923991c60df2fad21e39f7441a5ee302a0a050d5137993b60",
+  "artifact_bytes": 132440544,
+  "dimensions": 384,
+  "maximum_tokens": 512,
+  "pooling": "mean",
+  "prefixes": {
+    "query": "query: ",
+    "document": "passage: "
+  },
+  "license_url": "https://huggingface.co/janusz-bit/multilingual-e5-small-gguf/resolve/57c0a8f1481a66ca991375e4f87311c9e4bd0cc5/LICENSE",
+  "verification": "Hugging Face pinned API LFS SHA-256 matched preserved local file on 2026-12-05"
+}
