@@ -140,7 +140,7 @@ def header(prefix, other):
 <a class="control" data-language-link href="{other}" lang="{other_lang}" hreflang="{other_lang}" aria-label="{t('Read this page in Arabic','اقرأ هذه الصفحة بالإنجليزية')}">{t('العربية','English')}</a>
 <a class="control" data-search-link href="{prefix}docs/{LANG}/#search" aria-keyshortcuts="Control+k Meta+k" aria-label="{t('Search documentation','البحث في التوثيق')}">{icon("search")}<kbd>Ctrl K</kbd></a>
 <button type="button" class="control" data-theme-toggle aria-pressed="false" aria-label="{t('Toggle dark mode','تبديل الوضع الداكن')}" hidden>
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path class="moon" d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
 <a class="git" href="https://github.com/GhaylStack/ghayl-ai"><img src="{prefix}assets/tech/github.png" alt="GitHub" width="22" height="22"/></a></div>
 </div></header>'''
 
