@@ -676,3 +676,23 @@ a:not(.btn)>.next {margin-inline-start:5px}
   .footer-links {gap:2px 16px}
   .footer-links a {display:inline-flex;align-items:center;min-height:40px}
 }
+
+/* GhaylStack homepage contours and controls */
+.hero-grid::before {content:"";position:absolute;inset:0;pointer-events:none;background:url(contours.svg) center/cover;opacity:.13;mask-image:linear-gradient(transparent 12%,black 72%,transparent)}
+.site-header [data-theme-toggle] svg {width:19px;height:19px;stroke-width:1.8;stroke-linecap:round}
+:root[data-theme=light] body:has(.hero) .site-header {background:#f8fcfff2;box-shadow:0 4px 22px #1436550c;border-color:#c6d9e7}
+@media(min-width:1100px){
+  .header-controls {gap:13px}
+  .site-header .header-controls :is(.control,.language-button,.icon-button) {padding-inline:13px;font-size:14px;font-weight:400;min-width:48px}
+  .site-header .header-controls [data-theme-toggle] {width:48px}
+  .site-header .brand img {width:32px;height:38px}
+}
+
+.hero .support {border-top:0}
+@media(min-width:851px){
+  .hero {padding-block:34px 30px}
+  .hero-grid {grid-template-columns:53% 47%;column-gap:0}
+  .hero-grid .wadi {width:95%;justify-self:end}
+  [data-theme=dark] .hero-grid .wadi {width:100%}
+  .hero-grid>.current,.hero-grid::before {inset:-34px 0 -30px;height:calc(100% + 64px)}
+}
