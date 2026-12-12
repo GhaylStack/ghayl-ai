@@ -1,12 +1,21 @@
-# غيل AI · Ghayl AI
+![Ghayl AI](branding/showcase/ai-en.png)
 
-**Independent, self-hosted institutional knowledge assistant. Arabic and English.**
+# Ghayl AI
 
-Version **1.0.0** · [Download](https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0) · [العربية](README.ar.md) · [Quick start](START-HERE.en.md) · [Libraries and roles](docs/libraries.md) · [Validation](docs/release-scope.md)
+Ask a question in Arabic or English, then open the exact passage behind the answer. Your documents and models run on your own infrastructure without a paid AI key.
 
-Ghayl AI brings private document collections, permission-aware search, grounded answers, summarization and structured extraction into one workspace. Optional local OCR and recording transcription turn images and audio into source documents; saved knowledge workflows and approved local-folder imports use the same permissions. The API, database, UI and language models run under the institution's control. No paid AI API key is required.
+## Get started
 
-This independent application was generated from GhaylStack 1.0.1 at commit `0c3f240225453a945dd9dab3c43df26d3a7fab2f`. Users do not install a second GhaylStack application. Original license and attribution notices are preserved.
+[Run locally](START-HERE.en.md) · [Download v1.0.0](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS) · [Website](https://ghaylstack.github.io/ghayl-ai/en/) · [العربية](README.ar.md)
+
+## Explore Ghayl AI
+
+Earlier live screens with sample data. Select a screenshot to inspect the details.
+
+<p align="center">
+  <a href="website/assets/tour/workflow-en.png"><img src="website/assets/tour/workflow-en.png" width="48%" alt="Knowledge workflow"></a>
+  <a href="website/assets/tour/audio-en.png"><img src="website/assets/tour/audio-en.png" width="48%" alt="Recording transcription"></a>
+</p>
 
 ## Included
 
@@ -31,7 +40,7 @@ Private collections do not automatically become readable by unrelated tenant adm
 
 ## First run on Linux x86-64
 
-Start in the extracted source directory. Use .NET SDK 11.0.101, PostgreSQL 18.7, Node.js 24 with npm, Python 3 and a compatible local llama.cpp server. Follow the [setup guide](START-HERE.en.md) to create a separate database, set `DatabaseOptions__ConnectionString` privately and install optional media tools.
+Start in the extracted source directory. Use .NET SDK 11.0.101, PostgreSQL 18.7, Node.js 24 with npm, Python 3.11+ and a compatible local llama.cpp server. Follow the [setup guide](START-HERE.en.md) to create a separate database, set `DatabaseOptions__ConnectionString` privately and install optional media tools.
 
 ```sh
 python3 scripts/prepare-local.py --skip-media
@@ -44,6 +53,14 @@ Open [Ghayl AI](http://localhost:5174) and sign in to tenant `root` as `admin@ro
 
 Model weights are separate downloads. The first command checks the pinned SHA-256 of [Qwen3.5-4B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) and [Qwen3 Embedding 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF). The pair uses about 3.38 GB of disk before other dependencies. The measured CUDA profile uses `--chat-gpu-layers 99`, one generation slot and CPU embeddings. CPU-only performance depends on the host. Under **Model & services**, check each service separately. OCR, recording transcription and external connectors have additional prerequisites. Review cited passages before relying on an answer.
 
+## Documentation and verification
+
+[Handbook](https://ghaylstack.github.io/ghayl-ai/docs/en/) · [Libraries](docs/libraries.md) · [Release notes](https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0) · [Image credits](website/assets/credits.txt)
+
+The verified installation is native Linux x86-64. SharePoint, Drive, email and ERP integrations use simulated adapters. Recording translation is disabled by default. Check transcripts against the audio and restate each follow-up question in full.
+
 See [scope and measured evidence](docs/release-scope.md), [upgrade and restore](START-HERE.en.md#upgrade-and-restore), [limitations](KNOWN-LIMITATIONS.md), [source approval](docs/features/source-approval.md) and [release history](CHANGELOG.md). Keep institutional files, credentials and test reports outside the source archive.
 
 Ghayl AI source uses the [MIT license](LICENSE). Retain [NOTICE](NOTICE) and [third-party notices](THIRD-PARTY-NOTICES.md). Downloaded components carry their own licenses.
+
+This independent application was generated from GhaylStack 1.0.1 at commit `0c3f240225453a945dd9dab3c43df26d3a7fab2f`. Users do not install a second GhaylStack application. Original license and attribution notices are preserved.

@@ -18,3 +18,56 @@
 @media(max-width:760px){.topic-grid{grid-template-columns:1fr}.docs-index{padding-block:30px 55px}.search-panel{padding:18px}.search-row{gap:8px}.search-row .btn{padding-inline:14px}.header-inner{gap:9px}.brand{font-size:1.15rem}.brand img{width:27px;height:31px}.header-controls{gap:5px}.control{min-width:34px;padding-inline:7px}.page-toc ul{display:block}.page-toc li+li{margin-top:7px!important}html:not(.js) .header-inner{height:auto;flex-wrap:wrap;padding-block:14px}html:not(.js) .site-nav{display:flex;position:static;flex-direction:row;flex-wrap:wrap;order:3;width:100%;padding:10px 0 0;border:0}html:not(.js) .header-controls{margin-inline-start:auto}.doc-next{flex-wrap:wrap}}
 
 .product-capture img{display:block;width:100%;height:auto}
+
+/* Shared presentation and bilingual product tour */
+.wrap{width:min(91%,1160px)}
+.header-inner{height:70px}
+.btn{min-height:48px;padding:8px 18px;border-radius:10px}
+.btn-primary{background:linear-gradient(110deg,var(--cyan),var(--turquoise));color:var(--navy);border-color:transparent}
+.btn-primary:hover{background:var(--cyan)}
+pre,code,kbd{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Consolas,monospace}
+.hero{padding:40px 0;background:radial-gradient(ellipse at 60% 20%,#12b8c415,transparent 72%)}
+.hero-grid{grid-template-columns:1fr 47%;gap:24px 6%;grid-template-rows:auto auto}
+.intro{align-self:end}
+.hero h1{font-size:clamp(2.45rem,4.65vw,4rem);line-height:1.18}
+.hero h1 em{background:linear-gradient(100deg,var(--link),var(--ocean));background-clip:text;color:transparent}
+[data-theme=dark] .hero h1 em{background-image:linear-gradient(100deg,var(--cyan),#83beff)}
+.hero-copy{line-height:1.75;margin-bottom:24px}
+.hero .eyebrow{font-size:.78rem;letter-spacing:.13em}
+[dir=rtl] .eyebrow{letter-spacing:0}
+.wadi{grid-column:2;grid-row:1/3;position:relative;border-radius:7%;outline:1px solid #12b8c455;outline-offset:4px;box-shadow:0 15px 50px #146b9d29;overflow:hidden}
+.wadi img{width:100%;height:auto}
+.water{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(black 78%,transparent 99%)}
+.water path{fill:none;stroke:#eaffff;stroke-width:1.25;stroke-linecap:round;stroke-dasharray:4 19;filter:drop-shadow(0 0 3px #45DDE4);animation:downstream 5s linear infinite}
+.water path+path{stroke:var(--cyan);stroke-width:2;stroke-dasharray:6 31;animation-duration:7s}
+@keyframes downstream{to{stroke-dashoffset:-115}}
+.support,.technologies{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px;border-top:1px solid var(--border);padding-block:16px}
+.support{align-self:start;font-size:.93rem}
+.support a{color:var(--muted)}
+.technologies{justify-content:space-evenly;border-bottom:1px solid var(--border)}
+.technologies span{display:flex;align-items:center;gap:8px;font-weight:700}
+.technologies img{object-fit:contain;transition:transform .3s}
+.technologies span:hover img{transform:translateY(-3px)}
+.technologies img[src$="openai.svg"]{background:white;border-radius:50%;padding:3px}
+.section{padding-block:56px}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.screens figure{margin:0;text-align:center}
+.screens a{display:block;width:fit-content;margin:auto}
+.screens img{width:auto;max-height:540px;border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.screens figcaption{margin-top:12px;font-weight:700}
+[dir=rtl] .screens{max-width:620px;margin-inline:auto}
+#status .table-wrap{margin-top:24px}
+:focus-visible{outline:3px solid var(--link);outline-offset:4px}
+@media(max-width:760px){
+ .header-inner{height:68px}
+ .hero,.section{padding-block:32px}
+ .hero-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+ .wadi{grid-area:auto;width:min(100%,460px);justify-self:center}
+ .hero h1{font-size:clamp(2.15rem,9vw,3.6rem);margin-bottom:14px}
+ .hero .eyebrow{margin-bottom:14px}
+ .hero .btn{padding-inline:10px;font-size:.95rem;flex:1;white-space:nowrap}
+ .support{gap:8px 16px;font-size:.86rem}
+ .technologies{gap:16px;font-size:.9rem}
+ .screens{grid-template-columns:1fr}
+}
+@media(forced-colors:active){.hero h1 em{color:CanvasText}}
