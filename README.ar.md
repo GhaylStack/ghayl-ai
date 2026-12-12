@@ -7,7 +7,8 @@
 
 <p align="center" dir="rtl">
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/demo/"><strong>جرّب غيل AI الآن</strong></a> ·
-  <a href="https://ghaylstack.github.io/ghayl-ai/docs/ar/quickstart/"><strong>شغّل غيل AI محليًا</strong></a>
+  <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=ar#install"><strong>خيارات التثبيت</strong></a> ·
+  <a href="docs/CLI.md">أداة الأوامر في فرع main فقط</a>
 </p>
 
 <p align="center" dir="rtl">

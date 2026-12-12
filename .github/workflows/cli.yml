@@ -1,0 +1,24 @@
+name: CLI
+on:
+  push:
+    branches: [main]
+    paths: ['g.py', 'tests/test_g.py', '.github/workflows/cli.yml']
+  pull_request:
+    paths: ['g.py', 'tests/test_g.py', '.github/workflows/cli.yml']
+permissions:
+  contents: read
+jobs:
+  cli:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python g.py --help
+      - run: python -m unittest discover -s tests -p "test_g.py" -v
