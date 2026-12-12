@@ -244,8 +244,13 @@ public sealed class MeetingTranscriptionTests
         using var transcriber = fixture.Create();
         var meetings = new KnowledgeMeetings(new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", actor)),
             KnowledgeTestDatabase.Documents(db, actor), transcriber, permissions);
-        using var audio = new MemoryStream(Wave());
-        var processing = meetings.TranscribeAsync(collection, audio, "meeting.wav", "Recording", "ar", document, 1, translate, CancellationToken.None);
+        async Task ProcessRecordingAsync()
+        {
+            using var audio = new MemoryStream(Wave());
+            await meetings.TranscribeAsync(collection, audio, "meeting.wav", "Recording", "ar", document, 1, translate, CancellationToken.None);
+        }
+
+        var processing = ProcessRecordingAsync();
         bool rejected = false;
         try
         {

@@ -153,16 +153,19 @@ public sealed class ChatChannelFileAccessTests
 
         var path = $"{ChatBasePath}/channels/{channel}/messages";
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-        var send = client.PostAsJsonAsync(path, new
+        var payload = new
         {
             body = "File reference", attachments = new[] { new { fileAssetId = upload.FileAssetId, url = "",
                 fileName = "change.txt", contentType = "text/plain", sizeBytes = bytes.Length } },
-        }, timeout.Token);
-        await WaitForBlockedRequestAsync(db, send, timeout.Token);
-        if (commitDeletion) await deletion.CommitAsync();
-        else await deletion.RollbackAsync();
+        };
+        async Task ReleaseDeletionAsync(Task send)
+        {
+            await WaitForBlockedRequestAsync(db, send, timeout.Token);
+            if (commitDeletion) await deletion.CommitAsync();
+            else await deletion.RollbackAsync();
+        }
 
-        using var response = await send;
+        using var response = await SendWhileLockedAsync(() => client.PostAsJsonAsync(path, payload, timeout.Token), ReleaseDeletionAsync, timeout);
         response.StatusCode.ShouldBe(commitDeletion ? HttpStatusCode.NotFound : HttpStatusCode.OK);
         using var history = await client.GetAsync(path);
         var messages = await history.DeserializeAsync<IReadOnlyList<MessageDto>>();
@@ -254,6 +257,28 @@ public sealed class ChatChannelFileAccessTests
         var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
         services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
         return services.GetRequiredService<T>();
+    }
+
+    private static async Task<HttpResponseMessage> SendWhileLockedAsync(Func<Task<HttpResponseMessage>> start,
+        Func<Task, Task> release, CancellationTokenSource timeout)
+    {
+        var request = start();
+        try
+        {
+            await release(request);
+        }
+        catch
+        {
+            await timeout.CancelAsync();
+            try { (await request).Dispose(); }
+            catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+            {
+                // Preserve the original failure while draining the cancelled request.
+            }
+            throw;
+        }
+
+        return await request;
     }
 
     private static async Task WaitForBlockedRequestAsync(DbContext db, Task request, CancellationToken ct)
