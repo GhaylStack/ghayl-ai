@@ -2,27 +2,30 @@
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/"><img src="branding/showcase/cover-ar.svg" width="100%" alt="غيل AI — اسأل مستنداتك وراجع المصدر"></a>
 </p>
 
-<p align="center" dir="rtl"><strong>اعثر على البند الذي تستند إليه الإجابة بالعربية أو الإنجليزية.</strong><br>
-غيل AI مساحة مفتوحة المصدر لمستندات مؤسستك. شغّل البحث وتوليد الإجابات على خوادمك، وافتح النص المستشهد به وتحقّق من الإصدار الذي راجعه فريقك. لا تحتاج إلى مفتاح خدمة ذكاء اصطناعي مدفوعة.</p>
+<p align="center" dir="rtl"><strong>اسأل عن مستنداتك بالعربية أو الإنجليزية.</strong><br>
+غيل AI مساحة عمل مجانية ومفتوحة المصدر للبحث في المستندات وتفريغ التسجيلات على خوادم مؤسستك. افتح الاستشهاد لمراجعة النص والإصدار اللذين استندت إليهما الإجابة. لا تحتاج إلى مفتاح لخدمة ذكاء اصطناعي مدفوعة.</p>
 
 <p align="center" dir="rtl">
-  <a href="START-HERE.md"><strong>شغّل محليًا</strong></a> ·
-  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz"><strong>نزّل الإصدار 1.0.0</strong></a> ·
-  <a href="https://ghaylstack.github.io/ghayl-ai/docs/ar/"><strong>دليل الاستخدام</strong></a>
+  <a href="https://ghaylstack.github.io/ghayl-ai/ar/#tour"><strong>جرّب الجولة التفاعلية</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-ai/docs/ar/quickstart/"><strong>البدء السريع</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-ai/docs/ar/"><strong>دليل المطوّر</strong></a>
 </p>
 
-<p align="center" dir="rtl"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="https://ghaylstack.github.io/ghayl-ai/ar/">الموقع</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">تفاصيل الإصدار</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS">SHA256SUMS</a></p>
+<p align="center">
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml"><img alt="Backend CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml"><img alt="Frontend CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml"><img alt="Website CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml/badge.svg?branch=main"></a>
+</p>
+
+<p align="center" dir="rtl"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">الإصدار 1.0.0</a> · <a href="START-HERE.md">دليل التشغيل المصوّر</a></p>
 
 ## استكشف غيل AI
 
-<p align="center">
-  <a href="website/assets/tour/audio-ar.png"><img src="website/assets/tour/audio-ar.png" width="34%" alt="حفظ تفريغ تسجيل في مكتبة المعرفة"></a>
-  <a href="website/assets/tour/workflow-ar.png"><img src="website/assets/tour/workflow-ar.png" width="34%" alt="سجل تشغيل مسار المعرفة ومصدر النتيجة"></a>
-</p>
+[![اسأل غيل يعرض مدة حفظ السجلات ويستشهد بالإصدار الأول من السياسة](branding/showcase/ask-ar-dark.png)](branding/showcase/ask-ar-dark.png)
 
-<p align="center" dir="rtl"><a href="https://ghaylstack.github.io/ghayl-ai/ar/#tour">تتبّع الإجابة إلى مصدرها</a> · <a href="https://ghaylstack.github.io/ghayl-ai/ar/#features">استكشف الميزات</a></p>
+<p align="center" dir="rtl"><a href="branding/showcase/ask-ar-light.png">المظهر الفاتح</a> · <a href="website/assets/tour/workflow-ar.png">مسار المعرفة</a> · <a href="website/assets/tour/audio-ar.png">تفريغ تسجيل</a> · <a href="https://ghaylstack.github.io/ghayl-ai/ar/#features">كل الميزات</a></p>
 
-لقطات من تشغيل سابق لواجهة الويب ببيانات تجريبية. افتح النتيجة لمراجعة مصدرها. تدعم الواجهة العربية والإنجليزية، والكتابة من اليمين إلى اليسار، والمظهرين الفاتح والداكن.
+تعرض لقطات «اسأل غيل» إجابة تجريبية عن سياسة افتراضية. وتستخدم لقطتا مسار المعرفة وتفريغ التسجيل بيانات تجريبية من نسخة سابقة.
 
 ## ماذا يستطيع فريقك أن يفعل؟
 
@@ -50,6 +53,8 @@
 تحفظ PostgreSQL النصوص المستخرجة والإصدارات والسجل. احتفظ بالملفات والتسجيلات الأصلية في مكان مستقل. [إصدارات فهرس البحث](docs/features/knowledge-versioned-index.md) · [قواعد الوصول](https://ghaylstack.github.io/ghayl-ai/docs/ar/security/)
 
 ## التشغيل المحلي · الإصدار 1.0.0
+
+[نزّل حزمة المصدر](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS)
 
 اختُبر التثبيت على Linux x86-64. جهّز ‎.NET SDK 11.0.101 وPostgreSQL 18.7 وNode.js 24 مع npm وPython 3.11 أو أحدث وخادم llama.cpp متوافقًا. اتبع [دليل التشغيل](START-HERE.md) للتحقّق من بصمة الحزمة وإنشاء قاعدة مستقلة وضبط `DatabaseOptions__ConnectionString` بشكل خاص. استبدل مسار الخادم أدناه بالمسار الفعلي ونفّذ الأمرين داخل مجلد المصدر.
 

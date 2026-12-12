@@ -1,8 +1,20 @@
-# Private preview CI
+# Continuous integration
+
+The three README badges track GitHub Actions on `main`. The workflows run on pushes and pull requests to `main` and support manual runs. Each uses a GitHub-hosted Ubuntu runner with read-only repository access.
+
+| Workflow | Coverage |
+| --- | --- |
+| [Backend CI](../.github/workflows/backend.yml) | Locked restore, Release API build and Knowledge and Automation tests with the pinned .NET SDK. |
+| [Frontend CI](../.github/workflows/frontend.yml) | Dashboard build, lint and Chromium journeys for Knowledge and Automation with simulated API responses. |
+| [Website CI](../.github/workflows/website.yml) | Regeneration, release and link validation, script checks, search and motion tests, and comparison with the committed website. |
+
+These checks do not run a live model, verify native OCR or transcription, deploy the website or publish a release.
+
+## Manual private preview
 
 The workflow in [`.github/workflows/preview-ci.yml`](../.github/workflows/preview-ci.yml) is **prepared, not executed**. Its first successful run must be recorded before it is presented as CI evidence. Application acceptance continues to use the separate, recorded local and native validation results.
 
-## Activation and runner requirements
+### Activation and runner requirements
 
 The workflow accepts **manual `workflow_dispatch` only**. Pushes, pull requests, schedules, and changes to this file do not start jobs. The first job additionally requires the private repository `GhaylStack/ghayl-ai` and either `work/r3-dec11-integrated` or `main`; the following jobs depend on it. A run for another repository or ref is skipped, which does not count as validation.
 
@@ -19,7 +31,7 @@ GitHub requires the manual workflow definition to be present on the repository's
 
 There are no hosted-runner jobs, repository secrets, external paid services, GitHub cache uploads, or artifact uploads configured here. The checkout Action uses GitHub's short-lived, read-only built-in token and does not persist its credentials. Self-hosted infrastructure still has its own operating costs; this configuration makes no claim about an account's billing plan. See [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 
-## Checks and their limits
+### Checks and their limits
 
 | Job | Checks | Deliberate boundary |
 | --- | --- | --- |
@@ -32,7 +44,7 @@ The test logs and any local TRX/Playwright output remain on the disposable runne
 
 The website validation step requires the committed `website/scripts/validate.py` and generated public pages. Integrate the website validation commit with this workflow before enabling it. Keep publication checks separate: a future release must run `python3 website/scripts/validate.py --source-root . --require-release` only after the application's actual acceptance gates pass.
 
-## Pinned official Actions
+### Pinned official Actions
 
 Pins were checked against the official `actions` repositories' release-to-commit links on **2026-12-05**. Updating an Action means reviewing its official release and replacing the full SHA; the human-readable version comment is not the executable pin.
 
@@ -44,6 +56,6 @@ Pins were checked against the official `actions` repositories' release-to-commit
 
 Compatibility and cache inputs are documented by the official [checkout](https://github.com/actions/checkout), [setup-dotnet](https://github.com/actions/setup-dotnet), and [setup-node](https://github.com/actions/setup-node) projects. Both setup Actions have remote dependency caching disabled. The Node.js version is the supported major 24; its installed patch is resolved by the official setup Action, while JavaScript dependencies and Playwright's browser revision follow `package-lock.json`.
 
-## Recording a future run
+### Recording a future run
 
 Record the workflow URL, exact application commit, installed SDK/Node versions, job conclusions, test totals including skips, and any runner-specific prerequisites. A skipped job, a prepared workflow, or a generated report file is not a passing check. Retain the separate native API/PostgreSQL/OCR/meeting/model evidence for the release decision; do not replace those gates with this workflow's unit and mocked tests.

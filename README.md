@@ -2,24 +2,30 @@
   <a href="https://ghaylstack.github.io/ghayl-ai/en/"><img src="branding/showcase/cover.svg" width="100%" alt="Ghayl AI — Ask your documents. Check the source."></a>
 </p>
 
-<p align="center"><strong>Find the clause behind an answer in Arabic or English.</strong><br>
-Ghayl AI is an open-source workspace for your organization’s documents. Run search and generation on your own infrastructure, open the cited passage and check which version your team reviewed. No paid AI key is required.</p>
+<p align="center"><strong>Ask your documents a question in Arabic or English.</strong><br>
+Ghayl AI is a free, open-source workspace for searching documents and transcribing recordings on your own servers. Open a citation to check the exact passage and version behind an answer. No paid AI key is required.</p>
 
 <p align="center">
-  <a href="START-HERE.en.md"><strong>Run locally</strong></a> ·
-  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz"><strong>Download v1.0.0</strong></a> ·
-  <a href="https://ghaylstack.github.io/ghayl-ai/docs/en/"><strong>Handbook</strong></a>
+  <a href="https://ghaylstack.github.io/ghayl-ai/en/#tour"><strong>Take the interactive tour</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-ai/docs/en/quickstart/"><strong>Quick start</strong></a> ·
+  <a href="https://ghaylstack.github.io/ghayl-ai/docs/en/"><strong>Developer handbook</strong></a>
 </p>
 
-<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/">Website</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">Release notes</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS">SHA256SUMS</a></p>
+<p align="center">
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml"><img alt="Backend CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml"><img alt="Frontend CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml"><img alt="Website CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml/badge.svg?branch=main"></a>
+</p>
+
+<p align="center"><strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">Release v1.0.0</a> · <a href="START-HERE.en.md">Illustrated setup guide</a></p>
 
 ## Explore Ghayl AI
 
-[![A saved workflow with a retrieved passage and a link to its source](website/assets/tour/workflow-en.png)](website/assets/tour/workflow-en.png)
+[![Ask Ghayl shows the retention period and cites version 1 of the records policy](branding/showcase/ask-en-dark.png)](branding/showcase/ask-en-dark.png)
 
-<p align="center"><a href="website/assets/tour/audio-en.png">Saved transcript</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/#tour">Walk through a citation</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/#features">Explore features</a></p>
+<p align="center"><a href="branding/showcase/ask-en-light.png">Light theme</a> · <a href="website/assets/tour/workflow-en.png">Knowledge workflow</a> · <a href="website/assets/tour/audio-en.png">Saved transcript</a> · <a href="https://ghaylstack.github.io/ghayl-ai/en/#features">All features</a></p>
 
-These earlier web captures use sample data. Open a result to inspect its source. The workspace supports English and Arabic, right-to-left layouts, and light and dark themes.
+The Ask Ghayl screenshots show a simulated answer about a fictional policy. The workflow and transcript examples use sample data from an earlier build.
 
 ## What your team can do
 
@@ -47,6 +53,8 @@ The API checks the tenant, collection permissions and document version before an
 PostgreSQL stores extracted text, versions and history. Keep original files and recordings separately. [Versioned search index](docs/features/knowledge-versioned-index.md) · [Access rules](https://ghaylstack.github.io/ghayl-ai/docs/en/security/)
 
 ## Run locally · v1.0.0
+
+[Download the source package](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS)
 
 The verified installation runs on Linux x86-64. Use .NET SDK 11.0.101, PostgreSQL 18.7, Node.js 24 with npm, Python 3.11+ and a compatible local llama.cpp server. Follow the [setup guide](START-HERE.en.md) to check the archive, create a separate database and set `DatabaseOptions__ConnectionString` privately. Replace the server path below and run from the extracted directory.
 
