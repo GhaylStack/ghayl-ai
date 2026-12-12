@@ -17,11 +17,11 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
         type = "object",
         properties = new
         {
-            answer = new { type = "string" },
             citationNumbers = new { type = "array", items = new { type = "integer" } },
+            answer = new { type = "string" },
             evidenceStatus = new { type = "string", @enum = new[] { "supported", "insufficient" } },
         },
-        required = new[] { "answer", "citationNumbers", "evidenceStatus" },
+        required = new[] { "citationNumbers", "answer", "evidenceStatus" },
         additionalProperties = false,
     };
 

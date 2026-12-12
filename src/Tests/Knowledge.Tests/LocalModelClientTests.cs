@@ -78,7 +78,7 @@ public sealed class LocalModelClientTests
             .ShouldBe(new[] { "answer", "citationNumbers", "evidenceStatus" }, ignoreOrder: true);
         var properties = schema.GetProperty("properties");
         properties.EnumerateObject().Select(property => property.Name)
-            .ShouldBe(new[] { "answer", "citationNumbers", "evidenceStatus" }, ignoreOrder: true);
+            .ShouldBe(new[] { "citationNumbers", "answer", "evidenceStatus" });
         properties.GetProperty("answer").GetProperty("type").GetString().ShouldBe("string");
         properties.GetProperty("citationNumbers").GetProperty("type").GetString().ShouldBe("array");
         properties.GetProperty("citationNumbers").GetProperty("items").GetProperty("type").GetString().ShouldBe("integer");

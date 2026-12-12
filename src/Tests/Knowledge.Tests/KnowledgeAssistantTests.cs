@@ -47,6 +47,28 @@ public sealed class KnowledgeAssistantTests
     }
 
     [Fact]
+    public async Task Answer_prompt_omits_empty_navigation_anchor_but_retains_the_authorized_quote()
+    {
+        using var database = new KnowledgeTestDatabase();
+        using var db = database.Create("tenant-a");
+        Guid user = Guid.NewGuid();
+        const string provision = "Hold original records for seven business days.";
+        const string source = "<a id=\"retention\"></a>\n" + provision;
+        await KnowledgeTestDatabase.SeedAsync(db, user, source);
+        var model = Substitute.For<IChatClient>();
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                var messages = call.ArgAt<IEnumerable<ChatMessage>>(0).ToArray();
+                using var context = JsonDocument.Parse(messages.Single(m => m.Role == ChatRole.User).Text);
+                context.RootElement.GetProperty("evidence")[0].GetProperty("text").GetString().ShouldBe(provision);
+                return ModelResponse(provision + " [1]");
+            });
+        var result = await Create(db, user, model).AskAsync(new("How long should we hold original records?", Language: "en"), CancellationToken.None);
+        result.Citations.ShouldHaveSingleItem().Quote.ShouldBe(source);
+    }
+
+    [Fact]
     public async Task No_evidence_refuses_without_calling_a_model()
     {
         using var database = new KnowledgeTestDatabase();
