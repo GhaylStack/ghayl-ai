@@ -32,7 +32,18 @@ python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server
 
 The launcher restores pinned dependencies, builds the API and migrator, runs `apply --seed`, starts model services, then the API and dashboard. Visit [localhost:5174](http://localhost:5174). On first setup choose tenant `root`, user `admin@root.com` and the generated `DEMO_PASSWORD` stored in the private file. Change the password. Restarting does not reset it. Only for a disposable demonstration, add `--seed-demo` and use `acme` and `admin@acme.com`. The local configuration uses development endpoints and an optional SMTP catcher on port 1025. Do not expose the development server or send real mail from it.
 
-Create a private collection, add a short text, search for it and ask a question. Open the citation and verify its revision. Check **Model & services** for each service. API liveness at [5080](http://127.0.0.1:5080/health/live) is separate from generation on 8099 and embedding on 8100. Use `--retrieval-mode lexical` to skip the embedding server. The launcher still requires generation weights. For the measured CUDA configuration add `--chat-gpu-layers 99`. Embeddings stay on CPU. Keep other GPU workloads off the machine while measuring. Check private logs under `.data/logs` for missing executables, port conflicts or failed startup. Never share raw logs.
+Check **Model & services** for each service. API liveness at [5080](http://127.0.0.1:5080/health/live) is separate from generation on 8099 and embedding on 8100. Use `--retrieval-mode lexical` to skip the embedding server. The launcher still requires generation weights. For the measured CUDA configuration add `--chat-gpu-layers 99`. Embeddings stay on CPU. Keep other GPU workloads off the machine while measuring. Check private logs under `.data/logs` for missing executables, port conflicts or failed startup. Never share raw logs.
+
+## Check your first answer
+
+1. In **Knowledge library**, create a private collection called **Company policies**.
+2. Add a text document titled **Records retention policy**. Paste “Keep records for seven years from the date the file is closed.” Save it and search for **seven years** to check that you can find it.
+3. In **Ask Ghayl**, select **Company policies** and ask “How long do we keep records, and when does that period start?”
+4. Open **Records retention policy** below the answer. Check the version and confirm both details in the passage. The seven years start when the file closes.
+
+![Ask Ghayl with a question, an answer and a link to the policy](branding/showcase/ask-en-light.png)
+
+*The screenshot uses a simulated response. Your local model may phrase the answer differently.*
 
 ## Optional services
 
