@@ -8,10 +8,10 @@
       <DataCollector friendlyName="XPlat code coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <Include>[GhaylAI.Modules.*]*,[GhaylAI.Framework.*]*,[FSH.Modules.*]*,[FSH.Framework.*]*</Include>
+          <Include>[GhaylAI.Modules.*]*,[GhaylAI.Framework.*]*,[Ghayl.Modules.*]*,[Ghayl.Framework.*]*</Include>
           <!-- Excluded from the meaningful-coverage denominator: hosted/background
                services are long-running loops not driven by request flows or units. -->
-          <Exclude>[*.Tests]*,[*Tests]*,[GhaylAI.Migrations.*]*,[FSH.Starter.Migrations.*]*,[*]*.Migrations.*,[*]*HostedService</Exclude>
+          <Exclude>[*.Tests]*,[*Tests]*,[GhaylAI.Migrations.*]*,[Ghayl.Starter.Migrations.*]*,[*]*.Migrations.*,[*]*HostedService</Exclude>
           <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute,DebuggerNonUserCodeAttribute</ExcludeByAttribute>
           <SkipAutoProps>true</SkipAutoProps>
           <UseSourceLink>false</UseSourceLink>

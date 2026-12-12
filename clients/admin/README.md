@@ -22,7 +22,7 @@ npm install --prefix clients/admin   # one-time
 dotnet run --project src/Host/GhaylAI.AppHost
 ```
 
-Aspire dashboard will expose `fsh-admin` on <http://localhost:5173>.
+Aspire dashboard will expose `ghaylai-admin` on <http://localhost:5173>.
 
 ### Option B — run the frontend standalone
 
@@ -79,7 +79,7 @@ src/
 ## Authentication flow
 
 1. `POST /api/v1/identity/token/issue` with `{ email, password }` plus `tenant` header.
-2. Access + refresh tokens are stored in `localStorage` (keys prefixed `fsh.admin.`).
+2. Access + refresh tokens are stored in `localStorage` (keys prefixed `GhaylAI.admin.`).
 3. The API client attaches `Authorization: Bearer <access>` and `tenant: <slug>` on every call.
 4. On `401`, a single-flight refresh call hits `POST /api/v1/identity/token/refresh`, retries the original request, and logs the user out if the refresh fails.
 

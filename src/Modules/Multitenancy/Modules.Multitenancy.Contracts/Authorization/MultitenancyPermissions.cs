@@ -15,7 +15,7 @@ public static class MultitenancyPermissions
         public const string UpdateTheme         = $"Permissions.{Resource}.UpdateTheme";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Tenants",               ActionConstants.View,                Tenants.Resource, IsRoot: true),
         new("Create Tenants",             ActionConstants.Create,              Tenants.Resource, IsRoot: true),

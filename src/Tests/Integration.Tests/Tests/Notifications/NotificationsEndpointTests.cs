@@ -17,15 +17,15 @@ namespace Integration.Tests.Tests.Notifications;
 /// — this file seeds rows directly via the DbContext and focuses on the read/mark-read surface so
 /// edge cases (cross-user MarkRead, idempotency, unread filter, paging) are explicit.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class NotificationsEndpointTests
 {
     private const string NotificationsBasePath = "/api/v1/notifications";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public NotificationsEndpointTests(FshWebApplicationFactory factory)
+    public NotificationsEndpointTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -390,7 +390,7 @@ public sealed class NotificationsEndpointTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
             new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var user = await userManager.FindByIdAsync(userId);
         user.ShouldNotBeNull();
         if (!user.EmailConfirmed)

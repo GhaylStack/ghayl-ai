@@ -19,7 +19,7 @@ namespace Integration.Tests.Tests.Billing;
 /// via the DbContext so each test owns a unique (tenant, period) island and never collides on the
 /// ux_usage_snapshots_tenant_period_resource unique index.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class UsageSnapshotQueryTests
 {
     private const string BillingBasePath = "/api/v1/billing";
@@ -35,10 +35,10 @@ public sealed class UsageSnapshotQueryTests
     // counter hands each test a private period window away from other Billing tests' ranges.
     private static int s_periodCounter;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public UsageSnapshotQueryTests(FshWebApplicationFactory factory)
+    public UsageSnapshotQueryTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -319,7 +319,7 @@ public sealed class UsageSnapshotQueryTests
             new MultiTenantContext<AppTenantInfo>(tenant);
 
         var userManager = scope.ServiceProvider
-            .GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<GhaylAI.Modules.Identity.Domain.FshUser>>();
+            .GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<GhaylAI.Modules.Identity.Domain.GhaylUser>>();
         var user = await userManager.FindByIdAsync(userId);
         user.ShouldNotBeNull();
         if (!user.EmailConfirmed)

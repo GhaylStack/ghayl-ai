@@ -4,8 +4,8 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Reporting;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class ReportBrandTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class ReportBrandTests(GhaylWebApplicationFactory factory)
 {
     private static async Task UploadAsync(HttpClient client, byte[] png)
     {

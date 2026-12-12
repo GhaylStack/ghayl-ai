@@ -17,15 +17,15 @@ namespace Integration.Tests.Tests.Groups;
 /// must resolve the same union, or a user whose only role comes via a group fails every
 /// <c>.RequirePermission()</c> gate despite their JWT showing the role.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class GroupRolePermissionTests
 {
     private const string ProbePermission = IdentityPermissions.Groups.Create;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public GroupRolePermissionTests(FshWebApplicationFactory factory)
+    public GroupRolePermissionTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -155,8 +155,8 @@ public sealed class GroupRolePermissionTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
-        var user = new FshUser
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
+        var user = new GhaylUser
         {
             FirstName = "GroupRole",
             LastName = "Probe",

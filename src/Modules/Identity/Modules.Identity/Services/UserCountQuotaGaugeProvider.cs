@@ -15,9 +15,9 @@ namespace GhaylAI.Modules.Identity.Services;
 /// </summary>
 internal sealed class UserCountQuotaGaugeProvider : IQuotaGaugeProvider
 {
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
 
-    public UserCountQuotaGaugeProvider(UserManager<FshUser> userManager)
+    public UserCountQuotaGaugeProvider(UserManager<GhaylUser> userManager)
     {
         ArgumentNullException.ThrowIfNull(userManager);
         _userManager = userManager;

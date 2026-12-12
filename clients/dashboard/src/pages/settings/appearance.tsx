@@ -64,7 +64,7 @@ export function AppearanceSettings() {
   }, []);
 
   return (
-    <div className="space-y-6 fsh-enter">
+    <div className="space-y-6 ghayl-enter">
       {/* Theme */}
       <Card>
         <CardHeader>

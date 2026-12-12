@@ -41,8 +41,8 @@ test("real login, upload, retrieval, generated tasks, source verification, and h
   page.on("pageerror", (error) => failures.push(error.message));
   await page.goto("/login");
   await page.evaluate(() => {
-    localStorage.setItem("fsh.dashboard.lng", "en-US");
-    localStorage.setItem("fsh.theme", "light");
+    localStorage.setItem("GhaylAI.dashboard.lng", "en-US");
+    localStorage.setItem("GhaylAI.theme", "light");
   });
   await page.reload();
   await page.locator("#tenant").fill(credentials.tenant);
@@ -240,8 +240,8 @@ test("real login, upload, retrieval, generated tasks, source verification, and h
   // Exercise the real Arabic route using the same login and API. Only presentation
   // preferences are changed; neither auth nor responses are injected.
   await page.evaluate(() => {
-    localStorage.setItem("fsh.dashboard.lng", "ar-OM");
-    localStorage.setItem("fsh.theme", "dark");
+    localStorage.setItem("GhaylAI.dashboard.lng", "ar-OM");
+    localStorage.setItem("GhaylAI.theme", "dark");
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -275,8 +275,8 @@ test("real login, upload, retrieval, generated tasks, source verification, and h
 
   // Delete the real source and verify the saved answer is redacted on re-read.
   await page.evaluate(() => {
-    localStorage.setItem("fsh.dashboard.lng", "en-US");
-    localStorage.setItem("fsh.theme", "light");
+    localStorage.setItem("GhaylAI.dashboard.lng", "en-US");
+    localStorage.setItem("GhaylAI.theme", "light");
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/knowledge/library");

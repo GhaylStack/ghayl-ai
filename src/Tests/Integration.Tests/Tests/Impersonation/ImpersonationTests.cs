@@ -24,7 +24,7 @@ namespace Integration.Tests.Tests.Impersonation;
 /// can exercise both intra-tenant (tenant admin impersonating their own user) and
 /// cross-tenant (root operator impersonating into another tenant) paths.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ImpersonationTests : IAsyncLifetime
 {
     private const string ImpersonationBasePath = TestConstants.IdentityBasePath + "/impersonation";
@@ -35,7 +35,7 @@ public sealed class ImpersonationTests : IAsyncLifetime
         PropertyNameCaseInsensitive = true,
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
     // Populated by InitializeAsync — a freshly provisioned tenant with a known admin user.
@@ -44,7 +44,7 @@ public sealed class ImpersonationTests : IAsyncLifetime
     private string _tenantAdminUserId = default!;
     private string _rootAdminUserId = default!;
 
-    public ImpersonationTests(FshWebApplicationFactory factory)
+    public ImpersonationTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -876,7 +876,7 @@ public sealed class ImpersonationTests : IAsyncLifetime
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
             new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var user = await userManager.FindByIdAsync(userId);
         user.ShouldNotBeNull();
         if (!user.EmailConfirmed)

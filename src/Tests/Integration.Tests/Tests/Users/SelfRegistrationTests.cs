@@ -3,12 +3,12 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Users;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class SelfRegistrationTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public SelfRegistrationTests(FshWebApplicationFactory factory)
+    public SelfRegistrationTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

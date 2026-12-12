@@ -21,7 +21,7 @@ public static class TicketsPermissions
         public const string Comment  = $"Permissions.{Resource}.Comment";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("Manage ticket SLA policies", "ManageSla", Tickets.Resource),
         new("Respond to scoped SLA tickets", "Respond", Tickets.Resource),

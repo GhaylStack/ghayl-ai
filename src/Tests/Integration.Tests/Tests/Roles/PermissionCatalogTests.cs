@@ -12,14 +12,14 @@ namespace Integration.Tests.Tests.Roles;
 /// catalog is the root cause of the "N enabled / M total" drift bug the editor used to
 /// show before the endpoint was added.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class PermissionCatalogTests
 {
     private const string CatalogPath = TestConstants.IdentityBasePath + "/permissions/catalog";
     private readonly AuthHelper _auth;
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public PermissionCatalogTests(FshWebApplicationFactory factory)
+    public PermissionCatalogTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
         _factory = factory;

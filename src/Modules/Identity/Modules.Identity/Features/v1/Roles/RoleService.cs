@@ -16,7 +16,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Identity.Features.v1.Roles;
 
-public sealed class RoleService(RoleManager<FshRole> roleManager,
+public sealed class RoleService(RoleManager<GhaylRole> roleManager,
     IdentityDbContext context,
     IMultiTenantContextAccessor<AppTenantInfo> multiTenantContextAccessor,
     ICurrentUser currentUser,
@@ -59,11 +59,11 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
         CancellationToken cancellationToken = default)
     {
         if (roleManager is null)
-            throw new NotFoundException("RoleManager<FshRole> not resolved. Check Identity registration.")
+            throw new NotFoundException("RoleManager<GhaylRole> not resolved. Check Identity registration.")
                 .Localized<IdentityResources>("Identity.RoleManagerNotResolved");
 
         if (roleManager.Roles is null)
-            throw new NotFoundException("Role store not configured. Ensure .AddRoles<FshRole>() and EF stores.")
+            throw new NotFoundException("Role store not configured. Ensure .AddRoles<GhaylRole>() and EF stores.")
                 .Localized<IdentityResources>("Identity.RoleStoreNotConfigured");
 
         var page = Math.Max(1, pageNumber);
@@ -99,7 +99,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
 
     public async Task<RoleDto?> GetRoleAsync(string id, CancellationToken cancellationToken = default)
     {
-        FshRole? role = await roleManager.FindByIdAsync(id);
+        GhaylRole? role = await roleManager.FindByIdAsync(id);
 
         _ = role ?? throw new NotFoundException("role not found").Localized<IdentityResources>("Identity.RoleNotFound");
 
@@ -108,7 +108,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
 
     public async Task<RoleDto> CreateOrUpdateRoleAsync(string roleId, string name, string description, CancellationToken cancellationToken = default)
     {
-        FshRole? role = string.IsNullOrEmpty(roleId)
+        GhaylRole? role = string.IsNullOrEmpty(roleId)
             ? null
             : await roleManager.FindByIdAsync(roleId);
 
@@ -128,7 +128,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
             // No new role can be created using a system role's name.
             EnsureNotSystemRole(name, "Cannot create a role using a system role's name.", "Identity.CannotCreateWithSystemRoleName");
 
-            role = new FshRole(name, description);
+            role = new GhaylRole(name, description);
             EnsureSucceeded(await roleManager.CreateAsync(role));
         }
 
@@ -137,7 +137,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
 
     public async Task DeleteRoleAsync(string id, CancellationToken cancellationToken = default)
     {
-        FshRole? role = await roleManager.FindByIdAsync(id);
+        GhaylRole? role = await roleManager.FindByIdAsync(id);
 
         _ = role ?? throw new NotFoundException("role not found").Localized<IdentityResources>("Identity.RoleNotFound");
 
@@ -220,7 +220,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
         permissions.RemoveAll(rootOnly.Contains);
     }
 
-    private async Task RemoveRevokedPermissionsAsync(FshRole role, IList<System.Security.Claims.Claim> currentClaims, List<string> permissions, CancellationToken cancellationToken = default)
+    private async Task RemoveRevokedPermissionsAsync(GhaylRole role, IList<System.Security.Claims.Claim> currentClaims, List<string> permissions, CancellationToken cancellationToken = default)
     {
         var claimsToRemove = currentClaims.Where(c => !permissions.Exists(p => p == c.Value));
 
@@ -237,7 +237,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
         }
     }
 
-    private async Task AddNewPermissionsAsync(FshRole role, IList<System.Security.Claims.Claim> currentClaims, List<string> permissions, CancellationToken cancellationToken = default)
+    private async Task AddNewPermissionsAsync(GhaylRole role, IList<System.Security.Claims.Claim> currentClaims, List<string> permissions, CancellationToken cancellationToken = default)
     {
         var newPermissions = permissions
             .Where(p => !string.IsNullOrEmpty(p) && !currentClaims.Any(c => c.Value == p))
@@ -246,7 +246,7 @@ public sealed class RoleService(RoleManager<FshRole> roleManager,
 
         foreach (string permission in newPermissions)
         {
-            context.RoleClaims.Add(new FshRoleClaim
+            context.RoleClaims.Add(new GhaylRoleClaim
             {
                 RoleId = role.Id,
                 ClaimType = ClaimConstants.Permission,

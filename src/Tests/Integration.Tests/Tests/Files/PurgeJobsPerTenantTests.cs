@@ -24,16 +24,16 @@ namespace Integration.Tests.Tests.Files;
 /// scope (the shape Hangfire's activator gives it) and run once. Every tenant's rows and blobs must be
 /// purged, and the deleted-files purge must refund each tenant's storage quota under that tenant's id.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class PurgeJobsPerTenantTests
 {
     private const string FilesBasePath = "/api/v1/files";
     private const int FileSize = 256;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public PurgeJobsPerTenantTests(FshWebApplicationFactory factory)
+    public PurgeJobsPerTenantTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -59,7 +59,7 @@ public sealed class PurgeJobsPerTenantTests
             seeded.Add((tenantId, id, key));
         }
 
-        // Act — fresh scope, no tenant set, as FshJobActivator gives a job registered via AddOrUpdate.
+        // Act — fresh scope, no tenant set, as GhaylJobActivator gives a job registered via AddOrUpdate.
         using (var jobScope = _factory.Services.CreateScope())
         {
             var job = ActivatorUtilities.CreateInstance<PurgeDeletedFilesJob>(jobScope.ServiceProvider, quotas);
@@ -127,7 +127,7 @@ public sealed class PurgeJobsPerTenantTests
         defaultConnection.ShouldNotBeNullOrWhiteSpace();
         var dedicatedConnection = new NpgsqlConnectionStringBuilder(defaultConnection)
         {
-            Database = $"fsh_{prefix.Replace('-', '_')}_{uniqueId}",
+            Database = $"ghayl_{prefix.Replace('-', '_')}_{uniqueId}",
         }.ConnectionString;
 
         await CreateTenantAsync(rootClient, sharedTenantId, connectionString: null);

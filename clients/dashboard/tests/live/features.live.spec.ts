@@ -39,8 +39,8 @@ test("feature: real OCR correction and local recording transcription through the
   try {
     await page.goto("/login");
     await page.evaluate(() => {
-      localStorage.setItem("fsh.dashboard.lng", "en-US");
-      localStorage.setItem("fsh.theme", "light");
+      localStorage.setItem("GhaylAI.dashboard.lng", "en-US");
+      localStorage.setItem("GhaylAI.theme", "light");
     });
     await page.reload();
     await page.locator("#tenant").fill(tenant);

@@ -10,10 +10,10 @@ namespace Integration.Tests.Tests.Webhooks;
 /// the HTTP/dispatch tests don't exercise directly (they always use a single, exact-match event).
 /// No web host is required; the entity is constructed in-process.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WebhookSubscriptionDomainTests
 {
-    public WebhookSubscriptionDomainTests(FshWebApplicationFactory factory)
+    public WebhookSubscriptionDomainTests(GhaylWebApplicationFactory factory)
     {
         // Factory is injected to satisfy the shared collection fixture; these tests are
         // pure-domain and don't touch the host.

@@ -11,10 +11,10 @@ namespace GhaylAI.Modules.Identity.Features.v1.TwoFactor.VerifyEnroll;
 public sealed class VerifyEnrollTwoFactorCommandHandler
     : ICommandHandler<VerifyEnrollTwoFactorCommand, bool>
 {
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly ICurrentUser _currentUser;
 
-    public VerifyEnrollTwoFactorCommandHandler(UserManager<FshUser> userManager, ICurrentUser currentUser)
+    public VerifyEnrollTwoFactorCommandHandler(UserManager<GhaylUser> userManager, ICurrentUser currentUser)
     {
         _userManager = userManager;
         _currentUser = currentUser;

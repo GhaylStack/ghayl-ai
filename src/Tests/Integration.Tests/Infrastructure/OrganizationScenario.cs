@@ -13,7 +13,7 @@ using System.Security.Claims;
 
 namespace Integration.Tests.Infrastructure;
 
-internal sealed class OrganizationScenario(FshWebApplicationFactory factory)
+internal sealed class OrganizationScenario(GhaylWebApplicationFactory factory)
 {
     private const string Base = "/api/v1/organizations";
     internal async Task<(Guid Id, string Email)> CreateUserAsync(HttpClient admin, params string[] additionalPermissions)
@@ -30,12 +30,12 @@ internal sealed class OrganizationScenario(FshWebApplicationFactory factory)
         using var scope = factory.Services.CreateScope();
         var tenant = await scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync("root");
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
-        var manager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var manager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var user = await manager.FindByIdAsync(id);
         user!.EmailConfirmed = true;
         (await manager.UpdateAsync(user)).Succeeded.ShouldBeTrue();
-        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<FshRole>>();
-        var role = new FshRole($"org-editor-{id}");
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<GhaylRole>>();
+        var role = new GhaylRole($"org-editor-{id}");
         (await roles.CreateAsync(role)).Succeeded.ShouldBeTrue();
         (await roles.AddClaimAsync(role, new Claim(ClaimConstants.Permission, OrganizationsPermissions.ManageHierarchy))).Succeeded.ShouldBeTrue();
         foreach (string permission in additionalPermissions)
@@ -51,7 +51,7 @@ internal sealed class OrganizationScenario(FshWebApplicationFactory factory)
         using var scope = factory.Services.CreateScope();
         var tenant = await scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync("root");
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
-        var manager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var manager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var user = await manager.FindByIdAsync(userId.ToString());
         (await manager.RemoveFromRoleAsync(user!, $"org-editor-{userId}")).Succeeded.ShouldBeTrue();
         await scope.ServiceProvider.GetRequiredService<IUserPermissionService>().InvalidatePermissionCacheAsync(userId.ToString(), CancellationToken.None);

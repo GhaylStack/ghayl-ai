@@ -6,8 +6,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Integration.Tests.Tests.Reporting;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class ReportBudgetTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class ReportBudgetTests(GhaylWebApplicationFactory factory)
 {
     private sealed class SlowProvider : IReportDataProvider
     {

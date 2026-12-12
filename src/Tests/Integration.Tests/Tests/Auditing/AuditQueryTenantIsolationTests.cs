@@ -9,12 +9,12 @@ namespace Integration.Tests.Tests.Auditing;
 /// on Finbuckle's anonymous tenant query filter rather than an explicit
 /// predicate) also refuse to surface another tenant's audit rows.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class AuditQueryTenantIsolationTests
 {
     private readonly AuthHelper _auth;
 
-    public AuditQueryTenantIsolationTests(FshWebApplicationFactory factory)
+    public AuditQueryTenantIsolationTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

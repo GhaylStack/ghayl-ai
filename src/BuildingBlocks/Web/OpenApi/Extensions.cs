@@ -27,11 +27,11 @@ public static class Extensions
             .Validate(o => !string.IsNullOrWhiteSpace(o.Description), "OpenApi:Description is required.")
             .ValidateOnStart();
 
-        var fshOptions = configuration.GetSection(nameof(OpenApiOptions)).Get<OpenApiOptions>();
+        var ghaylOptions = configuration.GetSection(nameof(OpenApiOptions)).Get<OpenApiOptions>();
 
         // One OpenAPI document per API version. Asp.Versioning's GroupNameFormat "'v'VVV" groups
         // endpoints as "v1", "v2", …; each AddOpenApi(groupName) includes only that group's endpoints.
-        var versions = fshOptions?.Versions is { Length: > 0 } ? fshOptions.Versions : ["v1"];
+        var versions = ghaylOptions?.Versions is { Length: > 0 } ? ghaylOptions.Versions : ["v1"];
         foreach (var version in versions)
         {
             services.AddOpenApi(version, options =>

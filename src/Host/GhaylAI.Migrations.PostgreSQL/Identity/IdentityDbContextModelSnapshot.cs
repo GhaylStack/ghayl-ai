@@ -22,7 +22,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.FshRole", b =>
+            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.GhaylRole", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -57,7 +57,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
                     b.HasAnnotation("Finbuckle:MultiTenant", true);
                 });
 
-            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.FshRoleClaim", b =>
+            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.GhaylRoleClaim", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -96,7 +96,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
                     b.HasAnnotation("Finbuckle:MultiTenant", true);
                 });
 
-            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.FshUser", b =>
+            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.GhaylUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -648,9 +648,9 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
                     b.HasAnnotation("Finbuckle:MultiTenant", true);
                 });
 
-            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.FshRoleClaim", b =>
+            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.GhaylRoleClaim", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshRole", null)
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -665,7 +665,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshRole", "Role")
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylRole", "Role")
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -678,7 +678,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.PasswordHistory", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", "User")
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", "User")
                         .WithMany("PasswordHistories")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -695,7 +695,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", "User")
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -708,7 +708,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.UserSession", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", "User")
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -719,7 +719,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", null)
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -728,7 +728,7 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", null)
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -737,13 +737,13 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshRole", null)
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylRole", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", null)
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -752,14 +752,14 @@ namespace GhaylAI.Migrations.PostgreSQL.Identity
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("GhaylAI.Modules.Identity.Domain.FshUser", null)
+                    b.HasOne("GhaylAI.Modules.Identity.Domain.GhaylUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.FshUser", b =>
+            modelBuilder.Entity("GhaylAI.Modules.Identity.Domain.GhaylUser", b =>
                 {
                     b.Navigation("PasswordHistories");
                 });

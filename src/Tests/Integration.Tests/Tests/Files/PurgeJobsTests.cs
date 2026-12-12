@@ -23,14 +23,14 @@ namespace Integration.Tests.Tests.Files;
 /// a purgeable precondition. The real S3 (RustFS) RemoveAsync runs against bytes that were genuinely
 /// PUT, so this also exercises S3StorageService.RemoveAsync (DeleteObject) end-to-end.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class PurgeJobsTests
 {
     private const string FilesBasePath = "/api/v1/files";
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public PurgeJobsTests(FshWebApplicationFactory factory)
+    public PurgeJobsTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

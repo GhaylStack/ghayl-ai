@@ -29,17 +29,17 @@ public sealed class StaleProfileLocalizationTests
     public async Task UpdateAsync_with_a_stale_stamp_throws_a_localizable_412()
     {
         // Arrange
-        var userManager = Substitute.For<UserManager<FshUser>>(
-            Substitute.For<IUserStore<FshUser>>(), null, null, null, null, null, null, null, null);
-        var signInManager = Substitute.For<SignInManager<FshUser>>(
+        var userManager = Substitute.For<UserManager<GhaylUser>>(
+            Substitute.For<IUserStore<GhaylUser>>(), null, null, null, null, null, null, null, null);
+        var signInManager = Substitute.For<SignInManager<GhaylUser>>(
             userManager,
             Substitute.For<IHttpContextAccessor>(),
-            Substitute.For<IUserClaimsPrincipalFactory<FshUser>>(),
+            Substitute.For<IUserClaimsPrincipalFactory<GhaylUser>>(),
             Options.Create(new IdentityOptions()),
-            Substitute.For<ILogger<SignInManager<FshUser>>>(),
+            Substitute.For<ILogger<SignInManager<GhaylUser>>>(),
             Substitute.For<IAuthenticationSchemeProvider>(),
-            Substitute.For<IUserConfirmation<FshUser>>());
-        var user = new FshUser { Id = "u1", Email = "u@codefi.com.br", UserName = "u", ConcurrencyStamp = "current" };
+            Substitute.For<IUserConfirmation<GhaylUser>>());
+        var user = new GhaylUser { Id = "u1", Email = "u@codefi.com.br", UserName = "u", ConcurrencyStamp = "current" };
         userManager.FindByIdAsync("u1").Returns(user);
         var sut = new UserProfileService(
             userManager,

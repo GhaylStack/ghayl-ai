@@ -14,14 +14,14 @@ public sealed class GetPermissionCatalogQueryHandler(
 {
     // Cache only immutable descriptions. Resolve the caller's tenant on every request.
     // A late registration publishes a new list and the old entry can be collected.
-    private static readonly ConditionalWeakTable<IReadOnlyList<FshPermission>, Catalog> Catalogs = new();
+    private static readonly ConditionalWeakTable<IReadOnlyList<GhaylPermission>, Catalog> Catalogs = new();
 
-    private sealed class Catalog(IReadOnlyList<FshPermission> source)
+    private sealed class Catalog(IReadOnlyList<GhaylPermission> source)
     {
         public IReadOnlyList<PermissionCatalogEntryDto> Admin { get; } = Build(source, false);
         public IReadOnlyList<PermissionCatalogEntryDto> Root { get; } = Build(source, true);
 
-        private static System.Collections.ObjectModel.ReadOnlyCollection<PermissionCatalogEntryDto> Build(IReadOnlyList<FshPermission> all, bool root) =>
+        private static System.Collections.ObjectModel.ReadOnlyCollection<PermissionCatalogEntryDto> Build(IReadOnlyList<GhaylPermission> all, bool root) =>
             Array.AsReadOnly(all.Where(p => root || !p.IsRoot).OrderBy(p => p.IsRoot)
                 .Select(p => new PermissionCatalogEntryDto(p.Name, p.Description, p.Resource, p.Action, p.IsBasic, p.IsRoot))
                 .ToArray());

@@ -9,7 +9,7 @@ public static class KnowledgePermissions
     public const string ManageIndex = "Permissions.Knowledge.ManageIndex";
     public const string ReviewSource = "Permissions.Knowledge.ReviewSource";
     public const string Ask = "Permissions.Knowledge.Ask";
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("Read authorized knowledge", "Read", "Knowledge", IsBasic: true),
         new("Manage owned knowledge collections", "Manage", "Knowledge", IsBasic: true),

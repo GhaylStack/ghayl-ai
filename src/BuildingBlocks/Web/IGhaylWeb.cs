@@ -1,5 +1,5 @@
 namespace GhaylAI.Framework.Web;
 
-public interface IFshWeb
+public interface IGhaylWeb
 {
 }

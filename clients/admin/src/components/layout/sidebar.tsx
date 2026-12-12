@@ -15,7 +15,7 @@ import {
   type NavSpec,
 } from "@/components/layout/nav-items";
 
-const COLLAPSED_KEY = "fsh.admin.sidebar.collapsed";
+const COLLAPSED_KEY = "GhaylAI.admin.sidebar.collapsed";
 
 /** Persisted collapsed state, reads localStorage on mount. */
 function useCollapsedSidebar() {

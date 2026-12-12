@@ -10,9 +10,9 @@ public sealed class AuthHelper
         PropertyNameCaseInsensitive = true
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public AuthHelper(FshWebApplicationFactory factory)
+    public AuthHelper(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

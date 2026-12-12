@@ -698,7 +698,7 @@
       transparent
     );
     transform: translateX(-100%);
-    animation: fsh-shimmer 2.4s var(--ease-in-out-cubic) infinite;
+    animation: ghayl-shimmer 2.4s var(--ease-in-out-cubic) infinite;
   }
   .dark .skeleton {
     background: oklch(from var(--color-muted) l c h / 0.45);
@@ -725,7 +725,7 @@
     border-radius: 9999px;
     background: currentColor;
     opacity: 0.35;
-    animation: fsh-pulse 2.2s var(--ease-out-cubic) infinite;
+    animation: ghayl-pulse 2.2s var(--ease-out-cubic) infinite;
   }
 
   /* (Removed dead classes: glow-frame, text-gradient-brand, btn-shimmer,
@@ -747,17 +747,17 @@
   --------------------------------------------------------------------- */
 
   /* Token map — per-type tone color carried via custom property. */
-  [data-sonner-toaster] [data-sonner-toast].fsh-toast {
-    --fsh-toast-tone: var(--color-foreground);
+  [data-sonner-toaster] [data-sonner-toast].ghayl-toast {
+    --ghayl-toast-tone: var(--color-foreground);
   }
-  [data-sonner-toast][data-type="success"].fsh-toast { --fsh-toast-tone: var(--color-success); }
-  [data-sonner-toast][data-type="error"].fsh-toast   { --fsh-toast-tone: var(--color-destructive); }
-  [data-sonner-toast][data-type="warning"].fsh-toast { --fsh-toast-tone: var(--color-warning); }
-  [data-sonner-toast][data-type="info"].fsh-toast    { --fsh-toast-tone: var(--color-info); }
-  [data-sonner-toast][data-type="loading"].fsh-toast { --fsh-toast-tone: var(--color-primary); }
+  [data-sonner-toast][data-type="success"].ghayl-toast { --ghayl-toast-tone: var(--color-success); }
+  [data-sonner-toast][data-type="error"].ghayl-toast   { --ghayl-toast-tone: var(--color-destructive); }
+  [data-sonner-toast][data-type="warning"].ghayl-toast { --ghayl-toast-tone: var(--color-warning); }
+  [data-sonner-toast][data-type="info"].ghayl-toast    { --ghayl-toast-tone: var(--color-info); }
+  [data-sonner-toast][data-type="loading"].ghayl-toast { --ghayl-toast-tone: var(--color-primary); }
 
   /* Base shell — warm paper card, soft warm shadow, 14px radius. */
-  [data-sonner-toaster] [data-sonner-toast].fsh-toast {
+  [data-sonner-toaster] [data-sonner-toast].ghayl-toast {
     position: relative;
     display: flex !important;
     align-items: flex-start;
@@ -780,7 +780,7 @@
       0 8px 24px -8px oklch(0 0 0 / 0.12),
       0 24px 48px -16px oklch(0 0 0 / 0.08);
   }
-  .dark [data-sonner-toaster] [data-sonner-toast].fsh-toast {
+  .dark [data-sonner-toaster] [data-sonner-toast].ghayl-toast {
     box-shadow:
       0 1px 0 0 oklch(1 0 0 / 0.03) inset,
       0 1px 2px oklch(0 0 0 / 0.4),
@@ -790,7 +790,7 @@
 
   /* Left accent stripe — the signature detail. 3px wide, inset from
      top/bottom by 10px so it reads as a marker, not a border. */
-  [data-sonner-toast].fsh-toast::before {
+  [data-sonner-toast].ghayl-toast::before {
     content: "";
     position: absolute;
     inset-inline-start: 0;
@@ -801,12 +801,12 @@
     border-start-end-radius: 3px;
     border-end-end-radius: 3px;
     border-end-start-radius: 0;
-    background: var(--fsh-toast-tone);
+    background: var(--ghayl-toast-tone);
   }
 
   /* Sonner content wrapper — keep its block layout (we use flex on the
      toast root, not grid). */
-  [data-sonner-toast].fsh-toast > [data-content] {
+  [data-sonner-toast].ghayl-toast > [data-content] {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -817,7 +817,7 @@
 
   /* Icon chip — soft tinted square. Sonner injects the Lucide glyph
      via App.tsx's `icons` prop into this slot. */
-  [data-sonner-toast].fsh-toast [data-icon] {
+  [data-sonner-toast].ghayl-toast [data-icon] {
     flex-shrink: 0;
     display: inline-flex !important;
     align-items: center;
@@ -826,27 +826,27 @@
     height: 30px;
     margin: 1px 0 0 0 !important;
     border-radius: 9px;
-    background: color-mix(in oklab, var(--fsh-toast-tone) 12%, var(--color-card));
-    color: var(--fsh-toast-tone);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fsh-toast-tone) 22%, transparent);
+    background: color-mix(in oklab, var(--ghayl-toast-tone) 12%, var(--color-card));
+    color: var(--ghayl-toast-tone);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ghayl-toast-tone) 22%, transparent);
   }
-  [data-sonner-toast][data-type="loading"].fsh-toast [data-icon] {
+  [data-sonner-toast][data-type="loading"].ghayl-toast [data-icon] {
     background: color-mix(in oklab, var(--color-primary) 10%, var(--color-card));
   }
 
   /* Glyph sizing — Lucide icon rendered inside the chip. */
-  [data-sonner-toast].fsh-toast .fsh-toast-glyph {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-glyph {
     width: 18px;
     height: 18px;
-    color: var(--fsh-toast-tone);
+    color: var(--ghayl-toast-tone);
   }
-  [data-sonner-toast].fsh-toast .fsh-toast-glyph-spin {
-    animation: fsh-toast-glyph-spin 900ms linear infinite;
+  [data-sonner-toast].ghayl-toast .ghayl-toast-glyph-spin {
+    animation: ghayl-toast-glyph-spin 900ms linear infinite;
   }
-  @keyframes fsh-toast-glyph-spin { to { transform: rotate(360deg); } }
+  @keyframes ghayl-toast-glyph-spin { to { transform: rotate(360deg); } }
 
   /* Title — display face, 14px, tight letter-spacing. */
-  [data-sonner-toast].fsh-toast .fsh-toast-title {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-title {
     font-family: var(--font-display);
     font-size: 14px;
     font-weight: 600;
@@ -855,12 +855,12 @@
     color: var(--color-foreground);
     margin: 0;
   }
-  [data-sonner-toast].fsh-toast .fsh-toast-title::before {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-title::before {
     display: none !important;
   }
 
   /* Description — muted body sans-face. */
-  [data-sonner-toast].fsh-toast .fsh-toast-description {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-description {
     font-family: var(--font-sans);
     font-size: 12.5px;
     font-weight: 400;
@@ -870,7 +870,7 @@
   }
 
   /* Close — hover-reveal X button pinned top-right. */
-  [data-sonner-toast].fsh-toast .fsh-toast-close {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-close {
     position: absolute !important;
     top: 10px !important;
     inset-inline-end: 10px !important;
@@ -893,20 +893,20 @@
       background-color 150ms ease,
       color 150ms ease;
   }
-  [data-sonner-toast].fsh-toast:hover .fsh-toast-close {
+  [data-sonner-toast].ghayl-toast:hover .ghayl-toast-close {
     opacity: 1;
   }
-  [data-sonner-toast].fsh-toast .fsh-toast-close:hover {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-close:hover {
     background: var(--color-muted) !important;
     color: var(--color-foreground) !important;
   }
-  [data-sonner-toast].fsh-toast .fsh-toast-close svg {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-close svg {
     width: 11px;
     height: 11px;
   }
 
   /* Action + cancel — inline-block under the description. */
-  [data-sonner-toast].fsh-toast .fsh-toast-action {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-action {
     margin-inline-start: auto;
     margin-top: 6px;
     padding: 6px 12px !important;
@@ -921,11 +921,11 @@
     cursor: pointer;
     transition: transform 120ms ease, opacity 120ms ease;
   }
-  [data-sonner-toast].fsh-toast .fsh-toast-action:hover {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-action:hover {
     opacity: 0.9;
     transform: translateY(-1px);
   }
-  [data-sonner-toast].fsh-toast .fsh-toast-cancel {
+  [data-sonner-toast].ghayl-toast .ghayl-toast-cancel {
     margin-top: 6px;
     padding: 6px 12px !important;
     font-size: 12px !important;
@@ -937,36 +937,36 @@
   }
 
   /* Entrance: slide-from-right + fade. */
-  [data-sonner-toaster][data-y-position="top"] [data-sonner-toast].fsh-toast[data-mounted="true"] {
-    animation: fsh-toast-enter 320ms var(--ease-out-cubic) both;
+  [data-sonner-toaster][data-y-position="top"] [data-sonner-toast].ghayl-toast[data-mounted="true"] {
+    animation: ghayl-toast-enter 320ms var(--ease-out-cubic) both;
   }
-  @keyframes fsh-toast-enter {
+  @keyframes ghayl-toast-enter {
     0%   { opacity: 0; transform: translateX(var(--ghayl-toast-enter-x, 20px)) scale(0.98); }
     100% { opacity: 1; transform: translateX(0)    scale(1);    }
   }
-  [data-sonner-toaster] [data-sonner-toast].fsh-toast[data-removed="true"] {
-    animation: fsh-toast-exit 200ms var(--ease-out-cubic) forwards;
+  [data-sonner-toaster] [data-sonner-toast].ghayl-toast[data-removed="true"] {
+    animation: ghayl-toast-exit 200ms var(--ease-out-cubic) forwards;
   }
-  @keyframes fsh-toast-exit {
+  @keyframes ghayl-toast-exit {
     from { opacity: 1; transform: translateX(0)    scale(1);    }
     to   { opacity: 0; transform: translateX(var(--ghayl-toast-exit-x, 14px)) scale(0.98); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    [data-sonner-toast].fsh-toast,
-    [data-sonner-toast].fsh-toast .fsh-toast-glyph-spin {
+    [data-sonner-toast].ghayl-toast,
+    [data-sonner-toast].ghayl-toast .ghayl-toast-glyph-spin {
       animation: none !important;
     }
-    [data-sonner-toaster] [data-sonner-toast].fsh-toast[data-mounted="true"] {
-      animation: fsh-toast-fade-in 200ms var(--ease-out-cubic) both;
+    [data-sonner-toaster] [data-sonner-toast].ghayl-toast[data-mounted="true"] {
+      animation: ghayl-toast-fade-in 200ms var(--ease-out-cubic) both;
     }
-    @keyframes fsh-toast-fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ghayl-toast-fade-in { from { opacity: 0; } to { opacity: 1; } }
   }
 
   /* ── CHAT TOASTS — opt out of the console-card treatment.
         Sonner appends per-toast `className` to the toaster's global
-        classNames.toast, so the wrapper li carries BOTH .fsh-toast (from
-        FshToaster) AND .fsh-chat-toast-wrapper (per-toast). The rules
+        classNames.toast, so the wrapper li carries BOTH .ghayl-toast (from
+        GhaylToaster) AND .ghayl-chat-toast-wrapper (per-toast). The rules
         below neutralise every piece of console-card chrome — the
         gradient border, the frosted surface, the atmospheric glow, the
         icon disc, the drain bar, the close button — so the chat card
@@ -975,7 +975,7 @@
 
         We deliberately DO NOT `display: none` the title element itself,
         because sonner hosts the custom JSX inside it. ────────────── */
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper {
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper {
     display: block !important;
     grid-template-columns: none !important;
     grid-template-areas: none !important;
@@ -986,22 +986,22 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper::before,
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper::after {
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper::before,
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper::after {
     display: none !important;
   }
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper [data-icon],
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper .fsh-toast-close {
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper [data-icon],
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper .ghayl-toast-close {
     display: none !important;
   }
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper .fsh-toast-title {
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper .ghayl-toast-title {
     grid-area: unset !important;
     padding: 0 !important;
     margin: 0 !important;
     display: block !important;
     color: inherit !important;
   }
-  [data-sonner-toast].fsh-toast.fsh-chat-toast-wrapper .fsh-toast-title::before {
+  [data-sonner-toast].ghayl-toast.ghayl-chat-toast-wrapper .ghayl-toast-title::before {
     content: none !important;
     display: none !important;
   }
@@ -1031,22 +1031,22 @@
 /* ─────────────────────────────────────────────────────────────────────────
    ENTRY ANIMATIONS — orchestrated stagger on first paint.
    ─────────────────────────────────────────────────────────────────────── */
-@keyframes fsh-enter {
+@keyframes ghayl-enter {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
 }
-.fsh-enter   { animation: fsh-enter var(--duration-slow) var(--ease-out-cubic) both; }
-.fsh-enter-1 { animation-delay:  40ms; }
-.fsh-enter-2 { animation-delay:  90ms; }
-.fsh-enter-3 { animation-delay: 140ms; }
-.fsh-enter-4 { animation-delay: 200ms; }
-.fsh-enter-5 { animation-delay: 260ms; }
+.ghayl-enter   { animation: ghayl-enter var(--duration-slow) var(--ease-out-cubic) both; }
+.ghayl-enter-1 { animation-delay:  40ms; }
+.ghayl-enter-2 { animation-delay:  90ms; }
+.ghayl-enter-3 { animation-delay: 140ms; }
+.ghayl-enter-4 { animation-delay: 200ms; }
+.ghayl-enter-5 { animation-delay: 260ms; }
 
 /* Modern micro-animations referenced by .brand-mark, .skeleton, .pulse-dot */
-@keyframes fsh-spin    { to { transform: rotate(360deg); } }
-@keyframes fsh-shimmer { to { transform: translateX(100%); } }
+@keyframes ghayl-spin    { to { transform: rotate(360deg); } }
+@keyframes ghayl-shimmer { to { transform: translateX(100%); } }
 
-@keyframes fsh-pulse {
+@keyframes ghayl-pulse {
   0%   { transform: scale(1);   opacity: 0.40; }
   70%  { transform: scale(1.7); opacity: 0.00; }
   100% { transform: scale(1.7); opacity: 0.00; }
@@ -1054,33 +1054,33 @@
 
 /* Dialog enter/exit — overlay fades; content fades + scales + translates
    from -2px so the dialog "rises" into place.  */
-@keyframes fsh-overlay-in  { from { opacity: 0; }                                   to { opacity: 1; } }
-@keyframes fsh-overlay-out { from { opacity: 1; }                                   to { opacity: 0; } }
-@keyframes fsh-dialog-in   { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-@keyframes fsh-dialog-out  { from { opacity: 1; transform: translate(-50%, -50%) scale(1); }     to { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } }
-.animate-fsh-overlay-in  { animation: fsh-overlay-in  var(--duration-default) var(--ease-out-cubic) both; }
-.animate-fsh-overlay-out { animation: fsh-overlay-out var(--duration-fast)    var(--ease-out-cubic) both; }
-.animate-fsh-dialog-in   { animation: fsh-dialog-in   var(--duration-slow)    var(--ease-out-cubic) both; }
-.animate-fsh-dialog-out  { animation: fsh-dialog-out  var(--duration-fast)    var(--ease-out-cubic) both; }
+@keyframes ghayl-overlay-in  { from { opacity: 0; }                                   to { opacity: 1; } }
+@keyframes ghayl-overlay-out { from { opacity: 1; }                                   to { opacity: 0; } }
+@keyframes ghayl-dialog-in   { from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes ghayl-dialog-out  { from { opacity: 1; transform: translate(-50%, -50%) scale(1); }     to { opacity: 0; transform: translate(-50%, -48%) scale(0.96); } }
+.animate-ghayl-overlay-in  { animation: ghayl-overlay-in  var(--duration-default) var(--ease-out-cubic) both; }
+.animate-ghayl-overlay-out { animation: ghayl-overlay-out var(--duration-fast)    var(--ease-out-cubic) both; }
+.animate-ghayl-dialog-in   { animation: ghayl-dialog-in   var(--duration-slow)    var(--ease-out-cubic) both; }
+.animate-ghayl-dialog-out  { animation: ghayl-dialog-out  var(--duration-fast)    var(--ease-out-cubic) both; }
 
 /* Sheet (Radix Dialog with side variant) — slides in from the four
    edges. Consumed by mobile drawer + side sheets. */
-@keyframes fsh-sheet-in-right   { from { transform: translateX( 100%); } to { transform: translateX(0); } }
-@keyframes fsh-sheet-out-right  { from { transform: translateX(0); }     to { transform: translateX( 100%); } }
-@keyframes fsh-sheet-in-left    { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-@keyframes fsh-sheet-out-left   { from { transform: translateX(0); }     to { transform: translateX(-100%); } }
-@keyframes fsh-sheet-in-top     { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-@keyframes fsh-sheet-out-top    { from { transform: translateY(0); }     to { transform: translateY(-100%); } }
-@keyframes fsh-sheet-in-bottom  { from { transform: translateY( 100%); } to { transform: translateY(0); } }
-@keyframes fsh-sheet-out-bottom { from { transform: translateY(0); }     to { transform: translateY( 100%); } }
-.animate-fsh-sheet-in-right   { animation: fsh-sheet-in-right   var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-right  { animation: fsh-sheet-out-right  var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-in-left    { animation: fsh-sheet-in-left    var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-left   { animation: fsh-sheet-out-left   var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-in-top     { animation: fsh-sheet-in-top     var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-top    { animation: fsh-sheet-out-top    var(--duration-fast) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-in-bottom  { animation: fsh-sheet-in-bottom  var(--duration-slow) var(--ease-out-cubic) both; }
-.animate-fsh-sheet-out-bottom { animation: fsh-sheet-out-bottom var(--duration-fast) var(--ease-out-cubic) both; }
+@keyframes ghayl-sheet-in-right   { from { transform: translateX( 100%); } to { transform: translateX(0); } }
+@keyframes ghayl-sheet-out-right  { from { transform: translateX(0); }     to { transform: translateX( 100%); } }
+@keyframes ghayl-sheet-in-left    { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes ghayl-sheet-out-left   { from { transform: translateX(0); }     to { transform: translateX(-100%); } }
+@keyframes ghayl-sheet-in-top     { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+@keyframes ghayl-sheet-out-top    { from { transform: translateY(0); }     to { transform: translateY(-100%); } }
+@keyframes ghayl-sheet-in-bottom  { from { transform: translateY( 100%); } to { transform: translateY(0); } }
+@keyframes ghayl-sheet-out-bottom { from { transform: translateY(0); }     to { transform: translateY( 100%); } }
+.animate-ghayl-sheet-in-right   { animation: ghayl-sheet-in-right   var(--duration-slow) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-out-right  { animation: ghayl-sheet-out-right  var(--duration-fast) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-in-left    { animation: ghayl-sheet-in-left    var(--duration-slow) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-out-left   { animation: ghayl-sheet-out-left   var(--duration-fast) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-in-top     { animation: ghayl-sheet-in-top     var(--duration-slow) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-out-top    { animation: ghayl-sheet-out-top    var(--duration-fast) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-in-bottom  { animation: ghayl-sheet-in-bottom  var(--duration-slow) var(--ease-out-cubic) both; }
+.animate-ghayl-sheet-out-bottom { animation: ghayl-sheet-out-bottom var(--duration-fast) var(--ease-out-cubic) both; }
 
 /* The rose + saffron upper-corner glows are static. They used to drift via an
    infinite background-position animation on body, which can't be composited:
@@ -1143,7 +1143,7 @@ body {
 
 /* Connection-state pill — used in the rail footer + bell footer to honestly
    reflect SignalR status. The dot pulses while reconnecting. */
-@keyframes fsh-chat-status-pulse {
+@keyframes ghayl-chat-status-pulse {
   0%, 100% { opacity: 1;   transform: scale(1);    }
   50%      { opacity: 0.4; transform: scale(0.78); }
 }
@@ -1165,7 +1165,7 @@ body {
 .chat-status-pill[data-status="connecting"]   .chat-status-dot {
   background-color: var(--color-warning);
   box-shadow: 0 0 0 3px oklch(from var(--color-warning) l c h / 0.18);
-  animation: fsh-chat-status-pulse 1.2s var(--ease-in-out-cubic) infinite;
+  animation: ghayl-chat-status-pulse 1.2s var(--ease-in-out-cubic) infinite;
 }
 .chat-status-pill[data-status="error"] .chat-status-dot,
 .chat-status-pill[data-status="idle"]  .chat-status-dot {

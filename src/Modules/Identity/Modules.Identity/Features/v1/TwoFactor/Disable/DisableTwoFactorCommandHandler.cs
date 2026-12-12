@@ -11,10 +11,10 @@ namespace GhaylAI.Modules.Identity.Features.v1.TwoFactor.Disable;
 public sealed class DisableTwoFactorCommandHandler
     : ICommandHandler<DisableTwoFactorCommand, bool>
 {
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly ICurrentUser _currentUser;
 
-    public DisableTwoFactorCommandHandler(UserManager<FshUser> userManager, ICurrentUser currentUser)
+    public DisableTwoFactorCommandHandler(UserManager<GhaylUser> userManager, ICurrentUser currentUser)
     {
         _userManager = userManager;
         _currentUser = currentUser;

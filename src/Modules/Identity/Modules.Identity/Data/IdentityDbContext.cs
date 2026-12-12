@@ -11,13 +11,13 @@ using Microsoft.Extensions.Options;
 
 namespace GhaylAI.Modules.Identity.Data;
 
-public class IdentityDbContext : MultiTenantIdentityDbContext<FshUser,
-    FshRole,
+public class IdentityDbContext : MultiTenantIdentityDbContext<GhaylUser,
+    GhaylRole,
     string,
     IdentityUserClaim<string>,
     IdentityUserRole<string>,
     IdentityUserLogin<string>,
-    FshRoleClaim,
+    GhaylRoleClaim,
     IdentityUserToken<string>,
     IdentityUserPasskey<string>>
 {

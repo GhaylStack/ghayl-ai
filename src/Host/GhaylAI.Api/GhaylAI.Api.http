@@ -1,0 +1,6 @@
+@Ghayl.Api_HostAddress = http://localhost:5014
+
+GET {{Ghayl.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

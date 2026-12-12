@@ -42,7 +42,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 
-[assembly: FshModule(typeof(GhaylAI.Modules.Catalog.CatalogModule), 600)]
+[assembly: GhaylModule(typeof(GhaylAI.Modules.Catalog.CatalogModule), 600)]
 
 namespace GhaylAI.Modules.Catalog;
 

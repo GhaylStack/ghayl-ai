@@ -4,13 +4,13 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Chat;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ChatMessagesTests
 {
     private const string ChatBasePath = "/api/v1/chat";
     private readonly AuthHelper _auth;
 
-    public ChatMessagesTests(FshWebApplicationFactory factory)
+    public ChatMessagesTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

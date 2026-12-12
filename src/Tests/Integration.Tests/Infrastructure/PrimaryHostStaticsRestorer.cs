@@ -11,7 +11,7 @@ namespace Integration.Tests.Infrastructure;
 /// <c>WithWebHostBuilder</c> points both at its own storage and audit channel, and when it is disposed
 /// they are left pointing at a dead store and a channel nobody reads: later enqueues throw
 /// <c>ObjectDisposedException</c> and request audits are silently lost.
-/// When any host from <see cref="FshWebApplicationFactory"/> stops, this points both back at the shared host.
+/// When any host from <see cref="GhaylWebApplicationFactory"/> stops, this points both back at the shared host.
 /// </summary>
 internal sealed class PrimaryHostStaticsRestorer : IHostedService
 {
@@ -19,13 +19,13 @@ internal sealed class PrimaryHostStaticsRestorer : IHostedService
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        var primaryStorage = FshWebApplicationFactory.PrimaryJobStorage;
+        var primaryStorage = GhaylWebApplicationFactory.PrimaryJobStorage;
         if (primaryStorage is not null && !ReferenceEquals(JobStorage.Current, primaryStorage))
         {
             JobStorage.Current = primaryStorage;
         }
 
-        if (FshWebApplicationFactory.PrimaryAuditingConfigurator is { } configurator)
+        if (GhaylWebApplicationFactory.PrimaryAuditingConfigurator is { } configurator)
         {
             await configurator.StartAsync(cancellationToken);
         }

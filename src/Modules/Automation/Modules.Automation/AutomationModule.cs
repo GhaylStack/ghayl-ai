@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-[assembly: FshModule(typeof(GhaylAI.Modules.Automation.AutomationModule), 970)]
+[assembly: GhaylModule(typeof(GhaylAI.Modules.Automation.AutomationModule), 970)]
 
 namespace GhaylAI.Modules.Automation;
 

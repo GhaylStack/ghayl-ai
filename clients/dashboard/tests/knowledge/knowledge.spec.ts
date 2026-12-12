@@ -61,7 +61,7 @@ const message = {
 async function setup(page: Page, locale = "en-US") {
   await seedAuthedSession(page, TEST_USER);
   await page.addInitScript((language) => {
-    localStorage.setItem("fsh.dashboard.lng", language);
+    localStorage.setItem("GhaylAI.dashboard.lng", language);
   }, locale);
   await installShellMocks(page);
   await mockJsonResponse(page, "**/api/v1/identity/permissions", [
@@ -197,7 +197,7 @@ test("sends the scoped question and opens a fresh authorized citation", async ({
 }) => {
   await page.clock.install();
   await setup(page);
-  await page.addInitScript(() => localStorage.setItem("fsh.theme", "light"));
+  await page.addInitScript(() => localStorage.setItem("GhaylAI.theme", "light"));
   await page.setViewportSize({ width: 1440, height: 1000 });
   let request: Record<string, unknown> | undefined;
   await mockJsonResponse(
@@ -345,7 +345,7 @@ test("Arabic mobile and dark mode retain localized actions and fit the viewport"
   page,
 }) => {
   await setup(page, "ar-OM");
-  await page.addInitScript(() => localStorage.setItem("fsh.theme", "dark"));
+  await page.addInitScript(() => localStorage.setItem("GhaylAI.theme", "dark"));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(

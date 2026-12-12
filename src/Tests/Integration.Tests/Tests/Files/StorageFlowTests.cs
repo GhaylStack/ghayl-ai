@@ -9,13 +9,13 @@ namespace Integration.Tests.Tests.Files;
 /// Exercises private S3 object delivery through the authorized Files content endpoint,
 /// including attachment/inline disposition, cache behavior and round-trip byte fidelity.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class StorageFlowTests
 {
     private const string FilesBasePath = "/api/v1/files";
     private readonly AuthHelper _auth;
 
-    public StorageFlowTests(FshWebApplicationFactory factory)
+    public StorageFlowTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

@@ -19,17 +19,17 @@ namespace Integration.Tests.Tests.Billing;
 /// subscription and line-item edges are exercised through the domain aggregates inside a tenant-scoped
 /// DbContext and verified by reading the persisted state back.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class BillingDomainEdgeTests
 {
     private const string BillingBasePath = "/api/v1/billing";
 
     private static int s_periodCounter;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public BillingDomainEdgeTests(FshWebApplicationFactory factory)
+    public BillingDomainEdgeTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

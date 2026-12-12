@@ -11,7 +11,7 @@ public static class OrganizationsPermissions
     public const string ManageGrants = "Permissions.Organizations.ManageGrants";
     public const string AccessAll = "Permissions.Organizations.AccessAll";
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View organization units", "View", Resource, IsBasic: true),
         new("Manage organization hierarchy", "ManageHierarchy", Resource),

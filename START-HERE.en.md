@@ -64,7 +64,7 @@ Install Tesseract, Poppler's pdftoppm, FFmpeg, CMake, Make and a C++ compiler. D
 python3 scripts/prepare-local.py --build-whisper
 ```
 
-The script verifies Arabic and English OCR data, the multilingual Whisper base model and the pinned whisper.cpp source. The CLI build is local. Review transcript text before using it as evidence. Recording translation is disabled by default. External provider accounts stay disconnected. See [connector limits](docs/features/connector-simulation.md).
+The script verifies Arabic and English OCR data, the multilingual Whisper base model and the pinned whisper.cpp source. The CLI build is local. Review transcript text before using it as evidence. Recording translation is disabled by default. The optional [single-file importer](docs/features/cloud-import.md#import-one-cloud-document) uses temporary authorization without linking an account. See [connector limits](docs/features/connector-simulation.md).
 
 ## Restart
 

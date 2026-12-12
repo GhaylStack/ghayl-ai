@@ -24,13 +24,13 @@ namespace Integration.Tests.Tests.Webhooks;
 /// bus, so a singleton recorder is visible to it. Publishing goes through the real bus, which closes
 /// the open generic for our event type.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WebhookFanoutTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public WebhookFanoutTests(FshWebApplicationFactory factory)
+    public WebhookFanoutTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

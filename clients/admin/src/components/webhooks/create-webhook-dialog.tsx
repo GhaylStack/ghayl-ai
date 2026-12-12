@@ -158,7 +158,7 @@ export function CreateWebhookDialog({
               <Input
                 id="webhook-url"
                 type="url"
-                placeholder="https://api.acme.com/webhooks/fsh"
+                placeholder="https://api.acme.com/webhooks/ghayl"
                 autoComplete="off"
                 className="font-mono"
                 aria-invalid={errors.url ? true : undefined}

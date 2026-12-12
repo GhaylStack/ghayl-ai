@@ -126,8 +126,8 @@ async function login(state: LiveState) {
   loopbackOrigin(process.env.GHAYL_AI_E2E_BASE_URL ?? "http://localhost:5174");
   await page.goto("/login");
   await page.evaluate(() => {
-    localStorage.setItem("fsh.dashboard.lng", "en-US");
-    localStorage.setItem("fsh.theme", "light");
+    localStorage.setItem("GhaylAI.dashboard.lng", "en-US");
+    localStorage.setItem("GhaylAI.theme", "light");
   });
   await page.reload();
   // Verify runtime API routing before submitting the development credentials.
@@ -156,7 +156,7 @@ async function login(state: LiveState) {
   const tokens = await issued.json() as { accessToken?: string };
   if (!tokens.accessToken) throw new Error("Live feature sign-in returned no access token.");
   state.session = { origin, accessToken: tokens.accessToken, tenant };
-  await expect.poll(() => page.evaluate(() => Boolean(localStorage.getItem("fsh.dashboard.accessToken"))))
+  await expect.poll(() => page.evaluate(() => Boolean(localStorage.getItem("GhaylAI.dashboard.accessToken"))))
     .toBe(true);
   await page.goto("/knowledge/automation");
   await expect(page.getByRole("heading", { name: "Knowledge workflows", exact: true })).toBeVisible();
@@ -271,8 +271,8 @@ test.describe("feature live automation", () => {
     await expect(results).toContainText(marker);
 
     await page.evaluate(() => {
-      localStorage.setItem("fsh.dashboard.lng", "ar-OM");
-      localStorage.setItem("fsh.theme", "dark");
+      localStorage.setItem("GhaylAI.dashboard.lng", "ar-OM");
+      localStorage.setItem("GhaylAI.theme", "dark");
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.reload();

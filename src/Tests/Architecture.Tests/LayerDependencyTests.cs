@@ -14,7 +14,7 @@ public class LayerDependencyTests
 {
     private static readonly Assembly[] ModuleAssemblies = ModuleAssemblyDiscovery.GetModuleAssemblies();
 
-    private static readonly Assembly CoreAssembly = typeof(IFshCore).Assembly;
+    private static readonly Assembly CoreAssembly = typeof(IGhaylCore).Assembly;
 
     [Fact]
     public void Core_Should_Not_Depend_On_EntityFramework()

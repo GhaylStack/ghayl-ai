@@ -15,7 +15,7 @@ namespace Integration.Tests.Tests.Auditing;
 /// does ToListAsync with no Skip/Take/cap and the validator does not require a time window, so an
 /// unpaged call materializes the whole matching set. A bounded API would cap the page size.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class SecurityAuditListBoundsTests
 {
     private const int SeededRows = 500;
@@ -24,10 +24,10 @@ public sealed class SecurityAuditListBoundsTests
     // "so an over-eager client can't pull a tenant's full session table in one round-trip".
     private const int ExpectedServerCap = 200;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public SecurityAuditListBoundsTests(FshWebApplicationFactory factory)
+    public SecurityAuditListBoundsTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

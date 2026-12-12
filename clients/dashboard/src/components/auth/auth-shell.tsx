@@ -67,7 +67,7 @@ export function AuthShell({
       </div>
 
       {/* Card column */}
-      <div className="relative z-10 w-full max-w-[420px] fsh-enter fsh-enter-1">
+      <div className="relative z-10 w-full max-w-[420px] ghayl-enter ghayl-enter-1">
         {/* Brand lockup — GhaylAI logo + Outfit wordmark + .NET 11 caption */}
         <div className="ghayl-auth-brand mb-8 flex flex-col items-center">
           <div className="flex items-center gap-2.5">

@@ -188,7 +188,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     environment:
-      FSH_API_URL: https://${GHAYL_PROD_API_HOST}
+      GHAYL_API_URL: https://${GHAYL_PROD_API_HOST}
     ports:
       - "127.0.0.1:${GHAYL_PROD_ADMIN_PORT:-8081}:80"
 
@@ -200,7 +200,7 @@ services:
     depends_on:
       api: { condition: service_healthy }
     environment:
-      FSH_API_URL: https://${GHAYL_PROD_API_HOST}
+      GHAYL_API_URL: https://${GHAYL_PROD_API_HOST}
     ports:
       - "127.0.0.1:${GHAYL_PROD_DASHBOARD_PORT:-8082}:80"
 

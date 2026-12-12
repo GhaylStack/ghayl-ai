@@ -10,7 +10,7 @@ namespace GhaylAI.Framework.Web.Cors;
 
 public static class Extensions
 {
-    private const string PolicyName = "FSHCorsPolicy";
+    private const string PolicyName = "GhaylCorsPolicy";
 
     public static IServiceCollection AddHeroCors(
         this IServiceCollection services,

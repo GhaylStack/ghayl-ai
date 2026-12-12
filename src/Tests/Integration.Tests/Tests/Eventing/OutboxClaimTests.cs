@@ -12,14 +12,14 @@ namespace Integration.Tests.Tests.Eventing;
 /// and publish every integration event twice. Claiming is a concurrency behaviour, so it needs a
 /// real Postgres — SKIP LOCKED has no in-memory equivalent.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class OutboxClaimTests
 {
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(5);
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public OutboxClaimTests(FshWebApplicationFactory factory)
+    public OutboxClaimTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

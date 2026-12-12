@@ -11,8 +11,8 @@ using P = GhaylAI.Modules.Workflows.Contracts.WorkflowPermissions;
 
 namespace Integration.Tests.Tests.Workflows;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed partial class WorkflowTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed partial class WorkflowTests(GhaylWebApplicationFactory factory)
 {
     private const string Base = "/api/v1/workflows";
     private readonly AuthHelper _auth = new(factory);

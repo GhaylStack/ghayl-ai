@@ -19,16 +19,16 @@ public sealed class EnrollTwoFactorCommandHandlerTests
     private const string SharedKey = "JBSWY3DPEHPK3PXP";
     private static readonly Guid UserId = Guid.Parse("7f1c2a4e-3b5d-4c6e-8f9a-0b1c2d3e4f50");
 
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly ICurrentUser _currentUser;
 
     public EnrollTwoFactorCommandHandlerTests()
     {
-        _userManager = Substitute.For<UserManager<FshUser>>(
-            Substitute.For<IUserStore<FshUser>>(), null, null, null, null, null, null, null, null);
+        _userManager = Substitute.For<UserManager<GhaylUser>>(
+            Substitute.For<IUserStore<GhaylUser>>(), null, null, null, null, null, null, null, null);
         _currentUser = Substitute.For<ICurrentUser>();
 
-        var user = new FshUser { Id = UserId.ToString(), Email = "jane@example.com" };
+        var user = new GhaylUser { Id = UserId.ToString(), Email = "jane@example.com" };
         _currentUser.IsAuthenticated().Returns(true);
         _currentUser.GetUserId().Returns(UserId);
         _userManager.FindByIdAsync(UserId.ToString()).Returns(user);

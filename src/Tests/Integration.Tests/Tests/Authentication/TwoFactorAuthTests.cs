@@ -20,7 +20,7 @@ namespace Integration.Tests.Tests.Authentication;
 /// a framework-compatible TOTP implementation that is a significant side quest. Tracked
 /// as backlog item 3.2b. Manual verification with a real authenticator app is routine.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class TwoFactorAuthTests
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -29,10 +29,10 @@ public sealed class TwoFactorAuthTests
         PropertyNameCaseInsensitive = true
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public TwoFactorAuthTests(FshWebApplicationFactory factory)
+    public TwoFactorAuthTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -214,7 +214,7 @@ public sealed class TwoFactorAuthTests
         return enabled;
     }
 
-    private async Task WithRootTenantScopeAsync(Func<UserManager<FshUser>, Task> action)
+    private async Task WithRootTenantScopeAsync(Func<UserManager<GhaylUser>, Task> action)
     {
         using var scope = _factory.Services.CreateScope();
         var tenant = await scope.ServiceProvider
@@ -223,7 +223,7 @@ public sealed class TwoFactorAuthTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         await action(userManager);
     }
 

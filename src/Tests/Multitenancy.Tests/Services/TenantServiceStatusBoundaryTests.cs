@@ -42,7 +42,7 @@ public sealed class TenantServiceStatusBoundaryTests
 
         var sut = new TenantService(
             _store,
-            Options.Create(new DatabaseOptions { ConnectionString = "Host=localhost;Database=fsh;Username=x;Password=y" }),
+            Options.Create(new DatabaseOptions { ConnectionString = "Host=localhost;Database=ghayl;Username=x;Password=y" }),
             serviceProvider: null!,
             dbContext: null!,
             provisioningService: null!,

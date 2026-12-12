@@ -26,7 +26,7 @@ export function App() {
           <AuthProvider>
             <CommandPaletteProvider>
               <RouterProvider router={router} />
-              <FshToaster />
+              <GhaylToaster />
             </CommandPaletteProvider>
           </AuthProvider>
         </QueryClientProvider>
@@ -45,7 +45,7 @@ export function App() {
  * toast follows the OS prefers-color-scheme instead of the in-app
  * theme toggle.
  */
-function FshToaster() {
+function GhaylToaster() {
   const { i18n } = useTranslation("common");
   const dir = i18n.dir(i18n.resolvedLanguage ?? "en-US");
   const { resolved } = useTheme();
@@ -59,21 +59,21 @@ function FshToaster() {
       expand
       visibleToasts={4}
       icons={{
-        success: <CheckCircle2 className="fsh-toast-glyph" strokeWidth={2.25} />,
-        error: <AlertCircle className="fsh-toast-glyph" strokeWidth={2.25} />,
-        warning: <AlertTriangle className="fsh-toast-glyph" strokeWidth={2.25} />,
-        info: <Info className="fsh-toast-glyph" strokeWidth={2.25} />,
-        loading: <Loader2 className="fsh-toast-glyph fsh-toast-glyph-spin" strokeWidth={2.25} />,
+        success: <CheckCircle2 className="ghayl-toast-glyph" strokeWidth={2.25} />,
+        error: <AlertCircle className="ghayl-toast-glyph" strokeWidth={2.25} />,
+        warning: <AlertTriangle className="ghayl-toast-glyph" strokeWidth={2.25} />,
+        info: <Info className="ghayl-toast-glyph" strokeWidth={2.25} />,
+        loading: <Loader2 className="ghayl-toast-glyph ghayl-toast-glyph-spin" strokeWidth={2.25} />,
       }}
       toastOptions={{
         duration: 4200,
         classNames: {
-          toast: "fsh-toast",
-          title: "fsh-toast-title",
-          description: "fsh-toast-description",
-          closeButton: "fsh-toast-close",
-          actionButton: "fsh-toast-action",
-          cancelButton: "fsh-toast-cancel",
+          toast: "ghayl-toast",
+          title: "ghayl-toast-title",
+          description: "ghayl-toast-description",
+          closeButton: "ghayl-toast-close",
+          actionButton: "ghayl-toast-action",
+          cancelButton: "ghayl-toast-cancel",
         },
       }}
     />

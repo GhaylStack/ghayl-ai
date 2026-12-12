@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace GhaylAI.Modules.Identity.Services;
 
 internal sealed class UserStatusService(
-    UserManager<FshUser> userManager,
+    UserManager<GhaylUser> userManager,
     IMultiTenantContextAccessor<AppTenantInfo> multiTenantContextAccessor,
     ICurrentUser currentUser,
     IAuditClient auditClient) : IUserStatusService
@@ -180,8 +180,8 @@ internal sealed class UserStatusService(
 
     private sealed record ToggleStatusContext(
         Guid ActorId,
-        FshUser Actor,
-        FshUser TargetUser,
+        GhaylUser Actor,
+        GhaylUser TargetUser,
         bool ActivateUser,
         string? TenantId);
 }

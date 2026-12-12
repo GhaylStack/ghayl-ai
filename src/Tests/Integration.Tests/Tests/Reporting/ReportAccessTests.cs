@@ -17,8 +17,8 @@ using Integration.Tests.Infrastructure;
 
 namespace Integration.Tests.Tests.Reporting;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class ReportAccessTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class ReportAccessTests(GhaylWebApplicationFactory factory)
 {
     private const string Base = "/api/v1/reports";
     private readonly AuthHelper _auth = new(factory);
@@ -57,7 +57,7 @@ public sealed class ReportAccessTests(FshWebApplicationFactory factory)
         var services = scope.ServiceProvider;
         var tenant = await services.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync("root");
         services.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
-        var users = services.GetRequiredService<UserManager<FshUser>>();
+        var users = services.GetRequiredService<UserManager<GhaylUser>>();
         var registered = await users.FindByIdAsync(actor.Id.ToString());
         (await users.RemoveFromRoleAsync(registered!,RoleConstants.Basic)).Succeeded.ShouldBeTrue();
         await services.GetRequiredService<IUserPermissionService>().InvalidatePermissionCacheAsync(actor.Id.ToString(),CancellationToken.None);

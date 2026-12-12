@@ -9,8 +9,8 @@ namespace GhaylAI.Framework.Jobs;
 /// </summary>
 public sealed class HangfireTelemetryFilter : JobFilterAttribute, IServerFilter
 {
-    private const string ActivityKey = "__fsh_activity";
-    private static readonly ActivitySource ActivitySource = new("FSH.Hangfire");
+    private const string ActivityKey = "__ghayl_activity";
+    private static readonly ActivitySource ActivitySource = new("Ghayl.Hangfire");
 
     public void OnPerforming(PerformingContext context)
     {

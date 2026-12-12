@@ -64,7 +64,7 @@ python3 scripts/run-native.py --llama-server /absolute/path/to/llama-server
 python3 scripts/prepare-local.py --build-whisper
 ```
 
-يتحقق التحضير من بيانات OCR العربية والإنجليزية ونموذج Whisper base متعدد اللغات ومصدر whisper.cpp قبل البناء محليًا. راجع التفريغ قبل اعتماده دليلًا. ترجمة التسجيلات معطلة افتراضيًا. تظل حسابات الخدمات الخارجية مفصولة. راجع [حدود الموصلات](docs/features/connector-simulation.md).
+يتحقق التحضير من بيانات OCR العربية والإنجليزية ونموذج Whisper base متعدد اللغات ومصدر whisper.cpp قبل البناء محليًا. راجع التفريغ قبل اعتماده دليلًا. ترجمة التسجيلات معطلة افتراضيًا. يستخدم [الاستيراد اليدوي لملف واحد](docs/features/cloud-import.md) تفويضًا مؤقتًا دون ربط الحساب. راجع [حدود الموصلات](docs/features/connector-simulation.md).
 
 ## إعادة التشغيل
 

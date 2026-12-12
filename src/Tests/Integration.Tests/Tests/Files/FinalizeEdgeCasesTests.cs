@@ -5,13 +5,13 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Files;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class FinalizeEdgeCasesTests
 {
     private const string FilesBasePath = "/api/v1/files";
     private readonly AuthHelper _auth;
 
-    public FinalizeEdgeCasesTests(FshWebApplicationFactory factory)
+    public FinalizeEdgeCasesTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

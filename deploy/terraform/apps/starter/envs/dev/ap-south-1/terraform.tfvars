@@ -36,7 +36,7 @@ enable_logs_endpoint = true
 # exactly one region).
 ################################################################################
 
-app_s3_bucket_name        = "dev-fsh-app-bucket-aps1"
+app_s3_bucket_name        = "dev-ghaylai-app-bucket-aps1"
 app_s3_enable_public_read = false
 app_s3_enable_cloudfront  = true
 
@@ -44,8 +44,8 @@ app_s3_enable_cloudfront  = true
 # Frontend SPAs (S3 + CloudFront) — bucket names must be globally unique
 ################################################################################
 
-dashboard_s3_bucket_name = "dev-fsh-dashboard-aps1"
-admin_s3_bucket_name     = "dev-fsh-admin-aps1"
+dashboard_s3_bucket_name = "dev-ghaylai-dashboard-aps1"
+admin_s3_bucket_name     = "dev-ghaylai-admin-aps1"
 dashboard_demo_mode      = true
 
 # HTTPS for the API without a custom domain: front the ALB with CloudFront
@@ -56,8 +56,8 @@ enable_api_cloudfront = true
 # Database
 ################################################################################
 
-db_name                        = "fshdb"
-db_username                    = "fshadmin"
+db_name                        = "ghaylaidb"
+db_username                    = "ghaylaiadmin"
 db_manage_master_user_password = true
 
 ################################################################################

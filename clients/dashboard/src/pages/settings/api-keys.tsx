@@ -13,7 +13,7 @@ import { SettingsSection } from "@/pages/settings/settings-layout";
 export function ApiKeysSettings() {
   const { t } = useTranslation("settings");
   return (
-    <div className="space-y-5 fsh-enter">
+    <div className="space-y-5 ghayl-enter">
       <SettingsSection
         title={t("apiKeys.title")}
         icon={KeyRound}

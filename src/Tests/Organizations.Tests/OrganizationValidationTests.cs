@@ -34,7 +34,7 @@ public sealed class OrganizationValidationTests
     [Fact]
     public void A_future_module_must_register_and_explicitly_opt_in_its_permission()
     {
-        var permission = new FshPermission("View sample records", "View", "Example.Records");
+        var permission = new GhaylPermission("View sample records", "View", "Example.Records");
         PermissionConstants.Register([permission]);
         var provider = Substitute.For<IOrganizationScopePermissions>();
         provider.Permissions.Returns([permission.Name, OrganizationsPermissions.AccessAll]);

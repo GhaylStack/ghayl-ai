@@ -46,7 +46,7 @@ public class IdentityDbContextModelTests
     {
         using var context = CreateContext();
 
-        var locale = context.Model.FindEntityType(typeof(FshUser))?.FindProperty(nameof(FshUser.Locale));
+        var locale = context.Model.FindEntityType(typeof(GhaylUser))?.FindProperty(nameof(GhaylUser.Locale));
 
         locale.ShouldNotBeNull();
         locale.GetMaxLength().ShouldBe(

@@ -75,7 +75,7 @@ class Client:
     def _request(self, method, path, body=None, *, expected=(200,), raw=None, content_type=None,
                  headers=None, use_token=True, sensitive=False):
         target = self._target(path)
-        request_headers = {'Accept':'application/json', 'tenant':self.tenant, 'X-FSH-App':'admin'}
+        request_headers = {'Accept':'application/json', 'tenant':self.tenant, 'X-Ghayl-App':'admin'}
         if use_token and self.token:
             request_headers['Authorization'] = 'Bearer ' + self.token
         data = raw

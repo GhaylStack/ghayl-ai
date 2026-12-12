@@ -9,13 +9,13 @@ namespace Integration.Tests.Tests.Users;
 /// dispatch is a no-op in tests (NoOpMailService), so we assert the HTTP contract,
 /// not the email contents.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ForgotPasswordRequestTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public ForgotPasswordRequestTests(FshWebApplicationFactory factory)
+    public ForgotPasswordRequestTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

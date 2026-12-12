@@ -6,13 +6,13 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Files;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class SoftDeleteAndRestoreTests
 {
     private const string FilesBasePath = "/api/v1/files";
     private readonly AuthHelper _auth;
 
-    public SoftDeleteAndRestoreTests(FshWebApplicationFactory factory)
+    public SoftDeleteAndRestoreTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

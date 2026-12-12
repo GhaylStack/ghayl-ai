@@ -31,7 +31,7 @@ export const DropdownMenuContent = React.forwardRef<
         "rounded-lg border border-[var(--color-border)] bg-[var(--color-popover)] p-1",
         "text-start text-[var(--color-popover-foreground)] shadow-md",
         "origin-[var(--radix-dropdown-menu-content-transform-origin)]",
-        "data-[state=open]:animate-fsh-dialog-in data-[state=closed]:animate-fsh-dialog-out",
+        "data-[state=open]:animate-ghayl-dialog-in data-[state=closed]:animate-ghayl-dialog-out",
         className,
       )}
       {...props}

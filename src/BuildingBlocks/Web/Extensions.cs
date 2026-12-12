@@ -41,11 +41,11 @@ namespace GhaylAI.Framework.Web;
 
 public static class Extensions
 {
-    public static IHostApplicationBuilder AddHeroPlatform(this IHostApplicationBuilder builder, Action<FshPlatformOptions>? configure = null)
+    public static IHostApplicationBuilder AddHeroPlatform(this IHostApplicationBuilder builder, Action<GhaylPlatformOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        var options = new FshPlatformOptions();
+        var options = new GhaylPlatformOptions();
         configure?.Invoke(options);
 
         PermissionConstants.Register(SystemPermissions.All);
@@ -220,13 +220,13 @@ public static class Extensions
     }
 
 
-    public static WebApplication UseHeroPlatform(this WebApplication app, Action<FshPipelineOptions>? configure = null)
+    public static WebApplication UseHeroPlatform(this WebApplication app, Action<GhaylPipelineOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         WarnOnMissingFrontendOrigin(app);
 
-        var options = new FshPipelineOptions();
+        var options = new GhaylPipelineOptions();
         configure?.Invoke(options);
 
         var corsEnabled = options.UseCors && IsCorsEnabled(app.Configuration);
@@ -367,7 +367,7 @@ public static class Extensions
     }
 }
 
-public sealed class FshPlatformOptions
+public sealed class GhaylPlatformOptions
 {
     public bool EnableCors { get; set; } = true;
     public bool EnableOpenApi { get; set; } = true;
@@ -382,7 +382,7 @@ public sealed class FshPlatformOptions
     public bool EnableQuotas { get; set; } = false;
 }
 
-public sealed class FshPipelineOptions
+public sealed class GhaylPipelineOptions
 {
     public bool UseCors { get; set; } = true;
     public bool UseOpenApi { get; set; } = true;

@@ -15,8 +15,8 @@ using Microsoft.EntityFrameworkCore;
 namespace GhaylAI.Modules.Identity.Services;
 
 internal sealed class UserRoleService(
-    UserManager<FshUser> userManager,
-    RoleManager<FshRole> roleManager,
+    UserManager<GhaylUser> userManager,
+    RoleManager<GhaylRole> roleManager,
     IdentityDbContext db,
     IMultiTenantContextAccessor<AppTenantInfo> multiTenantContextAccessor,
     ICurrentUser currentUser,
@@ -69,7 +69,7 @@ internal sealed class UserRoleService(
         return userRoles;
     }
 
-    private async Task ValidateAdminRoleChangeAsync(FshUser user, List<UserRoleDto> userRoles)
+    private async Task ValidateAdminRoleChangeAsync(GhaylUser user, List<UserRoleDto> userRoles)
     {
         bool isRemovingAdminRole = userRoles.Exists(a => !a.Enabled && a.RoleName == RoleConstants.Admin);
         if (!isRemovingAdminRole)
@@ -107,7 +107,7 @@ internal sealed class UserRoleService(
         await EnsureMinimumAdminCountAsync();
     }
 
-    private bool IsRootTenantAdmin(FshUser user)
+    private bool IsRootTenantAdmin(GhaylUser user)
     {
         return user.Email == MultitenancyConstants.Root.EmailAddress
             && multiTenantContextAccessor?.MultiTenantContext?.TenantInfo?.Id == MultitenancyConstants.Root.Id;
@@ -126,7 +126,7 @@ internal sealed class UserRoleService(
         }
     }
 
-    private async Task<List<string>> ProcessRoleAssignmentsAsync(FshUser user, List<UserRoleDto> userRoles)
+    private async Task<List<string>> ProcessRoleAssignmentsAsync(GhaylUser user, List<UserRoleDto> userRoles)
     {
         var assignedRoles = new List<string>();
 
@@ -154,7 +154,7 @@ internal sealed class UserRoleService(
         return assignedRoles;
     }
 
-    private async Task RaiseRolesAssignedEventAsync(FshUser user, List<string> assignedRoles, CancellationToken cancellationToken)
+    private async Task RaiseRolesAssignedEventAsync(GhaylUser user, List<string> assignedRoles, CancellationToken cancellationToken)
     {
         if (assignedRoles.Count == 0)
         {

@@ -28,11 +28,11 @@ using Testcontainers.PostgreSql;
 
 namespace Integration.Tests.Infrastructure;
 
-public sealed class FshWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public sealed class GhaylWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     internal const string S3AccessKey = "rustfsadmin";
     internal const string S3SecretKey = "rustfsadmin";
-    internal const string S3Bucket = "fsh-integration-test-uploads";
+    internal const string S3Bucket = "ghayl-integration-test-uploads";
 
     /// <summary>The shared host's Hangfire storage; see <see cref="PrimaryHostStaticsRestorer"/>.</summary>
     internal static JobStorage? PrimaryJobStorage { get; private set; }
@@ -44,7 +44,7 @@ public sealed class FshWebApplicationFactory : WebApplicationFactory<Program>, I
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(
         Environment.GetEnvironmentVariable("GN_TEST_POSTGRES_IMAGE") ?? "postgres:18.7-alpine")
         .WithEnvironment("POSTGRES_INITDB_ARGS", "--encoding=UTF8 --locale=C --locale-provider=icu --icu-locale=en-US-u-ka-shifted")
-        .WithDatabase("fsh_integration_tests")
+        .WithDatabase("ghayl_integration_tests")
         .WithUsername("postgres")
         .WithPassword("integration_test_pwd")
         .WithAutoRemove(true)

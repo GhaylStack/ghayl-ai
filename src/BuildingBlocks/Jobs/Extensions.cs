@@ -52,8 +52,8 @@ public static class Extensions
                         .Localized("Jobs.UnsupportedStorageProvider", dbOptions.Provider);
             }
 
-            config.UseActivator(new FshJobActivator(provider.GetRequiredService<IServiceScopeFactory>()));
-            config.UseFilter(new FshJobFilter(provider));
+            config.UseActivator(new GhaylJobActivator(provider.GetRequiredService<IServiceScopeFactory>()));
+            config.UseFilter(new GhaylJobFilter(provider));
             config.UseFilter(new LogJobFilter());
             config.UseFilter(new HangfireTelemetryFilter());
         });

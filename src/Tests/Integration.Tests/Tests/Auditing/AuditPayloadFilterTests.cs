@@ -20,7 +20,7 @@ namespace Integration.Tests.Tests.Auditing;
 /// filter and asserts the row comes back (no 500). All payloads carry a unique correlation id so
 /// the assertions are isolated from audit rows written by the background worker.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class AuditPayloadFilterTests
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -31,10 +31,10 @@ public sealed class AuditPayloadFilterTests
         Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public AuditPayloadFilterTests(FshWebApplicationFactory factory)
+    public AuditPayloadFilterTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -89,7 +89,7 @@ public sealed class AuditPayloadFilterTests
     {
         // Arrange
         var correlationId = NewCorrelationId();
-        var exceptionType = $"FSH.Test.WidgetException_{Guid.NewGuid():N}";
+        var exceptionType = $"Ghayl.Test.WidgetException_{Guid.NewGuid():N}";
         var payload = SerializeException(ExceptionArea.Api, exceptionType, "/api/v1/widgets");
         await SeedAuditRecordAsync(AuditEventType.Exception, AuditSeverity.Error, correlationId, payload);
 

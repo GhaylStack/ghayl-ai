@@ -24,8 +24,8 @@ public sealed class ExternalUserNameUniquenessTests
 {
     private const int MinimumRandomHexChars = 8;
 
-    private readonly UserManager<FshUser> _userManager = Substitute.For<UserManager<FshUser>>(
-        Substitute.For<IUserStore<FshUser>>(), null, null, null, null, null, null, null, null);
+    private readonly UserManager<GhaylUser> _userManager = Substitute.For<UserManager<GhaylUser>>(
+        Substitute.For<IUserStore<GhaylUser>>(), null, null, null, null, null, null, null, null);
 
     private readonly List<string> _attemptedUserNames = [];
 
@@ -33,7 +33,7 @@ public sealed class ExternalUserNameUniquenessTests
     {
         // Record the name the service tries to create, then stop the flow there: role and group
         // assignment need a DbContext and are not what this test is about.
-        _userManager.CreateAsync(Arg.Do<FshUser>(u => _attemptedUserNames.Add(u.UserName!)))
+        _userManager.CreateAsync(Arg.Do<GhaylUser>(u => _attemptedUserNames.Add(u.UserName!)))
             .Returns(IdentityResult.Failed(new IdentityError { Code = "StopAfterCreate" }));
     }
 
@@ -54,7 +54,7 @@ public sealed class ExternalUserNameUniquenessTests
 
     private async Task<string> AttemptExternalSignInAsync(string takenUserName)
     {
-        _userManager.FindByNameAsync(takenUserName).Returns(new FshUser { UserName = takenUserName });
+        _userManager.FindByNameAsync(takenUserName).Returns(new GhaylUser { UserName = takenUserName });
 
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
             [new Claim(ClaimTypes.Email, "new.person@example.com"), new Claim(ClaimTypes.Name, takenUserName)],

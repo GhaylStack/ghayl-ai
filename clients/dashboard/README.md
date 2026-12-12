@@ -22,7 +22,7 @@ npm install --prefix clients/dashboard   # one-time
 dotnet run --project src/Host/GhaylAI.AppHost
 ```
 
-Aspire dashboard exposes `fsh-dashboard` on <http://localhost:5174>.
+Aspire dashboard exposes `ghaylai-dashboard` on <http://localhost:5174>.
 
 ### Option B — run the frontend standalone
 
@@ -57,7 +57,7 @@ The dev server proxies `/api`, `/openapi`, and `/scalar` to `VITE_API_BASE_URL` 
 ```
 src/
 ├── api/                  # Typed API clients (billing, usage, subscription)
-├── auth/                 # JWT-backed auth (own localStorage prefix: fsh.dashboard.*)
+├── auth/                 # JWT-backed auth (own localStorage prefix: GhaylAI.dashboard.*)
 ├── components/
 │   ├── layout/           # Sidebar, Topbar, AppShell
 │   ├── sse/              # SseStatusBadge, LiveFeed
@@ -94,7 +94,7 @@ The `SseProvider` in `src/sse/sse-context.tsx` is mounted inside `AppShell`, so 
 
 ## Authentication flow
 
-Identical to the admin app: JWT in `localStorage`, `Authorization: Bearer` + `tenant` headers, single-flight refresh on 401 via `POST /api/v1/identity/token/refresh`. Keys are namespaced `fsh.dashboard.*` so both apps can run side-by-side without clobbering each other's session.
+Identical to the admin app: JWT in `localStorage`, `Authorization: Bearer` + `tenant` headers, single-flight refresh on 401 via `POST /api/v1/identity/token/refresh`. Keys are namespaced `GhaylAI.dashboard.*` so both apps can run side-by-side without clobbering each other's session.
 
 ## Production build
 

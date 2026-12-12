@@ -3,8 +3,8 @@ using Microsoft.Extensions.Configuration;
 
 namespace Integration.Tests.Tests.Sessions;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class MobileSessionsTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class MobileSessionsTests(GhaylWebApplicationFactory factory)
 {
     [Fact]
     public async Task DeviceRegistrationAndLogoutRequireTheOwningLiveSession()

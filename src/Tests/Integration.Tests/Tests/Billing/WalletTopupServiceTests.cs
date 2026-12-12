@@ -20,12 +20,12 @@ namespace Integration.Tests.Tests.Billing;
 /// Each test uses a unique synthetic tenant id so wallet state never bleeds between runs.
 /// The Finbuckle context is always set INLINE (AsyncLocal; lost across awaited helpers).
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WalletTopupServiceTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public WalletTopupServiceTests(FshWebApplicationFactory factory)
+    public WalletTopupServiceTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

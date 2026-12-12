@@ -16,12 +16,12 @@ using System.Text;
 
 namespace Integration.Tests.Tests.Users;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class EmailConfirmationTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public EmailConfirmationTests(FshWebApplicationFactory factory)
+    public EmailConfirmationTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }
@@ -36,9 +36,9 @@ public sealed class EmailConfirmationTests
         var tenant = await scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var email = $"newuser_{Guid.NewGuid()}@test.com";
-        var user = new FshUser
+        var user = new GhaylUser
         {
             FirstName = "Test",
             LastName = "User",
@@ -68,7 +68,7 @@ public sealed class EmailConfirmationTests
         using var assertScope = _factory.Services.CreateScope();
         var assertTenant = await assertScope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
         assertScope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(assertTenant);
-        var assertUserManager = assertScope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var assertUserManager = assertScope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         
         var updatedUser = await assertUserManager.FindByIdAsync(user.Id.ToString());
         updatedUser.ShouldNotBeNull();
@@ -85,9 +85,9 @@ public sealed class EmailConfirmationTests
         var tenant = await scope.ServiceProvider.GetRequiredService<IMultiTenantStore<AppTenantInfo>>().GetAsync(TestConstants.RootTenantId);
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var email = $"invalid_{Guid.NewGuid()}@test.com";
-        var user = new FshUser
+        var user = new GhaylUser
         {
             FirstName = "Invalid",
             LastName = "Token",

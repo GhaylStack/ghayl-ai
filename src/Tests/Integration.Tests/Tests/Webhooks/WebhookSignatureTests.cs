@@ -23,16 +23,16 @@ namespace Integration.Tests.Tests.Webhooks;
 /// added. The resilience pipeline registered by the module stays intact; only the socket transport is
 /// replaced. We then recompute HMAC over the EXACT bytes the server transmitted and compare.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WebhookSignatureTests
 {
     private const string SignatureHeader = "X-Webhook-Signature";
     private const string EventHeader = "X-Webhook-Event";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public WebhookSignatureTests(FshWebApplicationFactory factory)
+    public WebhookSignatureTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

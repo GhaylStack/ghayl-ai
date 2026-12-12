@@ -31,8 +31,8 @@ using System.Collections.Concurrent;
 
 namespace Integration.Tests.Tests.Eventing;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class DedicatedTenantRoutingTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class DedicatedTenantRoutingTests(GhaylWebApplicationFactory factory)
 {
     [Fact]
     public async Task DispatchAsync_Should_WriteConsumerAndInboxOnlyToDedicatedDatabase()

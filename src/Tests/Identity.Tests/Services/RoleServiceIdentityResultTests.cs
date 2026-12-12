@@ -20,15 +20,15 @@ public sealed class RoleServiceIdentityResultTests
         Description = "Role name 'Managers' is already taken.",
     };
 
-    private readonly RoleManager<FshRole> _roleManager = Substitute.For<RoleManager<FshRole>>(
-        Substitute.For<IRoleStore<FshRole>>(), null, null, null, null);
+    private readonly RoleManager<GhaylRole> _roleManager = Substitute.For<RoleManager<GhaylRole>>(
+        Substitute.For<IRoleStore<GhaylRole>>(), null, null, null, null);
 
     private RoleService CreateSut() => new(_roleManager, null!, null!, null!, null!);
 
     [Fact]
     public async Task CreateOrUpdateRoleAsync_Should_Throw_When_CreateFails()
     {
-        _roleManager.CreateAsync(Arg.Any<FshRole>()).Returns(IdentityResult.Failed(DuplicateName));
+        _roleManager.CreateAsync(Arg.Any<GhaylRole>()).Returns(IdentityResult.Failed(DuplicateName));
 
         var ex = await Should.ThrowAsync<CustomException>(
             () => CreateSut().CreateOrUpdateRoleAsync(string.Empty, "Managers", "duplicate"));
@@ -40,7 +40,7 @@ public sealed class RoleServiceIdentityResultTests
     [Fact]
     public async Task CreateOrUpdateRoleAsync_Should_Throw_When_UpdateFails()
     {
-        var role = new FshRole("Sales", "existing role");
+        var role = new GhaylRole("Sales", "existing role");
         _roleManager.FindByIdAsync(role.Id).Returns(role);
         _roleManager.UpdateAsync(role).Returns(IdentityResult.Failed(DuplicateName));
 
@@ -54,7 +54,7 @@ public sealed class RoleServiceIdentityResultTests
     [Fact]
     public async Task CreateOrUpdateRoleAsync_Should_ReturnRole_When_CreateSucceeds()
     {
-        _roleManager.CreateAsync(Arg.Any<FshRole>()).Returns(IdentityResult.Success);
+        _roleManager.CreateAsync(Arg.Any<GhaylRole>()).Returns(IdentityResult.Success);
 
         var dto = await CreateSut().CreateOrUpdateRoleAsync(string.Empty, "Managers", "new role");
 
@@ -65,7 +65,7 @@ public sealed class RoleServiceIdentityResultTests
     [Fact]
     public async Task DeleteRoleAsync_Should_Throw_When_DeleteFails()
     {
-        var role = new FshRole("Sales", "existing role");
+        var role = new GhaylRole("Sales", "existing role");
         var concurrency = new IdentityError
         {
             Code = nameof(IdentityErrorDescriber.ConcurrencyFailure),
@@ -73,7 +73,7 @@ public sealed class RoleServiceIdentityResultTests
         };
         // First lookup is the delete's own; the second (affected-user cache invalidation) finds no
         // role and returns early, which keeps the DbContext out of this unit test.
-        _roleManager.FindByIdAsync(role.Id).Returns(role, (FshRole?)null);
+        _roleManager.FindByIdAsync(role.Id).Returns(role, (GhaylRole?)null);
         _roleManager.DeleteAsync(role).Returns(IdentityResult.Failed(concurrency));
 
         var ex = await Should.ThrowAsync<CustomException>(() => CreateSut().DeleteRoleAsync(role.Id));

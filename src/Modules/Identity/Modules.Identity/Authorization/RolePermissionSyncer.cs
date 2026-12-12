@@ -23,7 +23,7 @@ namespace GhaylAI.Modules.Identity.Authorization;
 /// </summary>
 public sealed class RolePermissionSyncer(
     IdentityDbContext context,
-    RoleManager<FshRole> roleManager,
+    RoleManager<GhaylRole> roleManager,
     IMultiTenantContextAccessor<AppTenantInfo> tenantAccessor,
     HybridCache cache,
     TimeProvider timeProvider,
@@ -51,7 +51,7 @@ public sealed class RolePermissionSyncer(
         }
     }
 
-    internal async Task<int> SyncRoleAsync(string roleName, IReadOnlyList<FshPermission> targetPermissions, CancellationToken cancellationToken)
+    internal async Task<int> SyncRoleAsync(string roleName, IReadOnlyList<GhaylPermission> targetPermissions, CancellationToken cancellationToken)
     {
         var role = await roleManager.Roles
             .SingleOrDefaultAsync(r => r.Name == roleName, cancellationToken)
@@ -71,7 +71,7 @@ public sealed class RolePermissionSyncer(
 
         var toAdd = targetPermissions
             .Where(p => !existingSet.Contains(p.Name))
-            .Select(p => new FshRoleClaim
+            .Select(p => new GhaylRoleClaim
             {
                 RoleId = role.Id,
                 ClaimType = ClaimConstants.Permission,
@@ -163,7 +163,7 @@ public sealed class RolePermissionSyncer(
         }
     }
 
-    private List<FshRoleClaim> SelectRevokedClaims(string roleName, List<FshRoleClaim> existing, HashSet<string> targetSet)
+    private List<GhaylRoleClaim> SelectRevokedClaims(string roleName, List<GhaylRoleClaim> existing, HashSet<string> targetSet)
     {
         if (!options.Value.RemoveRevoked)
         {

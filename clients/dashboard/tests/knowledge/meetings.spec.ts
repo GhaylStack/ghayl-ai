@@ -11,7 +11,7 @@ const answerStatus = { retrievalMode: "semantic", generationProvider: "OpenAICom
 
 async function setup(page: Page, locale = "en-US") {
   await seedAuthedSession(page, TEST_USER);
-  await page.addInitScript((language) => localStorage.setItem("fsh.dashboard.lng", language), locale);
+  await page.addInitScript((language) => localStorage.setItem("GhaylAI.dashboard.lng", language), locale);
   await installShellMocks(page);
   await mockJsonResponse(page, "**/api/v1/identity/permissions", [...SHELL_PERMISSIONS, "Permissions.Knowledge.Read", "Permissions.Knowledge.Manage", "Permissions.Knowledge.Ask"]);
   await mockJsonResponse(page, "**/api/v1/knowledge/meetings/status", status);

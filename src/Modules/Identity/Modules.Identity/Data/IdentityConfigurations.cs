@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace GhaylAI.Modules.Identity.Data;
 
-public class ApplicationUserConfig : IEntityTypeConfiguration<FshUser>
+public class ApplicationUserConfig : IEntityTypeConfiguration<GhaylUser>
 {
-    public void Configure(EntityTypeBuilder<FshUser> builder)
+    public void Configure(EntityTypeBuilder<GhaylUser> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
@@ -29,9 +29,9 @@ public class ApplicationUserConfig : IEntityTypeConfiguration<FshUser>
     }
 }
 
-public class ApplicationRoleConfig : IEntityTypeConfiguration<FshRole>
+public class ApplicationRoleConfig : IEntityTypeConfiguration<GhaylRole>
 {
-    public void Configure(EntityTypeBuilder<FshRole> builder)
+    public void Configure(EntityTypeBuilder<GhaylRole> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
@@ -42,9 +42,9 @@ public class ApplicationRoleConfig : IEntityTypeConfiguration<FshRole>
     }
 }
 
-public class ApplicationRoleClaimConfig : IEntityTypeConfiguration<FshRoleClaim>
+public class ApplicationRoleClaimConfig : IEntityTypeConfiguration<GhaylRoleClaim>
 {
-    public void Configure(EntityTypeBuilder<FshRoleClaim> builder)
+    public void Configure(EntityTypeBuilder<GhaylRoleClaim> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 

@@ -11,12 +11,12 @@ public static class PermissionConstants
     private static volatile Snapshot _current = new([]);
 
     // Publish the four views together. Readers never enumerate a list undergoing registration.
-    private sealed class Snapshot(FshPermission[] permissions)
+    private sealed class Snapshot(GhaylPermission[] permissions)
     {
-        public IReadOnlyList<FshPermission> AllView { get; } = Array.AsReadOnly(permissions);
-        public IReadOnlyList<FshPermission> RootView { get; } = Array.AsReadOnly(Array.FindAll(permissions, p => p.IsRoot));
-        public IReadOnlyList<FshPermission> AdminView { get; } = Array.AsReadOnly(Array.FindAll(permissions, p => !p.IsRoot));
-        public IReadOnlyList<FshPermission> BasicView { get; } = Array.AsReadOnly(Array.FindAll(permissions, p => p.IsBasic));
+        public IReadOnlyList<GhaylPermission> AllView { get; } = Array.AsReadOnly(permissions);
+        public IReadOnlyList<GhaylPermission> RootView { get; } = Array.AsReadOnly(Array.FindAll(permissions, p => p.IsRoot));
+        public IReadOnlyList<GhaylPermission> AdminView { get; } = Array.AsReadOnly(Array.FindAll(permissions, p => !p.IsRoot));
+        public IReadOnlyList<GhaylPermission> BasicView { get; } = Array.AsReadOnly(Array.FindAll(permissions, p => p.IsBasic));
     }
 
     public const string RequiredPermissionPolicyName = "RequiredPermission";
@@ -24,10 +24,10 @@ public static class PermissionConstants
     /// <summary>
     /// Registers permissions from a module/component. Duplicates (by Name) are skipped.
     /// </summary>
-    public static void Register(IEnumerable<FshPermission> additionalPermissions)
+    public static void Register(IEnumerable<GhaylPermission> additionalPermissions)
     {
         ArgumentNullException.ThrowIfNull(additionalPermissions);
-        FshPermission[] incoming = additionalPermissions.ToArray();
+        GhaylPermission[] incoming = additionalPermissions.ToArray();
         lock (Gate)
         {
             var existing = _current.AllView;
@@ -40,13 +40,13 @@ public static class PermissionConstants
         }
     }
 
-    public static IReadOnlyList<FshPermission> All => _current.AllView;
-    public static IReadOnlyList<FshPermission> Root => _current.RootView;
-    public static IReadOnlyList<FshPermission> Admin => _current.AdminView;
-    public static IReadOnlyList<FshPermission> Basic => _current.BasicView;
+    public static IReadOnlyList<GhaylPermission> All => _current.AllView;
+    public static IReadOnlyList<GhaylPermission> Root => _current.RootView;
+    public static IReadOnlyList<GhaylPermission> Admin => _current.AdminView;
+    public static IReadOnlyList<GhaylPermission> Basic => _current.BasicView;
 }
 
-public record FshPermission(string Description, string Action, string Resource, bool IsBasic = false, bool IsRoot = false)
+public record GhaylPermission(string Description, string Action, string Resource, bool IsBasic = false, bool IsRoot = false)
 {
     public string Name => NameFor(Action, Resource);
     public static string NameFor(string action, string resource)

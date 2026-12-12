@@ -9,13 +9,13 @@ namespace Integration.Tests.Tests.Sessions;
 /// an admin in one tenant must never see another tenant's sessions. UserSessions
 /// rows carry the ambient tenant filter, so cross-tenant reads should come back empty.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class SessionTenantIsolationTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public SessionTenantIsolationTests(FshWebApplicationFactory factory)
+    public SessionTenantIsolationTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

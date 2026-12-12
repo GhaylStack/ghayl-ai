@@ -14,7 +14,7 @@ namespace Integration.Tests.Tests.Health;
 /// <c>Unhealthy</c> against an unmigrated database and <c>Healthy</c> after the schema is
 /// brought to head (the exact transition <c>GhaylAI.DbMigrator</c> performs in production).
 /// Uses a real Postgres testcontainer + an in-memory <see cref="IMultiTenantStore{TTenantInfo}"/>
-/// to keep the test independent of the shared <c>FshWebApplicationFactory</c> — avoiding
+/// to keep the test independent of the shared <c>GhaylWebApplicationFactory</c> — avoiding
 /// the global Hangfire state that would otherwise leak across test classes.
 /// </summary>
 public sealed class TenantMigrationsHealthCheckTests : IAsyncLifetime
@@ -22,7 +22,7 @@ public sealed class TenantMigrationsHealthCheckTests : IAsyncLifetime
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(
         Environment.GetEnvironmentVariable("GN_TEST_POSTGRES_IMAGE") ?? "postgres:18.7-alpine")
         .WithEnvironment("POSTGRES_INITDB_ARGS", "--encoding=UTF8 --locale=C --locale-provider=icu --icu-locale=en-US-u-ka-shifted")
-        .WithDatabase("fsh_migrations_check")
+        .WithDatabase("ghayl_migrations_check")
         .WithUsername("postgres")
         .WithPassword("integration_test_pwd")
         .WithAutoRemove(true)

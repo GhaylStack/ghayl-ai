@@ -15,7 +15,7 @@ public static class AuditingPermissions
         public const string ViewCrossTenant = $"Permissions.{Resource}.ViewCrossTenant";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Audit Trails", ActionConstants.View, AuditTrails.Resource, IsBasic: true),
         new("View Audit Trails Across Tenants", "ViewCrossTenant", AuditTrails.Resource, IsRoot: true),

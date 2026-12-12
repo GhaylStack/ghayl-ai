@@ -6,7 +6,7 @@ import { mockJsonResponse, mockProblemDetails } from "../helpers/api-mocks";
 // (Navigate to "/") and the form never renders.
 //
 // The login form posts to /api/v1/identity/token/issue with the `tenant`
-// header + `x-fsh-app: admin`, and a body of { email, password } (the tenant
+// header + `x-ghayl-app: admin`, and a body of { email, password } (the tenant
 // rides the header, not the body). See src/auth/api.ts.
 
 const TOKEN_RESPONSE = {
@@ -60,8 +60,8 @@ test.describe("admin login", () => {
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     const req = await reqPromise;
 
-    // x-fsh-app marks this as the platform-admin client (temporary contract); tenant rides the header.
-    expect(req.headers()["x-fsh-app"]).toBe("admin");
+    // x-ghayl-app marks this as the platform-admin client; tenant rides the header.
+    expect(req.headers()["x-ghayl-app"]).toBe("admin");
     expect(req.headers().tenant).toBe("root");
 
     const body = JSON.parse(req.postData() ?? "{}");

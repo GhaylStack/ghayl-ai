@@ -360,4 +360,10 @@
   <data name="Recorded translation requires a multilingual Whisper model." xml:space="preserve">
     <value>تتطلب ترجمة التسجيلات نموذج Whisper متعدد اللغات.</value>
   </data>
+  <data name="Private imports require a collection revision and create a new document." xml:space="preserve">
+    <value>يتطلب الاستيراد الخاص رقم مراجعة المجموعة وينشئ مستندًا جديدًا.</value>
+  </data>
+  <data name="Choose an unchanged private collection with no shared members." xml:space="preserve">
+    <value>اختر مجموعة خاصة لم تتغير ولم تشاركها مع أعضاء آخرين.</value>
+  </data>
 </root>

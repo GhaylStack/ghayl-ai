@@ -19,7 +19,7 @@ namespace Integration.Tests.Tests.Billing;
 ///   POST /api/v1/billing/wallet/topup-requests/{id}/approve
 ///   POST /api/v1/billing/wallet/topup-requests/{id}/reject
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class TopupApprovalTests
 {
     private const string BillingBasePath = "/api/v1/billing";
@@ -31,10 +31,10 @@ public sealed class TopupApprovalTests
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public TopupApprovalTests(FshWebApplicationFactory factory)
+    public TopupApprovalTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

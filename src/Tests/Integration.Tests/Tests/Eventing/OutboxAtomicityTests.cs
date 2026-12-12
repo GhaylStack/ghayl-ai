@@ -20,12 +20,12 @@ namespace Integration.Tests.Tests.Eventing;
 /// directly here too: it is the load-bearing precondition, and a silent regression to
 /// per-context connections would leave these rollbacks passing for the wrong reason.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class OutboxAtomicityTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public OutboxAtomicityTests(FshWebApplicationFactory factory)
+    public OutboxAtomicityTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

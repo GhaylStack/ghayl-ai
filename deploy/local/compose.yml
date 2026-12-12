@@ -117,9 +117,9 @@ services:
     depends_on:
       api: { condition: service_started }
     environment:
-      FSH_API_URL: ${API_URL:-http://localhost:8080}
-      FSH_DEFAULT_TENANT: acme
-      FSH_DEFAULT_LANGUAGE: ar-OM
+      GHAYL_API_URL: ${API_URL:-http://localhost:8080}
+      GHAYL_DEFAULT_TENANT: acme
+      GHAYL_DEFAULT_LANGUAGE: ar-OM
     ports: ["127.0.0.1:5174:80"]
     restart: unless-stopped
 

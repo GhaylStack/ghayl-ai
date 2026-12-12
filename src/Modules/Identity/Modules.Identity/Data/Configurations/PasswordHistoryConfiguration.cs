@@ -30,7 +30,7 @@ public class PasswordHistoryConfiguration : IEntityTypeConfiguration<PasswordHis
         // Configure the foreign key relationship
         builder
             .HasOne(ph => ph.User)
-            .WithMany((FshUser u) => u.PasswordHistories)
+            .WithMany((GhaylUser u) => u.PasswordHistories)
             .HasForeignKey(ph => ph.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 

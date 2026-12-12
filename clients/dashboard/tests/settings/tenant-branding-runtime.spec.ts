@@ -43,11 +43,11 @@ test("view permission follows the active tenant through impersonation and exit",
   const token = fakeJwt({ sub: TEST_USER.sub, tenant: "globex", act_sub: "operator", act_tenant: "root",
     exp: Math.floor(Date.now() / 1000) + 3600 });
   await page.evaluate(token => {
-    localStorage.setItem("fsh.dashboard.accessToken", token);
-    localStorage.setItem("fsh.dashboard.tenant", "globex");
-    localStorage.removeItem("fsh.dashboard.permissions");
-    localStorage.removeItem("fsh.dashboard.refreshToken");
-    window.dispatchEvent(new StorageEvent("storage", { key: "fsh.dashboard.accessToken" }));
+    localStorage.setItem("GhaylAI.dashboard.accessToken", token);
+    localStorage.setItem("GhaylAI.dashboard.tenant", "globex");
+    localStorage.removeItem("GhaylAI.dashboard.permissions");
+    localStorage.removeItem("GhaylAI.dashboard.refreshToken");
+    window.dispatchEvent(new StorageEvent("storage", { key: "GhaylAI.dashboard.accessToken" }));
   }, token);
   await expect.poll(primary).toBe("#873554");
   await expect(logo).toHaveAttribute("src", /icon-512.png$/);
@@ -74,7 +74,7 @@ test("direct branding URL without permissions sends no theme request", async ({ 
 });
 
 test("logo-only branding preserves personal color, defaults and configured origins", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("fsh.accent", "violet"));
+  await page.addInitScript(() => localStorage.setItem("GhaylAI.accent", "violet"));
   await mockJsonResponse(page, "**/api/v1/identity/permissions", [view]);
   await mockJsonResponse(page, "**/api/v1/tenants/theme", {
     ...defaults, darkPalette: THEME.lightPalette,
@@ -92,9 +92,9 @@ test("logo-only branding preserves personal color, defaults and configured origi
 
 test("save overrides a personal accent, reset restores it, and ordinary logout removes branding", async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("fsh.accent", "custom");
-    localStorage.setItem("fsh.accent.custom", JSON.stringify({ h: 270, c: 0.8 }));
-    localStorage.setItem("fsh.theme", "light");
+    localStorage.setItem("GhaylAI.accent", "custom");
+    localStorage.setItem("GhaylAI.accent.custom", JSON.stringify({ h: 270, c: 0.8 }));
+    localStorage.setItem("GhaylAI.theme", "light");
   });
   await mockJsonResponse(page, "**/api/v1/identity/permissions", [view, "Permissions.Tenants.UpdateTheme"]);
   let saved = { ...defaults };
@@ -122,7 +122,7 @@ test("save overrides a personal accent, reset restores it, and ordinary logout r
   await expect.poll(primary).toBe("#774488");
   await page.getByRole("button", { name: "Reset branding to defaults" }).click();
   await expect.poll(primary).toBe(personal);
-  expect(await page.evaluate(() => localStorage.getItem("fsh.accent"))).toBe("custom");
+  expect(await page.evaluate(() => localStorage.getItem("GhaylAI.accent"))).toBe("custom");
   await editor.fill("#115599");
   await save.click();
   await expect.poll(primary).toBe("#115599");

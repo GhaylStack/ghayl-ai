@@ -8,7 +8,7 @@ public static class AutomationPermissions
     public const string Manage = "Permissions.Automation.Manage";
     public const string Execute = "Permissions.Automation.Execute";
     public const string Connectors = "Permissions.Automation.Connectors";
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("Read owned knowledge workflows", "Read", "Automation", IsBasic: true),
         new("Manage owned knowledge workflows", "Manage", "Automation", IsBasic: true),

@@ -20,8 +20,8 @@ using P = GhaylAI.Modules.Tickets.Contracts.Authorization.TicketsPermissions.Tic
 
 namespace Integration.Tests.Tests.Tickets;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class TicketServiceLevelTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class TicketServiceLevelTests(GhaylWebApplicationFactory factory)
 {
     private const string Base = "/api/v1/tickets";
     private readonly AuthHelper _auth = new(factory);

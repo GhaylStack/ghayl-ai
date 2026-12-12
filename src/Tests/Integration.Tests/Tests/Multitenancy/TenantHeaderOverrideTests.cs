@@ -37,7 +37,7 @@ public sealed class TenantHeaderOverrideTests : IAsyncLifetime
         PropertyNameCaseInsensitive = true,
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
     private string _tenantA = default!;
@@ -45,7 +45,7 @@ public sealed class TenantHeaderOverrideTests : IAsyncLifetime
     private string _tenantB = default!;
     private string _tenantBAdminEmail = default!;
 
-    public TenantHeaderOverrideTests(FshWebApplicationFactory factory)
+    public TenantHeaderOverrideTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

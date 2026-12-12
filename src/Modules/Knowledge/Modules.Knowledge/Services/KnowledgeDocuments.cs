@@ -22,13 +22,33 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
     public Task<DocumentDetailDto> ReadAsync(Guid documentId, int? version, CancellationToken ct)
         => access.ReadSourceAsync(documentId, version, null, ct);
 
-    public async Task<DocumentDto> AddTextAsync(Guid collectionId, TextDocumentRequest request, CancellationToken ct)
+    public Task<DocumentDto> AddTextAsync(Guid collectionId, TextDocumentRequest request, CancellationToken ct)
+        => AddTextCoreAsync(collectionId, request, null, ct);
+
+    public Task<DocumentDto> ImportOwnerOnlyTextAsync(Guid collectionId, int revision, TextDocumentRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (revision < 1 || request.DocumentId is not null || request.ExpectedVersion is not null)
+            throw KnowledgeValidation.Invalid("Private imports require a collection revision and create a new document.");
+        return AddTextCoreAsync(collectionId, request, async token =>
+        {
+            // PersistAsync invokes this under the same tenant lock as collection ACL changes.
+            // Query the database directly because the initial authorization may have tracked an old revision.
+            Guid owner = access.Actor;
+            if (!await access.ReadableCollections().AnyAsync(c => c.Id == collectionId && c.OwnerId == owner &&
+                c.Revision == revision && c.Visibility == "private" && !db.Members.Any(m => m.CollectionId == c.Id), token).ConfigureAwait(false))
+                throw KnowledgeValidation.Conflict("Choose an unchanged private collection with no shared members.");
+        }, ct);
+    }
+
+    private async Task<DocumentDto> AddTextCoreAsync(Guid collectionId, TextDocumentRequest request,
+        Func<CancellationToken, Task>? authorizeWrite, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
         string title = KnowledgeValidation.RequiredText(request.Title, 240, "Title");
         var sections = extractor.ExtractText(request.Text);
-        return await PersistAsync(collectionId, request.DocumentId, title, "pasted-text.txt", "text/plain", sections, request.ExpectedVersion, null, ct).ConfigureAwait(false);
+        return await PersistAsync(collectionId, request.DocumentId, title, "pasted-text.txt", "text/plain", sections, request.ExpectedVersion, authorizeWrite, ct).ConfigureAwait(false);
     }
 
     public Task<DocumentDto> UploadAsync(Guid collectionId, Stream stream, string fileName, string? title, Guid? documentId, CancellationToken ct) =>

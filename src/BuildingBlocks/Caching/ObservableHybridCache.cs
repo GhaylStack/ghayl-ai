@@ -46,7 +46,7 @@ internal sealed class ObservableHybridCache : HybridCache
         using var activity = CachingTelemetry.ActivitySource.StartActivity(
             "cache.get_or_create",
             ActivityKind.Internal);
-        activity?.SetTag("cache.system", "fsh.hybrid");
+        activity?.SetTag("cache.system", "ghayl.hybrid");
         activity?.SetTag("cache.key.length", key.Length);
 
         // Wrap the factory so we can record hit/miss and factory duration without allocating a
@@ -107,7 +107,7 @@ internal sealed class ObservableHybridCache : HybridCache
         using var activity = CachingTelemetry.ActivitySource.StartActivity(
             "cache.set",
             ActivityKind.Internal);
-        activity?.SetTag("cache.system", "fsh.hybrid");
+        activity?.SetTag("cache.system", "ghayl.hybrid");
         activity?.SetTag("cache.key.length", key.Length);
 
         try
@@ -126,7 +126,7 @@ internal sealed class ObservableHybridCache : HybridCache
         using var activity = CachingTelemetry.ActivitySource.StartActivity(
             "cache.remove",
             ActivityKind.Internal);
-        activity?.SetTag("cache.system", "fsh.hybrid");
+        activity?.SetTag("cache.system", "ghayl.hybrid");
         activity?.SetTag("cache.key.length", key.Length);
         CachingTelemetry.Invalidations.Add(1);
 
@@ -152,7 +152,7 @@ internal sealed class ObservableHybridCache : HybridCache
         using var activity = CachingTelemetry.ActivitySource.StartActivity(
             "cache.remove_by_tag",
             ActivityKind.Internal);
-        activity?.SetTag("cache.system", "fsh.hybrid");
+        activity?.SetTag("cache.system", "ghayl.hybrid");
         activity?.SetTag("cache.tag.length", tag.Length);
         CachingTelemetry.Invalidations.Add(1);
 

@@ -113,7 +113,7 @@ public static class Extensions
 
                 // Eventing outbox metrics (dead-letter, redrive) — string literal matches
                 // EventingTelemetry.MeterName; Web does not reference the Eventing project.
-                metrics.AddMeter("FSH.Eventing");
+                metrics.AddMeter("Ghayl.Eventing");
 
                 foreach (var meterName in options.Metrics.MeterNames ?? Array.Empty<string>())
                 {
@@ -155,7 +155,7 @@ public static class Extensions
                     .AddNpgsql()
                     .AddSource(DataCommandTracing.EfSource, DataCommandTracing.RedisSource)
                     .AddSource(builder.Environment.ApplicationName)
-                    .AddSource("FSH.Hangfire")
+                    .AddSource("Ghayl.Hangfire")
                     .AddSource(CachingTelemetry.ActivitySourceName);
 
                 if (exportOtlp)

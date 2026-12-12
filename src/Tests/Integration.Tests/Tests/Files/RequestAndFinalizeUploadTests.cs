@@ -5,13 +5,13 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Files;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class RequestAndFinalizeUploadTests
 {
     private const string FilesBasePath = "/api/v1/files";
     private readonly AuthHelper _auth;
 
-    public RequestAndFinalizeUploadTests(FshWebApplicationFactory factory)
+    public RequestAndFinalizeUploadTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }
