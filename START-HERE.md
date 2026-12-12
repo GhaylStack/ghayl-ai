@@ -4,7 +4,7 @@
 
 ## تجهيز الجهاز
 
-المسار الأصلي مخصص لـ Linux x86-64. استخدم Bash ومجلدًا خاصًا قابلًا للكتابة وPython 3.11 أو أحدث و‎.NET SDK 11.0.101 وNode 24 مع npm وPostgreSQL 18.7. نزّل [خادم llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12977) المتوافق مع المعالج أو CUDA. استُخدم البناء b12977. احتفظ بالمكتبات المشتركة بجانب الملف واختبر `llama-server --version`. يصف [سجل القياس](docs/release-scope.md) الجهاز الذي اختُبر دون افتراض حد أدنى للعتاد.
+المسار الأصلي مخصص لـ Linux x86-64. استخدم Bash ومجلدًا خاصًا قابلًا للكتابة وPython 3.11 أو أحدث و‎.NET SDK 11.0.101 وNode 24 مع npm وPostgreSQL 18.7. نزّل [خادم llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b12977) المتوافق مع المعالج أو CUDA. استُخدم البناء b12977. احتفظ بالمكتبات المشتركة بجانب الملف واختبر `llama-server --version`. يحتاج بناء Linux المختبر إلى مكتبة OpenMP المسماة `libgomp.so.1` ضمن حزمة `libgomp1` على Debian وUbuntu. افحص المكتبات المفقودة باستخدام `ldd /absolute/path/to/llama-server`. يصف [سجل القياس](docs/release-scope.md) الجهاز الذي اختُبر دون افتراض حد أدنى للعتاد.
 
 نزّل حزمة المصدر وملف SHA256SUMS من الإصدار نفسه، ونفذ الأوامر داخل مجلد التنزيل. توقف إذا أخفقت مطابقة البصمة. عند العمل من Git ابدأ بأمر التحضير في جذر المشروع.
 

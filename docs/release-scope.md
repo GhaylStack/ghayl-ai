@@ -17,6 +17,16 @@ The target is the source-based Linux x86-64 installation. The measured environme
 - **Media.** Tesseract and Poppler are optional. Earlier live checks covered printed Arabic and English and scanned PDF pages. Whisper base word error rates on two short English AMI excerpts were 4.11% and 42.62%. Arabic dialects and mixed speech had high error rates. Review timestamps and text before use. The optional translation pilot failed semantic review on three clips and remains disabled.
 - **الوسائط.** سبق اختبار OCR للعربية والإنجليزية وصفحات PDF الممسوحة. تباينت أخطاء تفريغ مقطعين إنجليزيين من AMI بين 4.11% و42.62% وارتفعت في اللهجات والكلام المختلط. راجع النص والتوقيت. أخفق اختبار الترجمة الدلالية في المقاطع الثلاثة، وتظل الترجمة معطلة.
 
+## Integrated verification · تحقق المرشح الموحّد
+
+| Evidence | Result and scope · النتيجة والنطاق |
+| --- | --- |
+| Linux Release | The 66 .NET locks restored unchanged with auditing enabled. At `1f44d11`, 284 Knowledge tests passed. Another 225 passed in Automation, Chat, Files, Notifications, Caching and storage at `6f8d8a9`. The only subsequent server change renamed a conflicting document route parameter. اختُبرت مسارات المعرفة مجددًا بعد التصحيح، وحُفظت نتائج الاختبارات التي لم يتغيّر نطاقها. |
+| PostgreSQL 18.7 | All eight ordering cases passed for concurrent source changes and answer saves. A competing index switch and a duplicate workflow claim each passed. Counted once after opt-in runs. Five conditional media checks were outside this run. نجحت حالات التزامن العشر في قواعد معزولة. اختبارات الوسائط الخمسة المشروطة منفصلة. |
+| Actual integration | 80/80 passed in an isolated Docker engine with PostgreSQL and RustFS, including both outcomes of a message racing file deletion, permission-cache invalidation and tenant-header checks. نجحت اختبارات التكامل الثمانون، ومنها التزام حذف المرفق أو إلغاء الحذف بالتزامن مع إرسال رسالة. |
+| Local package | Unpacked the Linux source, checked all manifest entries, repeated configuration without replacing secrets and used an unchanged clean npm installation. The native launcher used the prebuilt Release assemblies with `--no-build`. Both the initial run and restart passed the dashboard configuration, API and two model health checks and real root sign-in. اختُبرت الحزمة المحلية باستخدام نواتج البناء نفسها، ونجح الدخول قبل إعادة التشغيل وبعدها. |
+| Backup and recovery | Restored a synthetic database, files and key ring into a separate engine on the same host. The isolated network used explicit local service aliases. Authenticated reads retained the file digest and private caching policy. Unauthenticated reads returned 401. The restored key ring decrypted the protected test value. استُعيدت النسخة على محرك ثانٍ في الجهاز نفسه، وتطابقت البصمة ونجح فحص المفاتيح ورُفض الطلب دون تسجيل دخول. |
+
 ## Deferred due to unavailable environment · مؤجل بسبب عدم توفر البيئة
 
 | Coverage | Support limit · حدود الدعم |

@@ -4,7 +4,7 @@
 
 ## Prepare the local host
 
-The native source installation targets Linux x86-64. Use Bash, a writable private directory, Python 3.11 or newer, .NET SDK 11.0.101, Node 24 with npm and PostgreSQL 18.7. Acquire a compatible [llama.cpp server](https://github.com/ggml-org/llama.cpp/releases/tag/b12977) for your operating system and CPU or CUDA build. We used b12977. Keep its shared libraries together and check `llama-server --version`. The measured setup is described in [the verification notes](docs/release-scope.md). It is not a minimum hardware specification.
+The native source installation targets Linux x86-64. Use Bash, a writable private directory, Python 3.11 or newer, .NET SDK 11.0.101, Node 24 with npm and PostgreSQL 18.7. Acquire a compatible [llama.cpp server](https://github.com/ggml-org/llama.cpp/releases/tag/b12977) for your operating system and CPU or CUDA build. We used b12977. Keep its shared libraries together and check `llama-server --version`. The tested Linux binary needs the OpenMP runtime `libgomp.so.1` (Debian/Ubuntu package `libgomp1`). If it fails to start, inspect missing libraries with `ldd /absolute/path/to/llama-server`. The measured setup is described in [the verification notes](docs/release-scope.md). It is not a minimum hardware specification.
 
 Download the source package and SHA256SUMS from the same release. Run these commands in their directory. Stop if the checksum fails. For a Git checkout, start with the preparation command at the repository root.
 
