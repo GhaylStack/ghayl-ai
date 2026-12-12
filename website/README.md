@@ -12,6 +12,7 @@ python3 website/scripts/validate.py --source-root .
 python3 website/scripts/test_validate.py
 node --check website/assets/site.js
 node website/scripts/test-search.cjs
+node website/scripts/test-motion.cjs
 ```
 
 The product tour combines a fictional policy example and two older live captures in each language. The nine feature links target specific handbook sections. The home page obtains its evaluation counts from the validated release record. Global search and the handbook share a local index. The header link opens the handbook when dialog support is absent. Check the guide links whenever you reorder headings.

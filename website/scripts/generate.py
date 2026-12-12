@@ -2,6 +2,7 @@
 """Generate the standalone site from public-only content, using the Python standard library."""
 from __future__ import annotations
 
+from hashlib import sha256
 from html import escape
 from functools import lru_cache
 from validate import release_errors
@@ -51,6 +52,13 @@ def p(en, ar, cls=""):
 
 def h(en, ar, level=2):
     return bi(en, ar, f"h{level}")
+
+
+# The family site keeps the diagonal arrow pointing up-right in both languages.
+# Inline SVG keeps the full-card hit area separate from the decorative arrow.
+UP_RIGHT = ('<svg class="up-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+            'aria-hidden="true" focusable="false"><path d="M4 16L16 4M5 4h11v11"/></svg>')
 
 
 def icon(name):
@@ -150,6 +158,11 @@ def search_box(prefix, modal=False):
     return content + f'<noscript>{t("Search needs JavaScript. All topics are listed below.","يحتاج البحث إلى JavaScript. تصفّح الموضوعات أدناه.")}</noscript>'
 
 
+@lru_cache(maxsize=2)
+def asset_version(filename):
+    return sha256((ROOT / "assets" / filename).read_bytes()).hexdigest()[:10]
+
+
 def layout(title, content, prefix, other, description="", redirect=None):
     other_lang = "en" if LANG == "ar" else "ar"
     search = "" if 'id="search-query"' in content else search_box(prefix, modal=True)
@@ -168,7 +181,7 @@ def layout(title, content, prefix, other, description="", redirect=None):
                 '<meta property="og:type" content="website"/>'
                 '<meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/>')
     return f'''<!doctype html>
-<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v=journey1"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v=journey1"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}{search}</body></html>'''
+<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}{search}</body></html>'''
 
 
 def render_blocks(blocks):
@@ -299,7 +312,7 @@ def docs_index(pages):
         cards += h(en, ar) + '<div class="topic-grid">'
         for slug in slugs:
             page = pages[slug]
-            cards += f'<article class="card"><h3><a href="{slug}/">{escape(page["title"])}</a></h3><p>{escape(page["description"])}</p></article>'
+            cards += f'<article class="card"><h3><a href="{slug}/">{escape(page["title"])}<span class="arr" aria-hidden="true">{t("→","←")}</span></a></h3><p>{escape(page["description"])}</p></article>'
         cards += '</div>'
     content = f'''<main id="main" class="wrap docs-layout handbook handbook-index">
 {handbook_nav()}<div class="docs-index">{breadcrumbs("../../")}
@@ -349,9 +362,9 @@ def guide(topic, section=None):
     return f"../docs/{LANG}/{topic}/" + (f"#section-{section}" if section else "")
 
 
-def heading(index, label, title, intro):
+def heading(index, label, title, intro, control=""):
     return (f'<div class="section-heading"><div class="eyebrow"><bdi>{index:02}</bdi> / {t(*label)}</div>'
-            f'{h(*title)}{p(*intro)}</div>')
+            f'{h(*title)}{control}{p(*intro)}</div>')
 
 
 def metrics():
@@ -468,7 +481,7 @@ def tour():
         w, height = (390, 844) if LANG == "ar" else (1440, 1000)
         gallery += f'''<figure class="scene capture" id="scene-{key}">
 <a class="frame" href="{path}">{currents()}<img loading="lazy" src="{path}" width="{w}" height="{height}" alt="{t(*title)}"/>
-<span>{t("Enlarge screenshot ↗","تكبير اللقطة ↖")}</span></a>
+<span>{t("Enlarge screenshot","تكبير اللقطة")}{UP_RIGHT}</span></a>
 <figcaption><small>{t("Earlier web capture · Sample data","لقطة سابقة لواجهة الويب · بيانات تجريبية")}</small>
 {h(*title,3)}{p(*copy)}<a href="{target}">{t("Read the guide →","اقرأ الدليل ←")}</a></figcaption></figure>'''
     title = heading(1, ("PRODUCT TOUR", "جولة في المنتج"),
@@ -537,7 +550,7 @@ def directory():
     for i, (group,symbol,en,ar,de,da,doc,section) in enumerate(cards,1):
         items += f'''<article class="card" data-category="{group}">
 <div class="card-icon">{icon(symbol)}</div><small><bdi>{i:02}</bdi> / {category[group]}</small>
-<h3><a href="{guide(doc,section)}">{t(en,ar)} <span aria-hidden="true">↗</span></a></h3>{p(de,da)}</article>'''
+<h3><a href="{guide(doc,section)}">{t(en,ar)}{UP_RIGHT}</a></h3>{p(de,da)}</article>'''
     title = heading(2, ("FEATURE DIRECTORY","دليل الميزات"), ("What can you do with Ghayl AI?", "ماذا يمكنك أن تفعل مع غيل AI؟"),
                     ("Choose a feature to see how to use it, from sharing a collection to checking a recording.", "اختر إحدى الميزات لقراءة خطوات استخدامها، من مشاركة مجموعة مع فريقك إلى مراجعة تفريغ تسجيل."))
     return f'''<section id="features" class="section"><div class="wrap">{title}
@@ -575,12 +588,45 @@ def architecture():
         badges = ''.join(f'<bdi dir="ltr">{tag}</bdi>' for tag in tags)
         panels.append(f'''<article id="layer-{i}"><small>{t("LAYER","الطبقة")} <bdi dir="ltr">{i:02} / 04</bdi></small>
 {h(en,ar,3)}{p(de,da)}<div class="branches">{badges}</div>
-<a href="{guide(topic,section)}">{t("Read the guide ↗","اقرأ الدليل ↖")}</a></article>''')
+<a href="{guide(topic,section)}">{t("Read the guide","اقرأ الدليل")}{UP_RIGHT}</a></article>''')
     return f'''<section class="section wrap" id="architecture">
 <div class="eyebrow"><bdi>03</bdi> / {t("ARCHITECTURE","المعمارية")}</div>
 {h("Follow a question through Ghayl AI.", "تتبّع سؤالك داخل غيل AI.")}
 <div class="arch">{currents()}<div class="flow" role="group" aria-label="{t("Choose a layer","اختر طبقة")}" hidden>{''.join(buttons)}</div>
 <div class="layers" aria-live="polite">{''.join(panels)}</div></div></section>'''
+
+
+# One timeline per technology, shared by the strip and the card. Timings and
+# traces for common tools follow GhaylStack. The remaining marks describe AI tasks.
+# Values are the motion name, duration and phase in seconds, and a 72px trace.
+MARKS = {
+    "Qwen": ("inference", 5.36, -1.28, "M15 9l5-4h8m16 62h8l5-4M6 31l-4 5 4 5m60-10 4 5-4 5"),
+    "llama.cpp": ("mesh", 6.45, -3.44, "M8 26V16l10-6m36 52 10-6V46"),
+    "Whisper": ("listen", 5.08, -2.18, "M7 27q-5 9 0 18m-4-22q-6 13 0 26m62-22q5 9 0 18m4-22q6 13 0 26"),
+    ".NET": ("runtime", 4.3, 0, "M4 29v14m64-14v14M29 68h14"),
+    "EF Core": ("query", 6.954, -1.66, "M23 64q13 6 26 0m-26 4q13 6 26 0"),
+    "PostgreSQL": ("elephant", 4.462, -4.98, "M5 47q0 13 9 15m-12-9q2 9 8 12"),
+    "Node.js": ("node", 7.521, -1.09, "M24 8 36 2l12 6m0 56-12 6-12-6"),
+    "Tesseract": ("scan", 5.8, -0.67, "M5 23V7h16m30 58h16V49M3 36h8m50 0h8"),
+    "Poppler": ("sheet", 6.194, -0.26, "M16 65h40m-40 4h40M28 64v6m16-6v6"),
+    "FFmpeg": ("wave", 4.76, -2.55, "M2 33v6m4-12v18m60-18v18m4-12v6"),
+    "React": ("orbit", 42, -1.47, "M6 30Q8 17 18 11M66 42Q64 55 54 61"),
+    "TypeScript": ("type", 5.87, -2.3, "M61 46v15m-17 4h12"),
+    "Vite": ("spark", 7.197, -3.13, "M52 4h6l-4 6h5l-7 8M9 56l-4 6"),
+    "Tailwind CSS": ("breeze", 4.624, -3.96, "M2 42h8M56 21h12m-7 5h9"),
+    "GitHub": ("octocat", 4.948, -1.92, ""),
+}
+
+
+def motion_attrs(name):
+    flow, period, phase, _ = MARKS[name]
+    return (f'data-flow="{flow}" style="--flow:gs-{flow};--period:{period}s;--phase:{phase}s"')
+
+
+def trace(name):
+    return ('<svg class="gs-trace" aria-hidden="true" focusable="false" viewBox="0 0 72 72" '
+            'fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" '
+            f'stroke-linejoin="round"><path pathLength="1" d="{MARKS[name][3]}"/></svg>')
 
 
 def technology():
@@ -608,16 +654,17 @@ def technology():
                 mark = (f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
                         f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{glyphs[name]}"/></svg>')
             marks.append(f'''<details class="tool" id="tech-{i}" name="tools-{n}"{" open" if j == 0 else ""}>
-<summary><span class="badge">{mark}</span><bdi dir="ltr">{name}</bdi></summary>
-<div class="info">{p(de,da)}<a href="{guide(topic)}">{t("Related guide ↗","الدليل المرتبط ↖")}</a></div></details>''')
+<summary {motion_attrs(name)}><span class="badge">{mark}{trace(name)}</span><bdi dir="ltr">{name}</bdi></summary>
+<div class="info">{p(de,da)}<a href="{guide(topic)}">{t("Related guide","الدليل المرتبط")}{UP_RIGHT}</a></div></details>''')
         tiles.append(f'''<article class="tile"><div class="tile-head">{h(en,ar,3)}<span dir="ltr">{n:02}</span></div>
 <div class="marks">{''.join(marks)}</div><div class="role" aria-live="polite"></div></article>''')
+    motion = (f'<button type="button" data-tech-motion hidden data-pause="{t("Pause motion","إيقاف الحركة")}" '
+              f'data-reduced="{t("Reduced motion follows your device","الحركة مخفّضة حسب إعداد جهازك")}" '
+              f'data-play="{t("Resume motion","استئناف الحركة")}">{t("Pause motion","إيقاف الحركة")}</button>')
     title = heading(4, ("GHAYL AI","غيل AI"), ("Technology ecosystem", "منظومة التقنيات"),
                     ("Explore the 14 components behind Ghayl AI. Select a component to see its role and open its guide.",
-                     "استكشف 14 مكوّنًا في غيل AI. اختر مكوّنًا لمعرفة دوره وفتح الدليل المرتبط به."))
-    motion = (f'<button type="button" data-tech-motion hidden data-pause="{t("Pause motion","إيقاف الحركة")}" '
-              f'data-play="{t("Resume motion","استئناف الحركة")}">{t("Pause motion","إيقاف الحركة")}</button>')
-    return f'<section id="technology" class="section wrap">{title}{motion}<div class="bento">{"".join(tiles)}</div></section>'
+                     "استكشف 14 مكوّنًا في غيل AI. اختر مكوّنًا لمعرفة دوره وفتح الدليل المرتبط به."), motion)
+    return f'<section id="technology" class="section wrap">{title}<div class="bento">{"".join(tiles)}</div></section>'
 
 
 # Only the technologies used by this product are listed. A missing mark uses a text label.
@@ -640,9 +687,9 @@ TOOLS = [
 
 
 def tech_strip():
-    items = ''.join(f'<a href="#tech-{i}"><img src="../assets/tech/{file}" width="32" height="32" alt=""/><bdi>{name}</bdi></a>'
+    items = ''.join(f'<a href="#tech-{i}" {motion_attrs(name)}><img src="../assets/tech/{file}" width="32" height="32" alt=""/><bdi>{name}</bdi></a>'
                     for i,(name,file,*_) in enumerate(TOOLS[:7]))
-    return f'<div class="wrap technologies">{items}<a href="https://github.com/GhaylStack/ghayl-ai"><img src="../assets/tech/github.png" width="32" height="32" alt=""/>GitHub</a></div>'
+    return f'<div class="wrap technologies">{items}<a href="https://github.com/GhaylStack/ghayl-ai" {motion_attrs("GitHub")}><img src="../assets/tech/github.png" width="32" height="32" alt=""/>GitHub</a></div>'
 
 
 def resources_grid():
@@ -655,7 +702,7 @@ def resources_grid():
         ("workflow", "GitHub", "GitHub", "Explore the source and report an issue.", "تصفّح الشيفرة وأبلغ عن المشكلات.", "https://github.com/GhaylStack/ghayl-ai"),
     ]
     cards = ''.join(f'<article class="card"><div class="card-icon">{icon(symbol)}</div>'
-                    f'<h3><a href="{url}">{t(en,ar)}<span aria-hidden="true">{t("→","←")}</span></a></h3>'
+                    f'<h3><a href="{url}">{t(en,ar)}<span class="arr" aria-hidden="true">{t("→","←")}</span></a></h3>'
                     f'{p(de,da)}</article>' for symbol,en,ar,de,da,url in links)
     return f'''<section id="launch" class="section wrap"><small><bdi>GHAYL AI</bdi> / {t("DOCUMENTATION","التوثيق")}</small>
 {h("Start with Ghayl AI","ابدأ مع غيل AI")}<div class="cards">{cards}</div></section>'''

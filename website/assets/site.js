@@ -157,8 +157,17 @@
       role.replaceChildren(selected.querySelector('.info').cloneNode(true));
     };
     items.forEach(item => {
-      item.querySelector('summary').addEventListener('click', event => {
+      const summary = item.querySelector('summary');
+      summary.addEventListener('click', event => {
         if (item.open) event.preventDefault();
+        if (html.classList.contains('motion-paused')) return;
+        // Restart the touch ring, including repeated clicks on the selected logo.
+        summary.classList.remove('flash');
+        void summary.offsetWidth;
+        summary.classList.add('flash');
+      });
+      summary.addEventListener('animationend', event => {
+        if (event.animationName === 'gs-touch') summary.classList.remove('flash');
       });
       item.addEventListener('toggle', () => {
         if (item.open) showTool(item);
@@ -167,24 +176,50 @@
     });
     showTool(tile.querySelector('details:target') || tile.querySelector('details[open]') || items[0]);
     tile.classList.add('interactive');
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      tile.addEventListener('pointermove', event => {
-        if (tile.closest('.paused')) return;
-        const rect = tile.getBoundingClientRect();
-        tile.style.setProperty('--x', (event.clientX - rect.left) + 'px');
-        tile.style.setProperty('--y', (event.clientY - rect.top) + 'px');
-      });
-    }
-  });
-  const techMotion = document.querySelector('[data-tech-motion]');
-  if (techMotion && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    techMotion.hidden = false;
-    techMotion.addEventListener('click', () => {
-      const paused = document.querySelector('#technology').classList.toggle('paused');
-      document.querySelector('#architecture').classList.toggle('paused', paused);
-      html.classList.toggle('motion-paused', paused);
-      techMotion.textContent = paused ? techMotion.dataset.play : techMotion.dataset.pause;
+    tile.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch' || html.classList.contains('motion-paused')) return;
+      const rect = tile.getBoundingClientRect();
+      tile.style.setProperty('--x', (event.clientX - rect.left) + 'px');
+      tile.style.setProperty('--y', (event.clientY - rect.top) + 'px');
     });
+  });
+
+  const techMotion = document.querySelector('[data-tech-motion]');
+  if (techMotion) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preference = 'ghayl.ai.motion';
+    let paused = storage.get(preference, 'running') === 'paused';
+    const applyMotion = () => {
+      html.classList.toggle('motion-paused', paused || reduced.matches);
+      techMotion.disabled = reduced.matches;
+      const labels = techMotion.dataset;
+      techMotion.textContent = reduced.matches ? labels.reduced : paused ? labels.play : labels.pause;
+      document.querySelectorAll('#technology .flash').forEach(item => item.classList.remove('flash'));
+    };
+    applyMotion();
+    techMotion.hidden = false;
+    reduced.addEventListener?.('change', applyMotion);
+    techMotion.addEventListener('click', () => {
+      paused = !paused;
+      storage.set(preference, paused ? 'paused' : 'running');
+      applyMotion();
+    });
+
+    // Only run timelines while the corresponding icon is actually on screen.
+    const visible = new Set();
+    const sync = item => item.classList.toggle('flowing', visible.has(item) && !document.hidden);
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const { target, isIntersecting, intersectionRatio } of entries) {
+        if (isIntersecting && intersectionRatio > 0) visible.add(target);
+        else visible.delete(target);
+        sync(target);
+      }
+    }, { threshold: [0, 0.001] }) : null;
+    document.querySelectorAll('[data-flow]').forEach(item => {
+      if (observer) observer.observe(item);
+      else { visible.add(item); sync(item); }
+    });
+    document.addEventListener('visibilitychange', () => visible.forEach(sync));
   }
 
 // Native disclosures stay usable without JavaScript. Collapse them on narrow layouts.
