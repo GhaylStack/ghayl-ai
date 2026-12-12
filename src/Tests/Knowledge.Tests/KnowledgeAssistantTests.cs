@@ -111,6 +111,9 @@ public sealed class KnowledgeAssistantTests
         instructions.ShouldContain("The user's question is not evidence.");
         instructions.ShouldContain("Do not assume names or time periods that the sources do not state.");
         instructions.ShouldContain("Preserve the meaning of mandatory conditions and exceptions");
+        instructions.ShouldContain("require explicit evidence for that identity");
+        instructions.ShouldContain("FULL applicable provision");
+        instructions.ShouldContain("Keep the exact units and triggering events");
         if (expectedRefusal)
         {
             result.Reason.ShouldBe("unsupported_answer");

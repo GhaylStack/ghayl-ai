@@ -70,18 +70,20 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             {
                 "summarize" => "Summarize the provided document completely within the supplied evidence, retaining its material conditions and exceptions.",
                 "extract" => "Extract the requested fields only. For a missing field, explicitly state that it is not present in the evidence.",
-                _ => "Answer the user's question precisely and concisely. If documents conflict, explain the conflict with both citations.",
-            }) +
-            " You may apply an explicit rule in the evidence to amounts, dates, or circumstances " +
-            "stated in the question as hypothetical case inputs, using only simple comparisons or " +
-            "arithmetic that require no unstated facts. Those inputs are not evidence for a policy " +
-            "or for any other fact. State the resulting answer directly and cite the rule. " +
-            "When stating a rule or deadline, retain all material mandatory conditions, exceptions, " +
-            "units (including business or calendar days), and start, end, or pause events from the source.";
+                _ => "Select the passage that answers the question. A related topic alone is insufficient. " +
+                     "If the question names an organization, person or document version, require explicit evidence for that identity. " +
+                     "For a policy question begin the answer with the FULL applicable provision, even for yes/no questions. " +
+                     "Copy its wording faithfully or translate it completely into the requested language. Include all linked sentences " +
+                     "on eligibility, limits, timing, responsible parties, required steps, prohibitions and exceptions. " +
+                     "Keep the exact units and triggering events. Omit unrelated provisions. Cite the provision [n]. " +
+                     "Then, if needed, state the direct conclusion for this case with its citation [n]. " +
+                     "You can apply an explicit rule to the hypothetical inputs of the question by simple comparison or arithmetic. " +
+                     "Never infer a policy from those inputs. If sources conflict, explain both with citations.",
+            });
         string context = JsonSerializer.Serialize(new
         {
-            question,
             evidence = evidence.Select(c => new { number = c.Number, title = c.Title, page = c.PageNumber, section = c.Section, text = c.Quote }),
+            question,
         }, PromptJsonOptions);
         var response = await model.GetResponseAsync([new(ChatRole.System, system), new(ChatRole.User, context)], cancellationToken: ct).ConfigureAwait(false);
         var result = ParseResponse(response.Text, evidence);
