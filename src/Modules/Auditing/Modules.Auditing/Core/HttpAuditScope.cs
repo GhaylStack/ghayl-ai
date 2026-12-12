@@ -53,7 +53,7 @@ public sealed class HttpAuditScope : IAuditScope
         ?? _currentUser?.Name;
 
     // Activity.Current is populated by both ASP.NET Core (HTTP) and the
-    // FshJobActivator (Hangfire), so this works in both contexts.
+    // GhaylJobActivator (Hangfire), so this works in both contexts.
     public string? TraceId => Activity.Current?.TraceId.ToString();
     public string? SpanId => Activity.Current?.SpanId.ToString();
 

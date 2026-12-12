@@ -19,7 +19,7 @@ namespace Integration.Tests.Tests.Billing;
 /// Void). Invoice state-machine tests seed Draft invoices directly via the DbContext so each test
 /// can exercise its own transition without depending on Generate setup.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class BillingEndpointTests
 {
     private const string BillingBasePath = "/api/v1/billing";
@@ -35,10 +35,10 @@ public sealed class BillingEndpointTests
     // unique index; the factory is collection-shared, so a process-wide counter keeps periods distinct.
     private static int s_periodCounter;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public BillingEndpointTests(FshWebApplicationFactory factory)
+    public BillingEndpointTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

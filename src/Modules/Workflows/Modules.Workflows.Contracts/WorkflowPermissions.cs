@@ -9,7 +9,7 @@ public static class WorkflowPermissions
     public const string Approve = "Permissions.Workflows.Approve";
     public const string Delegate = "Permissions.Workflows.Delegate";
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("Manage approval paths", "ManageDefinitions", "Workflows"),
         new("Submit workflow requests", "Request", "Workflows", IsBasic: true),

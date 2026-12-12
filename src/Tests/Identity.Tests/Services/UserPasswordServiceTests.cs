@@ -19,15 +19,15 @@ public sealed class UserPasswordServiceTests
 {
     private const string TenantId = "codefi";
 
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly IJobService _jobService;
     private readonly IMailService _mailService;
     private readonly IMultiTenantContextAccessor<AppTenantInfo> _tenantAccessor;
 
     public UserPasswordServiceTests()
     {
-        _userManager = Substitute.For<UserManager<FshUser>>(
-            Substitute.For<IUserStore<FshUser>>(), null, null, null, null, null, null, null, null);
+        _userManager = Substitute.For<UserManager<GhaylUser>>(
+            Substitute.For<IUserStore<GhaylUser>>(), null, null, null, null, null, null, null, null);
         _jobService = Substitute.For<IJobService>();
         _mailService = Substitute.For<IMailService>();
         _tenantAccessor = Substitute.For<IMultiTenantContextAccessor<AppTenantInfo>>();
@@ -62,7 +62,7 @@ public sealed class UserPasswordServiceTests
         // Arrange — trailing slash on the origin (as Uri.ToString() produces for a host-only URL) and an
         // email with reserved characters ('+', '@') to exercise all three defects at once.
         const string email = "marcelo+reset@codefi.com.br";
-        var user = new FshUser { Email = email, UserName = email };
+        var user = new GhaylUser { Email = email, UserName = email };
         _userManager.FindByEmailAsync(email).Returns(user);
         _userManager.GeneratePasswordResetTokenAsync(user).Returns("raw-token");
 
@@ -90,7 +90,7 @@ public sealed class UserPasswordServiceTests
         // Arrange — the body travels as text/html (BodyBuilder.HtmlBody / SendGrid htmlContent), and most
         // clients do not auto-link a bare URL inside an HTML part: it reaches the user as dead text.
         const string email = "operator@codefi.com.br";
-        var user = new FshUser { Email = email, UserName = email };
+        var user = new GhaylUser { Email = email, UserName = email };
         _userManager.FindByEmailAsync(email).Returns(user);
         _userManager.GeneratePasswordResetTokenAsync(user).Returns("raw-token");
 
@@ -112,7 +112,7 @@ public sealed class UserPasswordServiceTests
     {
         // Arrange — HTML-only mail leaves text-only clients with nothing and scores worse with spam filters.
         const string email = "operator@codefi.com.br";
-        var user = new FshUser { Email = email, UserName = email };
+        var user = new GhaylUser { Email = email, UserName = email };
         _userManager.FindByEmailAsync(email).Returns(user);
         _userManager.GeneratePasswordResetTokenAsync(user).Returns("raw-token");
 
@@ -133,7 +133,7 @@ public sealed class UserPasswordServiceTests
     public async Task ForgotPasswordAsync_Should_NotEnqueueMail_When_UserIsUnknown()
     {
         // Arrange — anti-enumeration: unknown user silently no-ops (no mail), still a 200 upstream.
-        _userManager.FindByEmailAsync(Arg.Any<string>()).Returns((FshUser?)null);
+        _userManager.FindByEmailAsync(Arg.Any<string>()).Returns((GhaylUser?)null);
         var sut = CreateSut();
 
         // Act

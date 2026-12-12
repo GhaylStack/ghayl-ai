@@ -30,7 +30,7 @@ namespace Integration.Middleware.Tests.Infrastructure;
 
 /// <summary>
 /// Single-host factory for the real-wiring middleware tests. Unlike Integration.Tests'
-/// FshWebApplicationFactory, this one:
+/// GhaylWebApplicationFactory, this one:
 /// 1. Keeps the production <see cref="GhaylAI.Framework.Web.Exceptions.GlobalExceptionHandler"/>
 ///    (no DetailedTestExceptionHandler swap), so unhandled exceptions produce RFC 9457 output.
 /// 2. Enables rate limiting with a tiny auth window so the auth limiter trips deterministically
@@ -45,13 +45,13 @@ public sealed class MiddlewareWebApplicationFactory : WebApplicationFactory<Prog
 {
     private const string S3AccessKey = "rustfsadmin";
     private const string S3SecretKey = "rustfsadmin";
-    private const string S3Bucket = "fsh-middleware-test-uploads";
+    private const string S3Bucket = "ghayl-middleware-test-uploads";
 
     private static readonly SemaphoreSlim _migrationLock = new(1, 1);
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder(
         Environment.GetEnvironmentVariable("GN_TEST_POSTGRES_IMAGE") ?? "postgres:18.7-alpine")
         .WithEnvironment("POSTGRES_INITDB_ARGS", "--encoding=UTF8 --locale=C --locale-provider=icu --icu-locale=en-US-u-ka-shifted")
-        .WithDatabase("fsh_middleware_tests")
+        .WithDatabase("ghayl_middleware_tests")
         .WithUsername("postgres")
         .WithPassword("integration_test_pwd")
         .WithAutoRemove(true)

@@ -34,7 +34,7 @@ class Client:
         if url.scheme not in ("http", "https") or not local or url.username or url.password or url.query or url.fragment:
             raise ValueError("Use a loopback HTTP(S) base URL without credentials, query or fragment")
         self.base = base.rstrip("/")
-        self.headers = {"Authorization": "Bearer " + token, "tenant": tenant, "Accept": "application/json", "X-FSH-App": "admin"}
+        self.headers = {"Authorization": "Bearer " + token, "tenant": tenant, "Accept": "application/json", "X-Ghayl-App": "admin"}
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), RejectRedirects())
 
     def request(self, method: str, path: str, body=None, content_type="application/json", timeout=60):

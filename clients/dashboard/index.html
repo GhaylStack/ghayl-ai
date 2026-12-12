@@ -71,7 +71,7 @@
 
         try {
           // Theme.
-          var stored = localStorage.getItem("fsh.theme");
+          var stored = localStorage.getItem("GhaylAI.theme");
           var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           var resolved = stored === "dark" || stored === "light"
             ? stored
@@ -79,7 +79,7 @@
           if (resolved === "dark") document.documentElement.classList.add("dark");
 
           // Set the Latin face before paint while preserving the Arabic font stack.
-          var savedFont = localStorage.getItem("fsh.font");
+          var savedFont = localStorage.getItem("GhaylAI.font");
           if (savedFont && FONT_FAMILIES[savedFont]) {
             document.documentElement.style.setProperty("--ghayl-latin-sans", FONT_FAMILIES[savedFont]);
             // Inject the lazy font bundle synchronously if the user has
@@ -88,20 +88,20 @@
             if (!EAGER_FONTS[savedFont]) {
               var lazyLink = document.createElement("link");
               lazyLink.rel = "stylesheet";
-              lazyLink.id = "fsh-lazy-fonts";
+              lazyLink.id = "ghayl-lazy-fonts";
               lazyLink.href = LAZY_FONTS_HREF;
               document.head.appendChild(lazyLink);
             }
           }
 
           // Sky is the root palette. Restore a saved preset before first paint.
-          var savedAccent = localStorage.getItem("fsh.accent");
+          var savedAccent = localStorage.getItem("GhaylAI.accent");
           if (savedAccent && savedAccent !== "sky" && ACCENTS.indexOf(savedAccent) !== -1) {
             document.documentElement.classList.add("accent-" + savedAccent);
           }
 
           // Density — toggle density-compact class on :root.
-          if (localStorage.getItem("fsh.density") === "compact") {
+          if (localStorage.getItem("GhaylAI.density") === "compact") {
             document.documentElement.classList.add("density-compact");
           }
         } catch (_) {

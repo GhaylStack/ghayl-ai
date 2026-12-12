@@ -8,7 +8,7 @@ public class UserGroup
     public string? AddedBy { get; private set; }
 
     // Navigation properties (init for EF Core materialization)
-    public virtual FshUser? User { get; init; }
+    public virtual GhaylUser? User { get; init; }
     public virtual Group? Group { get; init; }
 
     private UserGroup() { } // EF Core

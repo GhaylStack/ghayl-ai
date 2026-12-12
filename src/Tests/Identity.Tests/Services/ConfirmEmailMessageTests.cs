@@ -30,9 +30,9 @@ public sealed class ConfirmEmailMessageTests
     public async Task ConfirmEmailAsync_returns_the_success_message_in_the_request_language(string culture, string expected)
     {
         // Arrange
-        var user = new FshUser { Id = "u1", Email = "u@codefi.com.br", UserName = "u", EmailConfirmed = false };
-        var userManager = Substitute.For<UserManager<FshUser>>(
-            Substitute.For<IUserStore<FshUser>>(), null, null, null, null, null, null, null, null);
+        var user = new GhaylUser { Id = "u1", Email = "u@codefi.com.br", UserName = "u", EmailConfirmed = false };
+        var userManager = Substitute.For<UserManager<GhaylUser>>(
+            Substitute.For<IUserStore<GhaylUser>>(), null, null, null, null, null, null, null, null);
         userManager.Users.Returns(new[] { user }.AsAsyncQueryable());
         userManager.ConfirmEmailAsync(user, "token").Returns(IdentityResult.Success);
 

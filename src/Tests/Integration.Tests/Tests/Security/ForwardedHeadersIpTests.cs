@@ -16,14 +16,14 @@ namespace Integration.Tests.Tests.Security;
 /// TestServer has no socket, so the connection IP is stamped via the X-Test-Remote-Ip header (see
 /// TestRemoteIpStartupFilter).
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ForwardedHeadersIpTests
 {
     private const string ForwardedClientIp = "203.0.113.7";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public ForwardedHeadersIpTests(FshWebApplicationFactory factory)
+    public ForwardedHeadersIpTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

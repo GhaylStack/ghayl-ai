@@ -2,12 +2,12 @@ using Integration.Tests.Infrastructure;
 
 namespace Integration.Tests.Tests.Health;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class HealthProbesTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public HealthProbesTests(FshWebApplicationFactory factory)
+    public HealthProbesTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

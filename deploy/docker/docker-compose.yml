@@ -71,7 +71,7 @@ services:
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?RUSTFS_SECRET_KEY is required}
       RUSTFS_CONSOLE_ENABLE: "true"
       # The admin and dashboard PUT uploads cross-origin to presigned URLs on this store.
-      RUSTFS_CORS_ALLOWED_ORIGINS: ${FSH_ADMIN_URL},${FSH_DASHBOARD_URL}
+      RUSTFS_CORS_ALLOWED_ORIGINS: ${GHAYL_ADMIN_URL:-${FSH_ADMIN_URL}},${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL}}
     volumes:
       - rustfs_data:/data
     healthcheck:
@@ -80,19 +80,19 @@ services:
       timeout: 3s
       retries: 12
     # The S3 API is published because browsers reach it directly through the
-    # presigned URLs the API hands out (FSH_S3_PUBLIC_URL). This binds all
+    # presigned URLs the API hands out (GHAYL_S3_PUBLIC_URL). This binds all
     # interfaces: firewall the port, or when your proxy runs on this host bind
-    # it to loopback instead ("127.0.0.1:${FSH_S3_PORT:-9000}:9000") so only
+    # it to loopback instead ("127.0.0.1:${GHAYL_S3_PORT:-9000}:9000") so only
     # the proxy can reach it. Uncomment the console (admin UI) line to expose it too:
     ports:
-      - "${FSH_S3_PORT:-9000}:9000"   # S3 API
+      - "${GHAYL_S3_PORT:-${FSH_S3_PORT:-9000}}:9000"   # S3 API
     #   - "9001:9001"   # Web console
 
   # One-shot: create the bucket the Files module writes to and open public/*
   # to anonymous reads. The app never auto-creates the bucket (S3StorageService
   # just PutObjects into Storage:S3:Bucket), so without this the first upload
   # fails with NoSuchBucket. Visibility lives in the object key: public files
-  # go under public/ and are served straight from ${FSH_S3_PUBLIC_URL}/fsh/...;
+  # go under public/ and are served straight from ${GHAYL_S3_PUBLIC_URL}/ghaylai-uploads/...;
   # everything else (private/, and keys from before public/ existed) needs a
   # presigned URL. Re-applied on every `up`, so it also narrows older policies.
   rustfs-init:
@@ -127,7 +127,7 @@ services:
     profiles: [mail-catcher]
     ports:
       # Loopback only: the inbox holds live password-reset and confirmation links.
-      - "127.0.0.1:${FSH_MAILPIT_PORT:-8025}:8025"
+      - "127.0.0.1:${GHAYL_MAILPIT_PORT:-${FSH_MAILPIT_PORT:-8025}}:8025"
 
   migrator:
     build:
@@ -143,7 +143,7 @@ services:
       DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylai-db;Username=ghaylai;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       CachingOptions__Redis: redis,password=${REDIS_PASSWORD}
       # Opt-in Redis namespace; keep it identical on api + migrator (see README "Sharing a Redis server").
-      CachingOptions__KeyPrefix: ${FSH_REDIS_KEY_PREFIX:-}
+      CachingOptions__KeyPrefix: ${GHAYL_REDIS_KEY_PREFIX:-${FSH_REDIS_KEY_PREFIX:-}}
       JwtOptions__SigningKey: ${JWT_SIGNING_KEY:?JWT_SIGNING_KEY is required}
       Seed__DefaultAdminPassword: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD is required}
     command: ["apply", "--seed"]
@@ -168,40 +168,40 @@ services:
       # Same chiseled-image reason as the migrator: no libgssapi_krb5, so skip the GSS attempt.
       DatabaseOptions__ConnectionString: Host=postgres;Database=ghaylai-db;Username=ghaylai;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       CachingOptions__Redis: redis,password=${REDIS_PASSWORD}
-      CachingOptions__KeyPrefix: ${FSH_REDIS_KEY_PREFIX:-}
+      CachingOptions__KeyPrefix: ${GHAYL_REDIS_KEY_PREFIX:-${FSH_REDIS_KEY_PREFIX:-}}
       JwtOptions__SigningKey: ${JWT_SIGNING_KEY}
       Seed__DefaultAdminPassword: ${SEED_ADMIN_PASSWORD}
       Storage__Provider: s3
       Storage__S3__ServiceUrl: http://rustfs:9000
       # Presigned upload/download URLs go to browsers, which cannot resolve rustfs:9000.
-      Storage__S3__PresignServiceUrl: ${FSH_S3_PUBLIC_URL:?FSH_S3_PUBLIC_URL is required}
+      Storage__S3__PresignServiceUrl: ${GHAYL_S3_PUBLIC_URL:-${FSH_S3_PUBLIC_URL:?GHAYL_S3_PUBLIC_URL is required}}
       # Durable URLs for public files (avatars, product images): path-style
       # <public S3 URL>/<bucket>/public/..., readable through the public/* policy.
-      Storage__S3__PublicBaseUrl: ${FSH_S3_PUBLIC_URL}/ghaylai-uploads
+      Storage__S3__PublicBaseUrl: ${GHAYL_S3_PUBLIC_URL:-${FSH_S3_PUBLIC_URL}}/ghaylai-uploads
       Storage__S3__AccessKey: ${RUSTFS_ACCESS_KEY}
       Storage__S3__SecretKey: ${RUSTFS_SECRET_KEY}
       Storage__S3__Bucket: ghaylai-uploads
       Storage__S3__ForcePathStyle: "true"
       # Defaults target the bundled Mailpit (plain SMTP, no STARTTLS); a real provider is set in .env only.
-      MailOptions__Smtp__Host: ${FSH_SMTP_HOST:-mailpit}
-      MailOptions__Smtp__Port: ${FSH_SMTP_PORT:-1025}
-      MailOptions__Smtp__Security: ${FSH_SMTP_SECURITY:-None}
-      MailOptions__Smtp__UserName: ${FSH_SMTP_USERNAME:-}
-      MailOptions__Smtp__Password: ${FSH_SMTP_PASSWORD:-}
+      MailOptions__Smtp__Host: ${GHAYL_SMTP_HOST:-${FSH_SMTP_HOST:-mailpit}}
+      MailOptions__Smtp__Port: ${GHAYL_SMTP_PORT:-${FSH_SMTP_PORT:-1025}}
+      MailOptions__Smtp__Security: ${GHAYL_SMTP_SECURITY:-${FSH_SMTP_SECURITY:-None}}
+      MailOptions__Smtp__UserName: ${GHAYL_SMTP_USERNAME:-${FSH_SMTP_USERNAME:-}}
+      MailOptions__Smtp__Password: ${GHAYL_SMTP_PASSWORD:-${FSH_SMTP_PASSWORD:-}}
       # appsettings.Production.json leaves the sender blank, and a real provider rejects an empty MAIL FROM.
-      MailOptions__From: ${FSH_MAIL_FROM:-no-reply@ghaylai}
+      MailOptions__From: ${GHAYL_MAIL_FROM:-${FSH_MAIL_FROM:-no-reply@ghaylai}}
       AllowedHosts: "*"
       HangfireOptions__UserName: ${HANGFIRE_USERNAME:?HANGFIRE_USERNAME is required}
       HangfireOptions__Password: ${HANGFIRE_PASSWORD:?HANGFIRE_PASSWORD is required}
-      CorsOptions__AllowedOrigins__0: ${FSH_ADMIN_URL:?FSH_ADMIN_URL is required}
-      CorsOptions__AllowedOrigins__1: ${FSH_DASHBOARD_URL:?FSH_DASHBOARD_URL is required}
+      CorsOptions__AllowedOrigins__0: ${GHAYL_ADMIN_URL:-${FSH_ADMIN_URL:?GHAYL_ADMIN_URL is required}}
+      CorsOptions__AllowedOrigins__1: ${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL:?GHAYL_DASHBOARD_URL is required}}
       # E-mail-link origins. Separate list from CORS: the API origin must stay off it.
-      FrontendOptions__AllowedOrigins__0: ${FSH_ADMIN_URL}
-      FrontendOptions__AllowedOrigins__1: ${FSH_DASHBOARD_URL}
-      FrontendOptions__DefaultOrigin: ${FSH_DASHBOARD_URL}
+      FrontendOptions__AllowedOrigins__0: ${GHAYL_ADMIN_URL:-${FSH_ADMIN_URL}}
+      FrontendOptions__AllowedOrigins__1: ${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL}}
+      FrontendOptions__DefaultOrigin: ${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL}}
       OpenTelemetryOptions__Exporter__Otlp__Endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     ports:
-      - "${FSH_API_PORT:-8080}:8080"
+      - "${GHAYL_API_PORT:-${FSH_API_PORT:-8080}}:8080"
 
   admin:
     build:
@@ -212,14 +212,14 @@ services:
     depends_on:
       migrator: { condition: service_completed_successfully }
     environment:
-      FSH_API_URL: ${FSH_API_URL:?FSH_API_URL is required}
-      FSH_DASHBOARD_URL: ${FSH_DASHBOARD_URL}
-      FSH_DEFAULT_TENANT: ${FSH_DEFAULT_TENANT:-root}
-      FSH_INACTIVITY_IDLE_MS: ${FSH_ADMIN_INACTIVITY_IDLE_MS:-}
-      FSH_INACTIVITY_WARNING_MS: ${FSH_INACTIVITY_WARNING_MS:-}
-      FSH_DEFAULT_LANGUAGE: ${FSH_DEFAULT_LANGUAGE:-}
+      GHAYL_API_URL: ${GHAYL_API_URL:-${FSH_API_URL:?GHAYL_API_URL is required}}
+      GHAYL_DASHBOARD_URL: ${GHAYL_DASHBOARD_URL:-${FSH_DASHBOARD_URL}}
+      GHAYL_DEFAULT_TENANT: ${GHAYL_DEFAULT_TENANT:-${FSH_DEFAULT_TENANT:-root}}
+      GHAYL_INACTIVITY_IDLE_MS: ${GHAYL_ADMIN_INACTIVITY_IDLE_MS:-${FSH_ADMIN_INACTIVITY_IDLE_MS:-}}
+      GHAYL_INACTIVITY_WARNING_MS: ${GHAYL_INACTIVITY_WARNING_MS:-${FSH_INACTIVITY_WARNING_MS:-}}
+      GHAYL_DEFAULT_LANGUAGE: ${GHAYL_DEFAULT_LANGUAGE:-${FSH_DEFAULT_LANGUAGE:-}}
     ports:
-      - "${FSH_ADMIN_PORT:-8081}:80"
+      - "${GHAYL_ADMIN_PORT:-${FSH_ADMIN_PORT:-8081}}:80"
 
   dashboard:
     build:
@@ -230,13 +230,13 @@ services:
     depends_on:
       migrator: { condition: service_completed_successfully }
     environment:
-      FSH_API_URL: ${FSH_API_URL}
-      FSH_DEFAULT_TENANT: ${FSH_DEFAULT_TENANT:-root}
-      FSH_INACTIVITY_IDLE_MS: ${FSH_DASHBOARD_INACTIVITY_IDLE_MS:-}
-      FSH_INACTIVITY_WARNING_MS: ${FSH_INACTIVITY_WARNING_MS:-}
-      FSH_DEFAULT_LANGUAGE: ${FSH_DEFAULT_LANGUAGE:-}
+      GHAYL_API_URL: ${GHAYL_API_URL:-${FSH_API_URL}}
+      GHAYL_DEFAULT_TENANT: ${GHAYL_DEFAULT_TENANT:-${FSH_DEFAULT_TENANT:-root}}
+      GHAYL_INACTIVITY_IDLE_MS: ${GHAYL_DASHBOARD_INACTIVITY_IDLE_MS:-${FSH_DASHBOARD_INACTIVITY_IDLE_MS:-}}
+      GHAYL_INACTIVITY_WARNING_MS: ${GHAYL_INACTIVITY_WARNING_MS:-${FSH_INACTIVITY_WARNING_MS:-}}
+      GHAYL_DEFAULT_LANGUAGE: ${GHAYL_DEFAULT_LANGUAGE:-${FSH_DEFAULT_LANGUAGE:-}}
     ports:
-      - "${FSH_DASHBOARD_PORT:-8082}:80"
+      - "${GHAYL_DASHBOARD_PORT:-${FSH_DASHBOARD_PORT:-8082}}:80"
 
 volumes:
   pg18_alpine_data:

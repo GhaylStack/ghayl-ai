@@ -17,7 +17,7 @@ const preview = {
 
 async function setup(page: Page, admin = false, locale = "en-US") {
   await seedAuthedSession(page, TEST_USER);
-  await page.addInitScript(language => { localStorage.setItem("fsh.dashboard.lng", language); localStorage.setItem("fsh.theme", "dark"); }, locale);
+  await page.addInitScript(language => { localStorage.setItem("GhaylAI.dashboard.lng", language); localStorage.setItem("GhaylAI.theme", "dark"); }, locale);
   await installShellMocks(page);
   await mockJsonResponse(page, "**/api/v1/identity/permissions", [...SHELL_PERMISSIONS, "Permissions.Knowledge.Read", "Permissions.Knowledge.Manage", "Permissions.Knowledge.Ask", "Permissions.Automation.Read", "Permissions.Automation.Manage", "Permissions.Automation.Execute", ...(admin ? ["Permissions.Automation.Connectors"] : [])]);
   await mockJsonResponse(page, "**/api/v1/knowledge/collections", [collection]);

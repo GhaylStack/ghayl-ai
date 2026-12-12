@@ -38,7 +38,7 @@ export default defineConfig({
       : undefined,
     trace: "on-first-retry",
     // Disable animations + reduce flake from CSS keyframes / transitions
-    // (we have a lot — parallax orbs, fsh-enter staggers, btn-shimmer).
+    // (we have a lot — parallax orbs, ghayl-enter staggers, btn-shimmer).
     // Tests assert against final state, not in-flight frames.
     actionTimeout: 10_000,
     navigationTimeout: 15_000,

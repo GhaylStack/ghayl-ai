@@ -32,7 +32,7 @@ COPY --from=build /app/dist/ ./
 COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/ghaylai/
 COPY licenses/Tajawal-OFL.txt licenses/npm-licenses.csv /usr/share/doc/ghaylai/licenses/
 COPY licenses/admin-web/lucide-react-LICENSE /usr/share/doc/ghaylai/licenses/admin-web/
-COPY clients/admin/docker/config.json.template /etc/fsh/config.json.template
+COPY clients/admin/docker/config.json.template /etc/ghayl/config.json.template
 COPY clients/admin/docker/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 

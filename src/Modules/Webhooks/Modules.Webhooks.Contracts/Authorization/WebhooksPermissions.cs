@@ -13,7 +13,7 @@ public static class WebhooksPermissions
         public const string Test   = $"Permissions.{Resource}.Test";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Webhooks",   ActionConstants.View,   Subscriptions.Resource, IsBasic: true),
         new("Create Webhooks", ActionConstants.Create, Subscriptions.Resource),

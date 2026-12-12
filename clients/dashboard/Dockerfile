@@ -19,7 +19,7 @@ COPY --from=build /app/dist/ ./
 COPY LICENSE NOTICE THIRD-PARTY-NOTICES.md /usr/share/doc/ghaylai/
 COPY licenses/Tajawal-OFL.txt licenses/npm-licenses.csv /usr/share/doc/ghaylai/licenses/
 COPY licenses/dashboard-web/lucide-react-LICENSE /usr/share/doc/ghaylai/licenses/dashboard-web/
-COPY clients/dashboard/docker/config.json.template /etc/fsh/config.json.template
+COPY clients/dashboard/docker/config.json.template /etc/ghayl/config.json.template
 COPY clients/dashboard/docker/docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 EXPOSE 80

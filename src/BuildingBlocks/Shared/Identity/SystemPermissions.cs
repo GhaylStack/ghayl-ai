@@ -36,7 +36,7 @@ public static class SystemPermissions
         public const string Users = $"{nameof(Platform)}.Users";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Hangfire",  ActionConstants.View, Hangfire.Resource,  IsBasic: true),
         new("View Dashboard", ActionConstants.View, Dashboard.Resource, IsBasic: true),

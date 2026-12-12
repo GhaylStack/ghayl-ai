@@ -5,13 +5,13 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Chat;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ThreadAndReactionTests
 {
     private const string ChatBasePath = "/api/v1/chat";
     private readonly AuthHelper _auth;
 
-    public ThreadAndReactionTests(FshWebApplicationFactory factory)
+    public ThreadAndReactionTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

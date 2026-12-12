@@ -13,7 +13,7 @@ namespace Integration.Tests.Tests.Billing;
 /// subscription and issue a Subscription-purpose invoice for the plan term, and set the tenant's
 /// validity from the plan interval. A free (zero-price) plan creates the subscription but no invoice.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class TenantBillingLifecycleTests
 {
     private const string BillingBasePath = "/api/v1/billing";
@@ -27,9 +27,9 @@ public sealed class TenantBillingLifecycleTests
     };
 
     private readonly AuthHelper _auth;
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public TenantBillingLifecycleTests(FshWebApplicationFactory factory)
+    public TenantBillingLifecycleTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
         _factory = factory;

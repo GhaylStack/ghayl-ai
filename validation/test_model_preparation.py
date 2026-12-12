@@ -67,7 +67,12 @@ class ModelPreparationTests(unittest.TestCase):
         self.assertFalse(list(self.root.glob(".*.download")))
 
     def test_broken_custom_link_is_never_replaced(self):
-        self.model.symlink_to(self.root / "custom-offline-volume.gguf")
+        try:
+            self.model.symlink_to(self.root / "custom-offline-volume.gguf")
+        except OSError as error:
+            if getattr(error, "winerror", None) != 1314:
+                raise
+            self.skipTest("Windows denied symlink creation. Run this fixture on Linux or with Developer Mode.")
         with self.assertRaises(SystemExit):
             self.install(upgrade_bundled=True)
         self.assertTrue(self.model.is_symlink())

@@ -25,7 +25,7 @@ using System.Text;
 namespace GhaylAI.Modules.Identity.Services;
 
 internal sealed class UserRegistrationService(
-    UserManager<FshUser> userManager,
+    UserManager<GhaylUser> userManager,
     IdentityDbContext db,
     IJobService jobService,
     IMailService mailService,
@@ -183,13 +183,13 @@ internal sealed class UserRegistrationService(
                 .Localized<IdentityResources>("Identity.EmailClaimRequired");
     }
 
-    private async Task<FshUser> CreateUserFromPrincipalAsync(ClaimsPrincipal principal, string email)
+    private async Task<GhaylUser> CreateUserFromPrincipalAsync(ClaimsPrincipal principal, string email)
     {
         var (firstName, lastName, userName) = ExtractUserInfoFromPrincipal(principal, email);
 
         userName = await EnsureUniqueUserNameAsync(userName);
 
-        var user = new FshUser
+        var user = new GhaylUser
         {
             Email = email,
             UserName = userName,
@@ -255,7 +255,7 @@ internal sealed class UserRegistrationService(
         }
     }
 
-    private async Task<FshUser> CreateUserWithPasswordAsync(
+    private async Task<GhaylUser> CreateUserWithPasswordAsync(
         string firstName,
         string lastName,
         string email,
@@ -263,7 +263,7 @@ internal sealed class UserRegistrationService(
         string password,
         string phoneNumber)
     {
-        var user = new FshUser
+        var user = new GhaylUser
         {
             Email = email,
             FirstName = firstName,
@@ -293,7 +293,7 @@ internal sealed class UserRegistrationService(
     }
 
     private async Task AssignDefaultRoleAndGroupsAsync(
-        FshUser user,
+        GhaylUser user,
         string source,
         CancellationToken cancellationToken = default)
     {
@@ -315,7 +315,7 @@ internal sealed class UserRegistrationService(
         }
     }
 
-    private async Task SendConfirmationEmailAsync(FshUser user, string origin, CancellationToken cancellationToken)
+    private async Task SendConfirmationEmailAsync(GhaylUser user, string origin, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(user.Email))
         {
@@ -335,7 +335,7 @@ internal sealed class UserRegistrationService(
     }
 
     private async Task PublishUserRegisteredAsync(
-        FshUser user,
+        GhaylUser user,
         string source,
         CancellationToken cancellationToken = default)
     {
@@ -358,7 +358,7 @@ internal sealed class UserRegistrationService(
         await outboxStore.AddAsync(integrationEvent, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<string> GetEmailVerificationUriAsync(FshUser user, string origin)
+    private async Task<string> GetEmailVerificationUriAsync(GhaylUser user, string origin)
     {
         EnsureValidTenant();
 

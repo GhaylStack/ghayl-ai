@@ -24,7 +24,7 @@ namespace Integration.Tests.Tests.Billing;
 /// Tenant A is <c>root</c> (the owner). Tenant A's admin creates a fresh tenant B, waits for
 /// provisioning, and authenticates as B's admin. B then attempts the cross-tenant fetches.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class BillingTenantIsolationTests
 {
     private const string BillingBasePath = "/api/v1/billing";
@@ -41,10 +41,10 @@ public sealed class BillingTenantIsolationTests
     // at 2090 to stay clear of that class's 2080-based range.
     private static int s_periodCounter;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public BillingTenantIsolationTests(FshWebApplicationFactory factory)
+    public BillingTenantIsolationTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

@@ -360,4 +360,10 @@
   <data name="Recorded translation requires a multilingual Whisper model." xml:space="preserve">
     <value>Recorded translation requires a multilingual Whisper model.</value>
   </data>
+  <data name="Private imports require a collection revision and create a new document." xml:space="preserve">
+    <value>Private imports require a collection revision and create a new document.</value>
+  </data>
+  <data name="Choose an unchanged private collection with no shared members." xml:space="preserve">
+    <value>Choose an unchanged private collection with no shared members.</value>
+  </data>
 </root>

@@ -27,7 +27,7 @@ public class UserSession : IHasDomainEvents
     public string? RevokedReason { get; private set; }
 
     // Navigation property (init for EF Core materialization)
-    public virtual FshUser? User { get; init; }
+    public virtual GhaylUser? User { get; init; }
 
     // IHasDomainEvents implementation
     public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();

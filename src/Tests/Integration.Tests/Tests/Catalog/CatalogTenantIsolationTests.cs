@@ -12,12 +12,12 @@ namespace Integration.Tests.Tests.Catalog;
 /// tenant isolation via BaseDbContext's auto-apply, so these assert the
 /// intended behavior. Intra-tenant CRUD lives in <see cref="ProductsEndpointTests"/>.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class CatalogTenantIsolationTests
 {
     private readonly AuthHelper _auth;
 
-    public CatalogTenantIsolationTests(FshWebApplicationFactory factory)
+    public CatalogTenantIsolationTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

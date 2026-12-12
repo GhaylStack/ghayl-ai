@@ -10,8 +10,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Integration.Tests.Tests.Files;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class LocalUploadFlowTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class LocalUploadFlowTests(GhaylWebApplicationFactory factory)
 {
     private const string Files = "/api/v1/files";
 

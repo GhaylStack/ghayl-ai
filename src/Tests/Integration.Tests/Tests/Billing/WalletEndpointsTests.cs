@@ -17,7 +17,7 @@ namespace Integration.Tests.Tests.Billing;
 /// Cross-tenant isolation: a request created under Tenant A must NOT appear in Tenant B's
 /// /wallet/topup-requests/me response.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WalletEndpointsTests
 {
     private const string BillingBasePath = "/api/v1/billing";
@@ -29,10 +29,10 @@ public sealed class WalletEndpointsTests
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public WalletEndpointsTests(FshWebApplicationFactory factory)
+    public WalletEndpointsTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

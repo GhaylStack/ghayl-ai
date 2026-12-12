@@ -7,7 +7,7 @@ public class GroupRole
 
     // Navigation properties (init for EF Core materialization)
     public virtual Group? Group { get; init; }
-    public virtual FshRole? Role { get; init; }
+    public virtual GhaylRole? Role { get; init; }
 
     private GroupRole() { } // EF Core
 

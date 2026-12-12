@@ -33,7 +33,7 @@ test("shows the absence of a policy on a legacy ticket", async ({ page }) => {
 });
 
 test("renders a breached target and escalation history in Arabic and dark mode", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("fsh.theme", "dark"));
+  await page.addInitScript(() => localStorage.setItem("GhaylAI.theme", "dark"));
   await mockJsonResponse(page, "**/tickets/" + id, { ...ticket, category: "SUPPORT", sla: { version: 2, targets: [{
     kind: "FirstResponse", status: "Breached", dueAtUtc: ticket.createdAtUtc, escalation: "Escalated" }] } });
   await mockJsonResponse(page, "**/tickets/*/sla/history", [{ action: "Escalated", target: "FirstResponse", atUtc: ticket.createdAtUtc, recipientId: TEST_USER.sub }]);

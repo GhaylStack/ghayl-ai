@@ -9,7 +9,7 @@ public sealed class PermissionConstantsTests
     {
         // Arrange
         var previous = PermissionConstants.All;
-        var item = new FshPermission("Test only", "Read", Guid.NewGuid().ToString("N"), IsRoot: true);
+        var item = new GhaylPermission("Test only", "Read", Guid.NewGuid().ToString("N"), IsRoot: true);
 
         // Act
         PermissionConstants.Register([item]);

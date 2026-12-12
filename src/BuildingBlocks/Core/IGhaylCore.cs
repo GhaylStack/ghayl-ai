@@ -1,5 +1,5 @@
 namespace GhaylAI.Framework.Core;
 
-public interface IFshCore
+public interface IGhaylCore
 {
 }

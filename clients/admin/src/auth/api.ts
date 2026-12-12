@@ -21,9 +21,9 @@ export function issueToken(input: {
       password: input.password,
       ...(input.twoFactorCode ? { twoFactorCode: input.twoFactorCode } : {}),
     }),
-    // x-fsh-app marks this client as the platform-admin app (temporary contract; keep during rename). Used by the
+    // x-ghayl-app marks this client as the platform-admin app. Used by the
     // API to enforce the SuperAdmin / dashboard boundary.
-    headers: { tenant: input.tenant, "x-fsh-app": "admin" },
+    headers: { tenant: input.tenant, "x-ghayl-app": "admin" },
     skipAuth: true,
   });
 }

@@ -15,13 +15,13 @@ namespace Integration.Tests.Tests.Catalog;
 /// halves of the catalog API have parity. Image-specific endpoints stay in
 /// <see cref="ProductImagesTests"/>; this file is only the product lifecycle.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ProductsEndpointTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public ProductsEndpointTests(FshWebApplicationFactory factory)
+    public ProductsEndpointTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -520,8 +520,8 @@ public sealed class ProductsEndpointTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
-        var user = new FshUser
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
+        var user = new GhaylUser
         {
             FirstName = "No",
             LastName = "Perm",

@@ -9,12 +9,12 @@ namespace GhaylAI.Modules.Identity.Services;
 
 internal sealed class PasswordExpiryService : IPasswordExpiryService
 {
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly PasswordPolicyOptions _passwordPolicyOptions;
     private readonly TimeProvider _timeProvider;
 
     public PasswordExpiryService(
-        UserManager<FshUser> userManager,
+        UserManager<GhaylUser> userManager,
         IOptions<PasswordPolicyOptions> passwordPolicyOptions,
         TimeProvider timeProvider)
     {
@@ -83,8 +83,8 @@ internal sealed class PasswordExpiryService : IPasswordExpiryService
         }
     }
 
-    // Internal helpers that work with FshUser directly
-    private bool IsPasswordExpired(FshUser user)
+    // Internal helpers that work with GhaylUser directly
+    private bool IsPasswordExpired(GhaylUser user)
     {
         if (!_passwordPolicyOptions.EnforcePasswordExpiry)
         {
@@ -95,7 +95,7 @@ internal sealed class PasswordExpiryService : IPasswordExpiryService
         return _timeProvider.GetUtcNow().UtcDateTime > expiryDate;
     }
 
-    private int GetDaysUntilExpiry(FshUser user)
+    private int GetDaysUntilExpiry(GhaylUser user)
     {
         if (!_passwordPolicyOptions.EnforcePasswordExpiry)
         {
@@ -107,7 +107,7 @@ internal sealed class PasswordExpiryService : IPasswordExpiryService
         return daysUntilExpiry;
     }
 
-    private bool IsPasswordExpiringWithinWarningPeriod(FshUser user)
+    private bool IsPasswordExpiringWithinWarningPeriod(GhaylUser user)
     {
         if (!_passwordPolicyOptions.EnforcePasswordExpiry)
         {
@@ -118,7 +118,7 @@ internal sealed class PasswordExpiryService : IPasswordExpiryService
         return daysUntilExpiry >= 0 && daysUntilExpiry <= _passwordPolicyOptions.PasswordExpiryWarningDays;
     }
 
-    private PasswordExpiryStatusDto GetPasswordExpiryStatus(FshUser user)
+    private PasswordExpiryStatusDto GetPasswordExpiryStatus(GhaylUser user)
     {
         var expiryDate = user.LastPasswordChangeDate.AddDays(_passwordPolicyOptions.PasswordExpiryDays);
         var daysUntilExpiry = GetDaysUntilExpiry(user);

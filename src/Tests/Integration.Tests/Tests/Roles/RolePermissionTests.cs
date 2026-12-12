@@ -3,12 +3,12 @@ using Integration.Tests.Infrastructure.Extensions;
 
 namespace Integration.Tests.Tests.Roles;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class RolePermissionTests
 {
     private readonly AuthHelper _auth;
 
-    public RolePermissionTests(FshWebApplicationFactory factory)
+    public RolePermissionTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

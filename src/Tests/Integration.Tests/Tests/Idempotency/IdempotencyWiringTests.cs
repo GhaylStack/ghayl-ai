@@ -6,12 +6,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Integration.Tests.Tests.Idempotency;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class IdempotencyWiringTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public IdempotencyWiringTests(FshWebApplicationFactory factory)
+    public IdempotencyWiringTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

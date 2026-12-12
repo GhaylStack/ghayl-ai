@@ -12,13 +12,13 @@ namespace Integration.Tests.Tests.Files;
 /// tests stand up a second tenant (root + provisioned tenant) and assert that tenant B can neither
 /// read metadata nor mint a download URL for a file uploaded in tenant A (root).
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class FileTenantIsolationTests
 {
     private const string FilesBasePath = "/api/v1/files";
     private readonly AuthHelper _auth;
 
-    public FileTenantIsolationTests(FshWebApplicationFactory factory)
+    public FileTenantIsolationTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

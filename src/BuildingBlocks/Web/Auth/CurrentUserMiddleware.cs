@@ -24,13 +24,13 @@ public class CurrentUserMiddleware(ICurrentUserInitializer currentUserInitialize
             var correlationId = context.Request.HttpContext.TraceIdentifier;
 
             if (!string.IsNullOrEmpty(userId))
-                activity.SetTag("fsh.user_id", userId);
+                activity.SetTag("ghayl.user_id", userId);
 
             if (!string.IsNullOrEmpty(tenant))
-                activity.SetTag("fsh.tenant_id", tenant);
+                activity.SetTag("ghayl.tenant_id", tenant);
 
             if (!string.IsNullOrEmpty(correlationId))
-                activity.SetTag("fsh.correlation_id", correlationId);
+                activity.SetTag("ghayl.correlation_id", correlationId);
         }
 
         await next(context);

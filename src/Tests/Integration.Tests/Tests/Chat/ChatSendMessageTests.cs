@@ -19,17 +19,17 @@ namespace Integration.Tests.Tests.Chat;
 /// (Idempotency-Key header + body + parentMessageId + attachments) so any wire-format drift
 /// surfaces here before it shows up as "send failed" in the UI.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ChatSendMessageTests
 {
     private const string ChatBasePath = "/api/v1/chat";
     private const string IdempotencyHeader = "Idempotency-Key";
     private const string ReplayedHeader = "Idempotency-Replayed";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public ChatSendMessageTests(FshWebApplicationFactory factory)
+    public ChatSendMessageTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -434,7 +434,7 @@ public sealed class ChatSendMessageTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
             new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var user = await userManager.FindByIdAsync(userId);
         user.ShouldNotBeNull();
         if (!user.EmailConfirmed)

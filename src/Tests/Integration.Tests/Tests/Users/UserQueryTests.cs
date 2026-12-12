@@ -9,13 +9,13 @@ namespace Integration.Tests.Tests.Users;
 /// Covers the user read surface: GetUserRoles, GetUserGroups, and SearchUsers
 /// (filtering, sorting, paging, authz).
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class UserQueryTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public UserQueryTests(FshWebApplicationFactory factory)
+    public UserQueryTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

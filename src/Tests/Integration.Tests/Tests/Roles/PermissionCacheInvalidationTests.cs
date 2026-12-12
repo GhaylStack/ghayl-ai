@@ -22,7 +22,7 @@ namespace Integration.Tests.Tests.Roles;
 /// state immediately. This is distinct from <c>RolePermissionSyncerTests</c> (claim
 /// restoration into RoleClaims) — here we exercise the cache layer itself.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class PermissionCacheInvalidationTests
 {
     // Non-basic permission: a user with only a custom role won't have this unless the role grants it,
@@ -30,10 +30,10 @@ public sealed class PermissionCacheInvalidationTests
     private const string ProbePermission = IdentityPermissions.Groups.Create;
     private const string SecondaryPermission = IdentityPermissions.Groups.Delete;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public PermissionCacheInvalidationTests(FshWebApplicationFactory factory)
+    public PermissionCacheInvalidationTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -292,8 +292,8 @@ public sealed class PermissionCacheInvalidationTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
-        var user = new FshUser
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
+        var user = new GhaylUser
         {
             FirstName = "Cache",
             LastName = "Probe",
@@ -321,11 +321,11 @@ public sealed class PermissionCacheInvalidationTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<FshRole>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<GhaylRole>>();
         var role = await roleManager.Roles.SingleAsync(r => r.Name == roleName);
 
         var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        db.RoleClaims.Add(new FshRoleClaim { RoleId = role.Id, ClaimType = ClaimConstants.Permission, ClaimValue = permission });
+        db.RoleClaims.Add(new GhaylRoleClaim { RoleId = role.Id, ClaimType = ClaimConstants.Permission, ClaimValue = permission });
         await db.SaveChangesAsync();
     }
 
@@ -340,7 +340,7 @@ public sealed class PermissionCacheInvalidationTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<FshRole>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<GhaylRole>>();
         var role = await roleManager.Roles.SingleAsync(r => r.Name == roleName);
 
         var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();

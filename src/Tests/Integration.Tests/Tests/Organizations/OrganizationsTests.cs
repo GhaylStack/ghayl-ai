@@ -13,8 +13,8 @@ using System.Security.Claims;
 
 namespace Integration.Tests.Tests.Organizations;
 
-[Collection(FshCollectionDefinition.Name)]
-public sealed class OrganizationsTests(FshWebApplicationFactory factory)
+[Collection(GhaylCollectionDefinition.Name)]
+public sealed class OrganizationsTests(GhaylWebApplicationFactory factory)
 {
     private const string Base = "/api/v1/organizations";
     private readonly OrganizationScenario _scenario = new(factory);

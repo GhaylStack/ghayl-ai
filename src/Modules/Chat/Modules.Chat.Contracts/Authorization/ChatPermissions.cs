@@ -25,7 +25,7 @@ public static class ChatPermissions
         public const string DeleteAny = $"Permissions.{Resource}.DeleteAny";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Chat Channels",   ActionConstants.View,   Channels.Resource, IsBasic: true),
         new("Create Chat Channels", ActionConstants.Create, Channels.Resource, IsBasic: true),

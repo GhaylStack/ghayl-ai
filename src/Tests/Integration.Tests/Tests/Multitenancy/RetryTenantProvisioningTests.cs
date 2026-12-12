@@ -13,7 +13,7 @@ namespace Integration.Tests.Tests.Multitenancy;
 /// can't connect). Retry must then start a fresh provisioning attempt with a new
 /// correlation id. Also covers authentication and the not-found path.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class RetryTenantProvisioningTests : IAsyncLifetime
 {
     private static readonly JsonSerializerOptions Json = new()
@@ -25,16 +25,16 @@ public sealed class RetryTenantProvisioningTests : IAsyncLifetime
     // Syntactically valid Postgres connection string pointing at a dead endpoint with a
     // short timeout so the Migrations step fails fast instead of hanging the test.
     private const string UnreachableConnectionString =
-        "Host=127.0.0.1;Port=59999;Database=fsh_unreachable;Username=nope;Password=nope;Timeout=2;Command Timeout=2";
+        "Host=127.0.0.1;Port=59999;Database=ghayl_unreachable;Username=nope;Password=nope;Timeout=2;Command Timeout=2";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    // Removed after each test; the unreachable one would fail later all-tenant jobs (see FshWebApplicationFactory.RemoveTenantsAsync).
+    // Removed after each test; the unreachable one would fail later all-tenant jobs (see GhaylWebApplicationFactory.RemoveTenantsAsync).
 
     private readonly List<string> _createdTenantIds = [];
     private readonly AuthHelper _auth;
 
-    public RetryTenantProvisioningTests(FshWebApplicationFactory factory)
+    public RetryTenantProvisioningTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

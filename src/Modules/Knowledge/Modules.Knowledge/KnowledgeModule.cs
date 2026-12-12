@@ -19,7 +19,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-[assembly: FshModule(typeof(GhaylAI.Modules.Knowledge.KnowledgeModule), 960)]
+[assembly: GhaylModule(typeof(GhaylAI.Modules.Knowledge.KnowledgeModule), 960)]
 
 namespace GhaylAI.Modules.Knowledge;
 
@@ -176,6 +176,10 @@ public sealed class KnowledgeModule : IModule
         group.MapPost("/collections/{id:guid}/documents/text", async (Guid id, TextDocumentRequest request, KnowledgeDocuments documents, CancellationToken ct) =>
             Results.Ok(await documents.AddTextAsync(id, request, ct).ConfigureAwait(false)))
             .WithName("AddKnowledgeText").RequirePermission(KnowledgePermissions.Manage);
+        // A distinct route fails closed on older servers that do not enforce the private import guard.
+        group.MapPost("/collections/{id:guid}/documents/owner-only-text", async (Guid id, [FromQuery] int revision, TextDocumentRequest request, KnowledgeDocuments documents, CancellationToken ct) =>
+            Results.Ok(await documents.ImportOwnerOnlyTextAsync(id, revision, request, ct).ConfigureAwait(false)))
+            .WithName("ImportOwnerOnlyKnowledgeText").RequirePermission(KnowledgePermissions.Manage);
         group.MapPost("/collections/{id:guid}/documents/upload", UploadAsync)
             .WithName("UploadKnowledgeDocument").RequirePermission(KnowledgePermissions.Manage)
             .WithMetadata(new RequestSizeLimitAttribute(9 * 1024 * 1024));

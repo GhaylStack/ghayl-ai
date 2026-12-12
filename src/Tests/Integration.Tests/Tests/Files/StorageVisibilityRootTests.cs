@@ -33,16 +33,16 @@ namespace Integration.Tests.Tests.Files;
 /// and <see cref="MigrateLegacyPublicFileKeysJob"/> moves eligible public files uploaded before the change (and
 /// the URLs other modules persisted for them) so nothing breaks on upgrade. Runs against real RustFS.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class StorageVisibilityRootTests
 {
     private const string FilesBasePath = "/api/v1/files";
-    private const string Bucket = FshWebApplicationFactory.S3Bucket;
+    private const string Bucket = GhaylWebApplicationFactory.S3Bucket;
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public StorageVisibilityRootTests(FshWebApplicationFactory factory)
+    public StorageVisibilityRootTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

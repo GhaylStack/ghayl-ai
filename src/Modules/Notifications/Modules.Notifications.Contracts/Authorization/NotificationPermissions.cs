@@ -15,7 +15,7 @@ public static class NotificationPermissions
         public const string MarkRead = $"Permissions.{Resource}.MarkRead";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Notifications",     ActionConstants.View, Inbox.Resource, IsBasic: true),
         new("Mark Notifications Read", "MarkRead",          Inbox.Resource, IsBasic: true),

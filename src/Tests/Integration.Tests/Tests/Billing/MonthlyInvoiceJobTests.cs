@@ -19,15 +19,15 @@ namespace Integration.Tests.Tests.Billing;
 /// (UtcNow - 1 month). We then assert a draft invoice was generated for that period and that a second
 /// run is idempotent.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class MonthlyInvoiceJobTests
 {
     private const string BillingBasePath = "/api/v1/billing";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public MonthlyInvoiceJobTests(FshWebApplicationFactory factory)
+    public MonthlyInvoiceJobTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

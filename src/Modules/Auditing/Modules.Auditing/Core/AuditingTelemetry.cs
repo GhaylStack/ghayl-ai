@@ -16,7 +16,7 @@ public static class AuditingTelemetry
 
     /// <summary>Successful publish to the channel (excluding drops).</summary>
     internal static readonly Counter<long> Published = Meter.CreateCounter<long>(
-        "fsh.audit.published",
+        "ghayl.audit.published",
         unit: "{event}",
         description: "Number of audit events accepted by the channel publisher.");
 
@@ -26,13 +26,13 @@ public static class AuditingTelemetry
     /// non-zero rate over minutes is a signal that the sink can't keep up.
     /// </summary>
     internal static readonly Counter<long> Dropped = Meter.CreateCounter<long>(
-        "fsh.audit.dropped",
+        "ghayl.audit.dropped",
         unit: "{event}",
         description: "Number of audit events dropped due to channel saturation.");
 
     /// <summary>Successful sink batch flush.</summary>
     internal static readonly Counter<long> Flushed = Meter.CreateCounter<long>(
-        "fsh.audit.flushed",
+        "ghayl.audit.flushed",
         unit: "{event}",
         description: "Number of audit events successfully written by the sink.");
 
@@ -42,7 +42,7 @@ public static class AuditingTelemetry
     /// also increments).
     /// </summary>
     internal static readonly Counter<long> FlushFailed = Meter.CreateCounter<long>(
-        "fsh.audit.flush_failed",
+        "ghayl.audit.flush_failed",
         unit: "{batch}",
         description: "Number of audit sink batches that failed to write.");
 
@@ -51,13 +51,13 @@ public static class AuditingTelemetry
     /// log. Should always alarm at threshold = 1.
     /// </summary>
     internal static readonly Counter<long> DeadLettered = Meter.CreateCounter<long>(
-        "fsh.audit.dead_lettered",
+        "ghayl.audit.dead_lettered",
         unit: "{event}",
         description: "Number of audit events written to the dead-letter sink after retries exhausted.");
 
     /// <summary>End-to-end sink flush latency including retries.</summary>
     internal static readonly Histogram<double> FlushDurationMs = Meter.CreateHistogram<double>(
-        "fsh.audit.flush.duration",
+        "ghayl.audit.flush.duration",
         unit: "ms",
         description: "Sink flush duration including retries.");
 }

@@ -12,12 +12,12 @@ namespace Integration.Tests.Tests.Eventing;
 /// backoff, then dead-lettered with no way to recover it. Exercises the real
 /// <see cref="EfCoreOutboxStore"/> over Postgres.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class OutboxRetryTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public OutboxRetryTests(FshWebApplicationFactory factory)
+    public OutboxRetryTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

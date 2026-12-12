@@ -14,12 +14,12 @@ namespace GhaylAI.Modules.Identity.Features.v1.TwoFactor.Enroll;
 public sealed class EnrollTwoFactorCommandHandler
     : ICommandHandler<EnrollTwoFactorCommand, TwoFactorEnrollmentResponse>
 {
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly ICurrentUser _currentUser;
     private readonly TwoFactorOptions _options;
 
     public EnrollTwoFactorCommandHandler(
-        UserManager<FshUser> userManager,
+        UserManager<GhaylUser> userManager,
         ICurrentUser currentUser,
         IOptions<TwoFactorOptions> options)
     {

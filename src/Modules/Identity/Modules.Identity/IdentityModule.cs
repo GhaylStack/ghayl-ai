@@ -154,7 +154,7 @@ public class IdentityModule : IModule
         // Quota gauge: reports live user count per tenant for the Users quota.
         services.AddScoped<IQuotaGaugeProvider, UserCountQuotaGaugeProvider>();
 
-        services.AddIdentity<FshUser, FshRole>(options =>
+        services.AddIdentity<GhaylUser, GhaylRole>(options =>
         {
             options.Password.RequiredLength = IdentityModuleConstants.PasswordLength;
             options.Password.RequireDigit = true;

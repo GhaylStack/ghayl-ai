@@ -21,7 +21,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using System.Net.Http;
 
-[assembly: FshModule(typeof(GhaylAI.Modules.Webhooks.WebhooksModule), 400)]
+[assembly: GhaylModule(typeof(GhaylAI.Modules.Webhooks.WebhooksModule), 400)]
 
 namespace GhaylAI.Modules.Webhooks;
 

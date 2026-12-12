@@ -30,7 +30,7 @@ public static class ModuleLoader
                 : AppDomain.CurrentDomain.GetAssemblies();
 
             var moduleRegistrations = source
-                .SelectMany(a => a.GetCustomAttributes<FshModuleAttribute>())
+                .SelectMany(a => a.GetCustomAttributes<GhaylModuleAttribute>())
                 .Where(r => typeof(IModule).IsAssignableFrom(r.ModuleType))
                 .DistinctBy(r => r.ModuleType)
                 .OrderBy(r => r.Order)

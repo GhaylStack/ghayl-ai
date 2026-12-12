@@ -10,12 +10,12 @@ namespace Integration.Tests.Tests.Catalog;
 /// category to a non-existent id (each guarded only when the FK actually changes), and renaming a
 /// product into another live product's slug (the post-Update unique-slug conflict check).
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class UpdateProductBranchTests
 {
     private readonly AuthHelper _auth;
 
-    public UpdateProductBranchTests(FshWebApplicationFactory factory)
+    public UpdateProductBranchTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

@@ -18,14 +18,14 @@ namespace Integration.Tests.Tests.Catalog;
 /// deleting an admin-uploaded product image. Mirrors the file-access-policy testing approach in
 /// <see cref="Chat.ChatChannelFileAccessTests"/>.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ProductFileAccessPolicyTests
 {
     private const string FilesBasePath = "/api/v1/files";
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public ProductFileAccessPolicyTests(FshWebApplicationFactory factory)
+    public ProductFileAccessPolicyTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -226,7 +226,7 @@ public sealed class ProductFileAccessPolicyTests
             .GetAsync(TestConstants.RootTenantId);
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
             new MultiTenantContext<AppTenantInfo>(tenant);
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var user = await userManager.FindByIdAsync(registered.UserId);
         user.ShouldNotBeNull();
         if (!user.EmailConfirmed)

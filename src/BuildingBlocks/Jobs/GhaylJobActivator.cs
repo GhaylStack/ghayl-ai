@@ -9,11 +9,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GhaylAI.Framework.Jobs;
 
-public class FshJobActivator : JobActivator
+public class GhaylJobActivator : JobActivator
 {
     private readonly IServiceScopeFactory _scopeFactory;
 
-    public FshJobActivator(IServiceScopeFactory scopeFactory) =>
+    public GhaylJobActivator(IServiceScopeFactory scopeFactory) =>
         _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
 
     public override JobActivatorScope BeginScope(PerformContext context) =>

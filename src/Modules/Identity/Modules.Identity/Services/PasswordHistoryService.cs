@@ -10,12 +10,12 @@ namespace GhaylAI.Modules.Identity.Services;
 internal sealed class PasswordHistoryService : IPasswordHistoryService
 {
     private readonly IdentityDbContext _db;
-    private readonly UserManager<FshUser> _userManager;
+    private readonly UserManager<GhaylUser> _userManager;
     private readonly PasswordPolicyOptions _passwordPolicyOptions;
 
     public PasswordHistoryService(
         IdentityDbContext db,
-        UserManager<FshUser> userManager,
+        UserManager<GhaylUser> userManager,
         IOptions<PasswordPolicyOptions> passwordPolicyOptions)
     {
         _db = db;

@@ -38,7 +38,7 @@ export const DialogOverlay = React.forwardRef<
     data-slot="dialog-overlay"
     className={cn(
       "fixed inset-0 z-50 bg-[oklch(0_0_0_/_0.4)] backdrop-blur-[6px]",
-      "data-[state=open]:animate-fsh-overlay-in data-[state=closed]:animate-fsh-overlay-out",
+      "data-[state=open]:animate-ghayl-overlay-in data-[state=closed]:animate-ghayl-overlay-out",
       className,
     )}
     {...props}
@@ -77,7 +77,7 @@ export const DialogContent = React.forwardRef<
           sizeClass[size],
           "rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]",
           "shadow-xl outline-none",
-          "data-[state=open]:animate-fsh-dialog-in data-[state=closed]:animate-fsh-dialog-out",
+          "data-[state=open]:animate-ghayl-dialog-in data-[state=closed]:animate-ghayl-dialog-out",
           className,
         )}
         {...props}
@@ -162,10 +162,10 @@ type PhysicalSheetSide = "left" | "right" | "top" | "bottom";
 type SheetSide = PhysicalSheetSide | "start" | "end";
 
 const sheetSideClasses: Record<PhysicalSheetSide, string> = {
-  left: "inset-y-0 left-0 h-full w-[min(20rem,85vw)] border-r data-[state=open]:animate-fsh-sheet-in-left data-[state=closed]:animate-fsh-sheet-out-left",
-  right: "inset-y-0 right-0 h-full w-[min(20rem,85vw)] border-l data-[state=open]:animate-fsh-sheet-in-right data-[state=closed]:animate-fsh-sheet-out-right",
-  top: "inset-x-0 top-0 w-full max-h-[85vh] border-b data-[state=open]:animate-fsh-sheet-in-top data-[state=closed]:animate-fsh-sheet-out-top",
-  bottom: "inset-x-0 bottom-0 w-full max-h-[85vh] border-t data-[state=open]:animate-fsh-sheet-in-bottom data-[state=closed]:animate-fsh-sheet-out-bottom",
+  left: "inset-y-0 left-0 h-full w-[min(20rem,85vw)] border-r data-[state=open]:animate-ghayl-sheet-in-left data-[state=closed]:animate-ghayl-sheet-out-left",
+  right: "inset-y-0 right-0 h-full w-[min(20rem,85vw)] border-l data-[state=open]:animate-ghayl-sheet-in-right data-[state=closed]:animate-ghayl-sheet-out-right",
+  top: "inset-x-0 top-0 w-full max-h-[85vh] border-b data-[state=open]:animate-ghayl-sheet-in-top data-[state=closed]:animate-ghayl-sheet-out-top",
+  bottom: "inset-x-0 bottom-0 w-full max-h-[85vh] border-t data-[state=open]:animate-ghayl-sheet-in-bottom data-[state=closed]:animate-ghayl-sheet-out-bottom",
 };
 
 export const SheetContent = React.forwardRef<

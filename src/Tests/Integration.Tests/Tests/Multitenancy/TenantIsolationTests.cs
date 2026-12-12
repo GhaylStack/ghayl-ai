@@ -2,12 +2,12 @@ using Integration.Tests.Infrastructure;
 
 namespace Integration.Tests.Tests.Multitenancy;
 
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class TenantIsolationTests
 {
     private readonly AuthHelper _auth;
 
-    public TenantIsolationTests(FshWebApplicationFactory factory)
+    public TenantIsolationTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

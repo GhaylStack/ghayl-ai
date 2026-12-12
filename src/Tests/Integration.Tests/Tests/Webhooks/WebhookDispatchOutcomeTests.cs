@@ -18,13 +18,13 @@ namespace Integration.Tests.Tests.Webhooks;
 /// HttpClient transport on a derived factory, then invoke the job directly (bypassing Hangfire's
 /// scheduler) so the assertions are deterministic.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WebhookDispatchOutcomeTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public WebhookDispatchOutcomeTests(FshWebApplicationFactory factory)
+    public WebhookDispatchOutcomeTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

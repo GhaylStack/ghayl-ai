@@ -12,13 +12,13 @@ namespace Integration.Tests.Tests.Authentication;
 /// end-to-end (new password authenticates, old one is rejected) and that a wrong
 /// current password is refused without mutating anything.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class ChangePasswordTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public ChangePasswordTests(FshWebApplicationFactory factory)
+    public ChangePasswordTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -104,8 +104,8 @@ public sealed class ChangePasswordTests
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
-        var user = new FshUser
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
+        var user = new GhaylUser
         {
             FirstName = "Change",
             LastName = "User",

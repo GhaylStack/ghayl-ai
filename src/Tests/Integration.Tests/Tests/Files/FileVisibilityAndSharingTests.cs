@@ -25,15 +25,15 @@ namespace Integration.Tests.Tests.Files;
 /// Tests use two users in the SAME tenant (owner = root admin, grantee = a freshly registered user)
 /// plus the grantee acting as a non-owner.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class FileVisibilityAndSharingTests
 {
     private const string FilesBasePath = "/api/v1/files";
 
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public FileVisibilityAndSharingTests(FshWebApplicationFactory factory)
+    public FileVisibilityAndSharingTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);
@@ -292,7 +292,7 @@ public sealed class FileVisibilityAndSharingTests
             scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>().MultiTenantContext =
                 new MultiTenantContext<AppTenantInfo>(tenant);
 
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
             var user = await userManager.FindByIdAsync(registered.UserId);
             user.ShouldNotBeNull();
             if (!user.EmailConfirmed)

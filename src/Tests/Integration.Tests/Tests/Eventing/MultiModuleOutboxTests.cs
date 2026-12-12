@@ -17,12 +17,12 @@ namespace Integration.Tests.Tests.Eventing;
 /// the real store against Postgres, with no substitution, so they fail if the single framework-owned
 /// registration regresses.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class MultiModuleOutboxTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
 
-    public MultiModuleOutboxTests(FshWebApplicationFactory factory)
+    public MultiModuleOutboxTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
     }

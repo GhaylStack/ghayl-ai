@@ -20,10 +20,10 @@ public class BuildingBlocksIndependenceTests
 
     private static readonly Assembly[] BuildingBlockAssemblies =
     [
-        typeof(IFshCore).Assembly,               // Core
+        typeof(IGhaylCore).Assembly,               // Core
         typeof(IConnectionStringValidator).Assembly,  // Persistence
         typeof(IAppTenantInfo).Assembly,         // Shared
-        typeof(IFshWeb).Assembly                 // Web
+        typeof(IGhaylWeb).Assembly                 // Web
     ];
 
     [Fact]

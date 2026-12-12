@@ -38,7 +38,7 @@ export function AppearanceSettings() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="space-y-5 fsh-enter">
+    <div className="space-y-5 ghayl-enter">
       {/* Theme */}
       <SettingsSection
         title={t("appearance.theme.title")}

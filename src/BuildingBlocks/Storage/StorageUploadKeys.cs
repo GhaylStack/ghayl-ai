@@ -33,7 +33,7 @@ public static partial class StorageUploadKeys
     public static string FolderFor<T>() where T : class
     {
 #pragma warning disable CA1308 // folder names are intentionally lower-case for URLs/paths
-        return FolderSanitizer().Replace(typeof(T).Name.ToLowerInvariant(), "_");
+        return FolderSanitizer().Replace(GhaylAI.Framework.Core.StoredNameAttribute.For(typeof(T)).ToLowerInvariant(), "_");
 #pragma warning restore CA1308
     }
 

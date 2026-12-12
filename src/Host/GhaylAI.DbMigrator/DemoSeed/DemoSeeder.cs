@@ -304,17 +304,17 @@ internal sealed class DemoSeeder
         scope.ServiceProvider.GetRequiredService<IMultiTenantContextSetter>()
             .MultiTenantContext = new MultiTenantContext<AppTenantInfo>(tenant);
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
-        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<FshRole>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<GhaylRole>>();
         var context = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
-        var hasher = new PasswordHasher<FshUser>();
+        var hasher = new PasswordHasher<GhaylUser>();
 
         foreach (var demoRole in customRoles)
         {
             var role = await roleManager.FindByNameAsync(demoRole.Name).ConfigureAwait(false);
             if (role is null)
             {
-                role = new FshRole(demoRole.Name, demoRole.Description);
+                role = new GhaylRole(demoRole.Name, demoRole.Description);
                 await roleManager.CreateAsync(role).ConfigureAwait(false);
                 if (_logger.IsEnabled(LogLevel.Information))
                 {
@@ -329,7 +329,7 @@ internal sealed class DemoSeeder
                 {
                     continue;
                 }
-                context.RoleClaims.Add(new FshRoleClaim
+                context.RoleClaims.Add(new GhaylRoleClaim
                 {
                     RoleId = role.Id,
                     ClaimType = ClaimConstants.Permission,
@@ -346,7 +346,7 @@ internal sealed class DemoSeeder
             var existing = await userManager.FindByEmailAsync(demoUser.Email).ConfigureAwait(false);
             if (existing is null)
             {
-                var user = new FshUser
+                var user = new GhaylUser
                 {
                     UserName = demoUser.UserName,
                     Email = demoUser.Email,
@@ -401,9 +401,9 @@ internal sealed class DemoSeeder
     }
 
     private async Task EnsureSharedPasswordAsync(
-        UserManager<FshUser> userManager,
-        PasswordHasher<FshUser> hasher,
-        FshUser user)
+        UserManager<GhaylUser> userManager,
+        PasswordHasher<GhaylUser> hasher,
+        GhaylUser user)
     {
         if (await userManager.CheckPasswordAsync(user, _sharedPassword).ConfigureAwait(false))
         {
@@ -485,7 +485,7 @@ internal sealed class DemoSeeder
             return;
         }
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var usersByEmail = await userManager.Users
             .ToDictionaryAsync(u => u.Email!, u => Guid.Parse(u.Id), cancellationToken)
             .ConfigureAwait(false);
@@ -553,7 +553,7 @@ internal sealed class DemoSeeder
             return;
         }
 
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FshUser>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<GhaylUser>>();
         var usersByEmail = await userManager.Users
             .ToDictionaryAsync(u => u.Email!, u => u.Id, cancellationToken)
             .ConfigureAwait(false);

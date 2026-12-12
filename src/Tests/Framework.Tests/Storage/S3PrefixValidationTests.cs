@@ -16,7 +16,7 @@ public sealed class S3PrefixValidationTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("tenant-files")]
-    [InlineData("apps/fsh")]
+    [InlineData("apps/ghayl")]
     [InlineData("publicity")]
     [InlineData("files/public")]
     public async Task AddHeroStorage_Should_PassStartupValidation_When_PrefixDoesNotStartWithAVisibilityRoot(string? prefix)

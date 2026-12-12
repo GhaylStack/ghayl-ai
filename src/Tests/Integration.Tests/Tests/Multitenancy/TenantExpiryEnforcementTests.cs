@@ -14,16 +14,16 @@ namespace Integration.Tests.Tests.Multitenancy;
 /// dunning), while a tenant past <c>ValidUpto + grace</c> is hard-blocked with 403 — mirroring the
 /// deactivation guard. Grace defaults to 7 days.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class TenantExpiryEnforcementTests : IDisposable
 {
     private const string ExpirationKey = "TenantLifecycle:EnforceExpiration";
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
     private readonly IConfiguration _configuration;
     private readonly string? _previousEnforcement;
 
-    public TenantExpiryEnforcementTests(FshWebApplicationFactory factory)
+    public TenantExpiryEnforcementTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

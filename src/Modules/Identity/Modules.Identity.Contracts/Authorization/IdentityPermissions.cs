@@ -74,7 +74,7 @@ public static class IdentityPermissions
         public const string Revoke = $"Permissions.{Resource}.Revoke";
     }
 
-    public static IReadOnlyList<FshPermission> All { get; } =
+    public static IReadOnlyList<GhaylPermission> All { get; } =
     [
         new("View Users",          ActionConstants.View,   Users.Resource, IsBasic: true),
         new("Search Users",        ActionConstants.Search, Users.Resource),

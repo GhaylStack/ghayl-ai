@@ -12,12 +12,12 @@ namespace Integration.Tests.Tests.Auditing;
 /// which the AuditHttpMiddleware records as an Api-area Exception event at
 /// Error severity before the global handler maps it to 404).
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class AuditExceptionAndFilterTests
 {
     private readonly AuthHelper _auth;
 
-    public AuditExceptionAndFilterTests(FshWebApplicationFactory factory)
+    public AuditExceptionAndFilterTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

@@ -109,7 +109,7 @@ Keep the development server on loopback. Press **Ctrl+C** to stop it. Use `--see
 
 Preparation verifies the SHA-256 of [Qwen3.5-4B Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) and [Qwen3 Embedding 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF). The measured CUDA profile used `--chat-gpu-layers 99`, one generation slot and CPU embeddings. Performance varies by host.
 
-Check each service under **Model & services**. Scans require Tesseract, language data and Poppler for PDF pages. Transcription requires whisper.cpp and a multilingual Whisper model. Compare names and figures with the original recording. Translation is disabled by default. SharePoint, Drive, mail and ERP adapters use simulated data only.
+Check each service under **Model & services**. Scans require Tesseract, language data and Poppler for PDF pages. Transcription requires whisper.cpp and a multilingual Whisper model. Compare names and figures with the original recording. Translation is disabled by default. Background adapters for SharePoint, Drive, mail and ERP still use simulated data. This checkout also includes a [manual text importer for Google Drive, OneDrive and SharePoint](docs/features/cloud-import.md#import-one-cloud-document). It creates an independent private copy with no automatic synchronization.
 
 </details>
 

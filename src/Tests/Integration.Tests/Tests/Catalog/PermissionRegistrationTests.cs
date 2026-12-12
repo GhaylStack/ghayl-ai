@@ -17,12 +17,12 @@ namespace Integration.Tests.Tests.Catalog;
 ///   1. A new permission added to a module is not registered (registry drift).
 ///   2. The Admin role's claim seeding is not propagating new permissions to existing tenants.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class PermissionRegistrationTests
 {
     private readonly AuthHelper _auth;
 
-    public PermissionRegistrationTests(FshWebApplicationFactory factory)
+    public PermissionRegistrationTests(GhaylWebApplicationFactory factory)
     {
         _auth = new AuthHelper(factory);
     }

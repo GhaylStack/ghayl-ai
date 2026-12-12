@@ -100,7 +100,7 @@ test.describe("lazy pt-BR catalog", () => {
 
     await expect(page.getByText("Language not changed")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
-    expect(await page.evaluate(() => localStorage.getItem("fsh.admin.lng"))).toBe("en-US");
+    expect(await page.evaluate(() => localStorage.getItem("GhaylAI.admin.lng"))).toBe("en-US");
     expect(profilePuts).toBe(0);
   });
 });

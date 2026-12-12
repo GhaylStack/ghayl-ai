@@ -17,13 +17,11 @@ namespace GhaylAI.Modules.Identity.Features.v1.Tokens.TokenGeneration;
 public static class GenerateTokenEndpoint
 {
     /// <summary>
-    /// Header used by clients to identify which app shell is requesting the token.
-    /// SuperAdmin (root tenant) accounts are restricted to the admin app — submitting
-    /// "dashboard" with tenant=root yields a 403 instead of a useful token. This is a
-    /// belt-and-braces check; the dashboard client also rejects root-tenant tokens
-    /// locally for a cleaner UX.
+    /// Keep the original public constant for clients that still target older servers.
+    /// Both names are optional shell hints. Neither grants permissions or selects a tenant.
     /// </summary>
     public const string AppHeader = "X-FSH-App";
+    public const string GhaylAppHeader = "X-Ghayl-App";
     public const string AppAdmin = "admin";
     public const string AppDashboard = "dashboard";
 
@@ -35,12 +33,21 @@ public static class GenerateTokenEndpoint
             [AllowAnonymous] async Task<Results<Ok<TokenResponse>, UnauthorizedHttpResult, ProblemHttpResult>>
             ([FromBody] GenerateTokenCommand command,
             [DefaultValue("root")][FromHeader] string tenant,
-            [FromHeader(Name = AppHeader)] string? app,
+            [FromHeader(Name = GhaylAppHeader)] string? app,
+            [FromHeader(Name = AppHeader)] string? legacyApp,
             [FromServices] IMediator mediator,
             [FromServices] IStringLocalizer<SharedResources> localizer,
             CancellationToken ct) =>
             {
-                if (IsRootViaDashboard(tenant, app))
+                // Treat contradictory old/new client hints as invalid before issuing credentials.
+                if (HasAmbiguousApp(app, legacyApp))
+                {
+                    return TypedResults.Problem(
+                        statusCode: StatusCodes.Status400BadRequest,
+                        title: localizer["Error.BadRequest"]);
+                }
+
+                if (IsRootViaDashboard(tenant, string.IsNullOrWhiteSpace(app) ? legacyApp : app))
                 {
                     return TypedResults.Problem(
                         statusCode: StatusCodes.Status403Forbidden,
@@ -55,7 +62,7 @@ public static class GenerateTokenEndpoint
             })
             .WithName("IssueJwtTokens")
             .WithSummary("Issue JWT access and refresh tokens")
-            .WithDescription("Submit credentials to receive a JWT access token and a refresh token. Provide the 'tenant' header to select the tenant context (defaults to 'root'). The 'X-FSH-App' header (admin|dashboard) is used to enforce the SuperAdmin / dashboard boundary.")
+            .WithDescription("Submit credentials and the tenant header. Use X-Ghayl-App for the optional app hint (admin or dashboard). Conflicting client hints return 400. Dashboard requests for root return 403.")
             .Produces<TokenResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status403Forbidden)
@@ -63,9 +70,22 @@ public static class GenerateTokenEndpoint
             .Produces(StatusCodes.Status500InternalServerError);
     }
 
-    private static bool IsRootViaDashboard(string tenant, string? app)
+    internal static bool HasAmbiguousApp(string? modern, string? legacy)
     {
-        return string.Equals(tenant, MultitenancyConstants.Root.Id, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(app, AppDashboard, StringComparison.OrdinalIgnoreCase);
+        // ASP.NET joins repeated header fields with commas when binding a string.
+        if (modern?.Contains(',', StringComparison.Ordinal) == true || legacy?.Contains(',', StringComparison.Ordinal) == true)
+        {
+            return true;
+        }
+
+        return !string.IsNullOrWhiteSpace(modern)
+            && !string.IsNullOrWhiteSpace(legacy)
+            && !string.Equals(modern.Trim(), legacy.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    internal static bool IsRootViaDashboard(string tenant, string? app)
+    {
+        return string.Equals(tenant.Trim(), MultitenancyConstants.Root.Id, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(app?.Trim(), AppDashboard, StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -27,13 +27,13 @@ namespace Integration.Tests.Tests.Webhooks;
 /// HTTP status code so we can cover both the success row and the failure row branches of
 /// <see cref="WebhookDeliveryService"/>.
 /// </summary>
-[Collection(FshCollectionDefinition.Name)]
+[Collection(GhaylCollectionDefinition.Name)]
 public sealed class WebhookDeliveryTests
 {
-    private readonly FshWebApplicationFactory _factory;
+    private readonly GhaylWebApplicationFactory _factory;
     private readonly AuthHelper _auth;
 
-    public WebhookDeliveryTests(FshWebApplicationFactory factory)
+    public WebhookDeliveryTests(GhaylWebApplicationFactory factory)
     {
         _factory = factory;
         _auth = new AuthHelper(factory);

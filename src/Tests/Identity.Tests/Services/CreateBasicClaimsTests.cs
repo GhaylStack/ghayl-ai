@@ -9,7 +9,7 @@ namespace Identity.Tests.Services;
 /// </summary>
 public sealed class CreateBasicClaimsTests
 {
-    private static FshUser User(string? locale) =>
+    private static GhaylUser User(string? locale) =>
         new() { Id = "u1", Email = "u@codefi.com.br", UserName = "u", FirstName = "First", LastName = "Last", Locale = locale };
 
     [Fact]
