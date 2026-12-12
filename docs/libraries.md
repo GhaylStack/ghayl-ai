@@ -311,7 +311,7 @@ Query: {question}
 - Tesseract وملفات `tessdata_fast` المحددة تحت Apache-2.0. أداة Poppler منفصلة تحت GPL؛ يجب حفظ إشعارات الحزمة ومقتضيات مصدرها المطابق عند توزيعها. يربط [توثيق OCR](features/ocr.md#dependencies-and-primary-sources) المصادر والتراخيص الأساسية، ولا يحوّل استدعاء CLI ترخيصه إلى MIT.
 - whisper.cpp والأصل OpenAI Whisper تحت MIT، مع [ترخيص الأداة](../licenses/runtime/whisper.cpp/LICENSE) و[ترخيص النموذج](../licenses/models/whisper-base/LICENSE) محفوظين. تحدد [بيانات الأصل والتحويل](../validation/meeting-model-metadata.json) ملف النموذج وبصمته. أصول النموذج والاختبار الصوتي تُنزّل منفصلة ولا تُضاف أوزانها أو تسجيلها إلى Git.
 - FFmpeg المحلي الاختياري يخضع لترخيص بنائه: يشرح [المشروع](https://ffmpeg.org/legal.html) أساس LGPL-2.1-or-later والأجزاء الاختيارية التي تجعل البناء تحت GPL. لا ننسب كل حزم FFmpeg إلى تعبير ترخيص واحد دون فحص خيارات البناء واعتماداته.
-- جردا [NuGet](../licenses/nuget-licenses.csv) و[npm](../licenses/npm-licenses.csv) موروثان؛ بعض النسخ فيهما تسبق تحديث غيل AI. لا يمثلان وحدهما جرد التوزيع النهائي الحالي. انظر [مراجعة التبعيات](dependency-audit.md) مع التفريق بين السجلات المتاحة والتجارب التاريخية في [التحقق](validation.md).
+- يطابق جرد [NuGet](../licenses/nuget-licenses.csv) و[npm](../licenses/npm-licenses.csv) ملفات القفل للإصدار 1.0.0. تشمل القائمة أدوات التطوير. تُنزّل النماذج منفصلة عن حزمة المصدر.
 
 ## التجارب والخيارات التي لا تعني خدمة مكتملة
 
