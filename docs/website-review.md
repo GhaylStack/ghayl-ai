@@ -1,3 +1,11 @@
+# Ghayl AI site verification · التحقق من موقع غيل AI
+
+The bilingual Pages export uses `/ghayl-ai/`. The [site guide](../website/README.md) explains how to check source references, release metadata and generated pages. A local browser result does not prove public reachability.
+
+تعمل الصفحات العربية والإنجليزية تحت المسار `/ghayl-ai/`. تظهر روابط التنزيل عند ربط بيانات الإصدار الفعلية. يُفحص الوصول العام بعد النشر.
+
+## Historical review · سجل المراجعة السابقة
+
 # مراجعة موقع غيل AI ومنهجية GitHub Pages
 
 5 ديسمبر 2026، بتوقيت عُمان. هذه مراجعة مصدر وفحوص ملفات محلية؛ لم يُنشر موقع غيل AI، ولم يُفتح الموقع الجديد في متصفح حي ضمن هذه المهمة.

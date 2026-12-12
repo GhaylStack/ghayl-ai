@@ -39,11 +39,11 @@ jobs:
     if: >-
       github.event.repository.private == true &&
       github.repository == 'GhaylStack/ghayl-ai' &&
-      github.ref == 'refs/heads/work/ghayl-ai-preview'
+      (github.ref == 'refs/heads/work/r3-dec11-integrated' || github.ref == 'refs/heads/main')
     runs-on: [self-hosted, linux, x64, ghayl-ai-ci]
     timeout-minutes: 45
     steps:
-      - name: Check out reviewed preview source
+      - name: Check out reviewed source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -63,7 +63,7 @@ jobs:
             src/Tests/Automation.Tests/Automation.Tests.csproj
           )
           for project in "${projects[@]}"; do
-            dotnet restore "$project" --configfile NuGet.Config --disable-build-servers -m:1 -p:UseSharedCompilation=false
+            dotnet restore "$project" --locked-mode --configfile NuGet.Config --disable-build-servers -m:1 -p:UseSharedCompilation=false
           done
           dotnet tool restore --configfile NuGet.Config
       - name: Build deployable .NET projects in sequence
@@ -98,7 +98,7 @@ jobs:
         shell: bash
         working-directory: clients/dashboard
     steps:
-      - name: Check out preview source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -125,7 +125,7 @@ jobs:
     runs-on: [self-hosted, linux, x64, ghayl-ai-ci]
     timeout-minutes: 10
     steps:
-      - name: Check out preview source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -156,7 +156,7 @@ jobs:
     env:
       CI_IMAGE: ghayl-ai-ci:${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - name: Check out preview source
+      - name: Check out release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

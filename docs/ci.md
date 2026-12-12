@@ -4,7 +4,7 @@ The workflow in [`.github/workflows/preview-ci.yml`](../.github/workflows/previe
 
 ## Activation and runner requirements
 
-The workflow accepts **manual `workflow_dispatch` only**. Pushes, pull requests, schedules, and changes to this file do not start jobs. The first job additionally requires the private repository `GhaylStack/ghayl-ai` and the branch `work/ghayl-ai-preview`; the following jobs depend on it. A run for another repository or ref is skipped, which does not count as validation.
+The workflow accepts **manual `workflow_dispatch` only**. Pushes, pull requests, schedules, and changes to this file do not start jobs. The first job additionally requires the private repository `GhaylStack/ghayl-ai` and either `work/r3-dec11-integrated` or `main`; the following jobs depend on it. A run for another repository or ref is skipped, which does not count as validation.
 
 No runner is provisioned or registered by this change. Before a future manual run, an operator needs a dedicated self-hosted Linux x64 runner with all four labels `self-hosted`, `linux`, `x64`, and `ghayl-ai-ci`. Use a clean, disposable runner reserved for this private project, without application credentials, production data, or access to other services. It executes checked-out project code and has Docker daemon access. Review the selected commit before dispatching it; do not expose this runner to fork pull requests.
 
@@ -15,7 +15,7 @@ Required runner software and capacity:
 - Outbound access to the public dependency sources required by the checked-in .NET, npm, Playwright, and Docker configuration. The workflow does not configure private package credentials.
 - Enough local memory and disk for one .NET or dashboard build at a time and the API Docker build. The jobs are deliberately chained; the .NET compiler and tests use two logical processors and one MSBuild worker, and dashboard Node processes use a 768 MiB old-space limit. No capacity minimum is claimed to have been measured for this CI runner.
 
-GitHub requires the manual workflow definition to be present on the repository's default branch before `workflow_dispatch` is available. If the preview branch is not the default, the definition must also be made available there through the project's normal review process; then select `work/ghayl-ai-preview` when dispatching. This change does not modify the default branch or repository settings. See [GitHub's manual workflow guidance](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+GitHub requires the manual workflow definition to be present on the repository's default branch before `workflow_dispatch` is available. If the preview branch is not the default, the definition must also be made available there through the project's normal review process; then select `work/r3-dec11-integrated` when dispatching. This change does not modify the default branch or repository settings. See [GitHub's manual workflow guidance](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 There are no hosted-runner jobs, repository secrets, external paid services, GitHub cache uploads, or artifact uploads configured here. The checkout Action uses GitHub's short-lived, read-only built-in token and does not persist its credentials. Self-hosted infrastructure still has its own operating costs; this configuration makes no claim about an account's billing plan. See [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 

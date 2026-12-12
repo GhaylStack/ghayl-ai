@@ -1,7 +1,8 @@
-# Prepare a private release candidate
+# Verify and publish a scoped release
 
 1. Pin the reviewed commit and version. Use a clean checkout to restore dependencies, inspect resolved versions and advisories, inventory components and licenses, and check model, font, media and redistribution rights. Preserve LICENSE, NOTICE and applicable third-party terms.
 2. Prepare an explicit file allowlist. Inspect the actual archive, package or image for secrets, private history, raw evidence, weights and accidental demo settings. Verify installation, upgrade, backup restoration, rollback and relevant live journeys from the packaged candidate. Keep developer seeding and credentials out of production.
 3. Reconcile bilingual guides, limitations and release notes with measured results. Record hashes, compatibility, failures and independent review. Recheck affected evidence when bytes change.
-4. Keep application source private. Prepare only reviewed static files for a separate site destination. Preserve the guard in `website/assets/release.json`. Run `python3 website/scripts/validate.py --require-release` for a release and investigate any rejection. Check the exported site independently under its intended base path.
-5. Present the exact source SHA, site SHA where applicable, version, artifact hashes, destinations, visibility and rollback plan to the owner. Keep drafts private pending explicit approval. Publish only approved items, verify deployed links and hashes, and record discrepancies and rollback actions.
+4. Use the [release scope](../../docs/release-scope.md). Record environment gaps once and preserve earlier measurements. Never turn an observed application, security or data-integrity failure into an environment exception.
+5. Audit every branch and reachable commit before a visibility change. Respect owner authorization, GitHub branch rules and required checks. Merge the verified candidate through the allowed path. Never overwrite published tags or assets.
+6. Verify the public release by downloading the package, comparing its digest and starting it. Publish the separate static export from `website/` only after checking the actual links and running `python3 website/scripts/validate.py --require-release`. Record the source and site revisions, hashes and rollback instructions.
