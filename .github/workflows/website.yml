@@ -1,0 +1,42 @@
+name: Website CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Check out reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          check-latest: false
+          package-manager-cache: false
+      - name: Check the bilingual website and its release references
+        run: |
+          python3 website/scripts/generate.py
+          python3 website/scripts/validate.py --source-root . --require-release
+          python3 website/scripts/test_validate.py
+          node --check website/assets/site.js
+          node website/scripts/test-search.cjs
+          node website/scripts/test-motion.cjs
+          git diff --exit-code -- website
+          test -z "$(git ls-files --others --exclude-standard -- website)"
