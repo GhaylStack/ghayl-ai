@@ -1,0 +1,125 @@
+{
+  "title": "Workflows and connectors",
+  "description": "Build a workflow from saved document tasks, review its steps and run it manually. You can also import files from an approved local folder. External services are simulated in tests only.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Build a workflow from saved document tasks, review its steps and run it manually. You can also import files from an approved local folder. External services are simulated in tests only.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "Sequences and dependency graphs"
+    },
+    {
+      "type": "paragraph",
+      "text": "A workflow contains one to eight retrieve, answer, summarize or extract steps. Each step names its collection, instructions, response language and optional retrieval method. Run the steps in sequence or define their dependencies in a graph. Graph branches can require a preceding step to complete or to refuse when evidence is missing."
+    },
+    {
+      "type": "callout",
+      "text": "A graph step that uses an earlier citation checks the selected document and its recorded revision. Each step uses its saved instructions. A refusal ends a sequence. A graph can run the branch configured for a refusal."
+    },
+    {
+      "type": "heading",
+      "text": "Review the plan and check access"
+    },
+    {
+      "type": "paragraph",
+      "text": "Before you confirm a run in the dashboard, check the saved revision, step order and dependencies. If the workflow changes, review the updated plan. Document access can change after preview. Workflows cannot run arbitrary scripts or send messages."
+    },
+    {
+      "type": "paragraph",
+      "text": "Each step checks your current permissions. When you reopen a run, its status can remain visible even if a result is hidden because its source changed, was deleted or is no longer accessible."
+    },
+    {
+      "type": "heading",
+      "text": "Cancel a run and check what finished"
+    },
+    {
+      "type": "paragraph",
+      "text": "If you own the run and have permission to execute it, request cancellation in run history. While cancellation is pending, the run may still be active. Once the system saves the request, it skips later steps. A step already cleared to run may still finish. Check the final status before starting another run."
+    },
+    {
+      "type": "paragraph",
+      "text": "If the history flags an uncertain outcome, compare the original workflow revision and step status with your Knowledge conversation history. A conversation may already have been saved. Check what was saved before repeating the work. A timeout alone cannot tell you whether the step finished. Opening history never repeats the step."
+    },
+    {
+      "type": "heading",
+      "text": "Manual folder sync"
+    },
+    {
+      "type": "paragraph",
+      "text": "An administrator configures allowed filesystem roots and named sources bound to explicit tenants. The UI receives source IDs and labels; users never submit paths or URLs. A connector writes only to a collection owned by its caller."
+    },
+    {
+      "type": "code",
+      "text": "{\n  \"Automation\": {\n    \"AllowedRoots\": [\"/srv/ghayl-sources\"],\n    \"LocalSources\": [{\n      \"Id\": \"policies\",\n      \"Label\": \"Approved policies\",\n      \"Path\": \"/srv/ghayl-sources/policies\",\n      \"TenantIds\": [\"your-tenant\"]\n    }]\n  }\n}"
+    },
+    {
+      "type": "heading",
+      "text": "What sync changes"
+    },
+    {
+      "type": "list",
+      "items": [
+        "New files are imported; changed files create a new Knowledge document version. An unchanged hash does not create a duplicate version.",
+        "File mapping and document writes commit together. Completed file imports survive a later per-sync failure and appear in the counts.",
+        "A missing source file does not automatically delete imported knowledge. Removing a connector also leaves its imported documents in place.",
+        "Source folders are read-only from the connector's perspective. Hidden files and recognized configuration-secret names are excluded; symlinks and root escapes are rejected."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Bounded by design"
+    },
+    {
+      "type": "table",
+      "headers": [
+        "Limit",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Workflow steps",
+          "1–8"
+        ],
+        [
+          "Execution timeout",
+          "Up to 600 seconds"
+        ],
+        [
+          "Recognized connector formats",
+          "TXT, MD, text PDF, DOCX"
+        ],
+        [
+          "Files per sync",
+          "Up to 100; 32MiB total by default"
+        ],
+        [
+          "Scheduling",
+          "Manual sync and manual execution in this version"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "External connectors in local tests"
+    },
+    {
+      "type": "paragraph",
+      "text": "Synthetic change feeds represent a selected SharePoint library and a single mail folder through Microsoft Graph, files in Google Drive and documents in a generic ERP system. The tests check that items disappear from the simulated view after deletion or loss of read access."
+    },
+    {
+      "type": "paragraph",
+      "text": "These adapters are absent from the production service configuration. They do not connect to accounts, send mail or write to providers. Live integration still needs approved test environments, provider-specific read permissions and verification against each service."
+    },
+    {
+      "type": "heading",
+      "text": "Validation checkpoints"
+    },
+    {
+      "type": "paragraph",
+      "text": "At an earlier integration checkpoint, 40 live HTTP checks covered local imports, version changes, permissions and lexical workflow history. A later Linux run passed 24 Automation tests, including dependency graphs and run history. Workflows that generate text require an available local generation service."
+    }
+  ]
+}

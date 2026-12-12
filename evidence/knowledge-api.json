@@ -1,0 +1,22 @@
+{
+  "applicationSourceCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "mode": "full",
+  "retrievalMode": "semantic",
+  "retrieved": 40,
+  "completed": 50,
+  "refusedCorrectly": 10,
+  "answerSeconds": {
+    "count": 50,
+    "median": 17.706,
+    "p95": 38.696,
+    "max": 44.912
+  },
+  "reportSha256": "a4d801e79fb58ad7fc17272d68afcf3f610128cfb8ce1d0e31e65f75d5fb184d",
+  "model": "Qwen3.5-4B Q4_K_M, Quadro P1000, 8192-token context, 128 reasoning tokens, Q8_0 KV, one slot. Qwen3 Embedding 0.6B Q8_0 on CPU.",
+  "failures": {
+    "requests": 0,
+    "citationIntegrity": 0,
+    "access": 0,
+    "cleanup": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "applicationSourceCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "knowledgeTests": 292,
+  "conditionalSkippedInDefaultRun": 0,
+  "additionalPostgreSqlOrderingTests": 8,
+  "previousApplicationCommit": "1f44d115f2431a79042c46bbfa294c70275d2607",
+  "serverDelta": "Generation input, model schema order, bounded regeneration of drafts missing citation markers, and related tests.",
+  "integrationTests": 80,
+  "integrationScope": "PostgreSQL and RustFS on a disposable Linux engine. Both file deletion outcomes, tenant selection and permission caches.",
+  "restoreScope": "PostgreSQL, private files, keys and access restored into another isolated engine on the same host.",
+  "inheritedFeatureChecks": {
+    "automation": {
+      "reference": "validation/automation-api-nongeneration-acceptance.json",
+      "checks": 40,
+      "date": "2026-12-05"
+    },
+    "ocr": {
+      "reference": "validation/ocr-api-nongeneration-acceptance.json",
+      "checks": 21,
+      "date": "2026-12-05"
+    },
+    "meeting": {
+      "reference": "validation/meeting-api-nongeneration-acceptance.json",
+      "checks": 10,
+      "date": "2026-12-05"
+    }
+  },
+  "liveUiReference": "validation/feature-live-browser-validation.json",
+  "historicalLiveJourneys": 3,
+  "currentUiScope": "Windows dashboard production build and 33 Edge cases with simulated services, including a test selector correction. No model inference inferred from these UI tests."
+}

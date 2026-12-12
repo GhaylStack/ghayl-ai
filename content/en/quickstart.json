@@ -1,0 +1,110 @@
+{
+  "title": "Local quickstart",
+  "description": "Verify the source archive against SHA256SUMS with sha256sum -c SHA256SUMS before extraction on Linux x86_64. The native launcher uses a local PostgreSQL database. Check the release record for tested installation profiles.",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Verify the source archive against SHA256SUMS with sha256sum -c SHA256SUMS before extraction on Linux x86_64. The native launcher uses a local PostgreSQL database. Check the release record for tested installation profiles.",
+      "lead": true
+    },
+    {
+      "type": "heading",
+      "text": "1. Prepare the native host"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Install .NET SDK 11.0.101, Node.js 24 with npm, Python 3.11 or newer and PostgreSQL 18.7. Initial builds and model downloads need network access.",
+        "Prepare a dedicated database and a role that can apply migrations. Set DatabaseOptions__ConnectionString privately in the launch environment. Include the host, database, user and password. Keep credentials out of the source tree and shell history.",
+        "The tested Linux model server requires libgomp.so.1 from libgomp1 on Debian or Ubuntu. Review the component licenses in THIRD-PARTY-NOTICES.md.",
+        "Obtain a llama-server build for your platform from llama.cpp b12977. Replace the example path with the absolute path to your executable. The measured GPU profile is listed under Local models. No minimum RAM or CPU speed has been established for the full stack."
+      ]
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "text": "llama.cpp b12977 distribution",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12977"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "2. Prepare and start a local installation"
+    },
+    {
+      "type": "code",
+      "text": "python3 scripts/prepare-local.py --skip-media\npython3 scripts/run-native.py --llama-server /absolute/path/to/llama-server"
+    },
+    {
+      "type": "paragraph",
+      "text": "Run both commands from the application root with the database connection set. Preparation downloads the two models separately, verifies SHA-256 and creates local secrets. The launcher builds the API and migrator, applies migrations and installs dashboard dependencies. Keep the development server local."
+    },
+    {
+      "type": "paragraph",
+      "text": "Open http://localhost:5174 and sign in to tenant root as admin@root.com with the initial DEMO_PASSWORD generated in deploy/local/.env. Change it after signing in and keep the file private. For synthetic demo accounts, add --seed-demo to the launcher command on an isolated test database and sign in to acme as admin@acme.com."
+    },
+    {
+      "type": "paragraph",
+      "text": "Prepare about 2.74 GB for Qwen3.5-4B Q4_K_M, 639 MB for Qwen3-Embedding-0.6B Q8_0 and 148 MB for multilingual Whisper base, plus build files, language data, tools and database storage. These download sizes do not estimate runtime memory. The source package contains no model weights."
+    },
+    {
+      "type": "paragraph",
+      "text": "With a CUDA-enabled llama-server and enough GPU memory, add --chat-gpu-layers 99 to request full generation offload as in the measured run. Embeddings stay on the CPU. Check the actual placement in the private .data/logs directory. Use --chat-gpu-layers 0 for CPU generation. Equivalent CPU latency has not been demonstrated."
+    },
+    {
+      "type": "callout",
+      "text": "Media is optional. For OCR and transcription, install Tesseract, Poppler, FFmpeg, CMake, make and a C++ compiler, then run python3 scripts/prepare-local.py --build-whisper and restart. Successful sign-in does not establish model or media availability."
+    },
+    {
+      "type": "heading",
+      "text": "3. Confirm the complete user journey"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Check server health at http://127.0.0.1:5080/health/live and confirm database access. In Model & services, check generation, embedding, OCR and transcription separately.",
+        "Create a private collection, upload a known text document, search it and ask a question with a known answer.",
+        "Open the cited current source and compare its actual text with the answer. Test a second account before sharing institutional material.",
+        "Exercise OCR, meeting transcription and a saved workflow separately. A status light or successful model load is not a completed feature test."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Stop and restart"
+    },
+    {
+      "type": "paragraph",
+      "text": "Press Ctrl+C in the native runner and wait for the supervised processes to stop. Existing database contents remain. After the first successful build, --no-build can reuse the compiled API and migrator. An explicit --retrieval-mode lexical starts word search without the embedding service; generation still requires its own model."
+    },
+    {
+      "type": "heading",
+      "text": "Upgrade and recovery"
+    },
+    {
+      "type": "paragraph",
+      "text": "Before upgrading, stop writes and back up PostgreSQL, file storage, data protection keys and private configuration together. Restore into an isolated environment and check sign-in and private downloads. Keep the matching previous application package. If an upgrade fails, restore the previous database, files, configuration and keys with that version before reopening access."
+    },
+    {
+      "type": "paragraph",
+      "text": "Use --upgrade-bundled-models only to replace recognized earlier model files. Preparation keeps backups and refuses to overwrite custom weights. Match the embedding profile, dimensions and token limits before rebuilding a versioned index."
+    },
+    {
+      "type": "heading",
+      "text": "Optional local Compose profile"
+    },
+    {
+      "type": "callout",
+      "text": "This separate local profile builds containers and seeds synthetic accounts. Use an isolated Docker Engine on Linux with Compose. A native test provides no assurance about the container build, GPU acceleration or recovery in this profile."
+    },
+    {
+      "type": "code",
+      "text": "python3 scripts/prepare-local.py\ndocker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d\ndocker compose --env-file deploy/local/.env -f deploy/local/compose.yml ps"
+    },
+    {
+      "type": "paragraph",
+      "text": "Open the dashboard at http://localhost:5174 and the API at http://localhost:8080. To stop the local stack while keeping its volumes, run docker compose --env-file deploy/local/.env -f deploy/local/compose.yml down without volume-deletion flags."
+    }
+  ]
+}

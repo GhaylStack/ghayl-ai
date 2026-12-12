@@ -1,0 +1,74 @@
+{
+  "reviewedCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "visibility": "public",
+  "repository": "GhaylStack/ghayl-ai",
+  "references": {
+    "quickstart": [
+      "START-HERE.md",
+      "scripts/prepare-local.py",
+      "deploy/local/compose.yml",
+      "scripts/run-native.py",
+      "deploy/production/README.md"
+    ],
+    "knowledge": [
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeDocuments.cs",
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAssistant.cs",
+      "docs/features/knowledge-versioned-index.md",
+      "docs/features/source-approval.md"
+    ],
+    "processing": [
+      "docs/features/ocr.md",
+      "docs/features/meetings.md",
+      "validation/meeting-runtime-validation.json",
+      "validation/meeting-arabic-runtime-validation.json",
+      "validation/meeting-arabic-small-runtime-validation.json",
+      "validation/meeting-arabic-model-comparison.json",
+      "validation/ocr-api-nongeneration-acceptance.json",
+      "validation/meeting-api-nongeneration-acceptance.json",
+      "validation/meeting-arabic-turbo-q5-runtime-validation.json"
+    ],
+    "security": [
+      "docs/security-review.md",
+      "docs/features/private-file-delivery.md",
+      "src/Modules/Knowledge/Modules.Knowledge/Services/KnowledgeAccess.cs"
+    ],
+    "automation": [
+      "docs/features/automation.md",
+      "docs/features/connector-simulation.md",
+      "src/Modules/Automation/Modules.Automation/ExternalSources/ExternalSourceSimulation.cs",
+      "src/Modules/Automation/Modules.Automation/Services/KnowledgeWorkflows.cs",
+      "src/Modules/Automation/Modules.Automation/Services/LocalConnectors.cs",
+      "validation/automation-api-nongeneration-acceptance.json"
+    ],
+    "models": [
+      "validation/generation-model-metadata.json",
+      "validation/embedding-model-metadata.json",
+      "validation/meeting-model-metadata.json",
+      "validation/qwen35-candidate-probe.json",
+      "validation/qwen3-embedding-candidate-replay.json",
+      "validation/generation-model-qwen3-4b-baseline-metadata.json",
+      "validation/embedding-model-e5-base-baseline-metadata.json",
+      "THIRD-PARTY-NOTICES.md",
+      "scripts/prepare-meetings.py"
+    ],
+    "validation": [
+      "docs/validation.md",
+      "validation/retrieval-e5-base-comparison.json",
+      "validation/generation-runtime-qwen4b-q8-failure.json",
+      "validation/frontend-combined-validation.json",
+      "validation/content-review-qwen4b-first20.json",
+      "validation/content-review-qwen4b-last20.json",
+      "validation/generation-runtime-qwen4b-failure.json",
+      "validation/generation-baseline-qwen17b.json",
+      "validation/merged-backend-validation.json",
+      "validation/feature-configuration-probe-execution.json",
+      "validation/ocr-api-capability-configuration-failure.json",
+      "validation/retrieval-qwen3-integrated.json",
+      "validation/feature-live-browser-validation.json",
+      "validation/feature-live-ui-execution.json",
+      "validation/feature-live-ui-first-runtime-attempt.json"
+    ]
+  },
+  "note": "The source snapshot identifies the implementation described here. Historical measurements apply only to the configurations and revisions that were tested.",
+  "publicPinnedBase": "https://github.com/GhaylStack/ghayl-ai/blob/7ac8779f957f09fcc767c38b30db8afaca8d760c/"
+}
