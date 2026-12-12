@@ -6,7 +6,8 @@
   const finish = document.querySelector('[data-finish]');
   const play = document.querySelector('.walk-play');
   const ar = document.documentElement.lang === 'ar';
-  const label = finish.textContent;
+  const caption = finish.querySelector('span');
+  const label = caption.textContent;
   const target = finish.getAttribute('href');
   let timer;
   let current;
@@ -20,7 +21,7 @@
     });
     const next = nav[index + 1];
     finish.href = next ? next.hash : target;
-    finish.textContent = next ? (ar ? 'التالي ←' : 'Next →') : label;
+    caption.textContent = next ? (ar ? 'التالي' : 'Next') : label;
   }
 
   function stop() {

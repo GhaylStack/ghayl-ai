@@ -86,3 +86,6 @@ next.events.change();
 assert.ok(!next.control.disabled && !next.classes.has('motion-paused'));
 assert.ok(boot('ar', true).control.disabled);
 console.log('PASS: shared timelines, diagonal arrows, visibility, pause across languages and device changes.');
+
+// Run the demo and guided setup against the same generated pages.
+require('./test-walk.cjs');

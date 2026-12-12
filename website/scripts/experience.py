@@ -6,7 +6,7 @@ from pathlib import Path
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "experience"
 
 
-def render_experiences(lang, t, layout, write, release):
+def render_experiences(lang, t, layout, write, release, arrow):
     """Use the site shell, release gate, local search, and shared copy controls."""
     other = "ar" if lang == "en" else "en"
     docs = f"../../docs/{lang}/"
@@ -41,7 +41,7 @@ def render_experiences(lang, t, layout, write, release):
   <nav aria-label="{label}" class="walk-nav">{"".join(links)}</nav>
   <div class="walk-pages">{"".join(panels)}
     <div class="walk-actions">
-      <a class="btn btn-primary" data-finish href="{next_url}">{next_label}</a>
+      <a class="btn btn-primary" data-finish href="{next_url}"><span>{next_label}</span>{arrow}</a>
       <a class="btn" href="{docs}{topic}/">{t("Full guide","الدليل الكامل")}</a>
     </div>
   </div>
@@ -119,7 +119,7 @@ def render_experiences(lang, t, layout, write, release):
          t("Can you verify the answer?", "هل تؤيد الوثيقة الإجابة؟"),
          t("Choose a question, open its source and test your reading. These examples use fictional documents and scripted answers. No live model runs here.",
            "اختر سؤالًا وافتح المصدر ثم اختبر فهمك. تحاكي الأمثلة إجابات معدّة مسبقًا عن وثائق افتراضية دون تشغيل نموذج ذكاء اصطناعي."),
-         cases, t("Run Ghayl AI locally →", "شغّل غيل محليًا ←"), "../start/", "knowledge")
+         cases, t("Run Ghayl AI locally", "شغّل غيل محليًا"), "../start/", "knowledge")
 
     def code(sample):
         return (f'<div class="code-block"><pre tabindex="0" dir="ltr"><code>{escape(sample)}</code></pre>'
@@ -133,7 +133,7 @@ def render_experiences(lang, t, layout, write, release):
         page("start", t("LOCAL SETUP", "التشغيل المحلي"), t("Setup guide", "دليل التشغيل"),
              t("Follow the current handbook for installation details.", "راجع دليل التشغيل لمعرفة متطلبات النسخة الحالية."),
              [("guide", t("Handbook", "التوثيق"), t("Local quickstart", "دليل البدء"), "")],
-             t("Try the demo →", "جرّب غيل ←"), "../demo/", "quickstart")
+             t("Try the demo", "جرّب غيل"), "../demo/", "quickstart")
         return
 
     download = "https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/"
@@ -185,4 +185,4 @@ def render_experiences(lang, t, layout, write, release):
          t("Run Ghayl AI locally", "شغّل غيل على جهازك"),
          t("Follow five steps from the Linux source package to a cited answer. The overview takes one minute. Installation time depends on your machine and connection.",
            "خمس خطوات من حزمة لينكس إلى إجابة موثّقة. يستغرق الشرح دقيقة، وتختلف مدة التثبيت بحسب جهازك واتصالك."),
-         steps, t("Try the demo →", "جرّب غيل ←"), "../demo/", "quickstart")
+         steps, t("Try the demo", "جرّب غيل"), "../demo/", "quickstart")

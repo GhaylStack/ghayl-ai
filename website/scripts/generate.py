@@ -62,6 +62,11 @@ UP_RIGHT = ('<svg class="up-right" viewBox="0 0 20 20" fill="none" stroke="curre
             'aria-hidden="true" focusable="false"><path d="M4 16L16 4M5 4h11v11"/></svg>')
 
 
+NEXT = ('<svg class="next" width="18" height="18" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
+        'aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>')
+
+
 def icon(name):
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>'
 
@@ -313,12 +318,12 @@ def docs_index(pages):
         cards += h(en, ar) + '<div class="topic-grid">'
         for slug in slugs:
             page = pages[slug]
-            cards += f'<article class="card"><h3><a href="{slug}/">{escape(page["title"])}<span class="arr" aria-hidden="true">{t("→","←")}</span></a></h3><p>{escape(page["description"])}</p></article>'
+            cards += f'<article class="card"><h3><a href="{slug}/">{escape(page["title"])}<span class="arr" aria-hidden="true">{NEXT}</span></a></h3><p>{escape(page["description"])}</p></article>'
         cards += '</div>'
     content = f'''<main id="main" class="wrap docs-layout handbook handbook-index">
 {handbook_nav()}<div class="docs-index">{breadcrumbs("../../")}
 <h1>{title}</h1>{lead}
-<div class="actions"><a class="btn btn-primary" href="quickstart/">{t("Run locally →","شغّل محليًا ←")}</a>
+<div class="actions"><a class="btn btn-primary" href="quickstart/">{t("Run locally","شغّل محليًا")}{NEXT}</a>
 <a class="btn" href="knowledge/#section-7">{t("Check your first citation","راجع أول استشهاد")}</a></div>
 <section id="search" class="search-panel">{search_box("../../")}</section>
 <section class="topics" aria-label="{t("All topics","جميع الموضوعات")}">{cards}</section></div></main>'''
@@ -348,7 +353,7 @@ def main():
         write(f"docs/search-{lang}.json",json.dumps([{"id":slug,"title":page["title"],"description":page["description"],"text":plain_text(page),"url":f"{slug}/"}for slug,page in pages.items()],ensure_ascii=False,indent=2)+"\n")
         homepage=home(pages)
         write(f"{lang}/index.html",layout(t("Ask your documents and check the source","اسأل مستنداتك وراجع المصدر"),homepage,"../",f'../{"en"if lang=="ar"else"ar"}/'))
-        render_experiences(lang, t, layout, write, release_details())
+        render_experiences(lang, t, layout, write, release_details(), NEXT)
     LANG="ar"
     write("index.html",entry("ar/","en/",""))
     write("docs/index.html",entry("ar/","en/","../","Choose documentation language","اختر لغة التوثيق"))
@@ -385,7 +390,7 @@ def metrics():
     )
     return f'''<section class="wrap metrics" id="results">
 <div><h2>{t("Local API evaluation","تقييم محلي للإصدار")} <bdi>v{version}</bdi></h2>
-<a href="{guide('validation')}">{evaluation["completed"]} {t("fixed test questions","سؤالًا تجريبيًا ثابتًا")} {t("→","←")}</a></div>{figures}</section>'''
+<a href="{guide('validation')}">{evaluation["completed"]} {t("fixed test questions","سؤالًا تجريبيًا ثابتًا")} {NEXT}</a></div>{figures}</section>'''
 
 
 PLAY = ('<svg class="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" '
@@ -396,7 +401,6 @@ PLAY = ('<svg class="play-icon" width="18" height="18" viewBox="0 0 24 24" fill=
 def getting_started():
     if not release_details():
         return ""
-    arrow = t("→", "←")
     tasks = [
         ("text", "Text document", "مستند نصي", "knowledge", 3,
          "Extract deadlines", "استخراج المواعيد",
@@ -425,7 +429,7 @@ def getting_started():
 <div class="plan-bar"><i aria-hidden="true"></i>{t(title_en,title_ar)}</div>
 <p>{t(body_en,body_ar)}</p>
 <blockquote>{t(sample_en,sample_ar)}</blockquote>
-<a href="{guide(slug,section)}">{t("Read the steps","اقرأ الخطوات")} {arrow}</a></article>''')
+<a href="{guide(slug,section)}">{t("Read the steps","اقرأ الخطوات")} {NEXT}</a></article>''')
     return f'''<section class="section wrap" id="try">
 <small><bdi>GHAYL AI</bdi> / {t("GET STARTED","البداية")}</small>
 <h2>{t("From a question to the source.","من السؤال إلى مصدر الإجابة.")}</h2>
@@ -451,7 +455,7 @@ def getting_started():
 <p>{t("Choose a source for a sample question you can use in your local workspace.",
       "اختر نوع المصدر لتجد مثالًا لسؤال يمكنك طرحه في مساحة عملك المحلية.")}</p>
 <fieldset hidden><legend>{t("Source type","نوع المصدر")}</legend>{''.join(controls)}</fieldset>
-<a href="{guide('models',4)}">{t("Check service availability","تحقّق من جاهزية الخدمات")} {arrow}</a></div>
+<a href="{guide('models',4)}">{t("Check service availability","تحقّق من جاهزية الخدمات")} {NEXT}</a></div>
 <div class="plans" aria-live="polite">{''.join(panels)}</div></div>
 </section>'''
 
@@ -493,7 +497,7 @@ def tour():
 <a class="frame" href="{path}">{currents()}<img loading="lazy" src="{path}" width="{w}" height="{height}" alt="{t(*title)}"/>
 <span>{t("Enlarge screenshot","تكبير اللقطة")}{UP_RIGHT}</span></a>
 <figcaption><small>{t("Earlier web capture · Sample data","لقطة سابقة لواجهة الويب · بيانات تجريبية")}</small>
-{h(*title,3)}{p(*copy)}<a href="{target}">{t("Read the guide →","اقرأ الدليل ←")}</a></figcaption></figure>'''
+{h(*title,3)}{p(*copy)}<a href="{target}">{t("Read the guide","اقرأ الدليل")}{NEXT}</a></figcaption></figure>'''
     title = heading(1, ("PRODUCT TOUR", "جولة في المنتج"),
                     ("Follow an answer to its source.", "تتبّع الإجابة إلى مصدرها."),
                     ("Open a sample citation or explore workflow history and recordings from the web workspace.",
@@ -507,7 +511,7 @@ def tour():
 {h("How long do we keep records?", "كم نحتفظ بالسجلات؟",3)}
 <div class="answer"><img src="../assets/ghayl-ai.svg" alt="" width="30" height="32"/>
 <div><strong dir="ltr">Ghayl AI</strong>{p("Seven years from the date the file closes.", "سبع سنوات من تاريخ إغلاق الملف.")}</div></div>
-<a href="#citation">{t("Inspect citation [1] →","راجع الاستشهاد [1] ←")}</a>
+<a href="#citation">{t("Inspect citation [1]","راجع الاستشهاد [1]")}{NEXT}</a>
 </div>
 <div class="clause" id="citation" tabindex="-1">
 <div class="clause-top">{icon("source")} <b>{t("Records policy","سياسة حفظ السجلات")}</b><bdi>{t("Version 1","الإصدار 1")}</bdi></div>
@@ -515,7 +519,7 @@ def tour():
 <details><summary>{t("Who approves disposal?","من يعتمد إتلاف السجلات؟")}</summary>
 {p("The policy names no approver. With only this source, the assistant should decline to name one.",
    "لم تسمِّ السياسة من يعتمد الإتلاف. إذا كانت المصدر الوحيد، فالمتوقع أن يمتنع المساعد عن تحديد شخص.")}</details>
-<a href="{guide('knowledge',7)}">{t("Reproduce this example locally →","طبّق المثال محليًا ←")}</a>
+<a href="{guide('knowledge',7)}">{t("Reproduce this example locally","طبّق المثال محليًا")}{NEXT}</a>
 </div></div>{gallery}
 <dialog id="enlarge" aria-label="{t("Screenshot","لقطة الشاشة")}"><form method="dialog"><button class="control" aria-label="{t("Close","إغلاق")}">×</button></form><div></div></dialog></section>'''
 
@@ -713,7 +717,7 @@ def resources_grid():
         ("workflow", "GitHub", "GitHub", "Explore the source and report an issue.", "تصفّح الشيفرة وأبلغ عن المشكلات.", "https://github.com/GhaylStack/ghayl-ai"),
     ]
     cards = ''.join(f'<article class="card"><div class="card-icon">{icon(symbol)}</div>'
-                    f'<h3><a href="{url}">{t(en,ar)}<span class="arr" aria-hidden="true">{t("→","←")}</span></a></h3>'
+                    f'<h3><a href="{url}">{t(en,ar)}<span class="arr" aria-hidden="true">{NEXT}</span></a></h3>'
                     f'{p(de,da)}</article>' for symbol,en,ar,de,da,url in links)
     return f'''<section id="launch" class="section wrap"><small><bdi>GHAYL AI</bdi> / {t("DOCUMENTATION","التوثيق")}</small>
 {h("Start with Ghayl AI","ابدأ مع غيل AI")}<div class="cards">{cards}</div></section>'''
@@ -747,11 +751,6 @@ def currents():
         if n in (2, 10, 19):
             paths.append(f'<path class="glint" style="animation-delay:-{n*.43:.2f}s" d="{d}"/>')
     return '<svg class="current" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">' + ''.join(paths) + '</svg>'
-
-
-NEXT = ('<svg class="next" width="18" height="18" viewBox="0 0 24 24" fill="none" '
-        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
-        'aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>')
 
 
 def handoff():
