@@ -39,6 +39,12 @@
   if (!['light', 'dark'].includes(theme)) theme = 'light';
   const applyTheme = () => {
     html.dataset.theme = theme;
+    document.querySelectorAll('[data-ask-preview]').forEach(image => {
+      const path = '../assets/tour/ask-' + language + '-' + theme + '.png';
+      image.src = path;
+      const frame = image.closest('a.frame');
+      if (frame) frame.href = path;
+    });
     themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
   };
   if (themeButton) {
@@ -48,6 +54,50 @@
     });
   }
   applyTheme();
+  // Keep release links available when scripts are disabled.
+  const downloadToggle = document.querySelector('.shortcuts button');
+  if (downloadToggle) {
+    const resources = document.getElementById('downloads');
+    const expand = open => {
+      resources.hidden = !open;
+      downloadToggle.setAttribute('aria-expanded', String(open));
+    };
+    downloadToggle.hidden = false;
+    expand(location.hash === '#downloads');
+    downloadToggle.addEventListener('click', () => expand(resources.hidden));
+    downloadToggle.closest('.support').addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !resources.hidden) {
+        expand(false);
+        downloadToggle.focus();
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#downloads') expand(true);
+    });
+  }
+  const sections = Array.from(document.querySelectorAll('.site-nav a[href*="#"]'))
+    .map(link => [link, document.getElementById(link.hash.slice(1))])
+    .filter(([, section]) => section);
+  if (sections.length) {
+    const header = document.querySelector('.site-header');
+    let queued = false;
+    const updateNav = () => {
+      queued = false;
+      const marker = header.getBoundingClientRect().bottom + Math.min(130, innerHeight / 4);
+      for (const [link, section] of sections) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= marker && rect.bottom > marker) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+    };
+    const schedule = () => {
+      if (!queued) requestAnimationFrame(updateNav);
+      queued = true;
+    };
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule);
+    schedule();
+  }
   const languageLink = document.querySelector('[data-language-link]');
   const syncLanguage = () => {
     if (!languageLink) return;
@@ -76,7 +126,7 @@
       history.replaceState(null, '', '#' + id);
       syncLanguage();
     }));
-    selectScene('scene-example');
+    selectScene('scene-ask');
   }
   const imageDialog = document.querySelector('#enlarge');
   if (imageDialog?.showModal) {

@@ -6,6 +6,7 @@ from hashlib import sha256
 from html import escape
 from functools import lru_cache
 from validate import release_errors
+from experience import render_experiences
 import json
 from pathlib import Path
 import re
@@ -122,7 +123,6 @@ def header(prefix, other):
     sections = [
         ("tour", "Tour", "الجولة"), ("chooseTask", "Tasks", "المهام"), ("features", "Features", "الميزات"),
         ("architecture", "Architecture", "المعمارية"), ("technology", "Tech", "التقنيات"),
-        ("status", "Setup", "التشغيل"),
     ]
     if not release_details():
         sections = sections[2:]
@@ -141,7 +141,8 @@ def header(prefix, other):
 
 
 def footer(prefix):
-    return f'''<footer class="footer"><div class="wrap footer-row"><div>{bi("Ghayl AI · Local knowledge, with its sources.", "غيل AI · معرفة محلية، بمصادرها.")}</div><div class="footer-links"><a href="{prefix}docs/{LANG}/security/">{bi("Access boundaries", "حدود الوصول")}</a><a href="{prefix}docs/{LANG}/validation/">{bi("Validation notes", "ملاحظات التحقق")}</a><a href="{prefix}assets/release.json">{bi("Release record", "سجل الإصدار")}</a><a href="{prefix}assets/credits.txt">{bi("Image credits","مصادر الصور")}</a><a href="{prefix}assets/fonts/OFL.txt">{bi("Font license", "ترخيص الخط")}</a></div></div></footer>'''
+    return f'''<footer class="footer"><div class="wrap footer-row"><a class="brand" href="{prefix}{LANG}/"><img src="{prefix}assets/ghayl-ai.svg" width="27" height="29" alt=""/><bdi dir="ltr">Ghayl AI</bdi></a>
+{bi("Your knowledge, with sources.", "معرفتك، موثّقة بمصادرها.")}<div class="footer-links"><a href="{prefix}{LANG}/demo/">{t("Interactive demo","التجربة التفاعلية")}</a><a href="{prefix}{LANG}/start/">{t("Setup","التشغيل")}</a><a href="{prefix}docs/{LANG}/security/">{bi("Access boundaries", "حدود الوصول")}</a><a href="{prefix}docs/{LANG}/validation/">{bi("Validation notes", "ملاحظات التحقق")}</a><a href="{prefix}assets/release.json">{bi("Release record", "سجل الإصدار")}</a><a href="{prefix}assets/credits.txt">{bi("Image credits","مصادر الصور")}</a><a href="{prefix}assets/fonts/OFL.txt">{bi("Font license", "ترخيص الخط")}</a></div></div></footer>'''
 
 
 def search_box(prefix, modal=False):
@@ -347,6 +348,7 @@ def main():
         write(f"docs/search-{lang}.json",json.dumps([{"id":slug,"title":page["title"],"description":page["description"],"text":plain_text(page),"url":f"{slug}/"}for slug,page in pages.items()],ensure_ascii=False,indent=2)+"\n")
         homepage=home(pages)
         write(f"{lang}/index.html",layout(t("Ask your documents and check the source","اسأل مستنداتك وراجع المصدر"),homepage,"../",f'../{"en"if lang=="ar"else"ar"}/'))
+        render_experiences(lang, t, layout, write, release_details())
     LANG="ar"
     write("index.html",entry("ar/","en/",""))
     write("docs/index.html",entry("ar/","en/","../","Choose documentation language","اختر لغة التوثيق"))
@@ -386,16 +388,15 @@ def metrics():
 <a href="{guide('validation')}">{evaluation["completed"]} {t("fixed test questions","سؤالًا تجريبيًا ثابتًا")} {t("→","←")}</a></div>{figures}</section>'''
 
 
+PLAY = ('<svg class="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
+        '<path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke="none"/></svg>')
+
+
 def getting_started():
     if not release_details():
         return ""
     arrow = t("→", "←")
-    steps = [
-        ("library", "Private collection", "مجموعة خاصة"),
-        ("source", "Sample text", "نص تجريبي"),
-        ("search", "Check the source", "مراجعة المصدر"),
-    ]
-    diagram = ''.join(f'<li>{icon(symbol)}<span>{t(en, ar)}</span></li>' for symbol, en, ar in steps)
     tasks = [
         ("text", "Text document", "مستند نصي", "knowledge", 3,
          "Extract deadlines", "استخراج المواعيد",
@@ -427,22 +428,21 @@ def getting_started():
 <a href="{guide(slug,section)}">{t("Read the steps","اقرأ الخطوات")} {arrow}</a></article>''')
     return f'''<section class="section wrap" id="try">
 <small><bdi>GHAYL AI</bdi> / {t("GET STARTED","البداية")}</small>
-<h2>{t("From setup to your first answer.","من التشغيل إلى أول إجابة.")}</h2>
-<p class="lead">{t("Set up Ghayl AI on your own server or jump straight to a guided exercise.","جهّز غيل AI على خادمك أو انتقل مباشرة إلى التطبيق العملي.")}</p>
+<h2>{t("From a question to the source.","من السؤال إلى مصدر الإجابة.")}</h2>
 <div class="try-grid">
+<article><small>{t("INTERACTIVE DEMO","تجربة تفاعلية")}</small>
+<h3>{t("Ask about a policy.","اسأل عن سياسة حفظ السجلات.")}</h3>
+<p>{t("Find out how long to keep a file. Open the citation, check when the period starts, then try a question the policy doesn’t answer.",
+      "اعرف كم تحتفظ بالملف، وافتح الاستشهاد لتتأكّد من تاريخ بدء المدة. ثم جرّب سؤالًا لا تجيب عنه السياسة.")}</p>
+<a class="btn btn-primary" href="demo/">{t("Try the demo","جرّب غيل AI")}{NEXT}</a>
+<p class="try-note">{t("A browser simulation with sample data. No account or upload required.",
+                        "محاكاة في المتصفح ببيانات تجريبية، دون تسجيل أو رفع ملفات.")}</p></article>
 <article><small>{t("LOCAL SETUP","التشغيل المحلي")}</small>
-<h3>{t("Prepare your workspace.","جهّز مساحة عملك.")}</h3>
-<p>{t("Verify the source archive, connect a dedicated database and start the local models. Check each service after signing in.",
-      "تحقّق من بصمة الحزمة، واربط قاعدة بيانات مخصّصة، ثم شغّل النماذج المحلية. بعد تسجيل الدخول راجع حالة كل خدمة.")}</p>
-<a class="btn btn-primary" href="{guide('quickstart')}">{t("Open setup guide","افتح دليل التشغيل")} {arrow}</a>
-<p class="try-note">{t("The first setup downloads the models separately. You can add scans and audio later.",
-                        "ينزّل الإعداد الأول النماذج بشكل منفصل. يمكنك إضافة أدوات الصور والصوت لاحقًا.")}</p></article>
-<article><small>{t("GUIDED EXERCISE","تطبيق عملي")}</small>
-<ol aria-label="{t("Exercise steps","خطوات التطبيق")}">{diagram}</ol>
-<h3>{t("Check your first citation.","راجع أول استشهاد.")}</h3>
-<p>{t("Add a sample policy to a private collection. Ask a question, then compare the answer with the original passage.",
-      "أضف سياسة تجريبية إلى مجموعة خاصة. اطرح سؤالًا، ثم قارن الإجابة بالمقطع الأصلي.")}</p>
-<a class="btn" href="{guide('knowledge',7)}">{t("Follow the exercise","اتبع خطوات المثال")} {arrow}</a></article>
+<a class="try-preview" href="start/"><img loading="lazy" width="1280" height="800" src="../assets/tour/ask-{LANG}-light.png" data-ask-preview alt="{t("Setup walkthrough with a simulated answer","شرح التشغيل مع إجابة تجريبية")}"/><span>{PLAY}</span></a>
+<h3>{t("Run it on your server.","شغّله على خادمك.")}</h3>
+<p>{t("Check the requirements, copy the commands and verify your first local answer.",
+      "راجع المتطلبات، وانسخ الأوامر، ثم تحقّق من أول إجابة على خادمك.")}</p>
+<a class="btn" href="start/">{t("Step-by-step setup","شرح التشغيل خطوة بخطوة")}{NEXT}</a></article>
 </div></section>
 <section class="section wrap" id="chooseTask">
 <small><bdi>GHAYL AI</bdi> / {t("WORKSPACE","مساحة العمل")}</small>
@@ -460,12 +460,22 @@ def tour():
     if not release_details():
         return ""
     labels = [
-        ("example", "Ask Ghayl", "اسأل غيل"),
+        ("ask", "Ask Ghayl", "اسأل غيل"),
+        ("example", "Citation", "الاستشهاد"),
         ("workflow", "Workflow history", "سجل المسارات"),
         ("audio", "Recordings", "التسجيلات"),
     ]
-    choices = ''.join(f'<button type="button" aria-controls="scene-{key}" aria-pressed="{str(key=="example").lower()}">{t(en,ar)}</button>'
+    choices = ''.join(f'<button type="button" aria-controls="scene-{key}" aria-pressed="{str(key=="ask").lower()}">{t(en,ar)}</button>'
                       for key, en, ar in labels)
+    ask = f"../assets/tour/ask-{LANG}-light.png"
+    preview = f'''<figure class="scene capture ask-capture" id="scene-ask">
+<a class="frame" href="{ask}">{currents()}<img data-ask-preview loading="lazy" src="{ask}" width="1280" height="800" alt="{t("Ask Ghayl cites a records policy","واجهة اسأل غيل تعرض إجابة مع مصدرها")}"/>
+<span>{t("Enlarge screenshot","تكبير اللقطة")}{UP_RIGHT}</span></a>
+<figcaption><small>{t("Simulated answer · Sample data","محاكاة لإجابة · بيانات تجريبية")}</small>
+{h("Ask a question in your language","اطرح سؤالك بلغتك",3)}
+{p("The answer points to the policy version it used. Compare it with the original wording before you act.",
+   "تُظهر الإجابة إصدار السياسة الذي استندت إليه. راجع النص الأصلي قبل اتخاذ قرارك.")}
+<a class="btn" href="demo/#retention">{t("Try this question","جرّب هذا السؤال")}{NEXT}</a></figcaption></figure>'''
     gallery = ""
     for key, title, copy, target in [
         ("workflow", ("Inspect a run", "راجع نتيجة المسار"),
@@ -490,6 +500,7 @@ def tour():
                      "ابدأ بسياسة تجريبية، ثم استكشف شاشتين من تطبيق الويب."))
     return f'''<section class="wrap section" id="tour">{title}
 <div class="choices" data-switcher role="group" aria-label="{t("Choose a view","اختر العرض")}" hidden>{choices}</div>
+{preview}
 <div class="scene case" id="scene-example">
 <div class="case-question">
 <small>{t("Illustrative example · Fictional policy","مثال توضيحي · سياسة افتراضية")}</small>
@@ -719,7 +730,7 @@ def setup(pages):
     example = render_blocks([command])[0]
     return f'''<section class="section wrap" id="status">{title}
 <ol class="run-steps"><li>{t("Verify the package","تحقّق من الحزمة")}</li><li>{t("Configure the database","اضبط قاعدة البيانات")}</li><li>{t("Start and sign in","شغّل وسجّل الدخول")}</li></ol>
-<div class="split"><div><a class="btn btn-primary" href="{guide('quickstart')}">{t("Full setup guide →","دليل التشغيل الكامل ←")}</a></div>
+<div class="split"><div><a class="btn btn-primary" href="{guide('quickstart')}">{t("Full setup guide","دليل التشغيل الكامل")}{NEXT}</a></div>
 <div class="launch">{h("From the extracted directory","داخل مجلد المصدر",3)}
 {p("Set the database connection privately and replace the server path. This starts the app without optional media setup.",
    "اضبط اتصال قاعدة البيانات بشكل خاص واستبدل مسار الخادم. يتجاوز هذا الإعداد تجهيز أدوات الوسائط الاختيارية.")}
@@ -738,22 +749,47 @@ def currents():
     return '<svg class="current" viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">' + ''.join(paths) + '</svg>'
 
 
+NEXT = ('<svg class="next" width="18" height="18" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" '
+        'aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>')
+
+
+def handoff():
+    return f'''<section id="start-project" class="wrap handoff"><div>
+<small>{t("GETTING STARTED","دليل البدء")}</small>
+{h("Build your first collection","أنشئ مجموعتك الأولى")}
+{p("Add a sample policy, set permissions and check your first answer against the source.",
+   "أضف سياسة تجريبية، وحدّد من يستطيع قراءتها، ثم طابق أول إجابة مع المصدر.")}
+</div><a class="btn btn-primary" href="{guide('knowledge',7)}">{t("Open the guide","افتح الدليل")}{NEXT}</a></section>'''
+
+
 def home(pages):
-    resources = links = ""
+    actions = links = ""
     if release_details():
         version = release_details()[0]
         base = "https://github.com/GhaylStack/ghayl-ai/releases"
-        resources = (f'<a href="{base}/tag/v{version}">{t("Release notes","تفاصيل الإصدار")}</a>'
-                     f'<a href="{base}/download/v{version}/SHA256SUMS">SHA256SUMS</a>')
-        links = f'<a href="#tour">{t("Explore the product","استكشف المنتج")}</a><a href="#chooseTask">{t("Choose a task →","اختر مهمة ←")}</a><a href="#results">{t("Evaluation","نتائج التقييم")}</a>'
+        actions = f'''<div class="actions">
+<a class="btn btn-primary" href="demo/">{t("Try Ghayl AI","جرّب غيل AI الآن")}{NEXT}</a>
+<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل غيل محليًا")}{NEXT}</a></div>'''
+        links = f'''<div class="support">
+<div class="shortcuts"><a href="start/">{PLAY}{t("1-min setup","شرح في دقيقة")}</a>
+<a href="#tour">{t("Product tour","جولة المنتج")}</a>
+<a href="../docs/{LANG}/">{t("Handbook","دليل المطوّر")}</a>
+<button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Downloads","التنزيلات")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div id="downloads">{release_links(hero=True)}
+<a href="{base}/download/v{version}/SHA256SUMS"><bdi>SHA256SUMS</bdi></a>
+<a href="{base}/tag/v{version}">{t("Release notes","تفاصيل الإصدار")}</a>
+<a href="#results">{t("Evaluation","نتائج التقييم")}</a>
+<a href="{guide('models')}">{t("Local models","النماذج المحلية")}</a>
+<a href="#status">{t("Run commands","أوامر التشغيل")}</a></div></div>'''
     return f'''<main id="main">
 <section class="hero"><div class="wrap hero-grid">{currents()}
 <div class="intro">
-<div class="eyebrow">{t("GHAYL AI · OPEN SOURCE","غيل AI · مفتوح المصدر")}</div>
-<h1>{t("Ask your documents","اسأل مستنداتك")}<br/><em>{t("Check the source","وراجع مصدر الإجابة")}</em></h1>
-{p("Search in Arabic or English with Ghayl AI. Open the cited passage and check its version. Your documents and models stay on your own servers.",
-   "ابحث بالعربية أو الإنجليزية، وافتح المقطع الذي استندت إليه الإجابة وتحقّق من إصداره. تبقى مستنداتك ونماذجك على خوادم مؤسستك.", "hero-copy")}
-<div class="actions"><a class="btn btn-primary" href="{guide('quickstart')}">{t("Run locally →","شغّل محليًا ←")}</a>{release_links(hero=True)}</div>
+<div class="eyebrow">{t("OPEN SOURCE · SELF-HOSTED","مفتوح المصدر · استضافة ذاتية")}</div>
+<h1>{t("Ask your documents.","اسأل مستنداتك")}<br/><em>{t("Check the source.","وراجع المصدر")}</em></h1>
+{p("Ask in Arabic or English. Open the exact passage behind an answer and check its version. Your documents and models stay on your servers.",
+   "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. تبقى مستنداتك ونماذجك على خوادمك.", "hero-copy")}
+{actions}
 </div>
 <div class="wadi"><img src="../assets/wadi-800.webp" width="800" height="800" fetchpriority="high"
 srcset="../assets/wadi-480.webp 480w, ../assets/wadi-800.webp 800w, ../assets/wadi-1200.webp 1200w"
@@ -761,9 +797,9 @@ sizes="(max-width:510px) 91vw, (max-width:850px) 460px, (max-width:1275px) 41vw,
 alt="{t("The Ghayl AI mark above an illuminated wadi","شعار غيل AI فوق مياه الوادي المضيئة")}"/>
 <svg class="water" viewBox="0 0 420 420" aria-hidden="true"><path pathLength="100" d="M207 313 C194 316 184 319 201 321 S244 324 235 329 S161 340 178 345 S275 351 245 361 S145 375 183 384 S259 397 198 418"/><path pathLength="100" d="M210 314 C190 318 196 320 216 322 S254 327 230 332 S166 340 188 346 S273 350 252 361 S155 377 194 385 S269 399 221 420"/></svg>
 </div>
-<div class="support">{links}<a href="../docs/{LANG}/">{t("Handbook →","دليل الاستخدام ←")}</a><a href="{guide('models')}">{t("Local models","النماذج المحلية")}</a>{resources}</div>
+{links}
 </div></section>
-{tech_strip()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{resources_grid()}{setup(pages)}{metrics()}</main>'''
+{tech_strip()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
 
 
 if __name__ == "__main__":

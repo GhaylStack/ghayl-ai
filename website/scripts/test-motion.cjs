@@ -21,7 +21,17 @@ for (const lang of ['en', 'ar']) {
   }
   assert.equal(timelines.size, 15);
   assert.ok(!/[↗↖]/.test(home));
-  assert.equal((home.match(/class="up-right"/g) || []).length, 9 + 14 + 4 + 2);
+  assert.equal((home.match(/class="up-right"/g) || []).length, 9 + 14 + 4 + 3);
+  assert.equal((home.match(/class="frame"/g) || []).length, 3);
+  assert.match(home, /aria-controls="scene-ask" aria-pressed="true"/);
+  assert.match(home, /class="btn btn-primary" href="demo\/"/);
+  for (const theme of ['light','dark'])
+    assert.ok(fs.existsSync(path.join(root, 'assets/tour/ask-' + lang + '-' + theme + '.png')));
+  for (const [route, steps] of [['demo', 4], ['start', 5]]) {
+    const page = read(lang + '/' + route + '/index.html');
+    assert.equal((page.match(/class="walk-panel"/g) || []).length, steps);
+    assert.ok(page.includes('../../' + (lang === 'ar' ? 'en' : 'ar') + '/' + route + '/'));
+  }
 }
 
 const preferences = new Map();
