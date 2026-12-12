@@ -4,7 +4,7 @@
   "blocks": [
     {
       "type": "paragraph",
-      "text": "Check the release evidence below for the current application result. Earlier tests show what was measured for each service and which limitations apply.",
+      "text": "Build 7ac8779 completed all 50 requests. Reviewers accepted 38/40 grounded answers and 10/10 abstentions. No access, citation integrity or cleanup errors were observed. One answer left a documentation condition unclear and another omitted when a retention period begins. Check the original text before acting. The tables below preserve earlier results.",
       "lead": true
     },
     {

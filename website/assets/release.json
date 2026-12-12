@@ -1,12 +1,20 @@
 {
   "product": "Ghayl AI",
-  "stage": "validation",
-  "updated": "2026-12-11",
-  "applicationRelease": null,
-  "acceptanceReport": null,
+  "stage": "release",
+  "updated": "2026-12-12",
+  "applicationRelease": {
+    "applicationSourceCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+    "version": "v1.0.0"
+  },
+  "acceptanceReport": {
+    "path": "evidence/release-acceptance.json",
+    "sha256": "669cab397f0edfede9b6ca22a47a85a86e3316430aa9549179aff696f78251d8"
+  },
   "verifiedUiCaptures": [],
-  "publicationAllowed": false,
+  "publicationAllowed": true,
   "schemaVersion": 1,
   "projectBase": "/ghayl-ai/",
-  "supportedInstallations": []
+  "supportedInstallations": [
+    "native"
+  ]
 }

@@ -14,9 +14,9 @@
     {
       "type": "list",
       "items": [
-        "Install .NET SDK 11.0.100 or a compatible patch, Node.js with npm, Python 3.11 or later and PostgreSQL 18.7. The first build and model downloads need internet access.",
+        "Install .NET SDK 11.0.101, Node.js 24 with npm, Python 3.11 or newer and PostgreSQL 18.7. Initial builds and model downloads need network access.",
         "Prepare a dedicated database and a role that can apply migrations. Set DatabaseOptions__ConnectionString privately in the launch environment. Include the host, database, user and password. Keep credentials out of the source tree and shell history.",
-        "For the full command below, install Tesseract, Poppler, FFmpeg, CMake, make and a C++ compiler. Review the component licenses in THIRD-PARTY-NOTICES.md.",
+        "The tested Linux model server requires libgomp.so.1 from libgomp1 on Debian or Ubuntu. Review the component licenses in THIRD-PARTY-NOTICES.md.",
         "Obtain a llama-server build for your platform from llama.cpp b12977. Replace the example path with the absolute path to your executable. The measured GPU profile is listed under Local models. No minimum RAM or CPU speed has been established for the full stack."
       ]
     },
@@ -35,11 +35,11 @@
     },
     {
       "type": "code",
-      "text": "python3 scripts/prepare-local.py --build-whisper\npython3 scripts/run-native.py --llama-server /absolute/path/to/llama-server"
+      "text": "python3 scripts/prepare-local.py --skip-media\npython3 scripts/run-native.py --llama-server /absolute/path/to/llama-server"
     },
     {
       "type": "paragraph",
-      "text": "Run these commands from the application root. Preparation downloads models and language data separately, verifies SHA-256 and creates local secrets. The launcher builds the API and database migrator, applies migrations and installs dashboard dependencies. This local profile uses Development settings."
+      "text": "Run both commands from the application root with the database connection set. Preparation downloads the two models separately, verifies SHA-256 and creates local secrets. The launcher builds the API and migrator, applies migrations and installs dashboard dependencies. Keep the development server local."
     },
     {
       "type": "paragraph",
@@ -55,7 +55,7 @@
     },
     {
       "type": "callout",
-      "text": "The native launcher checks that llama-server and the generation model exist before starting. The default semantic mode also requires the embedding model. If media tools are unavailable, prepare with --skip-media instead of --build-whisper and set Knowledge__Ocr__Enabled=false and Knowledge__Meetings__Enabled=false in the launcher environment."
+      "text": "Media is optional. For OCR and transcription, install Tesseract, Poppler, FFmpeg, CMake, make and a C++ compiler, then run python3 scripts/prepare-local.py --build-whisper and restart. Successful sign-in does not establish model or media availability."
     },
     {
       "type": "heading",

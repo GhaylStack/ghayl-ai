@@ -1,6 +1,6 @@
 # Changelog
 
-## Ghayl AI v1.0.0 (unreleased)
+## Ghayl AI v1.0.0
 
 [Installation and recovery](START-HERE.en.md) · [التثبيت والاستعادة](START-HERE.md) · [Scope and evidence](docs/release-scope.md)
 

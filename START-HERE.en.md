@@ -8,6 +8,8 @@ The native source installation targets Linux x86-64. Use Bash, a writable privat
 
 Download the source package and SHA256SUMS from the same release. Run these commands in their directory. Stop if the checksum fails. For a Git checkout, start with the preparation command at the repository root.
 
+[Download the Linux source package](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS)
+
 ```sh
 sha256sum -c SHA256SUMS
 tar -xzf ghayl-ai-1.0.0.tar.gz

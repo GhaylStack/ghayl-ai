@@ -1,0 +1,8 @@
+{
+  "applicationSourceCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "profile": "Linux x86-64 native source installation",
+  "launcherVerifiedAt": "1f44d115f2431a79042c46bbfa294c70275d2607",
+  "applicationCheckedAt": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "method": "Source archive extraction and manifest checks. Separate locally staged weights. Clean npm install reused against the identical lock. Launcher startup with prebuilt .NET assemblies and --no-build. Two real root sign-ins across restart. Fresh migration, repeat migration and full model run on the tested build.",
+  "limits": "The test host used isolated Linux containers. No Windows server, macOS, external provider, other GPU or sustained throughput claim."
+}

@@ -8,6 +8,8 @@
 
 نزّل حزمة المصدر وملف SHA256SUMS من الإصدار نفسه، ونفذ الأوامر داخل مجلد التنزيل. توقف إذا أخفقت مطابقة البصمة. عند العمل من Git ابدأ بأمر التحضير في جذر المشروع.
 
+[تنزيل حزمة المصدر لنظام Linux](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS)
+
 ```sh
 sha256sum -c SHA256SUMS
 tar -xzf ghayl-ai-1.0.0.tar.gz

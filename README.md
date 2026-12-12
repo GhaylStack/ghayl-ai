@@ -2,7 +2,7 @@
 
 **Independent, self-hosted institutional knowledge assistant. Arabic and English.**
 
-Version **1.0.0** · [العربية](README.ar.md) · [Quick start](START-HERE.en.md) · [Libraries and roles](docs/libraries.md) · [Validation](docs/release-scope.md)
+Version **1.0.0** · [Download](https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0) · [العربية](README.ar.md) · [Quick start](START-HERE.en.md) · [Libraries and roles](docs/libraries.md) · [Validation](docs/release-scope.md)
 
 Ghayl AI brings private document collections, permission-aware search, grounded answers, summarization and structured extraction into one workspace. Optional local OCR and recording transcription turn images and audio into source documents; saved knowledge workflows and approved local-folder imports use the same permissions. The API, database, UI and language models run under the institution's control. No paid AI API key is required.
 

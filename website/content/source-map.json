@@ -1,6 +1,6 @@
 {
-  "reviewedCommit": "52179fd87217d9b93fe6a319d0e4d89f40fa7bab",
-  "visibility": "private",
+  "reviewedCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "visibility": "public",
   "repository": "GhaylStack/ghayl-ai",
   "references": {
     "quickstart": [
@@ -69,5 +69,6 @@
       "validation/feature-live-ui-first-runtime-attempt.json"
     ]
   },
-  "note": "The source snapshot identifies the implementation described here. Historical measurements apply only to the configurations and revisions that were tested."
+  "note": "The source snapshot identifies the implementation described here. Historical measurements apply only to the configurations and revisions that were tested.",
+  "publicPinnedBase": "https://github.com/GhaylStack/ghayl-ai/blob/7ac8779f957f09fcc767c38b30db8afaca8d760c/"
 }

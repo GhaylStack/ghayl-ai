@@ -14,9 +14,9 @@
     {
       "type": "list",
       "items": [
-        "ثبّت ‎.NET SDK 11.0.100 أو رقعة متوافقة وNode.js مع npm وPython 3.11 أو أحدث وPostgreSQL 18.7. يتطلب البناء الأول وتنزيل النماذج اتصالًا بالإنترنت.",
+        "ثبّت ‎.NET SDK 11.0.101 وNode.js 24 مع npm وPython 3.11 أو أحدث وPostgreSQL 18.7. يحتاج البناء الأول وتنزيل النماذج إلى اتصال بالإنترنت.",
         "جهّز قاعدة بيانات مخصصة ودورًا يستطيع تطبيق الترحيلات. اضبط DatabaseOptions__ConnectionString في بيئة التشغيل الخاصة مع عنوان المضيف واسم القاعدة والمستخدم وكلمة المرور. أبقِ بيانات الدخول خارج ملفات المصدر وسجل الأوامر.",
-        "لتنفيذ الأمر الكامل أدناه ثبّت Tesseract وPoppler وFFmpeg وCMake وmake ومترجم C++. راجع تراخيص المكونات في THIRD-PARTY-NOTICES.md.",
+        "يتطلب خادم النموذج الذي اختُبر على Linux مكتبة libgomp.so.1 من حزمة libgomp1 في Debian وUbuntu. راجع تراخيص المكونات في THIRD-PARTY-NOTICES.md.",
         "احصل على llama-server الملائم لمنصتك من إصدار llama.cpp b12977. استبدل المسار الوارد في المثال بالمسار الكامل للملف التنفيذي لديك. يوضح دليل النماذج المحلية مواصفات معالج الرسوم الذي اختُبر. لم يثبت حد أدنى للذاكرة أو سرعة المعالج لتشغيل المنظومة كاملة."
       ]
     },
@@ -35,11 +35,11 @@
     },
     {
       "type": "code",
-      "text": "python3 scripts/prepare-local.py --build-whisper\npython3 scripts/run-native.py --llama-server /absolute/path/to/llama-server"
+      "text": "python3 scripts/prepare-local.py --skip-media\npython3 scripts/run-native.py --llama-server /absolute/path/to/llama-server"
     },
     {
       "type": "paragraph",
-      "text": "نفّذ الأمرين من جذر التطبيق. ينزّل التحضير النماذج وبيانات اللغات على حدة ويتحقق من بصمات SHA-256 وينشئ أسرارًا محلية. يبني المشغّل API وأداة ترحيل القاعدة ويطبق الترحيلات ويثبت تبعيات الواجهة. يستخدم المسار المحلي إعدادات Development."
+      "text": "شغّل الأمرين من مجلد التطبيق بعد ضبط اتصال قاعدة البيانات. يُنزّل أمر التحضير النموذجين ويتحقق من بصمتيهما ويُنشئ أسرارًا محلية. يبني المشغّل الخادم وأداة الترحيل ويطبق الترحيلات ويثبت تبعيات الواجهة. أبقِ خادم التطوير محليًا."
     },
     {
       "type": "paragraph",
@@ -55,7 +55,7 @@
     },
     {
       "type": "callout",
-      "text": "يتحقق المشغّل من وجود llama-server ونموذج التوليد قبل البدء. يتطلب الوضع الدلالي الافتراضي نموذج التضمين أيضًا. إذا لم تتوفر أدوات الوسائط فاستخدم ‎--skip-media في خطوة التحضير بدلًا من ‎--build-whisper واضبط Knowledge__Ocr__Enabled=false وKnowledge__Meetings__Enabled=false في بيئة المشغّل."
+      "text": "الوسائط اختيارية. لإتاحة التعرّف الضوئي والتفريغ، ثبّت Tesseract وPoppler وFFmpeg وCMake وmake ومترجم C++، ثم شغّل python3 scripts/prepare-local.py --build-whisper وأعد تشغيل التطبيق. لا يعني نجاح تسجيل الدخول أن النموذج أو أدوات الوسائط متاحة."
     },
     {
       "type": "heading",

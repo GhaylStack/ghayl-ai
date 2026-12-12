@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "result": "PASS",
+  "applicationSourceCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "artifacts": [
+    {
+      "path": "evidence/knowledge-api.json",
+      "sha256": "d4f589cf8f2479cf04be21fac7f0a1e0e2d7da0cd90781d7a5d4278a7a9db988"
+    },
+    {
+      "path": "evidence/answer-review.json",
+      "sha256": "d8a94bab5449db04f206141aae7a7d5eae34251e58b077adb458854f5f2f2b17"
+    },
+    {
+      "path": "evidence/application-checks.json",
+      "sha256": "b547cab08cd2fbbcf1aae4657ac7b77541f495358d3eb6bc0d0a929845aed4af"
+    },
+    {
+      "path": "evidence/installation.json",
+      "sha256": "599cfccc46aab5424b3a4490421a9a434f01c323e5366ca64e06597a6ee4e238"
+    }
+  ],
+  "evaluation": {
+    "planned": 50,
+    "attempted": 50,
+    "completed": 50,
+    "requestErrors": 0,
+    "cleanupErrors": 0,
+    "accessViolations": 0,
+    "citationViolations": 0,
+    "functionalAccess": "PASS",
+    "evidence": "evidence/knowledge-api.json",
+    "retrieval": {
+      "passed": 40,
+      "total": 40
+    },
+    "abstention": {
+      "passed": 10,
+      "total": 10
+    },
+    "factualStrict": {
+      "passed": 38,
+      "total": 40,
+      "method": "Two independent agent reviews compared all required facts and current authorized citations against the generated text. Refusals received a separate content review. The original verifier checked the frozen input and all review bindings.",
+      "basis": "answer_and_cited_text_review",
+      "evidence": "evidence/answer-review.json"
+    }
+  },
+  "gates": {
+    "build": {
+      "status": "PASS",
+      "scope": "Linux locked restore and Release server builds. Windows dashboard production build.",
+      "evidence": "evidence/application-checks.json"
+    },
+    "migrations": {
+      "status": "PASS",
+      "scope": "Fresh PostgreSQL migration, seeding and repeat.",
+      "evidence": "evidence/application-checks.json"
+    },
+    "accessBoundaries": {
+      "status": "PASS",
+      "scope": "Access checks in the 50-case run and retained integration and ordering checks.",
+      "evidence": "evidence/application-checks.json"
+    },
+    "apiFeatures": {
+      "status": "PASS",
+      "scope": "Live knowledge answers. Earlier real HTTP checks of OCR import, English transcription and non-generative workflow execution.",
+      "evidence": "evidence/application-checks.json",
+      "features": {
+        "knowledge": "PASS",
+        "ocr": "PASS",
+        "meetings": "PASS",
+        "automation": "PASS"
+      }
+    },
+    "liveUi": {
+      "status": "PASS",
+      "scope": "Retained live workflow, revocation, connector configuration and media journeys. Current Edge route tests used simulated services.",
+      "evidence": "evidence/application-checks.json"
+    }
+  },
+  "installations": {
+    "native": {
+      "status": "PASS",
+      "scope": "Linux x86-64, local operation",
+      "evidence": "evidence/installation.json"
+    }
+  }
+}

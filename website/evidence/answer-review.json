@@ -1,0 +1,10 @@
+{
+  "applicationSourceCommit": "7ac8779f957f09fcc767c38b30db8afaca8d760c",
+  "method": "Two independent agent reviews compared all required facts and current authorized citations against the generated text. Refusals received a separate content review. The original verifier checked the frozen input and all review bindings.",
+  "reviewed": 40,
+  "passed": 38,
+  "abstentionsReviewed": 10,
+  "originalVerifierOutputSha256": "3e062e5b159fd9e2a38516902f08d0078d35621a808b0950282fff0032fa9866",
+  "fixtureSha256": "4d84cdcb6cee62bb5c98033a2c75c0c403d3b0c4849bf0dc8bf5639b1714f335",
+  "verifierSha256": "63f93064c3fe84e1e3734bd66d04a9465238b795dddd76c034f1845067665c95"
+}

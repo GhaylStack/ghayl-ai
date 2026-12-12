@@ -34,7 +34,7 @@
     },
     {
       "type": "callout",
-      "text": "With the 4B generation layers on the GPU, bf3052e returned all 50 original application requests within the timeout. Independent review accepted 25/40 grounded answers and 9/10 abstentions. Required evidence appeared in the top five for all 40 answerable cases using semantic or hybrid retrieval."
+      "text": "Version 1.0.0 completed all 50 application requests. The top five results included the required passages for all 40 answerable questions. Independent reviewers accepted 38 fully grounded answers and all 10 abstentions."
     },
     {
       "type": "heading",
@@ -71,7 +71,7 @@
     },
     {
       "type": "paragraph",
-      "text": "The bf3052e run used llama.cpp b12977 with all generation layers on an NVIDIA Quadro P1000 (4 GiB) and embeddings on the CPU. With one active request at a time, median Ask latency was 23.2 seconds and the 95th percentile was 32.0 seconds. This measurement does not establish minimum hardware, CPU-only latency or multi-user capacity."
+      "text": "We ran llama.cpp b12977 with generation on a Quadro P1000 (4 GiB) and embeddings on the CPU. With one request at a time, median answer latency was 17.7 seconds and the 95th percentile was 38.7 seconds. These measurements do not establish minimum hardware, CPU-only latency or multi-user capacity."
     },
     {
       "type": "heading",
