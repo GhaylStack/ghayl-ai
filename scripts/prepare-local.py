@@ -109,9 +109,9 @@ def main() -> None:
     model = ROOT / ".data/models/ghayl.gguf"
     model.parent.mkdir(parents=True, exist_ok=True)
     if not args.skip_model:
-        prepare_model(model, MODEL_URL, MODEL_SHA, "Qwen3.5 4B Q4_K_M development candidate (~2.74 GB, Apache-2.0)", args.upgrade_bundled_models)
+        prepare_model(model, MODEL_URL, MODEL_SHA, "Qwen3.5 4B Q4_K_M (~2.74 GB, Apache-2.0)", args.upgrade_bundled_models)
         prepare_model(ROOT / ".data/models/embedding.gguf", EMBEDDING_URL, EMBEDDING_SHA,
-                      "Qwen3 Embedding 0.6B Q8_0 development candidate (~639 MB, Apache-2.0)", args.upgrade_bundled_models)
+                      "Qwen3 Embedding 0.6B Q8_0 (~639 MB, Apache-2.0)", args.upgrade_bundled_models)
     if not args.skip_media:
         for language, expected in OCR_LANGUAGES.items():
             prepare_model(ROOT / f".data/ocr/tessdata/{language}.traineddata",
@@ -121,8 +121,9 @@ def main() -> None:
         if args.build_whisper:
             command += ["--build-whisper", "--jobs", "1"]
         subprocess.run(command, check=True)
-    print("Start: docker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d")
-    print("Open http://localhost:5174 ; tenant acme ; user admin@acme.com")
+    print("Native startup: see START-HERE.md for PostgreSQL, llama-server and first sign-in.")
+    print("Optional local demo: docker compose --env-file deploy/local/.env -f deploy/local/compose.yml up --build -d")
+    print("For the seeded demo, open http://localhost:5174 and sign in to acme as admin@acme.com.")
     print("Read DEMO_PASSWORD from deploy/local/.env locally. Do not commit or share that file.")
     print("Native OCR/audio conversion also requires Tesseract, pdftoppm and FFmpeg; see START-HERE.md.")
 

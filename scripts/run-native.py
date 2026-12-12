@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a local Ghayl AI preview against an existing PostgreSQL database.
+"""Run Ghayl AI on loopback against an existing PostgreSQL database.
 
 Requires .NET 11 SDK, Node with npm, Python 3, PostgreSQL 18.7, and llama-server.
 Set DatabaseOptions__ConnectionString privately before running this command.
@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--llama-server", required=True, help="Path to the local llama-server executable")
+    parser.add_argument("--chat-gpu-layers", type=int, choices=range(0, 100), metavar="0..99",
+                        help="Explicit llama.cpp generation offload. Embeddings run on CPU to leave GPU memory for generation.")
     parser.add_argument("--model", default=str(ROOT / ".data/models/ghayl.gguf"))
     parser.add_argument("--embedding-model", default=str(ROOT / ".data/models/embedding.gguf"))
     parser.add_argument("--embedding-profile", choices=("E5", "Qwen3"), default="Qwen3")
@@ -78,6 +80,7 @@ def main() -> None:
         "Knowledge__Embedding__Dimensions": str(embedding_dimensions),
         "Knowledge__Embedding__MaxInputTokens": str(embedding_tokens),
         "VITE_API_BASE_URL": "http://127.0.0.1:5080",
+        "CorsOptions__AllowAll": "false",
         "FrontendOptions__DefaultOrigin": "http://localhost:5174",
         "MailOptions__Smtp__Host": "127.0.0.1", "MailOptions__Smtp__Port": "1025",
         "MailOptions__Smtp__Security": "None",
@@ -93,29 +96,37 @@ def main() -> None:
     env.setdefault("Knowledge__Meetings__ModelPath", str(media_root / "ggml-base.bin"))
     env.setdefault("Knowledge__Meetings__FfmpegPath", shutil.which("ffmpeg") or "ffmpeg")
 
-    def execute(command, cwd=ROOT):
-        subprocess.run(command, cwd=cwd, env=env, check=True)
+    # Only the API and migrator need database credentials and generated application secrets.
+    tool_env = os.environ.copy()
+    for key in ("DatabaseOptions__ConnectionString", "DEMO_PASSWORD", "JWT_SIGNING_KEY",
+                "POSTGRES_PASSWORD", "HANGFIRE_PASSWORD", "JwtOptions__SigningKey", "Seed__DefaultAdminPassword",
+                "Seed__DemoPassword", "HangfireOptions__Password"):
+        tool_env.pop(key, None)
+    tool_env["VITE_API_BASE_URL"] = env["VITE_API_BASE_URL"]
+
+    def execute(command, cwd=ROOT, *, app=False):
+        subprocess.run(command, cwd=cwd, env=env if app else tool_env, check=True)
 
     if not args.no_build:
         for host in ("GhaylAI.Api", "GhaylAI.DbMigrator"):
             project = f"src/Host/{host}/{host}.csproj"
-            execute([dotnet, "restore", project, "--configfile", "NuGet.Config", "--disable-build-servers", "-m:1"])
+            execute([dotnet, "restore", project, "--locked-mode", "--configfile", "NuGet.Config", "--disable-build-servers", "-m:1"])
             execute([dotnet, "build", project, "--no-restore", "--disable-build-servers", "-m:1", "-p:UseSharedCompilation=false"])
     if not (ROOT / "clients/dashboard/node_modules").exists():
         execute([npm, "ci"], ROOT / "clients/dashboard")
     migrator = ROOT / "src/Host/GhaylAI.DbMigrator/bin/Debug/net11.0/GhaylAI.DbMigrator.dll"
     command = [dotnet, str(migrator)] + (["seed-demo"] if args.seed_demo else ["apply", "--seed"])
-    execute(command)
+    execute(command, app=True)
 
     processes = []
     logs = []
     data = ROOT / ".data/logs"
-    data.mkdir(parents=True, exist_ok=True)
+    data.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     def launch(name, command, cwd=ROOT):
         stream = (data / f"{name}.log").open("w", encoding="utf-8")
         logs.append(stream)
-        process = subprocess.Popen(command, cwd=cwd, env=env, stdout=stream, stderr=subprocess.STDOUT,
+        process = subprocess.Popen(command, cwd=cwd, env=env if name == "api" else tool_env, stdout=stream, stderr=subprocess.STDOUT,
                                    start_new_session=os.name != "nt")
         processes.append(process)
         return process
@@ -135,27 +146,30 @@ def main() -> None:
         raise TimeoutError(f"Service did not become ready: {url}")
 
     try:
+        placement = [] if args.chat_gpu_layers is None else ["-ngl", str(args.chat_gpu_layers)]
         model = launch("model", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.model).resolve()),
             "--host", "127.0.0.1", "--port", "8099", "--alias", "ghayl-local", "-c", "8192", "-t", "4",
             "-np", "1", "--cache-ram", "0", "--cache-type-k", "q8_0", "--cache-type-v", "q8_0",
             "--flash-attn", "on", "--no-webui", "--chat-template-kwargs",
             '{"enable_thinking":true}' if args.reasoning_budget else '{"enable_thinking":false}',
             "--reasoning", "on" if args.reasoning_budget else "off", "--reasoning-budget", str(args.reasoning_budget),
-            "--reasoning-format", "deepseek"])
+            "--reasoning-format", "deepseek", *placement])
         ready("http://127.0.0.1:8099/health", model)
         if args.retrieval_mode != "lexical":
             embedding = launch("embedding", [str(Path(args.llama_server).resolve()), "-m", str(Path(args.embedding_model).resolve()),
-                "--host", "127.0.0.1", "--port", "8100", "--alias", "ghayl-embed", "--embedding", "--pooling",
+                "--host", "127.0.0.1", "--port", "8100", "-ngl", "0", "--alias", "ghayl-embed", "--embedding", "--pooling",
                 # llama.cpp requires one free context token beyond the input window.
                 "last" if args.embedding_profile == "Qwen3" else "mean", "-c", str(embedding_tokens + 1),
                 "-b", str(embedding_tokens), "-ub", str(embedding_tokens), "-t", "2", "-np", "1", "--cache-ram", "0", "--no-webui"])
             ready("http://127.0.0.1:8100/health", embedding)
         api = launch("api", [dotnet, str(ROOT / "src/Host/GhaylAI.Api/bin/Debug/net11.0/GhaylAI.Api.dll")], ROOT / "src/Host/GhaylAI.Api")
         ready("http://127.0.0.1:5080/health/live", api)
-        frontend = launch("dashboard", [npm, "run", "dev", "--", "--host", "127.0.0.1"], ROOT / "clients/dashboard")
+        frontend = launch("dashboard", [npm, "run", "dev", "--", "--host", "127.0.0.1", "--strictPort"], ROOT / "clients/dashboard")
         ready("http://127.0.0.1:5174", frontend)
         print("Ghayl AI: http://localhost:5174 — Ctrl+C stops this launcher.", flush=True)
-        print("Demo: acme / admin@acme.com / DEMO_PASSWORD from private configuration.", flush=True)
+        account = "acme / admin@acme.com" if args.seed_demo else "root / admin@root.com"
+        print(f"First setup: {account}. Use the private DEMO_PASSWORD only for the initial sign-in.", flush=True)
+        print("Check Model & services for OCR and meeting tool availability.", flush=True)
         print("Native mail workflows need a local SMTP catcher on port 1025. No real mail is configured.", flush=True)
         while all(process.poll() is None for process in processes):
             time.sleep(1)
