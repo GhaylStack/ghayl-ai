@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -80,14 +81,44 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
                            "Replace n with the source number. Translate Arabic evidence fully into English. " +
                            "Quote the rule directly instead of a yes/no preface. For arithmetic or comparisons also state the result."),
             });
-        string context = JsonSerializer.Serialize(new
+        string Context(IReadOnlyList<CitationDto> sources) => JsonSerializer.Serialize(new
         {
-            evidence = evidence.Select(c => new { number = c.Number, title = c.Title, page = c.PageNumber, section = c.Section,
+            evidence = sources.Select(c => new { number = c.Number, title = c.Title, page = c.PageNumber, section = c.Section,
                 text = request.Task == "answer" ? LeadingAnchor().Replace(c.Quote, string.Empty) : c.Quote }),
             question,
         }, PromptJsonOptions);
-        var response = await model.GetResponseAsync([new(ChatRole.System, system), new(ChatRole.User, context)], cancellationToken: ct).ConfigureAwait(false);
-        var result = ParseResponse(response.Text, evidence);
+        var started = Stopwatch.GetTimestamp();
+        var response = await model.GetResponseAsync([new(ChatRole.System, system), new(ChatRole.User, Context(evidence))], cancellationToken: ct).ConfigureAwait(false);
+        var result = ParseResponse(response.Text, evidence, out var missingMarkers);
+        if (request.Task == "answer" && missingMarkers is { Count: > 0 })
+        {
+            // Discard the draft entirely. Never invent a citation, repeat an explicit refusal,
+            // or give the model a fresh timeout. Keep all original dependencies at commit.
+            foreach (var source in evidence)
+                if (!await access.CanReadCitationAsync(source.DocumentId, source.DocumentVersion, source.ChunkId, ct).ConfigureAwait(false))
+                    return await RefuseAsync(request, conversation, "access_changed", ct).ConfigureAwait(false);
+            var remaining = TimeSpan.FromSeconds(Math.Clamp(options.Value.Generation.TimeoutSeconds, 5, 600)) - Stopwatch.GetElapsedTime(started);
+            if (remaining > TimeSpan.Zero)
+            {
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                deadline.CancelAfter(remaining);
+                var example = "[" + missingMarkers[0].Number.ToString(CultureInfo.InvariantCulture) + "]";
+                string retry = system + " For a supported answer, include the literal square brackets in answer. " +
+                    "For example, begin the statement taken from source " + example + " with " + example +
+                    " followed by a space and the rule. Include only sources actually used. If unsupported, refuse.";
+                try
+                {
+                    var replacement = await model.GetResponseAsync([new(ChatRole.System, retry), new(ChatRole.User, Context(missingMarkers))],
+                        cancellationToken: deadline.Token).ConfigureAwait(false);
+                    deadline.Token.ThrowIfCancellationRequested();
+                    result = ParseResponse(replacement.Text, missingMarkers);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
+                {
+                    throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
+                }
+            }
+        }
         if (result is null || result.EvidenceStatus == "insufficient")
             return await RefuseAsync(request, conversation, "unsupported_answer", ct).ConfigureAwait(false);
 
@@ -206,7 +237,12 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
     }
 
     internal static ModelAnswer? ParseResponse(string text, IReadOnlyList<CitationDto> evidence)
+        => ParseResponse(text, evidence, out _);
+
+    private static ModelAnswer? ParseResponse(string text, IReadOnlyList<CitationDto> evidence,
+        out IReadOnlyList<CitationDto>? missingMarkers)
     {
+        missingMarkers = null;
         try
         {
             var result = JsonSerializer.Deserialize<ModelAnswer>(text, ModelResponseJsonOptions);
@@ -214,11 +250,15 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
                 string.IsNullOrWhiteSpace(result.Answer) || result.Answer.Length > 16_000 || result.CitationNumbers is null) return null;
             if (result.EvidenceStatus == "insufficient") return result.CitationNumbers.Length == 0 ? result : null;
             if (result.CitationNumbers.Length == 0 || result.CitationNumbers.Any(n => evidence.All(e => e.Number != n))) return null;
-            var markers = CitationPattern().Matches(result.Answer).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToArray();
-            if (markers.Length == 0 || markers.Any(n => !result.CitationNumbers.Contains(n)) ||
-                result.CitationNumbers.Any(n => !markers.Contains(n))) return null;
             // An answer cannot supply arbitrary external links or HTML as purported evidence.
             if (result.Answer.Contains("http", StringComparison.OrdinalIgnoreCase) || result.Answer.Contains('<', StringComparison.Ordinal) || result.Answer.Contains('>', StringComparison.Ordinal)) return null;
+            var markers = CitationPattern().Matches(result.Answer).Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToArray();
+            if (markers.Any(n => !result.CitationNumbers.Contains(n))) return null;
+            if (markers.Length == 0 || result.CitationNumbers.Any(n => !markers.Contains(n)))
+            {
+                missingMarkers = evidence.Where(c => result.CitationNumbers.Contains(c.Number)).ToArray();
+                return null;
+            }
             return result;
         }
         catch (JsonException) { return null; }

@@ -69,6 +69,75 @@ public sealed class KnowledgeAssistantTests
     }
 
     [Fact]
+    public async Task Missing_inline_markers_allow_one_fresh_generation_without_replaying_or_saving_the_draft()
+    {
+        using var database = new KnowledgeTestDatabase();
+        using var db = database.Create("tenant-a");
+        Guid user = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, user, "Records retention is 7 years.");
+        int calls = 0;
+        using var model = Substitute.For<IChatClient>();
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                if (++calls == 1) return ModelResponse("unusable draft");
+                var messages = call.ArgAt<IEnumerable<ChatMessage>>(0);
+                string.Join(" ", messages.Select(m => m.Text)).ShouldNotContain("unusable draft");
+                call.ArgAt<CancellationToken>(2).CanBeCanceled.ShouldBeTrue();
+                return ModelResponse("[1] Retain records for seven years.");
+            });
+        var response = await Create(db, user, model).AskAsync(new("records retention", Language: "en"), CancellationToken.None);
+        calls.ShouldBe(2);
+        response.Refused.ShouldBeFalse();
+        response.Answer.ShouldBe("[1] Retain records for seven years.");
+        (await db.Messages.SingleAsync()).Answer.ShouldBe(response.Answer);
+    }
+
+    [Theory]
+    [InlineData("No inline marker", 2)]
+    [InlineData("Unknown source [27]", 1)]
+    [InlineData("https://invalid.example", 1)]
+    [InlineData("<img>", 1)]
+    public async Task Unverifiable_drafts_fail_closed_and_regeneration_is_bounded(string draft, int expectedCalls)
+    {
+        using var database = new KnowledgeTestDatabase();
+        using var db = database.Create("tenant-a");
+        Guid user = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, user, "Records retention is 7 years.");
+        using var model = ReturningModel(draft);
+        var result = await Create(db, user, model).AskAsync(new("records retention"), CancellationToken.None);
+        result.Refused.ShouldBeTrue();
+        result.Citations.ShouldBeEmpty();
+        (await db.Messages.SingleAsync()).Answer.ShouldNotContain(draft);
+        await model.ReceivedWithAnyArgs(expectedCalls).GetResponseAsync(default!, default, default);
+    }
+
+    [Fact]
+    public async Task Revocation_before_repair_prevents_a_second_disclosure_to_the_model()
+    {
+        using var database = new KnowledgeTestDatabase();
+        Guid owner = Guid.NewGuid();
+        Guid reader = Guid.NewGuid();
+        Guid collection;
+        await using (var seed = database.Create("tenant-a"))
+            collection = await KnowledgeTestDatabase.SeedAsync(seed, owner, "Records retention is 7 years.", reader: reader);
+        await using var db = database.Create("tenant-a");
+        using var model = Substitute.For<IChatClient>();
+        model.GetResponseAsync(Arg.Any<IEnumerable<ChatMessage>>(), Arg.Any<ChatOptions?>(), Arg.Any<CancellationToken>())
+            .Returns(async _ =>
+            {
+                await using var admin = database.Create("tenant-a");
+                await KnowledgeTestDatabase.Collections(admin, owner).UpdateAsync(collection, new("Policies", Revision: 1), CancellationToken.None);
+                return ModelResponse("Records retention is 7 years.");
+            });
+        var response = await Create(db, reader, model).AskAsync(new("records retention", collection), CancellationToken.None);
+        await model.ReceivedWithAnyArgs(1).GetResponseAsync(default!, default, default);
+        response.Reason.ShouldBe("access_changed");
+        response.Citations.ShouldBeEmpty();
+        (await db.Messages.SingleAsync()).CitationsJson.ShouldBe("[]");
+    }
+
+    [Fact]
     public async Task No_evidence_refuses_without_calling_a_model()
     {
         using var database = new KnowledgeTestDatabase();
@@ -126,6 +195,7 @@ public sealed class KnowledgeAssistantTests
             });
         var result = await Create(db, user, model).AskAsync(new("records retention", Language: "en"), CancellationToken.None);
         result.Refused.ShouldBe(expectedRefusal);
+        await model.ReceivedWithAnyArgs(1).GetResponseAsync(default!, default, default);
         instructions.ShouldNotBeNull();
         instructions.ShouldContain("Supported answer: evidenceStatus=\"supported\"");
         instructions.ShouldContain("Insufficient evidence: evidenceStatus=\"insufficient\"");
