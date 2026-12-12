@@ -113,6 +113,26 @@ public sealed class KnowledgeAssistantTests
     }
 
     [Fact]
+    public async Task Exhausting_generation_budget_cannot_count_as_an_evidence_refusal()
+    {
+        using var database = new KnowledgeTestDatabase();
+        using var db = database.Create("tenant-a");
+        Guid user = Guid.NewGuid();
+        await KnowledgeTestDatabase.SeedAsync(db, user, "Records retention is 7 years.");
+        using var model = ReturningModel("Records retention is 7 years.");
+        var time = Substitute.For<TimeProvider>();
+        time.TimestampFrequency.Returns(1000L);
+        time.GetTimestamp().Returns(0L, 120_000L);
+        var access = new KnowledgeAccess(db, KnowledgeTestDatabase.Caller("tenant-a", user));
+        var assistant = new KnowledgeAssistant(db, access, new LexicalKnowledgeRetriever(db, access), model,
+            Options.Create(new KnowledgeOptions()), time);
+        var error = await Should.ThrowAsync<CustomException>(() => assistant.AskAsync(new("records retention"), CancellationToken.None));
+        error.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        await model.ReceivedWithAnyArgs(1).GetResponseAsync(default!, default, default);
+        (await db.Messages.AnyAsync()).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Revocation_before_repair_prevents_a_second_disclosure_to_the_model()
     {
         using var database = new KnowledgeTestDatabase();

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -87,7 +86,7 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
                 text = request.Task == "answer" ? LeadingAnchor().Replace(c.Quote, string.Empty) : c.Quote }),
             question,
         }, PromptJsonOptions);
-        var started = Stopwatch.GetTimestamp();
+        var started = clock.GetTimestamp();
         var response = await model.GetResponseAsync([new(ChatRole.System, system), new(ChatRole.User, Context(evidence))], cancellationToken: ct).ConfigureAwait(false);
         var result = ParseResponse(response.Text, evidence, out var missingMarkers);
         if (request.Task == "answer" && missingMarkers is { Count: > 0 })
@@ -97,26 +96,26 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             foreach (var source in evidence)
                 if (!await access.CanReadCitationAsync(source.DocumentId, source.DocumentVersion, source.ChunkId, ct).ConfigureAwait(false))
                     return await RefuseAsync(request, conversation, "access_changed", ct).ConfigureAwait(false);
-            var remaining = TimeSpan.FromSeconds(Math.Clamp(options.Value.Generation.TimeoutSeconds, 5, 600)) - Stopwatch.GetElapsedTime(started);
-            if (remaining > TimeSpan.Zero)
+            var remaining = TimeSpan.FromSeconds(Math.Clamp(options.Value.Generation.TimeoutSeconds, 5, 600)) - clock.GetElapsedTime(started);
+            ct.ThrowIfCancellationRequested();
+            if (remaining <= TimeSpan.Zero)
+                throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            deadline.CancelAfter(remaining);
+            var example = "[" + missingMarkers[0].Number.ToString(CultureInfo.InvariantCulture) + "]";
+            string retry = system + " For a supported answer, include the literal square brackets in answer. " +
+                "For example, begin the statement taken from source " + example + " with " + example +
+                " followed by a space and the rule. Include only sources actually used. If unsupported, refuse.";
+            try
             {
-                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                deadline.CancelAfter(remaining);
-                var example = "[" + missingMarkers[0].Number.ToString(CultureInfo.InvariantCulture) + "]";
-                string retry = system + " For a supported answer, include the literal square brackets in answer. " +
-                    "For example, begin the statement taken from source " + example + " with " + example +
-                    " followed by a space and the rule. Include only sources actually used. If unsupported, refuse.";
-                try
-                {
-                    var replacement = await model.GetResponseAsync([new(ChatRole.System, retry), new(ChatRole.User, Context(missingMarkers))],
-                        cancellationToken: deadline.Token).ConfigureAwait(false);
-                    deadline.Token.ThrowIfCancellationRequested();
-                    result = ParseResponse(replacement.Text, missingMarkers);
-                }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
-                {
-                    throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
-                }
+                var replacement = await model.GetResponseAsync([new(ChatRole.System, retry), new(ChatRole.User, Context(missingMarkers))],
+                    cancellationToken: deadline.Token).ConfigureAwait(false);
+                deadline.Token.ThrowIfCancellationRequested();
+                result = ParseResponse(replacement.Text, missingMarkers);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
+            {
+                throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
             }
         }
         if (result is null || result.EvidenceStatus == "insufficient")
