@@ -127,7 +127,7 @@ dotnet test src/Tests/Knowledge.Tests/Knowledge.Tests.csproj --filter FullyQuali
 
 ### نتائج التنفيذ في 5 ديسمبر 2026
 
-حُفظت النتائج والبصمات وأوامر التشغيل في [تقرير التحقق المحلي](../../validation/meeting-runtime-validation.json). هذه نتائج فرع الاجتماعات المعزول، وليست عدد اختبارات النسخة المجمعة مع OCR والأتمتة.
+حُفظت النتائج والبصمات وأوامر التشغيل في [تقرير التحقق المحلي](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-runtime-validation.json). هذه نتائج فرع الاجتماعات المعزول، وليست عدد اختبارات النسخة المجمعة مع OCR والأتمتة.
 
 | الفحص المنفّذ | النتيجة الفعلية | النطاق |
 | --- | --- | --- |

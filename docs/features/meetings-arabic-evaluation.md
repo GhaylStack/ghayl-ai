@@ -4,7 +4,7 @@
 
 ## Measured base result
 
-The actual run used the unchanged multilingual Whisper base model, one CPU thread and three sequential processes. It completed at 14:17:05 in Asia/Muscat (10:17:05 UTC) on 5 December 2026, with 3/3 outputs, zero execution errors and no temporary directories remaining. The [durable runtime report](../../validation/meeting-arabic-runtime-validation.json) records exact input/model/CLI fingerprints, timings, scoring rules, and scope.
+The actual run used the unchanged multilingual Whisper base model, one CPU thread and three sequential processes. It completed at 14:17:05 in Asia/Muscat (10:17:05 UTC) on 5 December 2026, with 3/3 outputs, zero execution errors and no temporary directories remaining. The [durable runtime report](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-arabic-runtime-validation.json) records exact input/model/CLI fingerprints, timings, scoring rules, and scope.
 
 | Measurement | Edits / reference units | Error rate |
 |---|---:|---:|
@@ -16,7 +16,7 @@ The three recordings completed in 6.70, 7.26 and 6.77 seconds respectively, incl
 
 ## Measured model comparison
 
-The pinned small candidate completed the identical recordings at 14:27:15 in Asia/Muscat (10:27:15 UTC), followed by turbo Q5 at 14:54:17 (10:54:17 UTC), on 5 December 2026. The [small runtime report](../../validation/meeting-arabic-small-runtime-validation.json), [turbo Q5 runtime report](../../validation/meeting-arabic-turbo-q5-runtime-validation.json) and [comparison report](../../validation/meeting-arabic-model-comparison.json) preserve the measurements. Twelve checks for each candidate confirm matching audio order/hashes, references, normalization, language, CLI, FFmpeg, thread/processor counts, timeout, decoding options and metric denominators. No run passed the references to inference.
+The pinned small candidate completed the identical recordings at 14:27:15 in Asia/Muscat (10:27:15 UTC), followed by turbo Q5 at 14:54:17 (10:54:17 UTC), on 5 December 2026. The [small runtime report](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-arabic-small-runtime-validation.json), [turbo Q5 runtime report](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-arabic-turbo-q5-runtime-validation.json) and [comparison report](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-arabic-model-comparison.json) preserve the measurements. Twelve checks for each candidate confirm matching audio order/hashes, references, normalization, language, CLI, FFmpeg, thread/processor counts, timeout, decoding options and metric denominators. No run passed the references to inference.
 
 | Measurement | Base | Small | Turbo Q5_0 |
 |---|---:|---:|---:|
@@ -45,7 +45,7 @@ The source is the official [`google/fleurs` dataset](https://huggingface.co/data
 | `10035416633083120372.wav` | 14.16 s | 906,298 | 16 kHz, mono, float32 WAV |
 | `10080665469720750912.wav` | 16.02 s | 1,025,338 | 16 kHz, mono, float32 WAV |
 
-Total duration is 38.34 seconds. Exact fingerprints and preparation scope are in [the fixture metadata](../../validation/fleurs-ar-fixture-metadata.json). WAV frame counts match the corresponding official TSV rows. The TSV SHA-256 is pinned, and its Git blob SHA-1 also matches the official pinned Hugging Face tree entry. Column meanings are checked against the official dataset loader at `4683b04af03d2d9549064c7d72060a9a94bb6046`; this older loader revision is stated separately from the data revision.
+Total duration is 38.34 seconds. Exact fingerprints and preparation scope are in [the fixture metadata](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/fleurs-ar-fixture-metadata.json). WAV frame counts match the corresponding official TSV rows. The TSV SHA-256 is pinned, and its Git blob SHA-1 also matches the official pinned Hugging Face tree entry. Column meanings are checked against the official dataset loader at `4683b04af03d2d9549064c7d72060a9a94bb6046`; this older loader revision is stated separately from the data revision.
 
 The full archive is 243,532,527 bytes. Preparation requested a prefix and stopped after the third WAV member. The reader consumed 2,068,480 compressed bytes in the recorded preparation; this does not measure transport buffering. **The published full-archive SHA-256 and the final gzip CRC have not been verified locally.** Each extracted WAV has a measured local SHA-256, with no claim that upstream publishes an independent per-WAV checksum. Repeated preparation checks these fixed fingerprints.
 
@@ -87,7 +87,7 @@ The default multilingual Whisper **base** model is unchanged. The evaluator veri
 
 ### Optional fixed small-model comparison
 
-The multilingual `ggml-small.bin` candidate has been downloaded from the **same** `ggerganov/whisper.cpp` revision, `5359861c739e955e79d9a303bcbc70fb988958b1`. Its 487,601,967 bytes and SHA-256 `1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b` match the published LFS metadata. [Candidate metadata](../../validation/meeting-small-candidate-metadata.json) records that verification. Downloading it does not change the application's default model or establish recognition quality.
+The multilingual `ggml-small.bin` candidate has been downloaded from the **same** `ggerganov/whisper.cpp` revision, `5359861c739e955e79d9a303bcbc70fb988958b1`. Its 487,601,967 bytes and SHA-256 `1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b` match the published LFS metadata. [Candidate metadata](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-small-candidate-metadata.json) records that verification. Downloading it does not change the application's default model or establish recognition quality.
 
 After a free CPU slot is available, repeat the command above with only these model/output selections changed:
 
@@ -137,7 +137,7 @@ The same converted-model repository revision, `5359861c739e955e79d9a303bcbc70fb9
 | `ggml-large-v3-turbo-q8_0.bin` | 874,188,075 | Metadata inspected only |
 | `ggml-large-v3-turbo.bin` | 1,624,555,275 | Metadata inspected only |
 
-Q5_0's SHA-256 is `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2`. The [candidate metadata](../../validation/meeting-turbo-q5-candidate-metadata.json) records download verification, disk headroom and the completed measurement's report. Q5_0 was selected because its file requires the least additional disk among these three published turbo variants. File size does not establish runtime memory or recognition quality.
+Q5_0's SHA-256 is `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2`. The [candidate metadata](https://github.com/GhaylStack/ghayl-ai/blob/86d236240eee29c20236c40c51bf3f8a11848e8f/validation/meeting-turbo-q5-candidate-metadata.json) records download verification, disk headroom and the completed measurement's report. Q5_0 was selected because its file requires the least additional disk among these three published turbo variants. File size does not establish runtime memory or recognition quality.
 
 The [upstream Whisper repository](https://github.com/openai/whisper/blob/86098128c0b4f24f0e2aa2994de830614b474227/README.md) releases code and model weights under MIT, and the pinned [converted-model card](https://huggingface.co/ggerganov/whisper.cpp/blob/5359861c739e955e79d9a303bcbc70fb988958b1/README.md) also declares MIT. The preserved upstream license text and both source references are identified in the candidate metadata. The [pinned whisper.cpp README](https://github.com/ggml-org/whisper.cpp/blob/96ec4d9823e9d0211944172da35f9f29134af990/README.md) supports turbo and integer quantization, but its memory table does not provide a turbo-Q5 CPU figure. The local measurements above come from the actual run; no vendor GPU table is used to predict or generalize them.
 
