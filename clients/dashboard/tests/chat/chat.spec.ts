@@ -170,7 +170,7 @@ test.describe("chat — active channel pane", () => {
     updated = true;
     notify?.();
     const feed = page.getByRole("log");
-    const parentPreview = page.getByRole("button", { name: "Replying to Alice Nguyen", exact: true });
+    const parentPreview = page.getByRole("button", { name: /^Replying to Alice Nguyen\b/ });
     const mainMessage = feed.locator("[data-index]").filter({ hasNot: parentPreview });
     const replyMessage = feed.locator("[data-index]").filter({ has: parentPreview });
     const editedText = "Edited through the authorized read.";
