@@ -22,7 +22,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-      time: "07:00"
+      time: "06:15"
       timezone: "Asia/Muscat"
     open-pull-requests-limit: 3
     labels: ["dependencies"]
@@ -38,7 +38,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-      time: "08:00"
+      time: "06:30"
       timezone: "Asia/Muscat"
     open-pull-requests-limit: 3
     labels: ["dependencies"]
@@ -54,7 +54,7 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
-      time: "09:00"
+      time: "06:45"
       timezone: "Asia/Muscat"
     open-pull-requests-limit: 3
     labels: ["dependencies"]
