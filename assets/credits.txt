@@ -153,3 +153,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Workflow and audio previews / معاينات المسارات والتسجيلات
+Arabic and English, light and dark. React dashboard at c285977, local Playwright
+fixtures with sample records. The recording is an upload example. No audio was
+transcribed for the preview. The workflow shows sample run history.
+لقطات من لوحة الويب ببيانات تجريبية في الوضعين الفاتح والداكن. تعرض شاشة
+التسجيل تجهيز الملف، وتعرض شاشة المسار سجل تشغيل تجريبيًا.
