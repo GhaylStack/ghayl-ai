@@ -140,7 +140,10 @@ class PublicationContractTests(unittest.TestCase):
                     self.assertEqual(valid, 'id="results"' in home)
                     self.assertEqual(valid, 'id="tour"' in home)
                     self.assertEqual(valid, '36/40' in home and '9/10' in home)
-                    self.assertEqual(valid, f'assets/tour/workflow-{lang}.png' in home)
+                    for scene in ('workflow', 'audio'):
+                        self.assertEqual(valid, f'assets/tour/{scene}-{lang}-light.png' in home)
+                        for mode in ('light', 'dark'):
+                            self.assertTrue((root/f'assets/tour/{scene}-{lang}-{mode}.png').is_file())
                     self.assertFalse(validator.validate_site(root)['errors'])
                     validation=(root/f'docs/{lang}/validation/index.html').read_text(encoding='utf-8')
                     self.assertEqual(valid,'href="../../../evidence/synthetic-summary.json"' in validation)

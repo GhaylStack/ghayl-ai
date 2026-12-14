@@ -696,3 +696,11 @@ a:not(.btn)>.next {margin-inline-start:5px}
   [data-theme=dark] .hero-grid .wadi {width:100%}
   .hero-grid>.current,.hero-grid::before {inset:-34px 0 -30px;height:calc(100% + 64px)}
 }
+
+/* Keep the next action visible, including in a compact header and RTL. */
+#theme { display:inline-grid; place-items:center; padding:0; line-height:1; flex:none }
+#theme[hidden] { display:none }
+#theme svg { width:22px; height:22px; display:block; margin:0; flex:none; transform:none }
+#theme:is(:hover,:focus-visible) svg { transform:none }
+#theme .sun, [data-theme=dark] #theme .moon { display:none }
+[data-theme=dark] #theme .sun { display:inline }

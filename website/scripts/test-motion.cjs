@@ -26,7 +26,9 @@ for (const lang of ['en', 'ar']) {
   assert.match(home, /aria-controls="scene-ask" aria-pressed="true"/);
   assert.match(home, /class="btn btn-primary" href="demo\/"/);
   for (const theme of ['light','dark'])
-    assert.ok(fs.existsSync(path.join(root, 'assets/tour/ask-' + lang + '-' + theme + '.png')));
+    for (const screen of ['ask','workflow','audio'])
+      assert.ok(fs.existsSync(path.join(root, 'assets/tour/' + screen + '-' + lang + '-' + theme + '.png')));
+  assert.match(home, /id="theme"[^>]+data-theme-toggle/);
   for (const [route, steps] of [['demo', 4], ['start', 5]]) {
     const page = read(lang + '/' + route + '/index.html');
     assert.equal((page.match(/class="walk-panel"/g) || []).length, steps);
