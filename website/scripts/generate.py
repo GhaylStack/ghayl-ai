@@ -832,8 +832,8 @@ def home(pages):
 <div class="intro">
 <div class="eyebrow">{t("OPEN SOURCE · SELF-HOSTED","مفتوح المصدر · استضافة ذاتية")}</div>
 <h1>{t("Ask your documents.","اسأل مستنداتك")}<br/><em>{t("Check the source.","وراجع المصدر")}</em></h1>
-{p("Ask in Arabic or English. Open the exact passage behind an answer and check its version. Your documents and models stay on your servers.",
-   "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. تبقى مستنداتك ونماذجك على خوادمك.", "hero-copy")}
+{p("Ask in Arabic or English. Open the exact passage behind an answer and check its version. You can run search and generation on your own servers.",
+   "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. يمكنك تشغيل البحث وتوليد الإجابات على خوادمك.", "hero-copy")}
 {actions}
 </div>
 {source_example()}
