@@ -1,0 +1,43 @@
+name: "Bug report / بلاغ خلل"
+description: "Report a reproducible defect in Ghayl AI / الإبلاغ عن مشكلة قابلة للتكرار"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. For security vulnerabilities, follow [the private reporting policy](https://github.com/GhaylStack/ghayl-ai/security/policy), **not** a public issue.
+        ابحث في البلاغات السابقة أولاً. لا تنشر الثغرات الأمنية أو البيانات الخاصة هنا.
+  - type: input
+    id: version
+    attributes:
+      label: "Version / الإصدار"
+      placeholder: "v1.0.0 or commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: "Affected surface / الجزء المتأثر"
+      options: ["Backend / API", "Admin web", "Dashboard", "Deployment / Docker", "Documentation", "Other"]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "Environment / بيئة التشغيل"
+      placeholder: "OS, Docker version, browser"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce / خطوات التكرار"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected vs actual / المتوقع مقابل الفعلي"
+    validations:
+      required: true

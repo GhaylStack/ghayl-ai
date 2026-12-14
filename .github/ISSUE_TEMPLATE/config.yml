@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Private security reporting / الإبلاغ الأمني الخاص"
+    url: "https://github.com/GhaylStack/ghayl-ai/security/policy"
+    about: "Do not publish vulnerabilities in Issues; follow the security policy / لا تنشر الثغرات في البلاغات العامة"
+  - name: "All Ghayl products / كل منتجات غَيْل"
+    url: "https://github.com/GhaylStack"
+    about: "Browse the full open-source ecosystem / تصفح المنظومة كاملة"

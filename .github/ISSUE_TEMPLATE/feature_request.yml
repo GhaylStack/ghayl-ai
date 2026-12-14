@@ -1,0 +1,25 @@
+name: "Feature request / طلب ميزة"
+description: "Propose an improvement for Ghayl AI / اقتراح تحسين"
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem / المشكلة"
+      description: "Who is affected and what task is hard today? / من المتأثر وما المهمة الصعبة؟"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposal / المقترح"
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: "Acceptance criterion / معيار القبول"
+      description: "An observable result that proves it works"
+    validations:
+      required: true

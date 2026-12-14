@@ -1,0 +1,15 @@
+# Native GitHub-generated release notes categories.
+changelog:
+  exclude:
+    labels: ["duplicate", "invalid", "wontfix"]
+  categories:
+    - title: "Features / الميزات"
+      labels: ["enhancement"]
+    - title: "Bug fixes / إصلاحات الأخطاء"
+      labels: ["bug"]
+    - title: "Documentation / التوثيق"
+      labels: ["documentation"]
+    - title: "Dependencies / التبعيات"
+      labels: ["dependencies"]
+    - title: "Other changes / تغييرات أخرى"
+      labels: ["*"]
