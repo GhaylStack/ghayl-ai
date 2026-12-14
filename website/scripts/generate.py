@@ -184,6 +184,7 @@ def layout(title, content, prefix, other, description="", redirect=None):
         summary = t("Search your own documents in Arabic and English and inspect each citation.",
                     "ابحث في مستنداتك بالعربية والإنجليزية وراجع مصدر كل إجابة.")
         meta = (f'<link rel="stylesheet" href="{prefix}assets/proof.css?v={asset_version("proof.css")}"/>'
+                f'<script defer src="{prefix}assets/transcript.js?v={asset_version("transcript.js")}"></script>'
                 f'<link rel="canonical" href="{url}"/><meta property="og:url" content="{url}"/>'
                 f'<meta property="og:title" content="Ghayl AI · {escape(title)}"/>'
                 f'<meta property="og:description" content="{summary}"/>'
@@ -808,6 +809,70 @@ def source_example():
 </div>'''
 
 
+def transcript_example():
+    """An illustrated, text-only exercise. Keep the complete transcript readable without scripts."""
+    excerpts = [
+        ("00:12", t("We have two versions of the inventory. Which one should we send?",
+                    "لدينا نسختان من الجرد. أيّهما نُرسل؟")),
+        ("00:36", t("The archive team needs a copy before the weekend.",
+                    "يحتاج فريق الأرشيف إلى نسخة قبل نهاية الأسبوع.")),
+        ("00:52", t("Can we finish the review by Thursday?",
+                    "هل يمكننا إنهاء المراجعة بحلول يوم الخميس؟")),
+        ("01:14", t("We’ll send the draft inventory on Thursday. The final version still needs review.",
+                    "سنرسل مسوّدة الجرد يوم الخميس. النسخة النهائية لا تزال بحاجة إلى مراجعة.")),
+        ("01:32", t("Let’s mark the file as a draft so the team knows what to expect.",
+                    "لنُسمِّ الملف مسوّدة حتى يعرف الفريق أيّ نسخة استلم.")),
+    ]
+    # A small, deterministic illustration. Each passage has its own contour.
+    envelopes = [
+        [2, 6, 5, 15, 8, 27, 23, 31, 12, 19, 6, 9, 2, 4, 11, 9, 12, 5, 2, 1],
+        [2, 4, 12, 22, 14, 19, 12, 7, 9, 21, 24, 34, 17, 27, 10, 9, 12, 3, 2, 1],
+        [2, 7, 15, 18, 9, 20, 14, 5, 2, 10, 24, 12, 19, 14, 6, 8, 5, 2, 1, 3],
+        [3, 6, 18, 12, 30, 23, 35, 40, 23, 31, 13, 9, 18, 30, 16, 27, 13, 5, 3, 2],
+        [2, 8, 11, 20, 15, 27, 8, 12, 6, 8, 17, 24, 9, 14, 12, 8, 3, 6, 2, 1],
+    ]
+    cues, quotes = [], []
+    for i, (time, text) in enumerate(excerpts):
+        bars = "".join(f"M{x * 6 + 3} {44 - y}v{2 * y}" for x, y in enumerate(envelopes[i]))
+        cues.append(f'''<button type="button" aria-pressed="{"true" if time == "01:14" else "false"}" aria-controls="cue-{i}">
+          <svg aria-hidden="true" viewBox="0 0 120 88" preserveAspectRatio="none"><path d="{bars}" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <bdi dir="ltr">{time}</bdi></button>''')
+        quotes.append(f'<blockquote id="cue-{i}"><bdi dir="ltr">{time}</bdi> {escape(text)}</blockquote>')
+    keywords = (t("Thursday", "الخميس"), t("inventory", "الجرد"), "01:14")
+    samples = "".join(f'<button type="button" dir="auto">{s}</button>' for s in keywords)
+    link = f'<a href="demo/#minutes">{t("Check the decision", "تحقّق من القرار")}{NEXT}</a>' if release_details() else ""
+    return f'''<section class="wrap section transcript-lab" id="transcript" aria-labelledby="transcript-title">
+  <div class="lab-intro">
+    <small>{t("MEETING TRANSCRIPTS", "تفريغ الاجتماعات")}</small>
+    <h2 id="transcript-title">{t("What’s due on Thursday?", "ماذا سنُسلّم يوم الخميس؟")}</h2>
+    {p("A single word can change a deadline. Read the team’s actual promise before writing up the meeting.",
+       "كلمة واحدة قد تغيّر ما تتوقّعه من الفريق. راجع ما اتفق عليه أعضاؤه قبل تدوين محضر الاجتماع.")}
+    <div class="lab-find" hidden>
+      <label for="sample-find">{t("Try a word or a timestamp", "جرّب كلمة أو توقيتًا")}</label>
+      <div>{icon("search")}<input type="search" id="sample-find" dir="auto" autocomplete="off" spellcheck="false" maxlength="100"/>
+        <button type="button" data-reset aria-label="{t('Clear search', 'مسح البحث')}">×</button></div>
+      <div class="lab-keywords">{samples}</div>
+    </div>
+    {link}
+  </div>
+  <figure class="lab-tape">
+    <figcaption>{icon("audio")}{t("Fictional meeting · Text only", "اجتماع افتراضي · نص فقط")}</figcaption>
+    <div class="lab-wave" role="group" dir="ltr" aria-label="{t('Select a timestamp', 'اختر توقيتًا')}" hidden>{"".join(cues)}</div>
+    <div class="lab-quotes" aria-live="polite" aria-atomic="true">
+      {"".join(quotes)}
+      <p hidden>{t("No matching passages. Try a shorter time or a different word.", "لا توجد مقاطع مطابقة. جرّب توقيتًا أقصر أو كلمة أخرى.")}</p>
+    </div>
+    <div class="lab-step" hidden>
+      <button type="button" data-back aria-label="{t("Previous passage", "المقطع السابق")}">{NEXT}</button>
+      <output></output>
+      <button type="button" data-forward aria-label="{t("Next passage", "المقطع التالي")}">{NEXT}</button>
+    </div>
+  </figure>
+  <p class="lab-note">{t("This illustration uses sample text. In the dashboard, searching within a saved transcript requires a build from source.",
+      "يستخدم هذا المثال نصًا توضيحيًا. للبحث داخل تفريغ محفوظ في لوحة التحكم، شغّل نسخة مبنية من الشفرة المصدرية.")}</p>
+</section>'''
+
+
 def home(pages):
     actions = links = ""
     if release_details():
@@ -819,6 +884,7 @@ def home(pages):
         links = f'''<div class="support">
 <div class="shortcuts"><a href="start/">{PLAY}{t("1-min setup","شرح في دقيقة")}</a>
 <a href="#tour">{t("Product tour","جولة المنتج")}</a>
+<a href="#transcript">{t("Try a transcript","جرّب التفريغ")}</a>
 <a href="../docs/{LANG}/">{t("Handbook","دليل المطوّر")}</a>
 <button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Downloads","التنزيلات")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
 <div id="downloads">{release_links(hero=True)}
@@ -839,7 +905,7 @@ def home(pages):
 {source_example()}
 {links}
 </div></section>
-{tech_strip()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
+{tech_strip()}{transcript_example()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
 
 
 if __name__ == "__main__":

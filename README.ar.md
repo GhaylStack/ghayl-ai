@@ -9,7 +9,8 @@
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/demo/"><strong>جرّب غيل AI الآن</strong></a> ·
   <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=ar#install"><strong>خيارات التثبيت</strong></a> ·
   <a href="docs/CLI.md">أداة الأوامر في فرع main فقط</a> ·
-  <a href="docs/features/citation-context.md#ar">قراءة الاستشهاد في سياقه عند البناء من المصدر</a>
+  <a href="docs/features/citation-context.md#ar">قراءة الاستشهاد في سياقه عند البناء من المصدر</a> ·
+  <a href="docs/features/transcript-review.md#ar">البحث عن قرار في تفريغ اجتماع عند البناء من المصدر</a>
 </p>
 
 <p align="center" dir="rtl">

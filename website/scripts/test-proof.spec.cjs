@@ -42,6 +42,42 @@ for (const lang of ["ar", "en"]) {
           await page.locator(".proof label").last().click();
           await expect(panel.locator("mark")).toHaveCount(0);
           await expect(panel.locator("a")).toHaveAttribute("href", "demo/#approval");
+          const lab = page.locator("#transcript");
+          await page.locator('.shortcuts a[href="#transcript"]').click();
+          await expect(lab.locator('a[href="demo/#minutes"]')).toBeVisible();
+          await expect(lab.locator("blockquote:visible")).toHaveCount(javaScriptEnabled ? 1 : 5);
+          await expect(lab.locator("#cue-3")).toContainText(lang === "ar" ? "الخميس" : "Thursday");
+          const field = lab.locator("#sample-find");
+          if (javaScriptEnabled) {
+            const cues = lab.locator(".lab-wave button");
+            await cues.first().click();
+            await expect(lab.locator("#cue-0")).toBeVisible();
+            await lab.locator(".lab-keywords button").first().click();
+            await expect(lab.locator("#cue-2")).toBeVisible();
+            await expect(lab.locator(".lab-wave button:enabled")).toHaveCount(2);
+            await lab.locator("[data-forward]").click();
+            await expect(lab.locator("#cue-3")).toBeVisible();
+            await expect(cues.nth(3)).toHaveAttribute("aria-pressed", "true");
+            await field.press("Enter");
+            await expect(lab.locator("#cue-2")).toBeVisible();
+            await field.press("Shift+Enter");
+            await expect(lab.locator("#cue-3")).toBeVisible();
+            await field.fill(lang === "ar" ? "مسودة ٠١:١٤" : "DRAFT 01:14");
+            await expect(lab.locator(".lab-wave button:enabled")).toHaveCount(1);
+            await expect(lab.locator("[data-forward]")).toBeDisabled();
+            await field.fill("absent.*[terms]");
+            await expect(lab.locator(".lab-quotes p")).toBeVisible();
+            await expect(lab.locator("blockquote:visible")).toHaveCount(0);
+            await field.press("Escape");
+            await expect(field).toHaveValue("");
+            await expect(lab.locator(".lab-wave button:enabled")).toHaveCount(5);
+            await lab.locator("[data-back]").click();
+            await expect(lab.locator("#cue-4")).toBeVisible();
+            expect(page.url()).toBe(base + lang + "/#transcript");
+          } else {
+            await expect(field).toBeHidden();
+            await expect(lab.locator(".lab-wave")).toBeHidden();
+          }
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
           await panel.locator("a").click();
           await expect(page).toHaveURL(base + lang + "/demo/#approval");

@@ -125,3 +125,81 @@
   .proof input:checked + span {outline: 2px solid Highlight}
   .proof-paper mark {text-decoration: underline}
 }
+
+/* Reading a meeting, with the timeline always running left to right. */
+.transcript-lab {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 20px clamp(30px, 5vw, 84px);
+  border-block-end: 1px solid var(--border);
+}
+.lab-intro small {color: var(--link);font-weight: 700;letter-spacing: .14em}
+.lab-intro p {color: var(--muted);line-height: 1.65;font-size: 1.06rem}
+.lab-intro > a {display: inline-flex;align-items: center;min-height: 44px;margin-block-start: 10px;font-weight: 700}
+.lab-find {margin-block-start: 20px}
+.lab-find label {font-weight: 700}
+.lab-find > div {display: flex;align-items: center;gap: 9px;margin-top: 8px}
+.lab-find > div:first-of-type {padding-inline-start: 12px;background: var(--surface);border: 1px solid var(--border);border-radius: 12px}
+.lab-find svg {width: 21px;flex-shrink: 0;color: var(--link)}
+.lab-find input {flex: 1;min-width: 0;width: 100%;height: 44px;background: transparent;border: 0}
+.lab-find input::-webkit-search-cancel-button {display: none}
+.lab-find [data-reset] {font: 1.5rem/1 Arial, sans-serif;border: 0;background: transparent;width: 44px;height: 44px}
+.lab-find [data-reset]:disabled {opacity: .4;cursor: default}
+.lab-keywords {flex-wrap: wrap}
+.lab-keywords button {padding: 4px 10px;min-height: 38px;font-size: .95rem}
+.lab-tape {
+  --accent: #ffda78;
+  --link: #45dde4;
+  min-width: 0;
+  color: #f0faff;
+  padding: clamp(18px, 3.2vw, 42px);
+  border-radius: 26px 8px;
+  border: 1px solid #2d586e;
+  box-shadow: 0 25px 44px -22px #07182759;
+  background:
+    radial-gradient(ellipse at 65% 0%, #0b939358, transparent 64%),
+    radial-gradient(ellipse at 0 100%, #23557770, transparent 68%), #071c2b;
+}
+.lab-tape figcaption {display: flex;align-items: center;gap: 12px;color: #c8e0ea;font-size: .95rem}
+.lab-tape figcaption svg {width: 26px;flex-shrink: 0;color: var(--cyan)}
+.lab-wave {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  margin-block: 24px;
+  background: repeating-linear-gradient(90deg, #c2fafa10 0 1px, transparent 1px 4%);
+}
+.lab-wave button {min-width: 0;border: 0;border-radius: 6px;background: transparent;color: #82dadf;padding: 10px 0 6px}
+.lab-wave button:hover:enabled {background: #f1ffff10}
+.lab-wave button:disabled {opacity: .35;cursor: default}
+.lab-wave svg {width: 100%;height: clamp(76px, 7.1vw, 114px)}
+.lab-wave bdi {display: block;font: 500 clamp(.68rem,1.1vw,.85rem) ui-monospace,monospace;margin-block-start: 10px}
+.lab-wave button[aria-pressed=true] {
+  background: linear-gradient(#ffda781c,#ffda7804);
+  color: var(--accent);
+  box-shadow: inset 0 3px var(--accent),inset 0 -1px var(--accent);
+}
+.lab-wave button[aria-pressed=true] svg {filter: drop-shadow(0 0 8px #ffda7850)}
+.lab-quotes {min-height: 135px;display: grid;gap: 18px}
+.lab-quotes blockquote, .lab-quotes p {font-size: clamp(1.16rem, 1.87vw, 1.55rem);font-weight: 500;line-height: 1.48;color: inherit}
+[dir=rtl] .lab-quotes blockquote {line-height: 1.7}
+.lab-quotes bdi {display: block;color: var(--accent);font: 600 1rem ui-monospace,monospace;margin-block-end: 8px}
+.lab-step {display: flex;align-items: center;gap: 14px;border-top: 1px solid #345569;margin-top: 14px;padding-top: 16px}
+.lab-step button {display: grid;place-items: center;width: 44px;height: 44px;border: 1px solid #558196;border-radius: 50%;background: none;color: inherit}
+.lab-step button:enabled:hover {color: var(--cyan);border-color: currentColor}
+.lab-step button:disabled {opacity: .45;cursor: default}
+.lab-step button:first-child {transform: rotate(180deg)}
+.lab-step output {color: #d3ebfc;font-weight: 500;margin-inline-end: auto}
+.transcript-lab .lab-note {grid-column: 1/-1;color: var(--muted);font-size: .94rem;max-width: none}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .lab-quotes blockquote {animation: reveal-cue .25s ease-out}
+  @keyframes reveal-cue {from {opacity: .5;transform: translateY(4px)}}
+}
+@media (max-width: 850px) {
+  .transcript-lab {grid-template-columns: minmax(0, 1fr)}
+  .lab-wave {margin-block: 18px}
+  .lab-quotes {min-height: 0}
+}
+@media (forced-colors: active) {
+  .lab-wave button[aria-pressed=true] {outline: 2px solid Highlight}
+}

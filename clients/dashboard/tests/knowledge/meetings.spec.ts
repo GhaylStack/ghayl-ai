@@ -6,6 +6,7 @@ import { mockJsonResponse } from "../helpers/api-mocks";
 const collection = { id: "collection-1", name: "Team meetings", description: "", visibility: "private", ownerId: TEST_USER.sub, allowedUserIds: [], canManage: true, documentCount: 1, revision: 1 };
 const document = { id: "transcript-1", collectionId: collection.id, title: "Operations meeting", fileName: "operations.transcript.md", contentType: "text/markdown", version: 1, status: "ready", chunkCount: 1, createdOnUtc: "2026-12-05T08:00:00Z" };
 const source = { ...document, sections: [{ chunkId: "segment-1", text: "The team agreed to review the delivery plan on Monday.", pageNumber: null, section: "00:00:02 – 00:00:07", ordinal: 0 }] };
+const savedVersion = "**/api/v1/knowledge/documents/transcript-1?version=1";
 const status = { enabled: true, available: true, engine: "whisper.cpp", model: "local-base", ffmpegAvailable: true, languages: ["ar", "en", "auto"], supportedFormats: ["wav", "mp3"], maxUploadBytes: 10485760, maxDurationSeconds: 1800, processingTimeoutSeconds: 720, limitations: [], unavailableReasons: [] };
 const answerStatus = { retrievalMode: "semantic", generationProvider: "OpenAICompatible", model: "local", modelAvailable: true, embeddingModel: "local-e5", embeddingAvailable: true, supportedFormats: ["txt", "md", "docx", "pdf"], maxUploadBytes: 8388608, limitations: [] };
 
@@ -18,14 +19,14 @@ async function setup(page: Page, locale = "en-US") {
   await mockJsonResponse(page, "**/api/v1/knowledge/status", answerStatus);
   await mockJsonResponse(page, "**/api/v1/knowledge/collections", [collection]);
   await mockJsonResponse(page, "**/api/v1/knowledge/collections/collection-1/documents", [document]);
-  await mockJsonResponse(page, "**/api/v1/knowledge/documents/transcript-1", source);
+  await mockJsonResponse(page, savedVersion, source);
   await mockJsonResponse(page, "**/api/v1/knowledge/conversations", []);
 }
 
-async function upload(page: Page) {
-  await page.getByLabel("Choose an audio recording", { exact: true }).setInputFiles({ name: "operations.wav", mimeType: "audio/wav", buffer: Buffer.from("RIFF synthetic UI contract fixture") });
-  await page.getByLabel("Recording title", { exact: true }).fill("Operations meeting");
-  await page.getByRole("button", { name: "Transcribe and save", exact: true }).click();
+async function upload(page: Page, arabic = false) {
+  await page.getByLabel(arabic ? "اختر تسجيلًا صوتيًا" : "Choose an audio recording", { exact: true }).setInputFiles({ name: "operations.wav", mimeType: "audio/wav", buffer: Buffer.from("RIFF synthetic UI contract fixture") });
+  await page.getByLabel(arabic ? "عنوان التسجيل" : "Recording title", { exact: true }).fill("Operations meeting");
+  await page.getByRole("button", { name: arabic ? "تفريغ التسجيل وحفظه" : "Transcribe and save", exact: true }).click();
 }
 
 test("uploads with the authenticated tenant and renders the freshly authorized source", async ({ page }) => {
@@ -121,12 +122,88 @@ test("hides a saved transcript when a fresh source check loses access", async ({
   await page.goto("/meetings");
   await upload(page);
   await expect(page.getByTestId("meeting-transcript")).toBeVisible();
-  await page.route("**/api/v1/knowledge/documents/transcript-1", (route) => route.fulfill({ status: 404, json: { title: "Not found", status: 404 } }));
+  await page.route(savedVersion, (route) => route.fulfill({ status: 404, json: { title: "Not found", status: 404 } }));
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("no longer accessible");
   await expect(page.getByTestId("meeting-transcript")).toHaveCount(0);
   await expect(page.getByText(source.sections[0].text, { exact: true })).toHaveCount(0);
 });
+
+for (const language of ["en-US", "ar-OM"]) {
+  test("reviews matching passages in context without calling the answer model – " + language, async ({ page }) => {
+    const ar = language === "ar-OM";
+    if (ar) await page.setViewportSize({ width: 360, height: 800 });
+    await setup(page, language);
+    await mockJsonResponse(page, "**/api/v1/knowledge/status", { ...answerStatus, modelAvailable: false });
+    await mockJsonResponse(page, "**/meetings/transcribe", { document, durationSeconds: 80, segments: [] });
+    const texts = ["Review the draft inventory.", "First count.", "إِعْـدَاد قائمة الجرد", "Second count.", "Inventory assigned to Amal."];
+    const sections = texts.map((text, i) => ({ ...source.sections[0], chunkId: String(i), text, ordinal: i,
+      section: "00:01:1" + i + ".000 – 00:01:1" + i + ".900" }));
+    let sourceReads = 0;
+    await page.route(savedVersion, route => { sourceReads++; return route.fulfill({ json: { ...source, sections } }); });
+    await page.goto("/meetings");
+    await upload(page, ar);
+    const input = page.getByRole("searchbox", { name: ar ? "ابحث بكلمات أو بتوقيت" : "Find words or a timestamp" });
+    const rows = page.getByTestId("meeting-transcript").getByRole("article");
+    const active = page.locator('article[aria-current="true"]');
+    await expect(rows).toHaveCount(5);
+    const sent: string[] = [];
+    page.on("request", request => sent.push(request.url() + request.postData()));
+    await input.fill("inventory");
+    await expect(active).toContainText(texts[0]);
+    await expect(rows).toHaveCount(2);
+    await expect(rows.last()).toContainText(texts[1]);
+    await input.press("Shift+Enter");
+    await expect(active).toContainText(texts[4]);
+    await input.press("Enter");
+    await expect(active).toContainText(texts[0]);
+    await page.getByRole("button", { name: ar ? "المقطع المطابق التالي" : "Next matching passage" }).click();
+    await expect(active).toContainText(texts[4]);
+    await page.getByRole("button", { name: ar ? "المقطع المطابق السابق" : "Previous matching passage" }).click();
+    await expect(active).toContainText(texts[0]);
+    await input.fill("الجرد ٠١:١٢ اعداد");
+    await expect(active).toContainText(texts[2]);
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText(texts[1]);
+    await expect(rows.last()).toContainText(texts[3]);
+    await input.fill("۰۱:۱۴ AMAL");
+    await expect(active).toContainText(texts[4]);
+    await input.fill("literal.*[private]");
+    await expect(page.getByText(ar ? /لا توجد مقاطع مطابقة/ : /No passages match/)).toBeVisible();
+    await expect(rows).toHaveCount(0);
+    await input.press("Escape");
+    await expect(input).toHaveValue("");
+    await expect(rows).toHaveCount(5);
+    await input.fill("review");
+    await page.getByRole("button", { name: ar ? "مسح البحث" : "Clear search", exact: true }).click();
+    await expect(input).toBeFocused();
+    await expect(rows).toHaveCount(5);
+    await input.press("Tab");
+    await expect(page.getByTestId("meeting-transcript")).toBeFocused();
+    expect(sourceReads).toBe(1);
+    expect(sent.filter(item => /knowledge|literal|inventory/i.test(item))).toEqual([]);
+    expect(await page.evaluate(() => window.document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+}
+
+for (const mismatch of [{ version: 2 }, { collectionId: "other" }, { id: "unrelated" }]) {
+  test("withdraws the reader and actions on a changed " + Object.keys(mismatch)[0], async ({ page }) => {
+    await setup(page);
+    await mockJsonResponse(page, "**/meetings/transcribe", { document, durationSeconds: 7, segments: [{}] });
+    await page.goto("/meetings");
+    await upload(page);
+    const input = page.getByRole("searchbox", { name: "Find words or a timestamp" });
+    await input.fill("Monday");
+    await expect(page.locator('article[aria-current="true"]')).toContainText("Monday");
+    await mockJsonResponse(page, savedVersion, { ...source, ...mismatch, title: "WRONG_DOCUMENT" });
+    await page.getByRole("button", { name: "Refresh", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("no longer accessible");
+    await expect(input).toHaveCount(0);
+    await expect(page.getByText("WRONG_DOCUMENT")).toHaveCount(0);
+    await expect(page.getByTestId("meeting-transcript")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Summarize meeting" })).toHaveCount(0);
+  });
+}
 
 test("does not submit an unsupported recording format", async ({ page }) => {
   await setup(page);
