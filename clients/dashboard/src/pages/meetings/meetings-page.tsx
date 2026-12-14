@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { ApiRequestError } from "@/lib/api-client";
 import { getCollections, getDocument, getKnowledgeStatus } from "@/api/knowledge";
 import { getMeetingStatus, transcribeMeeting, type MeetingLanguage } from "@/api/meetings";
+import { TranscriptReader } from "./transcript-reader";
 import "../knowledge/knowledge.css";
 import "./meetings.css";
 
@@ -44,7 +45,7 @@ function MeetingsWorkspace() {
   } | "reconfirm" | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [validation, setValidation] = useState("");
-  const [result, setResult] = useState<{ id: string; duration: number; count: number } | null>(null);
+  const [result, setResult] = useState<{ id: string; version: number; collectionId: string; duration: number; count: number } | null>(null);
   const request = useRef<AbortController | null>(null);
   const pendingSubmission = useRef<MeetingSubmission | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -60,12 +61,19 @@ function MeetingsWorkspace() {
   if (collectionId && collections.isSuccess && !activeCollection) setCollectionId("");
   // Read the saved source again. Mutation output is not used as a cached transcript.
   const source = useQuery({
-    queryKey: [...scope, "meeting-document", result?.id],
-    queryFn: ({ signal }) => getDocument(result!.id, signal),
+    queryKey: [...scope, "meeting-document", result?.collectionId, result?.id, result?.version],
+    queryFn: async ({ signal }) => {
+      if (!result || !Number.isInteger(result.version) || result.version < 1) throw new Error("Missing transcript revision");
+      const document = await getDocument(result.id, signal, result.version);
+      if (document.id !== result.id || document.collectionId !== result.collectionId || document.version !== result.version) {
+        throw new Error("Transcript revision changed");
+      }
+      return document;
+    },
     enabled: Boolean(result), retry: false, staleTime: 0, refetchOnMount: "always",
-    refetchInterval: 30_000,
+    refetchInterval: 30_000, gcTime: 0,
   });
-  const transcript = source.isSuccess ? source.data : undefined;
+  const transcript = source.isSuccess && !source.isPaused ? source.data : undefined;
   const translationAvailable = status.data?.englishTranslationAvailable === true && language === "ar";
   const translationRequested = translationConsent !== null;
   const consentMatches = translationConsent && translationConsent !== "reconfirm" && translationAvailable &&
@@ -83,7 +91,8 @@ function MeetingsWorkspace() {
       const response = await transcribeMeeting(destination, input, request.current.signal,
         status.data?.processingTimeoutSeconds);
       // Retain only the pointer and non-content metrics in mutation state.
-      return { id: response.document.id, duration: response.durationSeconds, count: response.segments.length };
+      return { id: response.document.id, version: response.document.version, collectionId: destination,
+        duration: response.durationSeconds, count: response.segments.length };
     },
     onSuccess: async (response) => {
       setResult(response);
@@ -196,8 +205,8 @@ function MeetingsWorkspace() {
           <div className="meetings-card-title"><FileText aria-hidden /><h2>{t("transcriptTitle")}</h2></div>
           {save.isPending ? <div className="meetings-empty"><Loader2 className="animate-spin" aria-hidden /><h3>{t(translationRequested ? "translating" : "transcribing")}</h3><p>{t("progressHelp")}</p></div> :
             result ? <>
-              {source.isPending && <p role="status">{t("loadingSource")}</p>}
-              {source.isError && <p className="meetings-error" role="alert">{t("sourceUnavailable")}</p>}
+              {source.isPending && !source.isPaused && <p role="status">{t("loadingSource")}</p>}
+              {(source.isError || source.isPaused) && <p className="meetings-error" role="alert">{t("sourceUnavailable")}</p>}
               {transcript && <>
                 <div className="meetings-result-heading"><Check aria-hidden /><div><h3>{transcript.title}</h3>
                   <p>{t("transcriptMeta", { minutes: Math.ceil(result.duration / 60), count: result.count })}</p></div></div>
@@ -207,9 +216,7 @@ function MeetingsWorkspace() {
                 </div>
                 {canAsk && !knowledge.data?.modelAvailable && <p className="meetings-footnote">{t("generationUnavailable")}</p>}
                 <p className="meetings-footnote">{t("reviewTranscript")}</p>
-                <div className="meetings-transcript" data-testid="meeting-transcript">
-                  {transcript.sections.map((section) => <article key={section.chunkId}><h4>{section.section}</h4><p dir="auto">{section.text}</p></article>)}
-                </div>
+                <TranscriptReader sections={transcript.sections} />
               </>}
             </> : <div className="meetings-empty"><AudioLines aria-hidden /><h3>{t("emptyTitle")}</h3><p>{t("emptyDescription")}</p>
               <ol><li>{t("stepOne")}</li><li>{t("stepTwo")}</li><li>{t("stepThree")}</li></ol>

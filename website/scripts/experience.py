@@ -12,7 +12,8 @@ def render_experiences(lang, t, layout, write, release, arrow):
     docs = f"../../docs/{lang}/"
 
     def asset(name):
-        digest = sha256((ASSETS / name).read_bytes()).hexdigest()[:10]
+        content = (ASSETS / name).read_bytes().replace(b"\r\n", b"\n")
+        digest = sha256(content).hexdigest()[:10]
         return f"../../assets/experience/{name}?v={digest}"
 
     resources = (f'<link rel="stylesheet" href="{asset("walk.css")}"/>'

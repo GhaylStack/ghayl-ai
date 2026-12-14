@@ -280,6 +280,44 @@ test("sends the scoped question and opens a fresh authorized citation", async ({
   await expect(review).toHaveCount(0);
 });
 
+for (const locale of ["ar-OM", "en-US"]) {
+  test(`citation context is bounded and disappears when the chunk is missing · ${locale}`, async ({ page }) => {
+    const ar = locale === "ar-OM";
+    await page.clock.install();
+    await page.setViewportSize({ width: ar ? 375 : 1200, height: 850 });
+    await setup(page, locale);
+    await mockJsonResponse(page, "**/api/v1/knowledge/search", [citation]);
+    let missing = false;
+    const sections = ["Too early", "Before", citation.quote, "After", "Too late"].map((text, ordinal) => ({
+      text, ordinal, section: ordinal === 3 ? "OCR" : String(ordinal + 1),
+      pageNumber: null, chunkId: ordinal === 2 ? citation.chunkId : "other-" + ordinal,
+    }));
+    await page.route("**/api/v1/knowledge/documents/document-1?version=1", route => route.fulfill({
+      json: { ...document, sections: missing ? sections.slice(3) : sections },
+    }));
+    await page.goto("/");
+    await page.locator(".knowledge-mode-switch").getByRole("button", { name: ar ? "البحث" : "Search", exact: true }).click();
+    await page.locator("#knowledge-search").fill("annual leave");
+    await page.locator(".knowledge-search-form").getByRole("button", { name: ar ? "بحث" : "Search", exact: true }).click();
+    await page.locator(".knowledge-source-card").click();
+    const dialog = page.getByRole("dialog");
+    const passages = dialog.locator(".knowledge-source-section p");
+    await expect(passages).toHaveText([citation.quote]);
+    const show = dialog.getByRole("button", { name: ar ? "عرض المقاطع المجاورة" : "Show surrounding passages" });
+    await show.press("Enter");
+    await expect(passages).toHaveText(["Before", citation.quote, "After"]);
+    await expect(dialog.locator("[data-cited] p")).toHaveText(citation.quote);
+    await expect(dialog.getByRole("note")).toBeVisible();
+    await dialog.getByRole("button", { name: ar ? "عرض المقطع المستشهد به فقط" : "Show cited passage only" }).click();
+    await expect(passages).toHaveText([citation.quote]);
+    await show.click();
+    missing = true;
+    await page.clock.fastForward(16_000);
+    await expect(passages).toHaveCount(0);
+    await expect(dialog.getByText(ar ? /لم يعد هذا المصدر متاحًا لك/ : /no longer accessible/).first()).toBeVisible();
+  });
+}
+
 test("offline generation leaves search usable and a stale citation never substitutes a new version", async ({
   page,
 }) => {

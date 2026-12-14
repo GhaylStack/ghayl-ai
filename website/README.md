@@ -11,11 +11,25 @@ python3 website/scripts/generate.py
 python3 website/scripts/validate.py --source-root .
 python3 website/scripts/test_validate.py
 node --check website/assets/site.js
+node --check website/assets/transcript.js
 node website/scripts/test-search.cjs
 node website/scripts/test-motion.cjs
+node website/scripts/test-walk.cjs
 ```
 
 The product tour combines a fictional policy example and two older live captures in each language. The nine feature links target specific handbook sections. The home page obtains its evaluation counts from the validated release record. Global search and the handbook share a local index. The header link opens the handbook when dialog support is absent. Check the guide links whenever you reorder headings.
+
+The homepage transcript exercise uses five fictional passages, including the decision at 01:14 from the meeting demo. It ships no recording. To change the exercise, update both languages of `transcript_example()` and check the corresponding `minutes` example in `experience.py`. With JavaScript off, all passages remain visible. Searching the example is independent of the [dashboard reader](../docs/features/transcript-review.md).
+
+Use **Compare the two versions** to move the marker across elapsed years. At year seven only the first fictional period has ended. The exercise makes no disposal decision. Drag across the illustrated waveform, or move between its timestamps with the arrow keys. The timeline stays chronological in both languages. The source download and checksum appear together only when the release record passes validation.
+
+يعرض تمرين التفريغ خمسة مقاطع افتراضية، بينها القرار عند 01:14 في مثال الاجتماع، دون ملف صوتي. عند تعديله راجع نصوص اللغتين ومثال `minutes` في `experience.py`. تظهر المقاطع كاملة عند تعطيل JavaScript. يعمل التمرين بصورة مستقلة عن [قارئ التفريغ في لوحة التحكم](../docs/features/transcript-review.md#ar).
+
+اختر **قارن بين الإصدارين** وحرّك المؤشّر لتغيير عدد السنوات منذ إغلاق الملف. بعد سبع سنوات تنتهي المدة الأولى وحدها. لا يمنح التمرين إذنًا بالإتلاف. اسحب على الرسم الموجي أو استخدم الأسهم للتنقّل بين التوقيتات. يسير الزمن من اليسار إلى اليمين في اللغتين. يظهر رابط تنزيل المصدر مع بصمته بعد اجتياز سجل الإصدار فحوص التحقّق.
+
+The homepage uses native radio controls to compare a fictional policy, an amendment and a question the policy cannot answer. It runs without JavaScript or a model. With the dashboard dependencies and Playwright Chromium installed, run `node clients/dashboard/node_modules/playwright/cli.js test website/scripts/test-proof.spec.cjs --browser chromium` from the repository root to check the generated pages, keyboard navigation and demo links.
+
+تتيح الصفحة الرئيسية مقارنة سياسة افتراضية وتعديلها وسؤال لا يجيب عنه النص. يعمل المثال دون تشغيل نموذج أو جافاسكربت. يتحقّق اختبار المتصفح من اختيار المثال بلوحة المفاتيح والوصول إلى التمرين المطابق في اللغتين.
 
 Edit paired blocks in `content/ar/` and `content/en/` and regenerate. Keep commands identical in both languages. The generator writes the homepages, documentation, fallback pages and full-text search indexes. The validator checks local links, HTML structure, language pairs, search data and source paths. It reports external URLs without fetching them. Check links to the published package and release independently.
 

@@ -6,25 +6,27 @@
 غيل AI مساحة عمل مجانية ومفتوحة المصدر للبحث في المستندات وتفريغ التسجيلات على خوادم مؤسستك. افتح أي استشهاد لتقرأ النص وتعرف إصدار المستند الذي استندت إليه الإجابة.</p>
 
 <p align="center" dir="rtl">
-  <a href="https://ghaylstack.github.io/ghayl-ai/ar/demo/"><strong>جرّب غيل AI الآن</strong></a> ·
-  <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=ar#install"><strong>خيارات التثبيت</strong></a> ·
-  <a href="docs/CLI.md">أداة الأوامر في فرع main فقط</a>
+  <a href="https://ghaylstack.github.io/ghayl-ai/ar/demo/"><strong>جرّب طرح سؤال ←</strong></a> ·
+  <a href="https://github.com/GhaylStack/ghayl-ai/archive/refs/tags/v1.0.0.zip"><strong>تنزيل شفرة الوسم <bdi>ZIP · v1.0.0</bdi></strong></a> ·
+  <a href="#run-locally"><strong>شغّل محليًا ←</strong></a>
 </p>
 
 <p align="center" dir="rtl">
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/start/">شرح التشغيل خطوة بخطوة</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/#tour">جولة في المنتج</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/docs/ar/">دليل المطوّر</a> ·
-  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">تنزيل المصدر</a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">حزمة الإصدار <bdi>tar.gz</bdi></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml"><img alt="Backend CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml"><img alt="Frontend CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml"><img alt="Website CI" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml"><img alt="اختبارات الخادم" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/backend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml"><img alt="اختبارات الويب" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/frontend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml"><img alt="اختبارات الموقع" src="https://github.com/GhaylStack/ghayl-ai/actions/workflows/website.yml/badge.svg?branch=main"></a>
 </p>
 
 <p align="center" dir="rtl"><strong>العربية</strong> · <a href="README.md">English</a> · <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">الإصدار 1.0.0</a></p>
+
+<div dir="rtl" lang="ar">
 
 ## استكشف غيل AI
 
@@ -40,6 +42,10 @@
 <p align="center" dir="rtl"><a href="branding/showcase/ask-ar-light.png">المظهر الفاتح</a> · <a href="branding/showcase/ask-ar-dark.png">المظهر الداكن</a> · <a href="website/assets/tour/workflow-ar.png">مسار المعرفة</a> · <a href="website/assets/tour/audio-ar.png">تفريغ تسجيل</a></p>
 
 تعرض التجربة ولقطات «اسأل غيل» محاكاة لسؤال عن سياسة افتراضية. وتعرض لقطتا مسار المعرفة وتفريغ التسجيل بيانات تجريبية من نسخة سابقة.
+
+### جرّب غيل AI في المتصفح
+
+[قارن بين إصدارَي سياسة الحفظ](https://ghaylstack.github.io/ghayl-ai/ar/#proof-change) بعد سبع سنوات من إغلاق الملف. تنتهي المدّة في الإصدار الأول وتبقى سنة في الثاني. ثم ابحث عن «الخميس» في [تفريغ الاجتماع التجريبي](https://ghaylstack.github.io/ghayl-ai/ar/#transcript) واقرأ ما تعهّد الفريق بتسليمه.
 
 ## ماذا يستطيع فريقك أن يفعل؟
 
@@ -71,7 +77,13 @@
 
 [استكشف البنية التقنية](https://ghaylstack.github.io/ghayl-ai/ar/#architecture) · [منظومة التقنيات](https://ghaylstack.github.io/ghayl-ai/ar/#technology)
 
+<a id="run-locally"></a>
+
 ## التشغيل المحلي · الإصدار 1.0.0
+
+[خيارات التثبيت](https://ghaylstack.github.io/easy/?app=ai&lang=ar#install)
+
+**هل نزّلت ملف ZIP؟** ينشئه GitHub من وسم الإصدار v1.0.0. فكّ الضغط وابدأ بالخطوة الثانية من مجلد المشروع. للتحقّق من التنزيل باستخدام البصمة المنشورة، استخدم حزمة tar.gz أدناه.
 
 [نزّل حزمة المصدر](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS)
 
@@ -79,13 +91,19 @@
 
 **١. تحقّق من التنزيل.** احفظ الملفين أعلاه في المجلد نفسه وشغّل الأوامر من داخله. توقّف إذا فشل التحقّق. إذا استنسخت المستودع، انتقل مباشرة إلى الخطوة الثانية من مجلد المشروع.
 
+<div dir="ltr">
+
 ```bash
 sha256sum -c SHA256SUMS &&
   tar -xzf ghayl-ai-1.0.0.tar.gz &&
   cd ghayl-ai-1.0.0
 ```
 
+</div>
+
 **٢. جهّز بيئة التشغيل وابدأ.** أنشئ قاعدة PostgreSQL مستقلة وحسابًا يملكها. راجع صيغة سلسلة الاتصال في [دليل التشغيل](START-HERE.md). تنزّل الأوامر التالية النموذجين وتتحقّق من سلامتهما، ثم تطلب المسار الكامل لملف llama-server التنفيذي وسلسلة الاتصال الخاصة بقاعدة PostgreSQL.
+
+<div dir="ltr">
 
 ```bash
 (
@@ -98,6 +116,8 @@ sha256sum -c SHA256SUMS &&
   python3 scripts/run-native.py --llama-server "$server"
 )
 ```
+
+</div>
 
 **٣. تحقّق من إجابتك الأولى.** افتح [غيل AI](http://localhost:5174)، واختر المؤسسة `root` والحساب `admin@root.com`. استخدم كلمة المرور الأولى `DEMO_PASSWORD` من الملف الخاص `deploy/local/.env`، ثم غيّرها داخل التطبيق.
 
@@ -113,6 +133,8 @@ sha256sum -c SHA256SUMS &&
 راجع حالة كل خدمة في **النموذج والخدمات**. تتطلب قراءة الصور Tesseract وبيانات اللغة، وتحتاج صفحات PDF الممسوحة إلى Poppler. يتطلب التفريغ whisper.cpp ونموذج Whisper متعدد اللغات. طابق الأسماء والأرقام مع التسجيل الأصلي. الترجمة معطّلة افتراضيًا. تعمل موصلات المزامنة الآلية بالمحاكاة فقط. تتيح نسخة الكود هذه [استيراد مستند نصي يدويًا من Google Drive أو OneDrive أو SharePoint](docs/features/cloud-import.md) في نسخة خاصة مستقلة دون مزامنة تلقائية.
 
 </details>
+
+**ميزات في نسخة التطوير خارج الإصدار 1.0.0** · [سطر الأوامر](docs/CLI.md) · [قراءة سياق الاستشهاد](docs/features/citation-context.md#ar) · [البحث عن قرار في تفريغ اجتماع](docs/features/transcript-review.md#ar)
 
 ## نتائج التحقق من الإصدار
 
@@ -136,3 +158,5 @@ sha256sum -c SHA256SUMS &&
 | أبلّغ عن مشكلة | [المشكلات](https://github.com/GhaylStack/ghayl-ai/issues) · [البلاغات الأمنية](SECURITY.md) |
 
 بُني غيل AI على [GhaylStack](https://github.com/GhaylStack/ghaylstack) 1.0.1 ويعمل بصورة مستقلة. [ترخيص MIT](LICENSE) · [الإشعارات](NOTICE) · [تراخيص الأطراف الثالثة](THIRD-PARTY-NOTICES.md) · [مصادر الصور](website/assets/credits.txt). تخضع المكونات التي تنزّلها منفصلة لتراخيصها.
+
+</div>

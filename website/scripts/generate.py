@@ -100,8 +100,9 @@ def release_links(hero=False):
     base = "https://github.com/GhaylStack/ghayl-ai/releases"
     download = f"{base}/download/v{version}/"
     if hero:
-        return (f'<a class="btn" href="{download}ghayl-ai-{version}.tar.gz">'
-                f'{t("Download","تنزيل")} <bdi>v{version}</bdi></a>')
+        return (f'<a href="{download}ghayl-ai-{version}.tar.gz">'
+                '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>'
+                f'{t("Download source","تنزيل المصدر")} <bdi>v{version}</bdi></a>')
     return (f'<div class="actions"><a class="btn btn-primary" href="{download}ghayl-ai-{version}.tar.gz">'
             f'{t("Download", "تنزيل")} <bdi>v{version}</bdi></a>'
             f'<a class="btn" href="{download}SHA256SUMS">SHA256SUMS</a>'
@@ -123,7 +124,7 @@ def measurement():
         f"أكمل التطبيق {completed}/50 طلبًا. قبل المراجعون {grounded}/40 إجابة موثقة و{abstained}/10 امتناعات.")
 
 
-def header(prefix, other):
+def header(prefix, other, homepage=False):
     other_lang = "en" if LANG == "ar" else "ar"
     sections = [
         ("tour", "Tour", "الجولة"), ("chooseTask", "Tasks", "المهام"), ("features", "Features", "الميزات"),
@@ -131,6 +132,8 @@ def header(prefix, other):
     ]
     if not release_details():
         sections = sections[2:]
+    elif homepage:
+        sections.insert(0, ("status", "Start", "التشغيل"))
     links = ''.join(f'<a href="{prefix}{LANG}/#{key}">{t(en,ar)}</a>' for key,en,ar in sections)
     return f'''<a class="skip" href="#main">{t("Skip to content","الانتقال إلى المحتوى")}</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -166,7 +169,9 @@ def search_box(prefix, modal=False):
 
 @lru_cache(maxsize=2)
 def asset_version(filename):
-    return sha256((ROOT / "assets" / filename).read_bytes()).hexdigest()[:10]
+    # Match the repository's LF content when Git checks out text as CRLF.
+    content = (ROOT / "assets" / filename).read_bytes().replace(b"\r\n", b"\n")
+    return sha256(content).hexdigest()[:10]
 
 
 def layout(title, content, prefix, other, description="", redirect=None):
@@ -177,17 +182,21 @@ def layout(title, content, prefix, other, description="", redirect=None):
     if redirect:
         redirect_data = f' data-redirect-ar="{escape(redirect["ar"],quote=True)}" data-redirect-en="{escape(redirect["en"],quote=True)}"'
     meta = ""
-    if 'class="hero"' in content:
+    homepage = 'class="hero"' in content
+    body = '<body data-page="home">' if homepage else '<body>'
+    if homepage:
         url = f"https://ghaylstack.github.io/ghayl-ai/{LANG}/"
         summary = t("Search your own documents in Arabic and English and inspect each citation.",
                     "ابحث في مستنداتك بالعربية والإنجليزية وراجع مصدر كل إجابة.")
-        meta = (f'<link rel="canonical" href="{url}"/><meta property="og:url" content="{url}"/>'
+        meta = (f'<link rel="stylesheet" href="{prefix}assets/proof.css?v={asset_version("proof.css")}"/>'
+                f'<script defer src="{prefix}assets/transcript.js?v={asset_version("transcript.js")}"></script>'
+                f'<link rel="canonical" href="{url}"/><meta property="og:url" content="{url}"/>'
                 f'<meta property="og:title" content="Ghayl AI · {escape(title)}"/>'
                 f'<meta property="og:description" content="{summary}"/>'
                 '<meta property="og:type" content="website"/>'
                 '<meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/>')
     return f'''<!doctype html>
-<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}{search}</body></html>'''
+<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head>{body}{header(prefix,other,homepage)}{content}{footer(prefix)}{search}</body></html>'''
 
 
 def render_blocks(blocks):
@@ -762,19 +771,151 @@ def handoff():
 </div><a class="btn btn-primary" href="{guide('knowledge',7)}">{t("Open the guide","افتح الدليل")}{NEXT}</a></section>'''
 
 
+def compare_periods():
+    """Illustrate a change to one clause without implying approval to dispose of a file."""
+    tracks = "".join(
+        f'<div><bdi>v{revision}</bdi><span class="period-track"><i style="--period:{years}"></i></span>'
+        f'<bdi>{years}</bdi></div>'
+        for revision, years in [(1, 7), (2, 8)])
+    return f'''<details class="proof-compare">
+  <summary id="proof-change">{icon("layers")}{t("Compare the two versions", "قارن بين الإصدارين")}</summary>
+  <p>{t("Both periods start when the file closes. Neither version names an approver.",
+         "تبدأ المدّتان يوم إغلاق الملف. لا يسمّي أيّ من الإصدارين جهة الموافقة.")}</p>
+  <div class="periods" aria-hidden="true" dir="ltr">{tracks}</div>
+  <p class="period-static">{t("The first period lasts seven years. The new one lasts eight.",
+                               "مدة الحفظ سبع سنوات في الإصدار الأول وثماني سنوات في الثاني.")}</p>
+  <div class="period-control" hidden>
+    <span id="year-label">{t("Years since closure", "سنوات منذ الإغلاق")}</span>
+    <bdi id="year-value" dir="ltr">7</bdi>
+    <input id="proof-years" aria-labelledby="year-label" type="range" min="0" max="9" value="7" step="1" dir="ltr"/>
+    <output for="proof-years"></output>
+  </div>
+</details>'''
+
+
+def source_example():
+    """Three self-contained readings of the demo, also usable offline without scripts."""
+    cases = [
+        ("retention", t("Duration", "المدة"), 1,
+         t("How long do we keep a closed file?", "كم نحتفظ بالملف بعد إغلاقه؟"),
+         t("Seven years", "سبع سنوات"),
+         t("Count from the day the file closes.", "تبدأ المدة من يوم إغلاق الملف.")),
+        ("revision", t("Revision", "تعديل النص"), 2,
+         t("What changed in the second version?", "ما الذي تغيّر في الإصدار الثاني؟"),
+         t("Eight years", "ثماني سنوات"),
+         t("The period changed. The start date stayed the same.", "تغيّرت المدة وبقي تاريخ بدايتها كما هو.")),
+        ("approval", t("Approval", "الموافقة"), 1,
+         t("Who can approve disposal?", "من يملك صلاحية الموافقة على الإتلاف؟"),
+         t("Unspecified", "غير محدّد"),
+         t("The policy names no approver.", "لا تسمّي السياسة جهة الموافقة.")),
+    ]
+    controls, slides = [], []
+    for i, (key, tab, version, question, answer, note) in enumerate(cases):
+        controls.append(f'<label><input type="radio" name="proof" value="{key}"{" checked" if i == 0 else ""}/><span>{tab}</span></label>')
+        period = t("seven years", "سبع سنوات") if version == 1 else t("eight years", "ثماني سنوات")
+        if key != "approval":
+            period = f'<mark>{period}</mark>'
+        clause = t(f"Keep records for {period} from the date the file is closed.",
+                   f"تُحفظ السجلات لمدة {period} من تاريخ إغلاق الملف.")
+        link = f'<a href="demo/#{key}">{t("Check this example","تحقّق من المثال")}{NEXT}</a>' if release_details() else ""
+        slides.append(f'''<div class="proof-slide" data-reading="{key}">
+  <div class="proof-question">{question}</div>
+  <strong>{answer}</strong>
+  <p>{note}</p>
+  <div class="proof-paper">
+    <div>{icon("source")}{t("Records retention policy","سياسة الاحتفاظ بالسجلات")} <bdi dir="ltr">v{version}</bdi></div>
+    <blockquote>{clause}</blockquote>
+  </div>
+  {link}
+</div>''')
+    return f'''<div class="proof">
+  <div class="proof-caption"><img src="../assets/ghayl-ai.svg" width="26" height="28" alt=""/>
+    {t("Fictional policy · Sample answers","سياسة افتراضية · إجابات توضيحية")}</div>
+  <fieldset><legend>{t("Choose a question","اختر سؤالًا")}</legend>{"".join(controls)}</fieldset>
+  <div aria-live="polite">{"".join(slides)}</div>
+  {compare_periods()}
+</div>'''
+
+
+def transcript_example():
+    """An illustrated, text-only exercise. Keep the complete transcript readable without scripts."""
+    excerpts = [
+        ("00:12", t("We have two versions of the inventory. Which one should we send?",
+                    "لدينا نسختان من الجرد. أيّهما نُرسل؟")),
+        ("00:36", t("The archive team needs a copy before the weekend.",
+                    "يحتاج فريق الأرشيف إلى نسخة قبل نهاية الأسبوع.")),
+        ("00:52", t("Can we finish the review by Thursday?",
+                    "هل يمكننا إنهاء المراجعة بحلول يوم الخميس؟")),
+        ("01:14", t("We’ll send the draft inventory on Thursday. The final version still needs review.",
+                    "سنرسل مسوّدة الجرد يوم الخميس. النسخة النهائية لا تزال بحاجة إلى مراجعة.")),
+        ("01:32", t("Let’s mark the file as a draft so the team knows what to expect.",
+                    "لنُسمِّ الملف مسوّدة حتى يعرف الفريق أيّ نسخة استلم.")),
+    ]
+    # A small, deterministic illustration. Each passage has its own contour.
+    envelopes = [
+        [2, 6, 5, 15, 8, 27, 23, 31, 12, 19, 6, 9, 2, 4, 11, 9, 12, 5, 2, 1],
+        [2, 4, 12, 22, 14, 19, 12, 7, 9, 21, 24, 34, 17, 27, 10, 9, 12, 3, 2, 1],
+        [2, 7, 15, 18, 9, 20, 14, 5, 2, 10, 24, 12, 19, 14, 6, 8, 5, 2, 1, 3],
+        [3, 6, 18, 12, 30, 23, 35, 40, 23, 31, 13, 9, 18, 30, 16, 27, 13, 5, 3, 2],
+        [2, 8, 11, 20, 15, 27, 8, 12, 6, 8, 17, 24, 9, 14, 12, 8, 3, 6, 2, 1],
+    ]
+    cues, quotes = [], []
+    for i, (time, text) in enumerate(excerpts):
+        bars = "".join(f"M{x * 6 + 3} {44 - y}v{2 * y}" for x, y in enumerate(envelopes[i]))
+        cues.append(f'''<button type="button" aria-pressed="{"true" if time == "01:14" else "false"}" aria-controls="cue-{i}">
+          <svg aria-hidden="true" viewBox="0 0 120 88" preserveAspectRatio="none"><path d="{bars}" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <bdi dir="ltr">{time}</bdi></button>''')
+        quotes.append(f'<blockquote id="cue-{i}"><bdi dir="ltr">{time}</bdi> {escape(text)}</blockquote>')
+    keywords = (t("Thursday", "الخميس"), t("inventory", "الجرد"), "01:14")
+    samples = "".join(f'<button type="button" dir="auto">{s}</button>' for s in keywords)
+    link = f'<a href="demo/#minutes">{t("Check the decision", "تحقّق من القرار")}{NEXT}</a>' if release_details() else ""
+    return f'''<section class="wrap section transcript-lab" id="transcript" aria-labelledby="transcript-title">
+  <div class="lab-intro">
+    <small>{t("MEETING TRANSCRIPTS", "تفريغ الاجتماعات")}</small>
+    <h2 id="transcript-title">{t("What’s due on Thursday?", "ماذا سنُسلّم يوم الخميس؟")}</h2>
+    {p("A single word can change a deadline. Read the team’s actual promise before writing up the meeting.",
+       "كلمة واحدة قد تغيّر ما تتوقّعه من الفريق. راجع ما اتفق عليه أعضاؤه قبل تدوين محضر الاجتماع.")}
+    <div class="lab-find" hidden>
+      <label for="sample-find">{t("Try a word or a timestamp", "جرّب كلمة أو توقيتًا")}</label>
+      <div>{icon("search")}<input type="search" id="sample-find" dir="auto" autocomplete="off" spellcheck="false" maxlength="100"/>
+        <button type="button" data-reset aria-label="{t('Clear search', 'مسح البحث')}">×</button></div>
+      <div class="lab-keywords">{samples}</div>
+    </div>
+    {link}
+  </div>
+  <figure class="lab-tape">
+    <figcaption>{icon("audio")}{t("Fictional meeting · Text only", "اجتماع افتراضي · نص فقط")}</figcaption>
+    <div class="lab-wave" role="group" dir="ltr" aria-label="{t('Select a timestamp', 'اختر توقيتًا')}" hidden>{"".join(cues)}</div>
+    <div class="lab-quotes" aria-live="polite" aria-atomic="true">
+      {"".join(quotes)}
+      <p hidden>{t("No matching passages. Try a shorter time or a different word.", "لا توجد مقاطع مطابقة. جرّب توقيتًا أقصر أو كلمة أخرى.")}</p>
+    </div>
+    <div class="lab-step" hidden>
+      <button type="button" data-back aria-label="{t("Previous passage", "المقطع السابق")}">{NEXT}</button>
+      <output></output>
+      <button type="button" data-forward aria-label="{t("Next passage", "المقطع التالي")}">{NEXT}</button>
+    </div>
+  </figure>
+  <p class="lab-note">{t("This illustration uses sample text. In the dashboard, searching within a saved transcript requires a build from source.",
+      "يستخدم هذا المثال نصًا توضيحيًا. للبحث داخل تفريغ محفوظ في لوحة التحكم، شغّل نسخة مبنية من الشفرة المصدرية.")}</p>
+</section>'''
+
+
 def home(pages):
     actions = links = ""
     if release_details():
         version = release_details()[0]
         base = "https://github.com/GhaylStack/ghayl-ai/releases"
         actions = f'''<div class="actions">
-<a class="btn btn-primary" href="demo/">{t("Try Ghayl AI","جرّب غيل AI الآن")}{NEXT}</a>
-<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل غيل محليًا")}{NEXT}</a></div>'''
+<a class="btn btn-primary" href="demo/">{t("Try the demo","جرّب غيل الآن")}{NEXT}</a>
+<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل محليًا")}{NEXT}</a>
+<div class="hero-archive">{release_links(hero=True)}
+<a href="{base}/download/v{version}/SHA256SUMS" aria-label="{t('Verify SHA256','التحقق من البصمة')}" title="{t('Verify SHA256','التحقق من البصمة')}">{icon("shield")}</a></div></div>'''
         links = f'''<div class="support">
 <div class="shortcuts"><a href="start/">{PLAY}{t("1-min setup","شرح في دقيقة")}</a>
-<a href="#tour">{t("Product tour","جولة المنتج")}</a>
+<a href="#transcript">{t("Try a transcript","جرّب التفريغ")}</a>
 <a href="../docs/{LANG}/">{t("Handbook","دليل المطوّر")}</a>
-<button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Downloads","التنزيلات")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Release details","تفاصيل الإصدار")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
 <div id="downloads">{release_links(hero=True)}
 <a href="{base}/download/v{version}/SHA256SUMS"><bdi>SHA256SUMS</bdi></a>
 <a href="{base}/tag/v{version}">{t("Release notes","تفاصيل الإصدار")}</a>
@@ -784,21 +925,16 @@ def home(pages):
     return f'''<main id="main">
 <section class="hero"><div class="wrap hero-grid">{currents()}
 <div class="intro">
-<div class="eyebrow">{t("OPEN SOURCE · SELF-HOSTED","مفتوح المصدر · استضافة ذاتية")}</div>
+<div class="eyebrow"><i class="status-dot" aria-hidden="true"></i>{t("OPEN SOURCE · SELF-HOSTED","مفتوح المصدر · استضافة ذاتية")}</div>
 <h1>{t("Ask your documents.","اسأل مستنداتك")}<br/><em>{t("Check the source.","وراجع المصدر")}</em></h1>
-{p("Ask in Arabic or English. Open the exact passage behind an answer and check its version. Your documents and models stay on your servers.",
-   "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. تبقى مستنداتك ونماذجك على خوادمك.", "hero-copy")}
+{p("Ask in Arabic or English. Open the exact passage behind an answer and check its version. You can run search and generation on your own servers.",
+   "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. يمكنك تشغيل البحث وتوليد الإجابات على خوادمك.", "hero-copy")}
 {actions}
-</div>
-<div class="wadi"><img src="../assets/wadi-800.webp" width="800" height="800" fetchpriority="high"
-srcset="../assets/wadi-480.webp 480w, ../assets/wadi-800.webp 800w, ../assets/wadi-1200.webp 1200w"
-sizes="(max-width:510px) 91vw, (max-width:850px) 460px, (max-width:1275px) 41vw, 522px"
-alt="{t("The Ghayl AI mark above an illuminated wadi","شعار غيل AI فوق مياه الوادي المضيئة")}"/>
-<svg class="water" viewBox="0 0 420 420" aria-hidden="true"><path pathLength="100" d="M207 313 C194 316 184 319 201 321 S244 324 235 329 S161 340 178 345 S275 351 245 361 S145 375 183 384 S259 397 198 418"/><path pathLength="100" d="M210 314 C190 318 196 320 216 322 S254 327 230 332 S166 340 188 346 S273 350 252 361 S155 377 194 385 S269 399 221 420"/></svg>
-</div>
 {links}
+</div>
+{source_example()}
 </div></section>
-{tech_strip()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
+{tech_strip()}{transcript_example()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
 
 
 if __name__ == "__main__":

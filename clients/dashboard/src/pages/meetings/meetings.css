@@ -43,5 +43,12 @@
 .meetings-transcript article { padding: 16px 0; border-top: 1px solid var(--color-border); }
 .meetings-transcript h4 { color: #128d99; font-size: 12px; font-weight: 600; margin: 0 0 8px; }
 .meetings-transcript p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; font-size: 14px; margin: 0; }
+.transcript-search { display: grid; gap: 8px; margin-top: 18px; font-size: 13px; font-weight: 550; }
+.transcript-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.transcript-controls span { margin-inline-end: auto; }
+.meetings-transcript:focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
+.meetings-transcript h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; color: var(--color-muted-foreground); overflow-wrap: anywhere; }
+.meetings-transcript article[aria-current] { border-inline-start: 3px solid #128d99; padding-inline: 12px; background: color-mix(in srgb, #12b8c4 9%, var(--color-card)); }
+.meetings-transcript article[aria-current] h4 { color: var(--color-foreground); }
 @media (max-width: 1000px) { .meetings-grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .meetings-page { padding: 18px 14px 32px; } .meetings-heading { flex-direction: column; gap: 12px; } .meetings-card { padding: 20px 16px; } .meetings-benefits { gap: 12px 18px; } .meetings-result-actions > button { width: 100%; } }

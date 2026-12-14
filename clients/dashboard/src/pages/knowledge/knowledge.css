@@ -1170,6 +1170,11 @@
   padding: 16px 0;
   border-top: 1px solid var(--color-border);
 }
+.knowledge-source-section[data-cited] {
+  border-inline-start: 3px solid var(--color-primary);
+  padding-inline: 14px;
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
 .knowledge-source-section h3 {
   font-size: 11px;
   color: #146b9d;

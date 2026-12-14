@@ -1611,14 +1611,22 @@ function SourceDrawer({
     refetchInterval: 15_000,
     retry: false,
   });
+  const [showContext, setShowContext] = useState(false);
   const citation = selection?.citation;
   const matchesVersion =
     !citation || document.data?.version === citation.documentVersion;
-  const sections = citation
-    ? document.data?.sections.filter(
-        (section) => section.chunkId === citation.chunkId,
-      )
-    : document.data?.sections;
+  // Only use the server's freshly authorized, ordinal-ordered document.
+  // A missing chunk must never fall back to a neighboring passage.
+  const all = document.data?.sections ?? [];
+  const citedIndex = citation
+    ? all.findIndex((section) => section.chunkId === citation.chunkId)
+    : -1;
+  const radius = showContext ? 1 : 0;
+  const sections = !citation
+    ? all
+    : citedIndex < 0
+      ? []
+      : all.slice(Math.max(0, citedIndex - radius), citedIndex + radius + 1);
   return (
     <Sheet
       open={selection !== null}
@@ -1634,7 +1642,7 @@ function SourceDrawer({
         <div className="knowledge-source-drawer-body">
           {document.isFetching || document.isPending ? (
             <Loading label={t("sourceLoading")} />
-          ) : document.isError || document.fetchStatus === "paused" || !matchesVersion || !sections?.length ? (
+          ) : document.isError || document.fetchStatus === "paused" || document.data?.id !== selection?.documentId || !matchesVersion || !sections.length ? (
             <EmptyState
               icon={<LockKeyhole />}
               title={t("sourceUnavailable")}
@@ -1655,6 +1663,18 @@ function SourceDrawer({
                 </div>
               </div>
               {document.data && <SourceReviewPanel id={document.data.id} version={document.data.version} />}
+              {citation && all.length > 1 && (
+                <Button
+                  variant="outline"
+                  type="button"
+                  className="my-3 h-auto min-h-10 max-w-full whitespace-normal"
+                  aria-expanded={showContext}
+                  onClick={() => setShowContext((current) => !current)}
+                >
+                  <BookOpen aria-hidden="true" />
+                  {showContext ? t("hideSourceContext") : t("showSourceContext")}
+                </Button>
+              )}
               {sections.some((section) => /\bOCR\b/i.test(section.section)) && (
                 <p className="knowledge-muted" role="note">{t("ocrSourceNotice")}</p>
               )}
@@ -1662,8 +1682,14 @@ function SourceDrawer({
                 <section
                   key={section.chunkId}
                   className="knowledge-source-section"
+                  data-cited={citation?.chunkId === section.chunkId || undefined}
                 >
                   <h3>
+                    {citation && (
+                      <strong>{section.chunkId === citation.chunkId
+                        ? t("citedPassage")
+                        : t("contextPassage")} · </strong>
+                    )}
                     {section.pageNumber
                       ? t("page", { page: section.pageNumber })
                       : t("section", {
