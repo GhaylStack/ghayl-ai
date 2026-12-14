@@ -100,8 +100,8 @@ def release_links(hero=False):
     base = "https://github.com/GhaylStack/ghayl-ai/releases"
     download = f"{base}/download/v{version}/"
     if hero:
-        return (f'<a class="btn" href="{download}ghayl-ai-{version}.tar.gz">'
-                f'{t("Download","تنزيل")} <bdi>v{version}</bdi></a>')
+        return (f'<a href="{download}ghayl-ai-{version}.tar.gz">'
+                f'{t("Download source","تنزيل المصدر")} <bdi>v{version}</bdi></a>')
     return (f'<div class="actions"><a class="btn btn-primary" href="{download}ghayl-ai-{version}.tar.gz">'
             f'{t("Download", "تنزيل")} <bdi>v{version}</bdi></a>'
             f'<a class="btn" href="{download}SHA256SUMS">SHA256SUMS</a>'
@@ -766,6 +766,28 @@ def handoff():
 </div><a class="btn btn-primary" href="{guide('knowledge',7)}">{t("Open the guide","افتح الدليل")}{NEXT}</a></section>'''
 
 
+def compare_periods():
+    """Illustrate a change to one clause without implying approval to dispose of a file."""
+    tracks = "".join(
+        f'<div><bdi>v{revision}</bdi><span class="period-track"><i style="--period:{years}"></i></span>'
+        f'<bdi>{years}</bdi></div>'
+        for revision, years in [(1, 7), (2, 8)])
+    return f'''<details class="proof-compare">
+  <summary id="proof-change">{icon("layers")}{t("Compare the two versions", "قارن بين الإصدارين")}</summary>
+  <p>{t("Both periods start when the file closes. Neither version names an approver.",
+         "تبدأ المدّتان يوم إغلاق الملف. لا يسمّي أيّ من الإصدارين جهة الموافقة.")}</p>
+  <div class="periods" aria-hidden="true" dir="ltr">{tracks}</div>
+  <p class="period-static">{t("The first period lasts seven years. The new one lasts eight.",
+                               "مدة الحفظ سبع سنوات في الإصدار الأول وثماني سنوات في الثاني.")}</p>
+  <div class="period-control" hidden>
+    <span id="year-label">{t("Years since closure", "سنوات منذ الإغلاق")}</span>
+    <bdi id="year-value" dir="ltr">7</bdi>
+    <input id="proof-years" aria-labelledby="year-label" type="range" min="0" max="9" value="7" step="1" dir="ltr"/>
+    <output for="proof-years"></output>
+  </div>
+</details>'''
+
+
 def source_example():
     """Three self-contained readings of the demo, also usable offline without scripts."""
     cases = [
@@ -806,6 +828,7 @@ def source_example():
     {t("Fictional policy · Sample answers","سياسة افتراضية · إجابات توضيحية")}</div>
   <fieldset><legend>{t("Choose a question","اختر سؤالًا")}</legend>{"".join(controls)}</fieldset>
   <div aria-live="polite">{"".join(slides)}</div>
+  {compare_periods()}
 </div>'''
 
 
@@ -880,13 +903,14 @@ def home(pages):
         base = "https://github.com/GhaylStack/ghayl-ai/releases"
         actions = f'''<div class="actions">
 <a class="btn btn-primary" href="demo/">{t("Try Ghayl AI","جرّب غيل AI الآن")}{NEXT}</a>
-<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل غيل محليًا")}{NEXT}</a></div>'''
+<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل غيل محليًا")}{NEXT}</a></div>
+<div class="hero-archive">{release_links(hero=True)}<a href="{base}/download/v{version}/SHA256SUMS">{t("Verify SHA256","التحقق من البصمة")}</a></div>'''
         links = f'''<div class="support">
 <div class="shortcuts"><a href="start/">{PLAY}{t("1-min setup","شرح في دقيقة")}</a>
 <a href="#tour">{t("Product tour","جولة المنتج")}</a>
 <a href="#transcript">{t("Try a transcript","جرّب التفريغ")}</a>
 <a href="../docs/{LANG}/">{t("Handbook","دليل المطوّر")}</a>
-<button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Downloads","التنزيلات")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Release details","تفاصيل الإصدار")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
 <div id="downloads">{release_links(hero=True)}
 <a href="{base}/download/v{version}/SHA256SUMS"><bdi>SHA256SUMS</bdi></a>
 <a href="{base}/tag/v{version}">{t("Release notes","تفاصيل الإصدار")}</a>

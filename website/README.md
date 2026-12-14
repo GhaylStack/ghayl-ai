@@ -21,7 +21,11 @@ The product tour combines a fictional policy example and two older live captures
 
 The homepage transcript exercise uses five fictional passages, including the decision at 01:14 from the meeting demo. It ships no recording. To change the exercise, update both languages of `transcript_example()` and check the corresponding `minutes` example in `experience.py`. With JavaScript off, all passages remain visible. Searching the example is independent of the [dashboard reader](../docs/features/transcript-review.md).
 
+Use **Compare the two versions** to move the marker across elapsed years. At year seven only the first fictional period has ended. The exercise makes no disposal decision. Drag across the illustrated waveform, or move between its timestamps with the arrow keys. The timeline stays chronological in both languages. The source download and checksum appear together only when the release record passes validation.
+
 يعرض تمرين التفريغ خمسة مقاطع افتراضية، بينها القرار عند 01:14 في مثال الاجتماع، دون ملف صوتي. عند تعديله راجع نصوص اللغتين ومثال `minutes` في `experience.py`. تظهر المقاطع كاملة عند تعطيل JavaScript. يعمل التمرين بصورة مستقلة عن [قارئ التفريغ في لوحة التحكم](../docs/features/transcript-review.md#ar).
+
+اختر **قارن بين الإصدارين** وحرّك المؤشّر لتغيير عدد السنوات منذ إغلاق الملف. بعد سبع سنوات تنتهي المدة الأولى وحدها. لا يمنح التمرين إذنًا بالإتلاف. اسحب على الرسم الموجي أو استخدم الأسهم للتنقّل بين التوقيتات. يسير الزمن من اليسار إلى اليمين في اللغتين. يظهر رابط تنزيل المصدر مع بصمته بعد اجتياز سجل الإصدار فحوص التحقّق.
 
 The homepage uses native radio controls to compare a fictional policy, an amendment and a question the policy cannot answer. It runs without JavaScript or a model. With the dashboard dependencies and Playwright Chromium installed, run `node clients/dashboard/node_modules/playwright/cli.js test website/scripts/test-proof.spec.cjs --browser chromium` from the repository root to check the generated pages, keyboard navigation and demo links.
 

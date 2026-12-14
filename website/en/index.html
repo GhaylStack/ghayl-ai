@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="index,follow"/><meta name="description" content="Search your documents in Arabic and English and inspect the cited sources."/><title>Ask your documents and check the source · Ghayl AI</title><link rel="stylesheet" href="../assets/proof.css?v=7d5f9b162a"/><script defer src="../assets/transcript.js?v=2e0abad922"></script><link rel="canonical" href="https://ghaylstack.github.io/ghayl-ai/en/"/><meta property="og:url" content="https://ghaylstack.github.io/ghayl-ai/en/"/><meta property="og:title" content="Ghayl AI · Ask your documents and check the source"/><meta property="og:description" content="Search your own documents in Arabic and English and inspect each citation."/><meta property="og:type" content="website"/><meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/><link rel="alternate" hreflang="ar" href="../ar/"/><link rel="icon" href="../assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="../assets/site.css?v=5491c135b7"/><script>try{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script><script defer src="../assets/site.js?v=509b477893"></script></head><body><a class="skip" href="#main">Skip to content</a>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="index,follow"/><meta name="description" content="Search your documents in Arabic and English and inspect the cited sources."/><title>Ask your documents and check the source · Ghayl AI</title><link rel="stylesheet" href="../assets/proof.css?v=b8dea33a85"/><script defer src="../assets/transcript.js?v=eb2f9b6788"></script><link rel="canonical" href="https://ghaylstack.github.io/ghayl-ai/en/"/><meta property="og:url" content="https://ghaylstack.github.io/ghayl-ai/en/"/><meta property="og:title" content="Ghayl AI · Ask your documents and check the source"/><meta property="og:description" content="Search your own documents in Arabic and English and inspect each citation."/><meta property="og:type" content="website"/><meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/><link rel="alternate" hreflang="ar" href="../ar/"/><link rel="icon" href="../assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="../assets/site.css?v=5491c135b7"/><script>try{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script><script defer src="../assets/site.js?v=509b477893"></script></head><body><a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner">
 <a class="brand" href="../en/"><img src="../assets/ghayl-ai.svg" width="34" height="38" alt=""/><bdi dir="ltr">Ghayl AI</bdi></a>
 <nav class="site-nav" id="site-nav" aria-label="Primary navigation"><a href="../en/#tour">Tour</a><a href="../en/#chooseTask">Tasks</a><a href="../en/#features">Features</a><a href="../en/#architecture">Architecture</a><a href="../en/#technology">Tech</a><a href="../docs/en/">Docs</a></nav>
@@ -18,6 +18,7 @@
 <div class="actions">
 <a class="btn btn-primary" href="demo/">Try Ghayl AI<svg class="next" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
 <a class="btn" href="../docs/en/quickstart/">Run locally<svg class="next" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a></div>
+<div class="hero-archive"><a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">Download source <bdi>v1.0.0</bdi></a><a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS">Verify SHA256</a></div>
 </div>
 <div class="proof">
   <div class="proof-caption"><img src="../assets/ghayl-ai.svg" width="26" height="28" alt=""/>
@@ -51,14 +52,26 @@
   </div>
   <a href="demo/#approval">Check this example<svg class="next" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
 </div></div>
+  <details class="proof-compare">
+  <summary id="proof-change"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Compare the two versions</summary>
+  <p>Both periods start when the file closes. Neither version names an approver.</p>
+  <div class="periods" aria-hidden="true" dir="ltr"><div><bdi>v1</bdi><span class="period-track"><i style="--period:7"></i></span><bdi>7</bdi></div><div><bdi>v2</bdi><span class="period-track"><i style="--period:8"></i></span><bdi>8</bdi></div></div>
+  <p class="period-static">The first period lasts seven years. The new one lasts eight.</p>
+  <div class="period-control" hidden>
+    <span id="year-label">Years since closure</span>
+    <bdi id="year-value" dir="ltr">7</bdi>
+    <input id="proof-years" aria-labelledby="year-label" type="range" min="0" max="9" value="7" step="1" dir="ltr"/>
+    <output for="proof-years"></output>
+  </div>
+</details>
 </div>
 <div class="support">
 <div class="shortcuts"><a href="start/"><svg class="play-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke="none"/></svg>1-min setup</a>
 <a href="#tour">Product tour</a>
 <a href="#transcript">Try a transcript</a>
 <a href="../docs/en/">Handbook</a>
-<button type="button" aria-controls="downloads" aria-expanded="false" hidden>Downloads<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
-<div id="downloads"><a class="btn" href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">Download <bdi>v1.0.0</bdi></a>
+<button type="button" aria-controls="downloads" aria-expanded="false" hidden>Release details<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+<div id="downloads"><a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">Download source <bdi>v1.0.0</bdi></a>
 <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS"><bdi>SHA256SUMS</bdi></a>
 <a href="https://github.com/GhaylStack/ghayl-ai/releases/tag/v1.0.0">Release notes</a>
 <a href="#results">Evaluation</a>

@@ -93,6 +93,56 @@
 .proof-paper blockquote {margin-block: 10px 0;font: 1.17rem/1.55 Georgia,serif}
 [dir=rtl] .proof-paper blockquote {font: 500 1.15rem/1.7 Tajawal,Arial,sans-serif}
 .proof-paper mark {background: var(--highlighter);color: inherit;box-decoration-break: clone}
+.hero-archive {display: flex;align-items: center;flex-wrap: wrap;gap: 4px 20px;margin-top: 10px}
+.hero-archive a {display: inline-flex;align-items: center;gap: 5px;min-height: 40px;font-size: .98rem;font-weight: 700}
+.hero-archive a + a {color: var(--muted);font-weight: 500}
+.hero-archive bdi {font-family: ui-monospace,monospace;font-size: .86em}
+.proof-compare {border-top: 1px solid var(--border);margin-top: 5px;--elapsed: 7}
+.proof-compare summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-top: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.proof-compare summary::-webkit-details-marker {display: none}
+.proof-compare summary::after {content: "+";font: 1.5rem/1 monospace;margin-inline-start: auto;color: var(--link)}
+.proof-compare[open] summary::after {content: "−"}
+.proof-compare summary svg {width: 20px;flex-shrink: 0;color: var(--link)}
+.proof-compare p {color: var(--muted);line-height: 1.5;font-size: .99rem}
+.periods {margin: 18px 0;display: grid;gap: 10px}
+.periods > div {display: grid;align-items: center;grid-template-columns: 20px 1fr 15px;gap: 14px;font: 700 .92rem/1.35 ui-monospace,monospace}
+.period-track {
+  position: relative;
+  background: repeating-linear-gradient(to right, var(--border) 0 1px,transparent 1px calc(100% / 9)), var(--bg);
+  height: 16px;
+  border-inline-end: 1px solid var(--border);
+}
+.period-track i {
+  display: block;
+  background: linear-gradient(to right, #0fa7bc, #65decf);
+  width: calc(var(--period) * 100% / 9);
+  height: 100%;
+  transform-origin: left;
+  border-radius: 0 4px 4px 0;
+}
+.periods > div:last-child i {background: linear-gradient(to right, #c38118, #ffdf80)}
+.period-track::after {
+  position: absolute;
+  inset: -7px auto -7px calc(var(--elapsed) * 100% / 9 - 1px);
+  content: "";
+  width: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+.period-control {display: grid;grid-template-columns: 1fr auto;font-size: 1rem}
+.period-control bdi {font-weight: 700}
+/* Match the thumb endpoints to the year scale above, in both language directions. */
+.period-control input {grid-column: 1/-1;width: calc(100% - 47px);accent-color: var(--link);margin: 0 21px 0 26px;cursor: pointer;height: 40px}
+.period-control output {grid-column: 1/-1;font-weight: 700;color: var(--link);line-height: 1.5;min-height: 3em}
 @supports selector(:has(*)) {
   .proof-slide {display: none}
   .proof:has([value=retention]:checked) [data-reading=retention],
@@ -104,6 +154,11 @@
   .proof-slide {margin-block-start: 24px}
 }
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .proof-paper {transform-origin: top center;animation: lift-page .46s ease-out}
+  html:not(.motion-paused) .proof-compare[open] .period-track i {animation: compare-length .42s ease-out backwards}
+  html:not(.motion-paused) .proof-compare[open] .periods > div + div i {animation-delay: .12s}
+  @keyframes lift-page {from {opacity: .6;transform: perspective(640px) rotateX(-18deg) translateY(8px)}}
+  @keyframes compare-length {from {transform: scaleX(0)}}
   html:not(.motion-paused) .proof-paper mark {
     background: linear-gradient(var(--highlighter) 0 0) no-repeat;
     animation: proof-underline .48s ease-out;
@@ -112,6 +167,7 @@
   @keyframes proof-underline {from {background-size: 0 100%} to {background-size: 100% 100%}}
 }
 @media (max-width: 850px) {
+  .hero-archive {justify-content: center}
   .hero-grid .proof {grid-area: auto;width: min(100%, 520px);justify-self: center;margin: 4px 0 12px}
 }
 @media (max-width: 420px) {
@@ -168,6 +224,8 @@
   grid-template-columns: repeat(5, minmax(0,1fr));
   margin-block: 24px;
   background: repeating-linear-gradient(90deg, #c2fafa10 0 1px, transparent 1px 4%);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
 }
 .lab-wave button {min-width: 0;border: 0;border-radius: 6px;background: transparent;color: #82dadf;padding: 10px 0 6px}
 .lab-wave button:hover:enabled {background: #f1ffff10}
@@ -192,6 +250,14 @@
 .lab-step output {color: #d3ebfc;font-weight: 500;margin-inline-end: auto}
 .transcript-lab .lab-note {grid-column: 1/-1;color: var(--muted);font-size: .94rem;max-width: none}
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .reading-visible .lab-wave button {animation: waveform-hit .53s cubic-bezier(.2,.9,.4,1) backwards}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(2) {animation-delay: .07s}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(3) {animation-delay: .14s}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(4) {animation-delay: .21s}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(5) {animation-delay: .28s}
+  html:not(.motion-paused) :is(.try-preview, .ask-capture, .handoff).reading-visible {animation: reveal-reading .58s cubic-bezier(.23,.74,.28,1)}
+  @keyframes waveform-hit {from {opacity: .4;transform: scaleY(.36)}}
+  @keyframes reveal-reading {from {opacity: .62;translate: 0 14px;clip-path: inset(5% 0 8% round 10px)}}
   html:not(.motion-paused) .lab-quotes blockquote {animation: reveal-cue .25s ease-out}
   @keyframes reveal-cue {from {opacity: .5;transform: translateY(4px)}}
 }
