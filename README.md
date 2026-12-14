@@ -8,7 +8,8 @@ Ghayl AI is a free, open-source workspace for searching documents and transcribi
 <p align="center">
   <a href="https://ghaylstack.github.io/ghayl-ai/en/demo/"><strong>Try the interactive demo</strong></a> ·
   <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=en#install"><strong>Setup options</strong></a> ·
-  <a href="docs/CLI.md">CLI on main only</a>
+  <a href="docs/CLI.md">CLI on main only</a> ·
+  <a href="docs/features/citation-context.md">Read a citation in context (source build)</a>
 </p>
 
 <p align="center">

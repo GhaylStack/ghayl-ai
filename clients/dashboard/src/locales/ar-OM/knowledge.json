@@ -1,4 +1,8 @@
 {
+  "showSourceContext": "عرض المقاطع المجاورة",
+  "hideSourceContext": "عرض المقطع المستشهد به فقط",
+  "citedPassage": "المقطع المستشهد به",
+  "contextPassage": "السياق",
   "reviewHeading": "اعتماد المصدر المؤسسي",
   "reviewChecking": "جارٍ التحقق من حالة اعتماد هذا الإصدار…",
   "reviewUnavailable": "تعذّر التحقق من حالة الاعتماد.",
