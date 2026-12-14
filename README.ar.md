@@ -1,3 +1,9 @@
+<p align="center" dir="rtl">
+  <a href="https://ghaylstack.github.io/ghayl-ai/ar/demo/"><strong>جرّب طرح سؤال ←</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/GhaylStack/ghayl-ai/archive/refs/tags/v1.0.0.zip"><strong>تنزيل المصدر <bdi>ZIP · v1.0.0</bdi></strong></a> &nbsp;·&nbsp;
+  <a href="#run-locally"><strong>التشغيل المحلي</strong></a>
+</p>
+
 <p align="center">
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/"><img src="branding/showcase/cover-ar.svg" width="100%" alt="غيل AI — اسأل مستنداتك وراجع المصدر"></a>
 </p>
@@ -6,18 +12,11 @@
 غيل AI مساحة عمل مجانية ومفتوحة المصدر للبحث في المستندات وتفريغ التسجيلات على خوادم مؤسستك. افتح أي استشهاد لتقرأ النص وتعرف إصدار المستند الذي استندت إليه الإجابة.</p>
 
 <p align="center" dir="rtl">
-  <a href="https://ghaylstack.github.io/ghayl-ai/ar/demo/"><strong>جرّب غيل AI الآن</strong></a> ·
-  <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=ar#install"><strong>خيارات التثبيت</strong></a> ·
-  <a href="docs/CLI.md">أداة الأوامر في فرع main فقط</a> ·
-  <a href="docs/features/citation-context.md#ar">قراءة الاستشهاد في سياقه عند البناء من المصدر</a> ·
-  <a href="docs/features/transcript-review.md#ar">البحث عن قرار في تفريغ اجتماع عند البناء من المصدر</a>
-</p>
-
-<p align="center" dir="rtl">
+  <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=ar#install">خيارات التثبيت</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/start/">شرح التشغيل خطوة بخطوة</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/ar/#tour">جولة في المنتج</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/docs/ar/">دليل المطوّر</a> ·
-  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">تنزيل المصدر</a>
+  <a href="https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz">حزمة الإصدار <bdi>tar.gz</bdi></a>
 </p>
 
 <p align="center">
@@ -73,7 +72,11 @@
 
 [استكشف البنية التقنية](https://ghaylstack.github.io/ghayl-ai/ar/#architecture) · [منظومة التقنيات](https://ghaylstack.github.io/ghayl-ai/ar/#technology)
 
+<a id="run-locally"></a>
+
 ## التشغيل المحلي · الإصدار 1.0.0
+
+**هل نزّلت ملف ZIP؟** ينشئه GitHub من وسم الإصدار v1.0.0. فكّ الضغط وابدأ بالخطوة الثانية من مجلد المشروع. للتحقّق من التنزيل باستخدام البصمة المنشورة، استخدم حزمة tar.gz أدناه.
 
 [نزّل حزمة المصدر](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/ghayl-ai-1.0.0.tar.gz) · [SHA256SUMS](https://github.com/GhaylStack/ghayl-ai/releases/download/v1.0.0/SHA256SUMS)
 
@@ -115,6 +118,8 @@ sha256sum -c SHA256SUMS &&
 راجع حالة كل خدمة في **النموذج والخدمات**. تتطلب قراءة الصور Tesseract وبيانات اللغة، وتحتاج صفحات PDF الممسوحة إلى Poppler. يتطلب التفريغ whisper.cpp ونموذج Whisper متعدد اللغات. طابق الأسماء والأرقام مع التسجيل الأصلي. الترجمة معطّلة افتراضيًا. تعمل موصلات المزامنة الآلية بالمحاكاة فقط. تتيح نسخة الكود هذه [استيراد مستند نصي يدويًا من Google Drive أو OneDrive أو SharePoint](docs/features/cloud-import.md) في نسخة خاصة مستقلة دون مزامنة تلقائية.
 
 </details>
+
+**ميزات في نسخة التطوير خارج الإصدار 1.0.0** · [سطر الأوامر](docs/CLI.md) · [قراءة سياق الاستشهاد](docs/features/citation-context.md#ar) · [البحث عن قرار في تفريغ اجتماع](docs/features/transcript-review.md#ar)
 
 ## نتائج التحقق من الإصدار
 
