@@ -34,26 +34,61 @@
     }
   }
   storage.set('ghayl.site.language', language);
+  // The website and handbook share a preference with the rest of GhaylStack.
+  // Keep a previously chosen product preference until the first shared change.
   const themeButton = document.querySelector('[data-theme-toggle]');
-  let theme = storage.get('ghayl.site.theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  if (!['light', 'dark'].includes(theme)) theme = 'light';
-  const applyTheme = () => {
-    html.dataset.theme = theme;
-    document.querySelectorAll('[data-ask-preview]').forEach(image => {
-      const path = '../assets/tour/ask-' + language + '-' + theme + '.png';
-      image.src = path;
-      const frame = image.closest('a.frame');
-      if (frame) frame.href = path;
-    });
-    themeButton?.setAttribute('aria-pressed', String(theme === 'dark'));
-  };
-  if (themeButton) {
-    themeButton.hidden = false;
-    themeButton.addEventListener('click', () => {
-      theme = theme === 'dark' ? 'light' : 'dark'; storage.set('ghayl.site.theme', theme); applyTheme();
-    });
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const legacyThemeKey = 'ghayl.site.theme';
+  function savedTheme() {
+    try {
+      for (const key of ['theme', legacyThemeKey]) {
+        const value = localStorage.getItem(key);
+        if (value === 'dark' || value === 'light') return value;
+      }
+    } catch { /* Storage is optional, including on local file previews. */ }
+    return null;
   }
-  applyTheme();
+  let selectedTheme = savedTheme();
+  function syncTheme() {
+    const root = document.documentElement;
+    const dark = selectedTheme ? selectedTheme === 'dark' : systemTheme.matches;
+    const name = dark ? 'dark' : 'light';
+    const ar = root.lang === 'ar';
+    root.dataset.theme = name;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#071827' : '#f5f9fb');
+    if (themeButton) {
+      const action = dark
+        ? (ar ? 'التبديل إلى السمة الفاتحة' : 'Switch to light theme')
+        : (ar ? 'التبديل إلى السمة الداكنة' : 'Switch to dark theme');
+      themeButton.setAttribute('aria-label', action);
+      themeButton.title = action;
+      themeButton.hidden = false;
+    }
+    // Keep open dialogs and non-script image links in sync with the chosen view.
+    for (const image of document.querySelectorAll('img[src*="assets/tour/"]')) {
+      const path = image.getAttribute('src');
+      const next = path.replace(/-(dark|light)\.png$/, '-' + name + '.png');
+      if (path !== next) image.setAttribute('src', next);
+      const link = image.closest('a');
+      if (link?.getAttribute('href')?.endsWith('.png')) link.setAttribute('href', next);
+    }
+  }
+  themeButton?.addEventListener('click', () => {
+    selectedTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', selectedTheme); } catch { /* Remains usable in memory. */ }
+    syncTheme();
+  });
+  systemTheme.addEventListener?.('change', () => { if (!selectedTheme) syncTheme(); });
+  window.addEventListener?.('storage', event => {
+    if (event.key === 'theme' || event.key === legacyThemeKey || event.key === null) {
+      selectedTheme = savedTheme();
+      syncTheme();
+    }
+  });
+  window.addEventListener?.('pageshow', event => {
+    if (event.persisted) { selectedTheme = savedTheme() || selectedTheme; syncTheme(); }
+  });
+  syncTheme();
   // Keep release links available when scripts are disabled.
   const downloadToggle = document.querySelector('.shortcuts button');
   if (downloadToggle) {

@@ -133,7 +133,7 @@ def header(prefix, other, homepage=False):
     if not release_details():
         sections = sections[2:]
     elif homepage:
-        sections.insert(0, ("status", "Start", "التشغيل"))
+        sections.append(("status", "Setup", "التشغيل"))
     links = ''.join(f'<a href="{prefix}{LANG}/#{key}">{t(en,ar)}</a>' for key,en,ar in sections)
     return f'''<a class="skip" href="#main">{t("Skip to content","الانتقال إلى المحتوى")}</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -142,8 +142,7 @@ def header(prefix, other, homepage=False):
 <div class="header-controls">
 <a class="control" data-language-link href="{other}" lang="{other_lang}" hreflang="{other_lang}" aria-label="{t('Read this page in Arabic','اقرأ هذه الصفحة بالإنجليزية')}">{t('العربية','English')}</a>
 <a class="control" data-search-link href="{prefix}docs/{LANG}/#search" aria-keyshortcuts="Control+k Meta+k" aria-label="{t('Search documentation','البحث في التوثيق')}">{icon("search")}<kbd>Ctrl K</kbd></a>
-<button type="button" class="control" data-theme-toggle aria-pressed="false" aria-label="{t('Toggle dark mode','تبديل الوضع الداكن')}" hidden>
-<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+<button id="theme" type="button" class="control" data-theme-toggle aria-label="{t('Switch to dark theme','التبديل إلى السمة الداكنة')}" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M20.8 13.2A9 9 0 0 1 10.8 3.2a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></g></svg></button>
 <a class="git" href="https://github.com/GhaylStack/ghayl-ai"><img src="{prefix}assets/tech/github.png" alt="GitHub" width="22" height="22"/></a></div>
 </div></header>'''
 
@@ -196,7 +195,7 @@ def layout(title, content, prefix, other, description="", redirect=None):
                 '<meta property="og:type" content="website"/>'
                 '<meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/>')
     return f'''<!doctype html>
-<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head>{body}{header(prefix,other,homepage)}{content}{footer(prefix)}{search}</body></html>'''
+<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('theme')||localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head>{body}{header(prefix,other,homepage)}{content}{footer(prefix)}{search}</body></html>'''
 
 
 def render_blocks(blocks):
@@ -495,17 +494,17 @@ def tour():
          ("Open the retrieved source from a saved run. If its version or your access changes, the affected result is hidden.",
           "افتح المصدر من سجل تشغيل المسار. إذا تغيّر الإصدار أو سُحبت صلاحيتك، يحجب النظام النتيجة التي اعتمدت على هذا المصدر."),
          guide("automation", 2)),
-        ("audio", ("Search a recording", "ابحث في تسجيل"),
+        ("audio", ("Prepare a recording", "جهّز تسجيلًا"),
          ("Save the transcript and segment times in your library. Keep the original audio to check names and numbers.",
           "احفظ التفريغ وتوقيت المقاطع في المكتبة. احتفظ بالتسجيل الأصلي لمراجعة الأسماء والأرقام."),
          guide("processing", 2)),
     ]:
-        path = f"../assets/tour/{key}-{LANG}.png"
+        path = f"../assets/tour/{key}-{LANG}-light.png"
         w, height = (390, 844) if LANG == "ar" else (1440, 1000)
         gallery += f'''<figure class="scene capture" id="scene-{key}">
 <a class="frame" href="{path}">{currents()}<img loading="lazy" src="{path}" width="{w}" height="{height}" alt="{t(*title)}"/>
 <span>{t("Enlarge screenshot","تكبير اللقطة")}{UP_RIGHT}</span></a>
-<figcaption><small>{t("Earlier web capture · Sample data","لقطة سابقة لواجهة الويب · بيانات تجريبية")}</small>
+<figcaption><small>{t("Web dashboard · Sample data","لوحة الويب · بيانات تجريبية")}</small>
 {h(*title,3)}{p(*copy)}<a href="{target}">{t("Read the guide","اقرأ الدليل")}{NEXT}</a></figcaption></figure>'''
     title = heading(1, ("PRODUCT TOUR", "جولة في المنتج"),
                     ("Follow an answer to its source.", "تتبّع الإجابة إلى مصدرها."),
@@ -934,7 +933,7 @@ def home(pages):
 </div>
 {source_example()}
 </div></section>
-{tech_strip()}{transcript_example()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
+{tech_strip()}{tour()}{transcript_example()}{getting_started()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
 
 
 if __name__ == "__main__":
