@@ -71,6 +71,10 @@
     },
     {
       "type": "paragraph",
+      "text": "The supplied API settings use loopback addresses for embedding and generation. Each service has its own AllowRemoteEndpoint setting. If you enable a remote service, questions or document text can reach that endpoint for processing. Check the effective addresses and how the service handles data before adding private material."
+    },
+    {
+      "type": "paragraph",
       "text": "Keep database credentials and signing keys private, restrict model endpoints to the intended local network, apply migrations deliberately, and verify actual roles using separate accounts. Use read-only mounts for approved source folders. Filesystem configuration is trusted operator input; a connector is not a sandbox for hostile local writers."
     },
     {

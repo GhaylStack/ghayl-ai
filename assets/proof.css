@@ -1,0 +1,271 @@
+/* Homepage reading exercise. The native radio group works without a script. */
+.hero-grid .proof {
+  --ink: #0b2b40;
+  --highlighter: #f8dd85;
+  position: relative;
+  isolation: isolate;
+  grid-area: 1/2/3/3;
+  text-align: start;
+  margin: 28px 12px 34px 22px;
+  padding: clamp(18px, 2.2vw, 34px);
+  border: 1px solid var(--border);
+  border-radius: 12px 34px 12px 12px;
+  background: radial-gradient(ellipse at 100% 0%, #12b8c423, transparent 68%), var(--surface);
+  box-shadow: 0 24px 56px -24px #07182766, 0 8px 0 -3px var(--border), 0 16px 0 -6px var(--soft);
+}
+.proof-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: .89rem;
+  font-weight: 500;
+}
+.proof fieldset {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  margin: 18px 0 22px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.proof legend, .proof label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.proof label span {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  height: 100%;
+  border-radius: 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: .95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.proof label:hover span {color: var(--link)}
+.proof input:checked + span {background: var(--text);color: var(--surface)}
+.proof input:focus-visible + span {outline: 3px solid var(--link);outline-offset: 2px}
+.proof-question {font-size: clamp(1rem, 1.38vw, 1.2rem);font-weight: 500}
+.proof-slide > strong {
+  display: block;
+  font-size: clamp(2rem, 3.3vw, 3rem);
+  line-height: 1.3;
+  letter-spacing: -.04em;
+  margin-block: 9px 0;
+  color: var(--link);
+}
+[dir=rtl] .proof-slide > strong {letter-spacing: normal;line-height: 1.55}
+.proof-slide > p {font-size: 1rem;color: var(--muted);line-height: 1.55}
+.proof-slide > a {display: inline-flex;align-items: center;gap: 10px;font-weight: 700;min-height: 44px;margin-block-start: 12px}
+.proof-slide > a svg {width: 17px}
+[dir=rtl] .proof-slide > a svg {transform: scaleX(-1)}
+.proof-paper {
+  position: relative;
+  margin-block-start: 22px;
+  padding: 16px 20px;
+  background: #fffdf5;
+  border: 1px solid #dcdacf;
+  border-inline-start: 5px solid #e4b744;
+  border-radius: 3px;
+  color: var(--ink);
+  box-shadow: 0 7px 18px -10px #07182780;
+}
+.proof-paper::before {
+  content: "";
+  position: absolute;
+  inset: 6px 10px -7px;
+  background: #e9e5d9;
+  border-radius: 3px;
+  transform: rotate(-1.3deg);
+  z-index: -1;
+}
+.proof-paper > div {display: flex;align-items: center;gap: 7px;font-size: .9rem;font-weight: 700}
+.proof-paper svg {width: 20px;flex-shrink: 0}
+.proof-paper bdi {font: 600 .79rem ui-monospace,monospace;margin-inline-start: auto}
+.proof-paper blockquote {margin-block: 10px 0;font: 1.17rem/1.55 Georgia,serif}
+[dir=rtl] .proof-paper blockquote {font: 500 1.15rem/1.7 Tajawal,Arial,sans-serif}
+.proof-paper mark {background: var(--highlighter);color: inherit;box-decoration-break: clone}
+.hero-archive {display: flex;align-items: center;flex-wrap: wrap;gap: 4px 20px;margin-top: 10px}
+.hero-archive a {display: inline-flex;align-items: center;gap: 5px;min-height: 40px;font-size: .98rem;font-weight: 700}
+.hero-archive a + a {color: var(--muted);font-weight: 500}
+.hero-archive bdi {font-family: ui-monospace,monospace;font-size: .86em}
+.proof-compare {border-top: 1px solid var(--border);margin-top: 5px;--elapsed: 7}
+.proof-compare summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-top: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.proof-compare summary::-webkit-details-marker {display: none}
+.proof-compare summary::after {content: "+";font: 1.5rem/1 monospace;margin-inline-start: auto;color: var(--link)}
+.proof-compare[open] summary::after {content: "−"}
+.proof-compare summary svg {width: 20px;flex-shrink: 0;color: var(--link)}
+.proof-compare p {color: var(--muted);line-height: 1.5;font-size: .99rem}
+.periods {margin: 18px 0;display: grid;gap: 10px}
+.periods > div {display: grid;align-items: center;grid-template-columns: 20px 1fr 15px;gap: 14px;font: 700 .92rem/1.35 ui-monospace,monospace}
+.period-track {
+  position: relative;
+  background: repeating-linear-gradient(to right, var(--border) 0 1px,transparent 1px calc(100% / 9)), var(--bg);
+  height: 16px;
+  border-inline-end: 1px solid var(--border);
+}
+.period-track i {
+  display: block;
+  background: linear-gradient(to right, #0fa7bc, #65decf);
+  width: calc(var(--period) * 100% / 9);
+  height: 100%;
+  transform-origin: left;
+  border-radius: 0 4px 4px 0;
+}
+.periods > div:last-child i {background: linear-gradient(to right, #c38118, #ffdf80)}
+.period-track::after {
+  position: absolute;
+  inset: -7px auto -7px calc(var(--elapsed) * 100% / 9 - 1px);
+  content: "";
+  width: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+.period-control {display: grid;grid-template-columns: 1fr auto;font-size: 1rem}
+.period-control bdi {font-weight: 700}
+/* Match the thumb endpoints to the year scale above, in both language directions. */
+.period-control input {grid-column: 1/-1;width: calc(100% - 47px);accent-color: var(--link);margin: 0 21px 0 26px;cursor: pointer;height: 40px}
+.period-control output {grid-column: 1/-1;font-weight: 700;color: var(--link);line-height: 1.5;min-height: 3em}
+@supports selector(:has(*)) {
+  .proof-slide {display: none}
+  .proof:has([value=retention]:checked) [data-reading=retention],
+  .proof:has([value=revision]:checked) [data-reading=revision],
+  .proof:has([value=approval]:checked) [data-reading=approval] {display: block}
+}
+@supports not selector(:has(*)) {
+  .proof fieldset {display: none}
+  .proof-slide {margin-block-start: 24px}
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .proof-paper {transform-origin: top center;animation: lift-page .46s ease-out}
+  html:not(.motion-paused) .proof-compare[open] .period-track i {animation: compare-length .42s ease-out backwards}
+  html:not(.motion-paused) .proof-compare[open] .periods > div + div i {animation-delay: .12s}
+  @keyframes lift-page {from {opacity: .6;transform: perspective(640px) rotateX(-18deg) translateY(8px)}}
+  @keyframes compare-length {from {transform: scaleX(0)}}
+  html:not(.motion-paused) .proof-paper mark {
+    background: linear-gradient(var(--highlighter) 0 0) no-repeat;
+    animation: proof-underline .48s ease-out;
+  }
+  [dir=rtl] .proof-paper mark {background-position: right}
+  @keyframes proof-underline {from {background-size: 0 100%} to {background-size: 100% 100%}}
+}
+@media (max-width: 850px) {
+  .hero-archive {justify-content: center}
+  .hero-grid .proof {grid-area: auto;width: min(100%, 520px);justify-self: center;margin: 4px 0 12px}
+}
+@media (max-width: 420px) {
+  .hero-grid .proof {padding: 16px}
+  .proof label span {font-size: .83rem}
+  .proof-paper {padding: 12px}
+  .proof-paper > div {font-size: .8rem}
+  .proof-slide > strong {font-size: 2rem}
+}
+@media (forced-colors: active) {
+  .proof input:checked + span {outline: 2px solid Highlight}
+  .proof-paper mark {text-decoration: underline}
+}
+
+/* Reading a meeting, with the timeline always running left to right. */
+.transcript-lab {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 20px clamp(30px, 5vw, 84px);
+  border-block-end: 1px solid var(--border);
+}
+.lab-intro small {color: var(--link);font-weight: 700;letter-spacing: .14em}
+.lab-intro p {color: var(--muted);line-height: 1.65;font-size: 1.06rem}
+.lab-intro > a {display: inline-flex;align-items: center;min-height: 44px;margin-block-start: 10px;font-weight: 700}
+.lab-find {margin-block-start: 20px}
+.lab-find label {font-weight: 700}
+.lab-find > div {display: flex;align-items: center;gap: 9px;margin-top: 8px}
+.lab-find > div:first-of-type {padding-inline-start: 12px;background: var(--surface);border: 1px solid var(--border);border-radius: 12px}
+.lab-find svg {width: 21px;flex-shrink: 0;color: var(--link)}
+.lab-find input {flex: 1;min-width: 0;width: 100%;height: 44px;background: transparent;border: 0}
+.lab-find input::-webkit-search-cancel-button {display: none}
+.lab-find [data-reset] {font: 1.5rem/1 Arial, sans-serif;border: 0;background: transparent;width: 44px;height: 44px}
+.lab-find [data-reset]:disabled {opacity: .4;cursor: default}
+.lab-keywords {flex-wrap: wrap}
+.lab-keywords button {padding: 4px 10px;min-height: 38px;font-size: .95rem}
+.lab-tape {
+  --accent: #ffda78;
+  --link: #45dde4;
+  min-width: 0;
+  color: #f0faff;
+  padding: clamp(18px, 3.2vw, 42px);
+  border-radius: 26px 8px;
+  border: 1px solid #2d586e;
+  box-shadow: 0 25px 44px -22px #07182759;
+  background:
+    radial-gradient(ellipse at 65% 0%, #0b939358, transparent 64%),
+    radial-gradient(ellipse at 0 100%, #23557770, transparent 68%), #071c2b;
+}
+.lab-tape figcaption {display: flex;align-items: center;gap: 12px;color: #c8e0ea;font-size: .95rem}
+.lab-tape figcaption svg {width: 26px;flex-shrink: 0;color: var(--cyan)}
+.lab-wave {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0,1fr));
+  margin-block: 24px;
+  background: repeating-linear-gradient(90deg, #c2fafa10 0 1px, transparent 1px 4%);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.lab-wave button {min-width: 0;border: 0;border-radius: 6px;background: transparent;color: #82dadf;padding: 10px 0 6px}
+.lab-wave button:hover:enabled {background: #f1ffff10}
+.lab-wave button:disabled {opacity: .35;cursor: default}
+.lab-wave svg {width: 100%;height: clamp(76px, 7.1vw, 114px)}
+.lab-wave bdi {display: block;font: 500 clamp(.68rem,1.1vw,.85rem) ui-monospace,monospace;margin-block-start: 10px}
+.lab-wave button[aria-pressed=true] {
+  background: linear-gradient(#ffda781c,#ffda7804);
+  color: var(--accent);
+  box-shadow: inset 0 3px var(--accent),inset 0 -1px var(--accent);
+}
+.lab-wave button[aria-pressed=true] svg {filter: drop-shadow(0 0 8px #ffda7850)}
+.lab-quotes {min-height: 135px;display: grid;gap: 18px}
+.lab-quotes blockquote, .lab-quotes p {font-size: clamp(1.16rem, 1.87vw, 1.55rem);font-weight: 500;line-height: 1.48;color: inherit}
+[dir=rtl] .lab-quotes blockquote {line-height: 1.7}
+.lab-quotes bdi {display: block;color: var(--accent);font: 600 1rem ui-monospace,monospace;margin-block-end: 8px}
+.lab-step {display: flex;align-items: center;gap: 14px;border-top: 1px solid #345569;margin-top: 14px;padding-top: 16px}
+.lab-step button {display: grid;place-items: center;width: 44px;height: 44px;border: 1px solid #558196;border-radius: 50%;background: none;color: inherit}
+.lab-step button:enabled:hover {color: var(--cyan);border-color: currentColor}
+.lab-step button:disabled {opacity: .45;cursor: default}
+.lab-step button:first-child {transform: rotate(180deg)}
+.lab-step output {color: #d3ebfc;font-weight: 500;margin-inline-end: auto}
+.transcript-lab .lab-note {grid-column: 1/-1;color: var(--muted);font-size: .94rem;max-width: none}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-paused) .reading-visible .lab-wave button {animation: waveform-hit .53s cubic-bezier(.2,.9,.4,1) backwards}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(2) {animation-delay: .07s}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(3) {animation-delay: .14s}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(4) {animation-delay: .21s}
+  html:not(.motion-paused) .reading-visible .lab-wave button:nth-child(5) {animation-delay: .28s}
+  html:not(.motion-paused) :is(.try-preview, .ask-capture, .handoff).reading-visible {animation: reveal-reading .58s cubic-bezier(.23,.74,.28,1)}
+  @keyframes waveform-hit {from {opacity: .4;transform: scaleY(.36)}}
+  @keyframes reveal-reading {from {opacity: .62;translate: 0 14px;clip-path: inset(5% 0 8% round 10px)}}
+  html:not(.motion-paused) .lab-quotes blockquote {animation: reveal-cue .25s ease-out}
+  @keyframes reveal-cue {from {opacity: .5;transform: translateY(4px)}}
+}
+@media (max-width: 850px) {
+  .transcript-lab {grid-template-columns: minmax(0, 1fr)}
+  .lab-wave {margin-block: 18px}
+  .lab-quotes {min-height: 0}
+}
+@media (forced-colors: active) {
+  .lab-wave button[aria-pressed=true] {outline: 2px solid Highlight}
+}
