@@ -52,6 +52,16 @@ for (const lang of ["ar", "en"]) {
           await page.goto(base + lang + "/");
           await page.evaluate(() => document.fonts.ready);
           await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+          await expect(page.locator(".site-nav a")).toHaveCount(7);
+          await expect(page.locator(".hero .status-dot")).toBeVisible();
+          await expect(page.locator(".hero .actions > .btn")).toHaveCount(2);
+          await expect(page.locator(".hero .btn-primary")).toHaveAttribute("href", "demo/");
+          await expect(page.locator(".hero .actions > .btn").last()).toHaveAttribute("href", "../docs/" + lang + "/quickstart/");
+          await expect(page.locator(".technologies img")).toHaveCount(8);
+          const actions = await page.locator(".hero .actions").boundingBox();
+          const resources = await page.locator(".hero .support").boundingBox();
+          expect(resources.y).toBeGreaterThanOrEqual(actions.y + actions.height);
+          if (width < 620) expect(resources.y).toBeLessThan((await page.locator(".proof").boundingBox()).y);
           await expect(page.locator(".hero-archive a").first()).toHaveAttribute("href", /\/download\/v1\.0\.0\/ghayl-ai-1\.0\.0\.tar\.gz$/);
           await expect(page.locator(".hero-archive a").last()).toHaveAttribute("href", /\/SHA256SUMS$/);
           await page.locator("#proof-change").press("Enter");

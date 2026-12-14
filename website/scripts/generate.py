@@ -101,6 +101,7 @@ def release_links(hero=False):
     download = f"{base}/download/v{version}/"
     if hero:
         return (f'<a href="{download}ghayl-ai-{version}.tar.gz">'
+                '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>'
                 f'{t("Download source","تنزيل المصدر")} <bdi>v{version}</bdi></a>')
     return (f'<div class="actions"><a class="btn btn-primary" href="{download}ghayl-ai-{version}.tar.gz">'
             f'{t("Download", "تنزيل")} <bdi>v{version}</bdi></a>'
@@ -123,7 +124,7 @@ def measurement():
         f"أكمل التطبيق {completed}/50 طلبًا. قبل المراجعون {grounded}/40 إجابة موثقة و{abstained}/10 امتناعات.")
 
 
-def header(prefix, other):
+def header(prefix, other, homepage=False):
     other_lang = "en" if LANG == "ar" else "ar"
     sections = [
         ("tour", "Tour", "الجولة"), ("chooseTask", "Tasks", "المهام"), ("features", "Features", "الميزات"),
@@ -131,6 +132,8 @@ def header(prefix, other):
     ]
     if not release_details():
         sections = sections[2:]
+    elif homepage:
+        sections.insert(0, ("status", "Start", "التشغيل"))
     links = ''.join(f'<a href="{prefix}{LANG}/#{key}">{t(en,ar)}</a>' for key,en,ar in sections)
     return f'''<a class="skip" href="#main">{t("Skip to content","الانتقال إلى المحتوى")}</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -179,7 +182,9 @@ def layout(title, content, prefix, other, description="", redirect=None):
     if redirect:
         redirect_data = f' data-redirect-ar="{escape(redirect["ar"],quote=True)}" data-redirect-en="{escape(redirect["en"],quote=True)}"'
     meta = ""
-    if 'class="hero"' in content:
+    homepage = 'class="hero"' in content
+    body = '<body data-page="home">' if homepage else '<body>'
+    if homepage:
         url = f"https://ghaylstack.github.io/ghayl-ai/{LANG}/"
         summary = t("Search your own documents in Arabic and English and inspect each citation.",
                     "ابحث في مستنداتك بالعربية والإنجليزية وراجع مصدر كل إجابة.")
@@ -191,7 +196,7 @@ def layout(title, content, prefix, other, description="", redirect=None):
                 '<meta property="og:type" content="website"/>'
                 '<meta property="og:image" content="https://ghaylstack.github.io/ghayl-ai/assets/wadi-800.webp"/>')
     return f'''<!doctype html>
-<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head><body>{header(prefix,other)}{content}{footer(prefix)}{search}</body></html>'''
+<html lang="{LANG}" dir="{t('ltr','rtl')}"{redirect_data}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light dark"/><meta name="robots" content="{robots}"/><meta name="description" content="{escape(description or t('Search your documents in Arabic and English and inspect the cited sources.','ابحث في مستنداتك بالعربية والإنجليزية وراجع المصادر التي تستند إليها الإجابات.'),quote=True)}"/><title>{escape(title)} · Ghayl AI</title>{meta}<link rel="alternate" hreflang="{other_lang}" href="{other}"/><link rel="icon" href="{prefix}assets/ghayl-ai.svg" type="image/svg+xml"/><link rel="stylesheet" href="{prefix}assets/site.css?v={asset_version("site.css")}"/><script>try{{document.documentElement.dataset.theme=localStorage.getItem('ghayl.site.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}}catch{{}}</script><script defer src="{prefix}assets/site.js?v={asset_version("site.js")}"></script></head>{body}{header(prefix,other,homepage)}{content}{footer(prefix)}{search}</body></html>'''
 
 
 def render_blocks(blocks):
@@ -902,12 +907,12 @@ def home(pages):
         version = release_details()[0]
         base = "https://github.com/GhaylStack/ghayl-ai/releases"
         actions = f'''<div class="actions">
-<a class="btn btn-primary" href="demo/">{t("Try Ghayl AI","جرّب غيل AI الآن")}{NEXT}</a>
-<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل غيل محليًا")}{NEXT}</a></div>
-<div class="hero-archive">{release_links(hero=True)}<a href="{base}/download/v{version}/SHA256SUMS">{t("Verify SHA256","التحقق من البصمة")}</a></div>'''
+<a class="btn btn-primary" href="demo/">{t("Try the demo","جرّب غيل الآن")}{NEXT}</a>
+<a class="btn" href="{guide('quickstart')}">{t("Run locally","شغّل محليًا")}{NEXT}</a>
+<div class="hero-archive">{release_links(hero=True)}
+<a href="{base}/download/v{version}/SHA256SUMS" aria-label="{t('Verify SHA256','التحقق من البصمة')}" title="{t('Verify SHA256','التحقق من البصمة')}">{icon("shield")}</a></div></div>'''
         links = f'''<div class="support">
 <div class="shortcuts"><a href="start/">{PLAY}{t("1-min setup","شرح في دقيقة")}</a>
-<a href="#tour">{t("Product tour","جولة المنتج")}</a>
 <a href="#transcript">{t("Try a transcript","جرّب التفريغ")}</a>
 <a href="../docs/{LANG}/">{t("Handbook","دليل المطوّر")}</a>
 <button type="button" aria-controls="downloads" aria-expanded="false" hidden>{t("Release details","تفاصيل الإصدار")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
@@ -920,14 +925,14 @@ def home(pages):
     return f'''<main id="main">
 <section class="hero"><div class="wrap hero-grid">{currents()}
 <div class="intro">
-<div class="eyebrow">{t("OPEN SOURCE · SELF-HOSTED","مفتوح المصدر · استضافة ذاتية")}</div>
+<div class="eyebrow"><i class="status-dot" aria-hidden="true"></i>{t("OPEN SOURCE · SELF-HOSTED","مفتوح المصدر · استضافة ذاتية")}</div>
 <h1>{t("Ask your documents.","اسأل مستنداتك")}<br/><em>{t("Check the source.","وراجع المصدر")}</em></h1>
 {p("Ask in Arabic or English. Open the exact passage behind an answer and check its version. You can run search and generation on your own servers.",
    "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. يمكنك تشغيل البحث وتوليد الإجابات على خوادمك.", "hero-copy")}
 {actions}
+{links}
 </div>
 {source_example()}
-{links}
 </div></section>
 {tech_strip()}{transcript_example()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''
 
