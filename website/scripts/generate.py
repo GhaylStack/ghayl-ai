@@ -166,7 +166,9 @@ def search_box(prefix, modal=False):
 
 @lru_cache(maxsize=2)
 def asset_version(filename):
-    return sha256((ROOT / "assets" / filename).read_bytes()).hexdigest()[:10]
+    # Match the repository's LF content when Git checks out text as CRLF.
+    content = (ROOT / "assets" / filename).read_bytes().replace(b"\r\n", b"\n")
+    return sha256(content).hexdigest()[:10]
 
 
 def layout(title, content, prefix, other, description="", redirect=None):
@@ -181,7 +183,8 @@ def layout(title, content, prefix, other, description="", redirect=None):
         url = f"https://ghaylstack.github.io/ghayl-ai/{LANG}/"
         summary = t("Search your own documents in Arabic and English and inspect each citation.",
                     "ابحث في مستنداتك بالعربية والإنجليزية وراجع مصدر كل إجابة.")
-        meta = (f'<link rel="canonical" href="{url}"/><meta property="og:url" content="{url}"/>'
+        meta = (f'<link rel="stylesheet" href="{prefix}assets/proof.css?v={asset_version("proof.css")}"/>'
+                f'<link rel="canonical" href="{url}"/><meta property="og:url" content="{url}"/>'
                 f'<meta property="og:title" content="Ghayl AI · {escape(title)}"/>'
                 f'<meta property="og:description" content="{summary}"/>'
                 '<meta property="og:type" content="website"/>'
@@ -762,6 +765,49 @@ def handoff():
 </div><a class="btn btn-primary" href="{guide('knowledge',7)}">{t("Open the guide","افتح الدليل")}{NEXT}</a></section>'''
 
 
+def source_example():
+    """Three self-contained readings of the demo, also usable offline without scripts."""
+    cases = [
+        ("retention", t("Duration", "المدة"), 1,
+         t("How long do we keep a closed file?", "كم نحتفظ بالملف بعد إغلاقه؟"),
+         t("Seven years", "سبع سنوات"),
+         t("Count from the day the file closes.", "تبدأ المدة من يوم إغلاق الملف.")),
+        ("revision", t("Revision", "تعديل النص"), 2,
+         t("What changed in the second version?", "ما الذي تغيّر في الإصدار الثاني؟"),
+         t("Eight years", "ثماني سنوات"),
+         t("The period changed. The start date stayed the same.", "تغيّرت المدة وبقي تاريخ بدايتها كما هو.")),
+        ("approval", t("Approval", "الموافقة"), 1,
+         t("Who can approve disposal?", "من يملك صلاحية الموافقة على الإتلاف؟"),
+         t("Unspecified", "غير محدّد"),
+         t("The policy names no approver.", "لا تسمّي السياسة جهة الموافقة.")),
+    ]
+    controls, slides = [], []
+    for i, (key, tab, version, question, answer, note) in enumerate(cases):
+        controls.append(f'<label><input type="radio" name="proof" value="{key}"{" checked" if i == 0 else ""}/><span>{tab}</span></label>')
+        period = t("seven years", "سبع سنوات") if version == 1 else t("eight years", "ثماني سنوات")
+        if key != "approval":
+            period = f'<mark>{period}</mark>'
+        clause = t(f"Keep records for {period} from the date the file is closed.",
+                   f"تُحفظ السجلات لمدة {period} من تاريخ إغلاق الملف.")
+        link = f'<a href="demo/#{key}">{t("Check this example","تحقّق من المثال")}{NEXT}</a>' if release_details() else ""
+        slides.append(f'''<div class="proof-slide" data-reading="{key}">
+  <div class="proof-question">{question}</div>
+  <strong>{answer}</strong>
+  <p>{note}</p>
+  <div class="proof-paper">
+    <div>{icon("source")}{t("Records retention policy","سياسة الاحتفاظ بالسجلات")} <bdi dir="ltr">v{version}</bdi></div>
+    <blockquote>{clause}</blockquote>
+  </div>
+  {link}
+</div>''')
+    return f'''<div class="proof">
+  <div class="proof-caption"><img src="../assets/ghayl-ai.svg" width="26" height="28" alt=""/>
+    {t("Fictional policy · Sample answers","سياسة افتراضية · إجابات توضيحية")}</div>
+  <fieldset><legend>{t("Choose a question","اختر سؤالًا")}</legend>{"".join(controls)}</fieldset>
+  <div aria-live="polite">{"".join(slides)}</div>
+</div>'''
+
+
 def home(pages):
     actions = links = ""
     if release_details():
@@ -790,12 +836,7 @@ def home(pages):
    "اطرح سؤالك بالعربية أو الإنجليزية. افتح النص الذي استندت إليه الإجابة وتحقّق من إصداره. تبقى مستنداتك ونماذجك على خوادمك.", "hero-copy")}
 {actions}
 </div>
-<div class="wadi"><img src="../assets/wadi-800.webp" width="800" height="800" fetchpriority="high"
-srcset="../assets/wadi-480.webp 480w, ../assets/wadi-800.webp 800w, ../assets/wadi-1200.webp 1200w"
-sizes="(max-width:510px) 91vw, (max-width:850px) 460px, (max-width:1275px) 41vw, 522px"
-alt="{t("The Ghayl AI mark above an illuminated wadi","شعار غيل AI فوق مياه الوادي المضيئة")}"/>
-<svg class="water" viewBox="0 0 420 420" aria-hidden="true"><path pathLength="100" d="M207 313 C194 316 184 319 201 321 S244 324 235 329 S161 340 178 345 S275 351 245 361 S145 375 183 384 S259 397 198 418"/><path pathLength="100" d="M210 314 C190 318 196 320 216 322 S254 327 230 332 S166 340 188 346 S273 350 252 361 S155 377 194 385 S269 399 221 420"/></svg>
-</div>
+{source_example()}
 {links}
 </div></section>
 {tech_strip()}{getting_started()}{tour()}{directory()}{architecture()}{technology()}{setup(pages)}{metrics()}{resources_grid()}{handoff()}</main>'''

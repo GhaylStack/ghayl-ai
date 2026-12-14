@@ -17,6 +17,10 @@ node website/scripts/test-motion.cjs
 
 The product tour combines a fictional policy example and two older live captures in each language. The nine feature links target specific handbook sections. The home page obtains its evaluation counts from the validated release record. Global search and the handbook share a local index. The header link opens the handbook when dialog support is absent. Check the guide links whenever you reorder headings.
 
+The homepage uses native radio controls to compare a fictional policy, an amendment and a question the policy cannot answer. It runs without JavaScript or a model. With the dashboard dependencies and Playwright Chromium installed, run `node clients/dashboard/node_modules/playwright/cli.js test website/scripts/test-proof.spec.cjs --browser chromium` from the repository root to check the generated pages, keyboard navigation and demo links.
+
+تتيح الصفحة الرئيسية مقارنة سياسة افتراضية وتعديلها وسؤال لا يجيب عنه النص. يعمل المثال دون تشغيل نموذج أو جافاسكربت. يتحقّق اختبار المتصفح من اختيار المثال بلوحة المفاتيح والوصول إلى التمرين المطابق في اللغتين.
+
 Edit paired blocks in `content/ar/` and `content/en/` and regenerate. Keep commands identical in both languages. The generator writes the homepages, documentation, fallback pages and full-text search indexes. The validator checks local links, HTML structure, language pairs, search data and source paths. It reports external URLs without fetching them. Check links to the published package and release independently.
 
 For local preview, copy the site export into a directory named `ghayl-ai` under an otherwise empty parent. Run `python3 -m http.server 8000 --bind 127.0.0.1` from that parent. Open `http://127.0.0.1:8000/ghayl-ai/`. Check the language switch on a deep article, search in both languages, theme switching and the recovery links on `404.html`.

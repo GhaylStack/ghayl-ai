@@ -152,5 +152,21 @@ class PublicationContractTests(unittest.TestCase):
             page.write_text(page.read_text(encoding='utf-8') + broken_link, encoding='utf-8')
             self.assertTrue(any('missing local anchor'in error for error in validator.validate_site(root)['errors']))
 
+    def test_text_asset_versions_are_stable_across_windows_and_linux(self):
+        root = self.root / 'site'
+        shutil.copytree(validator.SITE, root, ignore=shutil.ignore_patterns('__pycache__'))
+        pages = ('ar/index.html', 'en/index.html', 'ar/demo/index.html', 'en/start/index.html')
+
+        def render(newline):
+            for pattern in ('*.css', '*.js'):
+                for asset in (root / 'assets').rglob(pattern):
+                    data = asset.read_bytes().replace(b'\r\n', b'\n')
+                    asset.write_bytes(data.replace(b'\n', newline))
+            subprocess.run([sys.executable, '-B', str(root / 'scripts/generate.py')],
+                           check=True, capture_output=True)
+            return [ (root / page).read_text(encoding='utf-8') for page in pages ]
+
+        self.assertEqual(render(b'\n'), render(b'\r\n'))
+
 
 if __name__=='__main__':unittest.main()
