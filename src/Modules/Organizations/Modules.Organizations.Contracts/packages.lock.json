@@ -23,30 +23,30 @@
       "GhaylAI.Framework.Shared": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.0, )",
-          "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
+          "Finbuckle.MultiTenant": "[10.2.1, )",
+          "Finbuckle.MultiTenant.Abstractions": "[10.2.1, )",
           "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },
       "Finbuckle.MultiTenant": {
         "type": "CentralTransitive",
-        "requested": "[10.2.0, )",
-        "resolved": "10.2.0",
-        "contentHash": "KgTaLc3I4LecseTTJEufIcTsHtVXTJ3vV5IkGuqNcR1UmNzyQj3C5Xb9EgRtZw8SN/F6bh1qxjgscSoJjDk8qg==",
+        "requested": "[10.2.1, )",
+        "resolved": "10.2.1",
+        "contentHash": "ICAXaDCasKxYzm2Ugkfx4LhrNmVUub/13GvvhUTO9epvRRQhlSHOpQEZe2zNciXvCISKRJi13E+nnFXueH6zbw==",
         "dependencies": {
-          "Finbuckle.MultiTenant.Abstractions": "10.2.0",
-          "Microsoft.Extensions.Configuration": "10.0.15",
-          "Microsoft.Extensions.DependencyInjection": "10.0.15",
-          "Microsoft.Extensions.Http": "10.0.15",
-          "Microsoft.Extensions.Logging": "10.0.15",
-          "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.15"
+          "Finbuckle.MultiTenant.Abstractions": "10.2.1",
+          "Microsoft.Extensions.Configuration": "10.0.16",
+          "Microsoft.Extensions.DependencyInjection": "10.0.16",
+          "Microsoft.Extensions.Http": "10.0.16",
+          "Microsoft.Extensions.Logging": "10.0.16",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "10.0.16"
         }
       },
       "Finbuckle.MultiTenant.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.2.0, )",
-        "resolved": "10.2.0",
-        "contentHash": "COx11f0QcUrZbztT5E791sT3uqHVmPyIPe2Q/xe16XdFKWQ7aLI+ISF5d2yEv12Eq5CQ31CtvyW5nTyRMHLxlw=="
+        "requested": "[10.2.1, )",
+        "resolved": "10.2.1",
+        "contentHash": "oi8xbJ6rWf2ysNcGA0N399KxQS7KCYLA2nRY5ldnR+mt2TYP4Kpr0H1zpsLVJw2khb8YO+NhviXh/0a19ZCPcw=="
       },
       "Microsoft.Extensions.Configuration": {
         "type": "CentralTransitive",

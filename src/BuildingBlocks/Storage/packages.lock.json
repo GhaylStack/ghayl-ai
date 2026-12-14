@@ -4,27 +4,27 @@
     "net11.0": {
       "AWSSDK.S3": {
         "type": "Direct",
-        "requested": "[4.1.4, )",
-        "resolved": "4.1.4",
-        "contentHash": "oV8t57o+Mi2qDdrPIwSjIxQO8xH4V4ltq2bNnwexka/xgi3o+JSxoSjb3uUIANoX2vQo7cE6kzUW0r/E3i00cA==",
+        "requested": "[4.1.4.4, )",
+        "resolved": "4.1.4.4",
+        "contentHash": "M2CH1sf6yvH6Tip8aVkc70xAwZXyGJY8Q7phy8PZvS1qcNVd62gkUMK01jdNEobrytFc+3SQkXDlsLOjP4KLnQ==",
         "dependencies": {
-          "AWSSDK.Core": "[4.1.1.3, 5.0.0)"
+          "AWSSDK.Core": "[4.1.4, 5.0.0)"
         }
       },
       "Finbuckle.MultiTenant": {
         "type": "Direct",
-        "requested": "[10.2.0, )",
-        "resolved": "10.2.0",
-        "contentHash": "KgTaLc3I4LecseTTJEufIcTsHtVXTJ3vV5IkGuqNcR1UmNzyQj3C5Xb9EgRtZw8SN/F6bh1qxjgscSoJjDk8qg==",
+        "requested": "[10.2.1, )",
+        "resolved": "10.2.1",
+        "contentHash": "ICAXaDCasKxYzm2Ugkfx4LhrNmVUub/13GvvhUTO9epvRRQhlSHOpQEZe2zNciXvCISKRJi13E+nnFXueH6zbw==",
         "dependencies": {
-          "Finbuckle.MultiTenant.Abstractions": "10.2.0"
+          "Finbuckle.MultiTenant.Abstractions": "10.2.1"
         }
       },
       "Finbuckle.MultiTenant.Abstractions": {
         "type": "Direct",
-        "requested": "[10.2.0, )",
-        "resolved": "10.2.0",
-        "contentHash": "COx11f0QcUrZbztT5E791sT3uqHVmPyIPe2Q/xe16XdFKWQ7aLI+ISF5d2yEv12Eq5CQ31CtvyW5nTyRMHLxlw=="
+        "requested": "[10.2.1, )",
+        "resolved": "10.2.1",
+        "contentHash": "oi8xbJ6rWf2ysNcGA0N399KxQS7KCYLA2nRY5ldnR+mt2TYP4Kpr0H1zpsLVJw2khb8YO+NhviXh/0a19ZCPcw=="
       },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
@@ -34,8 +34,8 @@
       },
       "AWSSDK.Core": {
         "type": "Transitive",
-        "resolved": "4.1.1.3",
-        "contentHash": "3RoXkLV9Fa9We4ZgafbWoBGhYGEeB9XJUWN7Nr0jTgQoJMhI6aIdv1QPZJ849/kl+udW/yiuRjSiA5VrU+S7bw==",
+        "resolved": "4.1.4",
+        "contentHash": "0oj3drBTz5vEYYgjbzjAYz9IOcM0IWS7/nqgLDpEX3XiO6IggEd0aiedccp2m1pxCImFR7gFxCNwrhZClsxnMg==",
         "dependencies": {
           "AWSSDK.Extensions.Numerics": "[4.1.0, 5.0.0)",
           "System.IO.Hashing": "11.0.0"
@@ -60,8 +60,8 @@
       "GhaylAI.Framework.Quota": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.0, )",
-          "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
+          "Finbuckle.MultiTenant": "[10.2.1, )",
+          "Finbuckle.MultiTenant.Abstractions": "[10.2.1, )",
           "GhaylAI.Framework.Core": "[1.0.0, )",
           "GhaylAI.Framework.Shared": "[1.0.0, )",
           "StackExchange.Redis": "[3.5.0, )"
@@ -70,8 +70,8 @@
       "GhaylAI.Framework.Shared": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.0, )",
-          "Finbuckle.MultiTenant.Abstractions": "[10.2.0, )",
+          "Finbuckle.MultiTenant": "[10.2.1, )",
+          "Finbuckle.MultiTenant.Abstractions": "[10.2.1, )",
           "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },
