@@ -1,10 +1,4 @@
 <p align="center">
-  <a href="https://ghaylstack.github.io/ghayl-ai/en/demo/"><strong>Try a sample question →</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/GhaylStack/ghayl-ai/archive/refs/tags/v1.0.0.zip"><strong>Download source ZIP · v1.0.0</strong></a> &nbsp;·&nbsp;
-  <a href="#run-locally"><strong>Run locally</strong></a>
-</p>
-
-<p align="center">
   <a href="https://ghaylstack.github.io/ghayl-ai/en/"><img src="branding/showcase/cover.svg" width="100%" alt="Ghayl AI — Ask your documents. Check the source."></a>
 </p>
 
@@ -12,7 +6,12 @@
 Ghayl AI is a free, open-source workspace for searching documents and transcribing recordings on your own servers. Each citation opens the passage and document version behind the answer.</p>
 
 <p align="center">
-  <a href="https://ghaylstack.github.io/easy/?app=ai&amp;lang=en#install">Setup options</a> ·
+  <a href="https://ghaylstack.github.io/ghayl-ai/en/demo/"><strong>Try a sample question →</strong></a> ·
+  <a href="https://github.com/GhaylStack/ghayl-ai/archive/refs/tags/v1.0.0.zip"><strong>Download tag ZIP · v1.0.0</strong></a> ·
+  <a href="#run-locally"><strong>Run locally →</strong></a>
+</p>
+
+<p align="center">
   <a href="https://ghaylstack.github.io/ghayl-ai/en/start/">Step-by-step setup</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/en/#tour">Product tour</a> ·
   <a href="https://ghaylstack.github.io/ghayl-ai/docs/en/">Developer handbook</a> ·
@@ -41,6 +40,10 @@ Ghayl AI is a free, open-source workspace for searching documents and transcribi
 <p align="center"><a href="branding/showcase/ask-en-light.png">Light theme</a> · <a href="branding/showcase/ask-en-dark.png">Dark theme</a> · <a href="website/assets/tour/workflow-en.png">Knowledge workflow</a> · <a href="website/assets/tour/audio-en.png">Saved transcript</a></p>
 
 The demo and Ask Ghayl screenshots simulate a question about a fictional policy. The workflow and transcript use sample data from an earlier build.
+
+### Try it in your browser
+
+[Compare two policy versions](https://ghaylstack.github.io/ghayl-ai/en/#proof-change) seven years after a file closes. The first retention period ends, while the second has a year left. Then search the [sample meeting transcript](https://ghaylstack.github.io/ghayl-ai/en/#transcript) for “Thursday” and check what the team promised to deliver.
 
 ## What your team can do
 
@@ -75,6 +78,8 @@ PostgreSQL stores extracted text, versions and history. Keep original files and 
 <a id="run-locally"></a>
 
 ## Run locally · v1.0.0
+
+[Setup options](https://ghaylstack.github.io/easy/?app=ai&lang=en#install)
 
 **Using the ZIP?** GitHub generates it from tag v1.0.0. Extract it and start at step 2 in the project folder. For a download you can verify against the published checksum, use the tar.gz package below.
 
