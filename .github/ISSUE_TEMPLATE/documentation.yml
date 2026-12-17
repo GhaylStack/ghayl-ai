@@ -1,0 +1,41 @@
+name: "Documentation correction / تصحيح التوثيق"
+description: "Report missing, unclear or incorrect guides / ملاحظات نقص أو خطأ في الأدلة"
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: "Page or file / الصفحة أو الملف"
+      placeholder: "README.ar.md"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Language / اللغة"
+      options:
+        - "Arabic / العربية"
+        - "English / الإنجليزية"
+        - "Both / اللغتان"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: "What is incorrect or missing? / ما الخطأ أو النقص؟"
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: "Suggested correction / التصحيح المقترح"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: "Privacy / الخصوصية"
+      options:
+        - label: "No secrets, private URLs or customer data are included / لا توجد بيانات سرية أو روابط خاصة أو بيانات عملاء"
+          required: true
