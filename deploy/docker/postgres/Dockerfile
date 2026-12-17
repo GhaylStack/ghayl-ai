@@ -16,7 +16,7 @@ RUN set -eu; mkdir -p /notices; \
 FROM postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
 # Exact fixes from the signed Alpine 3.24 repository used in the release scan.
 RUN apk add --no-cache --upgrade \
-    busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
+    busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 \
     libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 libxml2=2.13.9-r5
 COPY --from=gosu /go/bin/gosu /usr/local/bin/gosu
 COPY --from=gosu /notices/ /usr/share/doc/ghaylai-gosu/
