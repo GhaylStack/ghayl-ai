@@ -4,18 +4,18 @@
     "net11.0": {
       "Finbuckle.MultiTenant": {
         "type": "Direct",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "ICAXaDCasKxYzm2Ugkfx4LhrNmVUub/13GvvhUTO9epvRRQhlSHOpQEZe2zNciXvCISKRJi13E+nnFXueH6zbw==",
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "TYcGBV5u8eYttqRUZ18E02OAQDE1OD5P8Mv9VKpEEltN8vwhoLFlCnrMAEiX2ajSpUKZd8e7tFeoWo22VVEcyg==",
         "dependencies": {
-          "Finbuckle.MultiTenant.Abstractions": "10.2.1"
+          "Finbuckle.MultiTenant.Abstractions": "10.2.2"
         }
       },
       "Finbuckle.MultiTenant.Abstractions": {
         "type": "Direct",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "oi8xbJ6rWf2ysNcGA0N399KxQS7KCYLA2nRY5ldnR+mt2TYP4Kpr0H1zpsLVJw2khb8YO+NhviXh/0a19ZCPcw=="
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "QMSPbrcO8o+zXX749t7deFkcd6LIEuIBEXfv8VXS7E1U73Q4zXCj9JBMq0laOY1wKAwJasoQ9geW5kLbEqhoBA=="
       },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
@@ -25,18 +25,18 @@
       },
       "StackExchange.Redis": {
         "type": "Direct",
-        "requested": "[3.5.0, )",
-        "resolved": "3.5.0",
-        "contentHash": "PGforovh/NLV4ibZfnNzZpQJc/0il3zgnZGqjhdutpHEobFUvJm5ZnpX8NMyLxFHrNSPIhVmw3qudPdY90fUvQ==",
+        "requested": "[3.6.0, )",
+        "resolved": "3.6.0",
+        "contentHash": "wq/8v23ec2My8tL9DePEHSXt8/H6yPMAszOwAIx+xPUd9tQ5AOJ4X2+SAy0IdBugIOghNWv1fFrI8DTd6cD78g==",
         "dependencies": {
-          "RESPite": "3.5.0",
-          "System.IO.Hashing": "10.0.13"
+          "RESPite": "3.6.0",
+          "System.IO.Hashing": "10.0.16"
         }
       },
       "RESPite": {
         "type": "Transitive",
-        "resolved": "3.5.0",
-        "contentHash": "HQmC+mk4ZAPUSyHMDQzdS4unUFrTc4QyR8DV7j7AaXlJIWFgSvv9UErzuvKOtchWTRV1eWfrSMLanUk8SyNUaQ=="
+        "resolved": "3.6.0",
+        "contentHash": "yn9EZ/10lrBOOjLwhwKFSlm1CxHjNhwGSnTk/UyarvY0JL4x863xobl6Cy4ySJejCV9ExA10IWM5e8dPv0choQ=="
       },
       "GhaylAI.Framework.Core": {
         "type": "Project",
@@ -47,8 +47,8 @@
       "GhaylAI.Framework.Shared": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.1, )",
-          "Finbuckle.MultiTenant.Abstractions": "[10.2.1, )",
+          "Finbuckle.MultiTenant": "[10.2.2, )",
+          "Finbuckle.MultiTenant.Abstractions": "[10.2.2, )",
           "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },

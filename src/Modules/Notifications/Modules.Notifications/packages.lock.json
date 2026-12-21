@@ -437,8 +437,8 @@
       },
       "MimeKit.Core": {
         "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "iL8Sf6xj6+0Zs0HiBHWhmmjufTKuthcn3HLj9PNLBOT7GjO7HKPAPuPk30EzakNYi0g1sCLSU36l2AT79V7hQg=="
+        "resolved": "5.1.1",
+        "contentHash": "qxMi1kECCCG07Z/Yogvc1TXRNTJvpDhV2j4blHmpm4Ddjsacj6iKqb6WopMBf14zOCpCjPWDi0GciAp8MCj9tw=="
       },
       "MimeKit.Cryptography": {
         "type": "Transitive",
@@ -600,7 +600,7 @@
         "type": "Project",
         "dependencies": {
           "GhaylAI.Framework.Core": "[1.0.0, )",
-          "MailKit": "[5.1.0, )",
+          "MailKit": "[5.1.1, )",
           "Microsoft.Extensions.Configuration.Binder": "[11.0.1, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[11.0.1, )",
           "MimeKit": "[5.1.0, )",
@@ -610,7 +610,7 @@
       "GhaylAI.Framework.Persistence": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.1, )",
+          "Finbuckle.MultiTenant": "[10.2.2, )",
           "GhaylAI.Framework.Core": "[1.0.0, )",
           "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
@@ -625,8 +625,8 @@
       "GhaylAI.Framework.Quota": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.1, )",
-          "Finbuckle.MultiTenant.Abstractions": "[10.2.1, )",
+          "Finbuckle.MultiTenant": "[10.2.2, )",
+          "Finbuckle.MultiTenant.Abstractions": "[10.2.2, )",
           "GhaylAI.Framework.Core": "[1.0.0, )",
           "GhaylAI.Framework.Shared": "[1.0.0, )",
           "StackExchange.Redis": "[3.5.0, )"
@@ -635,8 +635,8 @@
       "GhaylAI.Framework.Shared": {
         "type": "Project",
         "dependencies": {
-          "Finbuckle.MultiTenant": "[10.2.1, )",
-          "Finbuckle.MultiTenant.Abstractions": "[10.2.1, )",
+          "Finbuckle.MultiTenant": "[10.2.2, )",
+          "Finbuckle.MultiTenant.Abstractions": "[10.2.2, )",
           "GhaylAI.Framework.Core": "[1.0.0, )"
         }
       },
@@ -772,11 +772,11 @@
       },
       "Finbuckle.MultiTenant": {
         "type": "CentralTransitive",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "ICAXaDCasKxYzm2Ugkfx4LhrNmVUub/13GvvhUTO9epvRRQhlSHOpQEZe2zNciXvCISKRJi13E+nnFXueH6zbw==",
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "TYcGBV5u8eYttqRUZ18E02OAQDE1OD5P8Mv9VKpEEltN8vwhoLFlCnrMAEiX2ajSpUKZd8e7tFeoWo22VVEcyg==",
         "dependencies": {
-          "Finbuckle.MultiTenant.Abstractions": "10.2.1",
+          "Finbuckle.MultiTenant.Abstractions": "10.2.2",
           "Microsoft.Extensions.Configuration": "10.0.16",
           "Microsoft.Extensions.DependencyInjection": "10.0.16",
           "Microsoft.Extensions.Http": "10.0.16",
@@ -786,9 +786,9 @@
       },
       "Finbuckle.MultiTenant.Abstractions": {
         "type": "CentralTransitive",
-        "requested": "[10.2.1, )",
-        "resolved": "10.2.1",
-        "contentHash": "oi8xbJ6rWf2ysNcGA0N399KxQS7KCYLA2nRY5ldnR+mt2TYP4Kpr0H1zpsLVJw2khb8YO+NhviXh/0a19ZCPcw=="
+        "requested": "[10.2.2, )",
+        "resolved": "10.2.2",
+        "contentHash": "QMSPbrcO8o+zXX749t7deFkcd6LIEuIBEXfv8VXS7E1U73Q4zXCj9JBMq0laOY1wKAwJasoQ9geW5kLbEqhoBA=="
       },
       "FluentValidation": {
         "type": "CentralTransitive",
@@ -878,11 +878,11 @@
       },
       "MailKit": {
         "type": "CentralTransitive",
-        "requested": "[5.1.0, )",
-        "resolved": "5.1.0",
-        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
+        "requested": "[5.1.1, )",
+        "resolved": "5.1.1",
+        "contentHash": "vcOmgTo5AFVOWpUt356YU+eUcg7s+3xecSgMDegLJaXeQ8L68QWxQFAS+kPNvDZddMjoGhWuWSPxlGDCDLsNrg==",
         "dependencies": {
-          "MimeKit.Core": "5.1.0"
+          "MimeKit.Core": "5.1.1"
         }
       },
       "MessagePack": {
