@@ -4,11 +4,11 @@
     "net11.0": {
       "MailKit": {
         "type": "Direct",
-        "requested": "[5.1.0, )",
-        "resolved": "5.1.0",
-        "contentHash": "EVNa5o5IB4LPKwmPnLHxyxpjtNHth4vgFrVhS5O9CWLvgB7+ueDToN71isgapOfqQO8GOBYiaHzjcPLO6S6eTw==",
+        "requested": "[5.2.0, )",
+        "resolved": "5.2.0",
+        "contentHash": "Ppqoq2BKkwwDDQJgsNmNRmr+qkDH6WSG8T3HrjX+qhkIzbohpHak0idVT/aF1L8VFhnMHOGIMAfxh9/2acxteg==",
         "dependencies": {
-          "MimeKit.Core": "5.1.0"
+          "MimeKit.Core": "5.2.0"
         }
       },
       "Microsoft.Extensions.Configuration.Binder": {
@@ -31,12 +31,12 @@
       },
       "MimeKit": {
         "type": "Direct",
-        "requested": "[5.1.0, )",
-        "resolved": "5.1.0",
-        "contentHash": "sALakJ2L7rpmA9UE5EYTzEmJqSG3k+wxs3gR6reRVTJVIGrqTw3ESrkWJZTpDd72/jWkF3u9TCLx8ipi9Msw0w==",
+        "requested": "[5.2.0, )",
+        "resolved": "5.2.0",
+        "contentHash": "ZDsDFvVJn3Zolh8hx1c0Lk3ILhueVEhFVS1ce3a5iqVTwoglJDmwiGyI8XRGcX5BZu1NygqnXoORf6RWC7BfUw==",
         "dependencies": {
-          "MimeKit.Core": "5.1.0",
-          "MimeKit.Cryptography": "5.1.0"
+          "MimeKit.Core": "5.2.0",
+          "MimeKit.Cryptography": "5.2.0"
         }
       },
       "SendGrid": {
@@ -62,17 +62,17 @@
       },
       "MimeKit.Core": {
         "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "iL8Sf6xj6+0Zs0HiBHWhmmjufTKuthcn3HLj9PNLBOT7GjO7HKPAPuPk30EzakNYi0g1sCLSU36l2AT79V7hQg=="
+        "resolved": "5.2.0",
+        "contentHash": "70fuALKkNl9z/fpuRfIv7EkCsE27c649E0crdYlRiTBQiI5r/m55gDgoXMzi8XRO88s5D+6LOVsXoPkeODWvaQ=="
       },
       "MimeKit.Cryptography": {
         "type": "Transitive",
-        "resolved": "5.1.0",
-        "contentHash": "I2UrzCF+eG4JJQHgDw6DleTZIM56NxA1lwAgwTHozGWDMvktRg7FfkbMbEv5rIVnsIJrwN8J/NwsymcHnO0UhQ==",
+        "resolved": "5.2.0",
+        "contentHash": "v9qljcqzZ+smIpAHgWIOif2dkJ3zpj4qEOkkUj3N9SOZ+6K5CDdw3o4E2E6YX9mLEtva2J1XqViNi4kNqVvDRQ==",
         "dependencies": {
           "BouncyCastle.Cryptography": "2.7.0",
-          "MimeKit.Core": "5.1.0",
-          "System.Security.Cryptography.Pkcs": "10.0.13"
+          "MimeKit.Core": "5.2.0",
+          "System.Security.Cryptography.Pkcs": "10.0.16"
         }
       },
       "starkbank-ecdsa": {
