@@ -137,6 +137,8 @@
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
   </ItemGroup>
   <ItemGroup Label="Transitive security pins">
+    <!-- GHSA-r5w3-c3gf-w53h. Keep until the resolved Aspire graph is patched. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- EF design tooling permits a prerelease analyzer. Resolve it to the official stable release. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
     <!-- Pulled transitively by Microsoft.AspNetCore.SignalR.StackExchangeRedis; versions
