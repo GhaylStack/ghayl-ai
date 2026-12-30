@@ -128,7 +128,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
                     catch (NotFoundException) { documentId = null; }
                 }
                 if (mapping is not null && mapping.ContentHash == hash && current) { sync.Unchanged++; continue; }
-                await ImportAsync(connector, file, bytes, hash, mapping, documentId, timeout.Token).ConfigureAwait(false);
+                await ImportAsync(connector, sync, file, bytes, hash, mapping, documentId, timeout.Token).ConfigureAwait(false);
                 if (documentId.HasValue) sync.Updated++; else sync.Imported++;
             }
             sync.Status = "completed";
@@ -149,7 +149,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         return ToDto(sync);
     }
 
-    private async Task ImportAsync(LocalConnector connector, ApprovedSourceFile file, byte[] bytes, string hash,
+    private async Task ImportAsync(LocalConnector connector, ConnectorSync sync, ApprovedSourceFile file, byte[] bytes, string hash,
         ConnectorFile? mapping, Guid? documentId, CancellationToken ct)
     {
         // Both contexts use the platform's scoped connection. Import and source mapping commit together,
@@ -178,6 +178,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
             using var rollbackTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             await transaction.RollbackAsync(rollbackTimeout.Token).ConfigureAwait(false);
             if (tracked is not null) db.Entry(tracked).State = EntityState.Detached;
+            ConnectorRollback.PreserveProgress(db.Entry(sync));
             throw;
         }
         finally { await knowledgeDb.Database.UseTransactionAsync(null, CancellationToken.None).ConfigureAwait(false); }
