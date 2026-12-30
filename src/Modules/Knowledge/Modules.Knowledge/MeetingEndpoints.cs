@@ -27,23 +27,23 @@ internal static class MeetingEndpoints
         await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
         var status = meetings.GetStatus();
         if (!status.Available)
-            throw KnowledgeValidation.Unavailable("Local transcription is unavailable. Check meeting status and install the configured tool and model.");
+            throw KnowledgeFaults.TranscriptionService();
         bool translate = request.Query.TryGetValue("translateTo", out var targets);
         if (translate && (targets.Count != 1 || targets[0] != "en"))
-            throw KnowledgeValidation.Invalid("The supported recording translation target is English (en).");
+            throw KnowledgeFaults.TranslationTarget();
         if (translate && !status.EnglishTranslationAvailable)
-            throw KnowledgeValidation.Unavailable("Recorded translation is disabled by the administrator.");
+            throw KnowledgeFaults.TranslationDisabled();
         // Minimal endpoints must set Kestrel's body feature before the first read; MVC metadata alone
         // does not reliably raise the default 30 MB request limit for a streamed multipart upload.
         var bodyLimit = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (bodyLimit is { IsReadOnly: false }) bodyLimit.MaxRequestBodySize = options.Value.MaxUploadBytes + 1024 * 1024;
         if (request.ContentLength > options.Value.MaxUploadBytes + 1024 * 1024)
-            throw KnowledgeValidation.Invalid("Upload one audio file within the configured size limit.");
+            throw KnowledgeFaults.AudioUpload();
         using var upload = await MeetingUpload.ReadAsync(request, options.Value.MaxUploadBytes, ct).ConfigureAwait(false);
         Guid? documentId = null;
         if (!string.IsNullOrWhiteSpace(upload.DocumentId))
         {
-            if (!Guid.TryParse(upload.DocumentId, out Guid parsed)) throw KnowledgeValidation.Invalid("DocumentId must be a UUID.");
+            if (!Guid.TryParse(upload.DocumentId, out Guid parsed)) throw KnowledgeFaults.DocumentId();
             documentId = parsed;
         }
         await using var stream = upload.OpenAudio();

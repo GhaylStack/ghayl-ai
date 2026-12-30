@@ -28,7 +28,7 @@ internal static class KnowledgeSourceReviewEndpoints
                 "approve" => SourceReviewAction.Approve,
                 "reject" => SourceReviewAction.Reject,
                 "revoke" => SourceReviewAction.Revoke,
-                _ => throw KnowledgeValidation.Invalid("Choose approve, reject or revoke."),
+                _ => throw KnowledgeFaults.ReviewDecision(),
             };
             return Results.Ok(await reviews.ChangeAsync(id, documentVersion, action, ct).ConfigureAwait(false));
         }).WithName("DecideKnowledgeSourceReview").RequirePermission(KnowledgePermissions.ReviewSource);

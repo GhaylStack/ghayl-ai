@@ -2,6 +2,7 @@ using System.Net;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
+using GhaylAI.Modules.Knowledge.Localization;
 using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
@@ -293,7 +294,9 @@ public sealed class SemanticRetrievalTests
         public Task<float[]> EmbedQueryAsync(string query, CancellationToken cancellationToken)
         {
             QueryCount++;
-            if (Unavailable) throw KnowledgeValidation.Unavailable("Test embedding unavailable.");
+            if (Unavailable)
+                throw new CustomException("Test embedding unavailable.", [], HttpStatusCode.ServiceUnavailable)
+                    .Localized<KnowledgeResources>("Test embedding unavailable.");
             return Task.FromResult<float[]>([1, 0]);
         }
 

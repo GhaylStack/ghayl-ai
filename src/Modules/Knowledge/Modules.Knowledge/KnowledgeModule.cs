@@ -193,14 +193,14 @@ public sealed class KnowledgeModule : IModule
     private static async Task<IResult> UploadAsync(Guid id, HttpRequest request, KnowledgeDocuments documents,
         IOptions<KnowledgeOptions> options, CancellationToken ct)
     {
-        if (!request.HasFormContentType) throw KnowledgeValidation.Invalid("Upload a multipart form with a file field.");
+        if (!request.HasFormContentType) throw KnowledgeFaults.MultipartRequired();
         var form = await request.ReadFormAsync(ct).ConfigureAwait(false);
-        var file = form.Files.GetFile("file") ?? throw KnowledgeValidation.Invalid("The file field is required.");
-        if (form.Files.Count != 1 || file.Length > options.Value.MaxUploadBytes) throw KnowledgeValidation.Invalid("Upload one file within the configured size limit.");
+        var file = form.Files.GetFile("file") ?? throw KnowledgeFaults.FileRequired();
+        if (form.Files.Count != 1 || file.Length > options.Value.MaxUploadBytes) throw KnowledgeFaults.FileUpload();
         Guid? documentId = null;
         if (!string.IsNullOrWhiteSpace(form["documentId"]))
         {
-            if (!Guid.TryParse(form["documentId"], out Guid parsed)) throw KnowledgeValidation.Invalid("DocumentId must be a UUID.");
+            if (!Guid.TryParse(form["documentId"], out Guid parsed)) throw KnowledgeFaults.DocumentId();
             documentId = parsed;
         }
         int? expectedVersion = null;
@@ -208,7 +208,7 @@ public sealed class KnowledgeModule : IModule
         {
             if (!int.TryParse(form["expectedVersion"], System.Globalization.NumberStyles.None,
                 System.Globalization.CultureInfo.InvariantCulture, out int parsed) || parsed < 1)
-                throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
+                throw KnowledgeFaults.ExpectedVersion();
             expectedVersion = parsed;
         }
         await using var stream = file.OpenReadStream();

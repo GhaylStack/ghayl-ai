@@ -70,29 +70,29 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
         try
         {
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) throw KnowledgeValidation.Unavailable("The local model could not complete this request.");
+            if (!response.IsSuccessStatusCode) throw KnowledgeFaults.ModelRequest();
             using var payload = await ReadBoundedJsonAsync(response.Content, timeout.Token).ConfigureAwait(false);
             if (payload is null || !IsCompleteResponse(payload.RootElement, settings.Provider))
-                throw KnowledgeValidation.Unavailable("The local model returned an invalid response.");
+                throw KnowledgeFaults.ModelResponse();
             string? text = ReadContent(payload.RootElement, settings.Provider);
-            if (string.IsNullOrWhiteSpace(text)) throw KnowledgeValidation.Unavailable("The local model returned an empty response.");
+            if (string.IsNullOrWhiteSpace(text)) throw KnowledgeFaults.EmptyModelResponse();
             return new ChatResponse(new ChatMessage(ChatRole.Assistant, text)) { ModelId = settings.Model };
         }
         catch (HttpRequestException)
         {
-            throw KnowledgeValidation.Unavailable("The local model is unavailable. Start the configured model service; document search remains available.");
+            throw KnowledgeFaults.ModelService();
         }
         catch (IOException)
         {
-            throw KnowledgeValidation.Unavailable("The local model is unavailable. Start the configured model service; document search remains available.");
+            throw KnowledgeFaults.ModelService();
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
+            throw KnowledgeFaults.ModelTimeout();
         }
         catch (JsonException)
         {
-            throw KnowledgeValidation.Unavailable("The local model returned an invalid response.");
+            throw KnowledgeFaults.ModelResponse();
         }
     }
 
@@ -139,7 +139,7 @@ public sealed class LocalModelChatClient(HttpClient http, IOptions<KnowledgeOpti
         if (settings.Provider is not ("Ollama" or "OpenAICompatible") || string.IsNullOrWhiteSpace(settings.Model) ||
             !settings.Endpoint.IsAbsoluteUri || settings.Endpoint.Scheme is not ("http" or "https") ||
             !string.IsNullOrEmpty(settings.Endpoint.UserInfo) || (!settings.AllowRemoteEndpoint && !settings.Endpoint.IsLoopback))
-            throw KnowledgeValidation.Unavailable("The local model configuration is invalid. Remote endpoints require explicit administrator configuration.");
+            throw KnowledgeFaults.ModelConfiguration();
         return settings;
     }
 

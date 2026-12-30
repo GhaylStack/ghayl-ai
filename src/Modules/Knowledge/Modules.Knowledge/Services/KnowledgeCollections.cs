@@ -39,7 +39,7 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
         ArgumentNullException.ThrowIfNull(request);
         var item = await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
         if (request.Revision is null || request.Revision != item.Revision)
-            throw KnowledgeValidation.Conflict("The collection changed. Reload it before saving access changes.");
+            throw KnowledgeFaults.CollectionChanged();
         // Validate identity profiles before taking the Knowledge lock. The identity context
         // may share the scoped connection and does not participate in this transaction.
         var memberIds = await ValidateAsync(request, ct).ConfigureAwait(false);
@@ -51,7 +51,7 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
     {
         var item = await access.RequireCollectionAsync(id, true, ct).ConfigureAwait(false);
         if (request.Revision != item.Revision)
-            throw KnowledgeValidation.Conflict("The collection changed. Reload it before saving access changes.");
+            throw KnowledgeFaults.CollectionChanged();
         var existingMembers = await db.Members.Where(m => m.CollectionId == id).ToListAsync(ct).ConfigureAwait(false);
         var removed = existingMembers.Where(m => !memberIds.Contains(m.UserId)).ToArray();
         if (request.Visibility == "private" && (item.Visibility == "tenant" || removed.Length > 0))
@@ -83,7 +83,7 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
         }
         catch (DbUpdateConcurrencyException)
         {
-            throw KnowledgeValidation.Conflict("The collection changed. Reload it before saving access changes.");
+            throw KnowledgeFaults.CollectionChanged();
         }
         return await ProjectAsync(item, ct).ConfigureAwait(false);
     }
@@ -104,19 +104,19 @@ public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess 
     {
         _ = KnowledgeValidation.RequiredText(request.Name, 160, "Name");
         if (request.Description?.Length > 2000 || request.Visibility is not ("private" or "tenant"))
-            throw KnowledgeValidation.Invalid("Visibility must be private or tenant; the description may contain at most 2000 characters.");
+            throw KnowledgeFaults.VisibilityOrDescription();
         var members = (request.AllowedUserIds ?? []).Where(id => id != access.Actor).Distinct().ToArray();
-        if (members.Length > 100) throw KnowledgeValidation.Invalid("A collection may grant access to at most 100 individual users.");
+        if (members.Length > 100) throw KnowledgeFaults.CollectionMemberLimit();
         foreach (Guid id in members)
         {
             try
             {
                 var profile = await profiles.GetAsync(id.ToString(), ct).ConfigureAwait(false);
-                if (!profile.IsActive) throw KnowledgeValidation.Invalid("An access recipient is unavailable in this institution.");
+                if (!profile.IsActive) throw KnowledgeFaults.RecipientUnavailable();
             }
             catch (NotFoundException)
             {
-                throw KnowledgeValidation.Invalid("An access recipient is unavailable in this institution.");
+                throw KnowledgeFaults.RecipientUnavailable();
             }
         }
         return members;

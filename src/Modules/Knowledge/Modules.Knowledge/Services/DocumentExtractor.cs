@@ -30,17 +30,17 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
         string extension = Path.GetExtension(fileName);
         bool image = ImageFormats.Contains(extension.TrimStart('.'), StringComparer.OrdinalIgnoreCase);
         if (!image && !Formats.Contains(extension.TrimStart('.'), StringComparer.OrdinalIgnoreCase))
-            throw KnowledgeValidation.Invalid("Supported files are UTF-8 TXT, Markdown, DOCX, PDF, PNG and JPEG. Images and scanned pages require local OCR.");
+            throw KnowledgeFaults.UploadFormat();
         using var memory = new MemoryStream();
         var buffer = new byte[81920];
         int read;
         while ((read = await input.ReadAsync(buffer, ct).ConfigureAwait(false)) != 0)
         {
             if (memory.Length + read > options.Value.MaxUploadBytes)
-                throw KnowledgeValidation.Invalid("The document exceeds the upload size limit.");
+                throw KnowledgeFaults.DocumentSize();
             await memory.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
         }
-        if (memory.Length == 0) throw KnowledgeValidation.Invalid("The document is empty.");
+        if (memory.Length == 0) throw KnowledgeFaults.EmptyDocument();
         memory.Position = 0;
         try
         {
@@ -59,23 +59,23 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
         }
         catch (DecoderFallbackException)
         {
-            throw KnowledgeValidation.Invalid("Text files must use UTF-8 encoding.");
+            throw KnowledgeFaults.TextEncoding();
         }
         catch (InvalidDataException)
         {
-            throw KnowledgeValidation.Invalid("The DOCX archive is invalid.");
+            throw KnowledgeFaults.DocxArchive();
         }
         catch (XmlException)
         {
-            throw KnowledgeValidation.Invalid("The DOCX document XML is invalid.");
+            throw KnowledgeFaults.DocxXml();
         }
         catch (PdfDocumentEncryptedException)
         {
-            throw KnowledgeValidation.Invalid("The PDF is encrypted. Upload an accessible text PDF.");
+            throw KnowledgeFaults.PdfEncrypted();
         }
         catch (PdfDocumentFormatException)
         {
-            throw KnowledgeValidation.Invalid("The PDF format is invalid or unsupported.");
+            throw KnowledgeFaults.PdfFormat();
         }
     }
 
@@ -95,7 +95,7 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
     {
         using var document = PdfDocument.Open(stream);
         if (document.NumberOfPages > options.Value.MaxDocumentPages)
-            throw KnowledgeValidation.Invalid("The PDF exceeds the configured page limit.");
+            throw KnowledgeFaults.PdfPageLimit();
         var sections = new List<ExtractedSection>();
         var scanned = new List<OcrPdfPage>();
         int characters = 0;
@@ -109,7 +109,7 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
             {
                 characters += text.Length;
                 if (characters > options.Value.MaxExtractedCharacters)
-                    throw KnowledgeValidation.Invalid("Document text exceeds the configured extraction limit.");
+                    throw KnowledgeFaults.ExtractionLimit();
                 sections.AddRange(SplitSection(text, page.Number, $"Page {page.Number.ToString(CultureInfo.InvariantCulture)}"));
             }
         }
@@ -118,14 +118,13 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
             // A mixed PDF must not appear complete if OCR omitted or misidentified a scanned page.
             var pending = scanned.Select(page => page.Number).ToHashSet();
             var recognized = await RequireOcr().ExtractPdfPagesAsync(stream.ToArray(), scanned, ct).ConfigureAwait(false);
-            const string inconsistentPages = "Local OCR is unavailable. Check the configured tools and language data in the service status.";
-            if (recognized.Count != pending.Count) throw KnowledgeValidation.Unavailable(inconsistentPages);
+            if (recognized.Count != pending.Count) throw KnowledgeFaults.OcrTools();
             foreach (var page in recognized)
             {
                 ct.ThrowIfCancellationRequested();
-                if (!pending.Remove(page.PageNumber)) throw KnowledgeValidation.Unavailable(inconsistentPages);
+                if (!pending.Remove(page.PageNumber)) throw KnowledgeFaults.OcrTools();
                 if (string.IsNullOrWhiteSpace(page.Text))
-                    throw KnowledgeValidation.Invalid("Local OCR found no readable text on a scanned page or image.");
+                    throw KnowledgeFaults.NoReadableText();
                 sections.AddRange(SplitSection(page.Text, page.PageNumber,
                     $"Page {page.PageNumber.ToString(CultureInfo.InvariantCulture)} · OCR ({string.Join('+', options.Value.Ocr.Languages)})"));
             }
@@ -136,16 +135,16 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
     }
 
     private ILocalOcrService RequireOcr() => ocr ??
-        throw KnowledgeValidation.Invalid("Local OCR is disabled. Enable it to upload images or scanned PDF pages.");
+        throw KnowledgeFaults.OcrDisabled();
 
     private List<ExtractedSection> ExtractWord(Stream stream, CancellationToken ct)
     {
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
         if (archive.Entries.Count > 2048 || archive.Entries.Any(e => e.Length > 64 * 1024 * 1024) || archive.Entries.Sum(e => e.Length) > 64 * 1024 * 1024)
-            throw KnowledgeValidation.Invalid("The DOCX archive exceeds the extraction limits.");
+            throw KnowledgeFaults.DocxArchiveLimit();
         var entry = archive.GetEntry("word/document.xml")
-            ?? throw KnowledgeValidation.Invalid("This file is not a DOCX document.");
-        if (entry.Length > 8 * 1024 * 1024) throw KnowledgeValidation.Invalid("The DOCX XML exceeds the extraction limits.");
+            ?? throw KnowledgeFaults.DocxFormat();
+        if (entry.Length > 8 * 1024 * 1024) throw KnowledgeFaults.DocxXmlLimit();
         using var xmlStream = entry.Open();
         using var xmlReader = XmlReader.Create(xmlStream, new XmlReaderSettings
         {
@@ -153,7 +152,7 @@ public sealed partial class DocumentExtractor(IOptions<KnowledgeOptions> options
         });
         var xml = XDocument.Load(xmlReader);
         var body = xml.Root?.Element(WordNamespace + "body")
-            ?? throw KnowledgeValidation.Invalid("The DOCX document has no text body.");
+            ?? throw KnowledgeFaults.DocxBody();
         var sections = new List<ExtractedSection>();
         string heading = "Document";
         int paragraph = 0;

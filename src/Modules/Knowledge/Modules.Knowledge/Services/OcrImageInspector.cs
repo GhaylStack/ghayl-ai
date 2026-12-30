@@ -8,14 +8,13 @@ internal readonly record struct OcrImageSize(int Width, int Height);
 internal static class OcrImageInspector
 {
     private static readonly byte[] PngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
-    private const string InvalidImage = "The uploaded image is not a supported PNG or JPEG.";
 
     public static OcrImageSize Inspect(ReadOnlySpan<byte> bytes, string extension, OcrOptions settings)
     {
         var size = extension.Equals(".png", StringComparison.OrdinalIgnoreCase) ? ReadPng(bytes) : ReadJpeg(bytes);
         if (size.Width <= 0 || size.Height <= 0 || size.Width > settings.MaxImageDimension || size.Height > settings.MaxImageDimension ||
             (long)size.Width * size.Height > settings.MaxImagePixels)
-            throw KnowledgeValidation.Invalid("The image exceeds the configured OCR dimension or pixel limit.");
+            throw KnowledgeFaults.OcrImageDimensions();
         return size;
     }
 
@@ -26,33 +25,33 @@ internal static class OcrImageInspector
         while (offset <= bytes.Length - 12)
         {
             uint length = BinaryPrimitives.ReadUInt32BigEndian(bytes.Slice(offset, 4));
-            if (length > bytes.Length - offset - 12) throw KnowledgeValidation.Invalid(InvalidImage);
+            if (length > bytes.Length - offset - 12) throw KnowledgeFaults.ImageFormat();
             var kind = bytes.Slice(offset + 4, 4);
             if (kind.SequenceEqual("acTL"u8))
-                throw KnowledgeValidation.Invalid("Animated images are not supported by local OCR.");
-            if (offset != 8 && kind.SequenceEqual("IHDR"u8)) throw KnowledgeValidation.Invalid(InvalidImage);
+                throw KnowledgeFaults.AnimatedImage();
+            if (offset != 8 && kind.SequenceEqual("IHDR"u8)) throw KnowledgeFaults.ImageFormat();
             if (kind.SequenceEqual("IEND"u8) && length == 0) return size;
             offset += (int)length + 12;
         }
-        throw KnowledgeValidation.Invalid(InvalidImage);
+        throw KnowledgeFaults.ImageFormat();
     }
 
     private static OcrImageSize ReadPngSize(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length < 33 || !bytes[..8].SequenceEqual(PngSignature) ||
             BinaryPrimitives.ReadUInt32BigEndian(bytes[8..12]) != 13 || !bytes[12..16].SequenceEqual("IHDR"u8))
-            throw KnowledgeValidation.Invalid(InvalidImage);
+            throw KnowledgeFaults.ImageFormat();
         uint width = BinaryPrimitives.ReadUInt32BigEndian(bytes[16..20]);
         uint height = BinaryPrimitives.ReadUInt32BigEndian(bytes[20..24]);
         if (width > int.MaxValue || height > int.MaxValue)
-            throw KnowledgeValidation.Invalid("The image exceeds the configured OCR dimension or pixel limit.");
+            throw KnowledgeFaults.OcrImageDimensions();
         return new((int)width, (int)height);
     }
 
     private static OcrImageSize ReadJpeg(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length < 4 || bytes[0] != 0xff || bytes[1] != 0xd8)
-            throw KnowledgeValidation.Invalid(InvalidImage);
+            throw KnowledgeFaults.ImageFormat();
         int offset = 2;
         while (TryReadJpegMarker(bytes, ref offset, out byte marker))
         {
@@ -61,7 +60,7 @@ internal static class OcrImageInspector
             if (!TryReadJpegSegment(bytes, ref offset, marker, out var size)) break;
             if (size is { } dimensions) return dimensions;
         }
-        throw KnowledgeValidation.Invalid(InvalidImage);
+        throw KnowledgeFaults.ImageFormat();
     }
 
     private static bool TryReadJpegMarker(ReadOnlySpan<byte> bytes, ref int offset, out byte marker)

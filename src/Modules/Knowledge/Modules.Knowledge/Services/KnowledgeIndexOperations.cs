@@ -45,9 +45,9 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
         {
             var generations = db.IndexGenerations.Where(row => row.TenantId == tenant);
             if (await generations.AnyAsync(row => !row.Published, token).ConfigureAwait(false))
-                throw KnowledgeValidation.Conflict("Finish or cancel the existing staged index first.");
+                throw KnowledgeFaults.PendingStagedIndex();
             if (await generations.CountAsync(token).ConfigureAwait(false) >= MaximumGenerations)
-                throw KnowledgeValidation.Conflict("Prune an inactive generation before starting another build.");
+                throw KnowledgeFaults.InactiveGenerationLimit();
             await RequireBoundedCorpusAsync(tenant, token).ConfigureAwait(false);
             var row = new KnowledgeIndexGeneration
             {
@@ -66,14 +66,14 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(TimeSpan.FromSeconds(90));
         if (!await admission.Gate.WaitAsync(0, ct).ConfigureAwait(false))
-            throw KnowledgeValidation.Conflict("An index batch is already running on this application instance.");
+            throw KnowledgeFaults.IndexBatchAlreadyRunning();
         try
         {
             return await AdvanceBatchAsync(tenant, id, deadline.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("The index batch timed out. Use status to verify progress before retrying.");
+            throw KnowledgeFaults.IndexBatchTimeout();
         }
         finally
         {
@@ -128,12 +128,12 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
                 row => row.TenantId == tenant && row.Id == id, token).ConfigureAwait(false) ?? throw new NotFoundException();
             if (head?.GenerationId == id) return;
             if (head?.GenerationId != expectedActive)
-                throw KnowledgeValidation.Conflict("The active index changed. Reload its status before switching.");
+                throw KnowledgeFaults.ActiveIndexChanged();
             if (generation.Published != rollback)
-                throw KnowledgeValidation.Conflict(rollback ? "Select a previously active generation." : "Select a staged generation.");
+                throw rollback ? KnowledgeFaults.PreviousGenerationRequired() : KnowledgeFaults.StagedGenerationRequired();
             await RequireBoundedCorpusAsync(tenant, token).ConfigureAwait(false);
             if (await MissingChunks(tenant, id).AnyAsync(token).ConfigureAwait(false))
-                throw KnowledgeValidation.Conflict("This generation does not cover the current corpus.");
+                throw KnowledgeFaults.GenerationCoverage();
             generation.Published = true;
             if (head is null)
                 db.IndexHeads.Add(new KnowledgeIndexHead { TenantId = tenant, GenerationId = id });
@@ -151,7 +151,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
             var generation = await db.IndexGenerations.SingleOrDefaultAsync(
                 row => row.TenantId == tenant && row.Id == id, token).ConfigureAwait(false) ?? throw new NotFoundException();
             if (await ReadHeadAsync(tenant, token).ConfigureAwait(false) == id)
-                throw KnowledgeValidation.Conflict("The active index cannot be removed.");
+                throw KnowledgeFaults.ActiveIndexRemoval();
             db.IndexGenerations.Remove(generation);
             await db.SaveChangesAsync(token).ConfigureAwait(false);
         }, ct).ConfigureAwait(false);
@@ -180,7 +180,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
     private static async Task RequireProviderAsync(KnowledgeIndexProfiles.IndexProfile profile, CancellationToken ct)
     {
         if (!await profile.Client.IsAvailableAsync(ct).ConfigureAwait(false))
-            throw KnowledgeValidation.Unavailable("The pinned embedding profile is unavailable.");
+            throw KnowledgeFaults.PinnedProfile();
     }
 
     private IQueryable<IndexSource> CurrentChunks(string tenant)
@@ -197,7 +197,7 @@ internal sealed class KnowledgeIndexOperations(KnowledgeDbContext db, KnowledgeA
     private async Task RequireBoundedCorpusAsync(string tenant, CancellationToken ct)
     {
         if (await CurrentChunks(tenant).Select(chunk => chunk.Id).Take(MaximumChunks + 1).CountAsync(ct).ConfigureAwait(false) > MaximumChunks)
-            throw KnowledgeValidation.Conflict("The tenant corpus exceeds the supported durable index size.");
+            throw KnowledgeFaults.CorpusLimit();
     }
 
     private sealed class IndexSource
