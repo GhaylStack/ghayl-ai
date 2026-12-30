@@ -1,0 +1,147 @@
+name: AI workflow and knowledge persistence evidence
+
+on:
+  push:
+    branches: [codex/qa-ai-automation]
+    paths: ['.github/workflows/qa-ai-automation.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  postgres:
+    if: github.repository == 'GhaylStack/ghayl-ai' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUBJECT: 'c2e00135f177c4999edb96be70a64288dbf0331f'
+      DATABASE_IMAGE: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+      DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 'true'
+      DOTNET_NOLOGO: '1'
+      AWS_EC2_METADATA_DISABLED: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SUBJECT }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '11.0.101'
+      - name: Check every lock and compile the persistence tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SUBJECT"
+          test "$(dotnet --version)" = 11.0.101
+          python3 -I -B validation/check_dotnet_locks.py
+          dotnet restore src/GhaylAI.slnx --locked-mode --configfile NuGet.Config \
+            -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low -warnaserror
+          for unit in src/Tests/Automation.Tests/Automation.Tests.csproj src/Tests/Knowledge.Tests/Knowledge.Tests.csproj src/Host/GhaylAI.DbMigrator/GhaylAI.DbMigrator.csproj; do
+            dotnet build "$unit" -c Release --no-restore -warnaserror
+          done
+          test -z "$(git status --porcelain -- src NuGet.Config global.json)"
+      - name: Run on loopback and reconcile the Windows discovery set
+        shell: bash
+        run: |
+          set -euo pipefail
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          test "${#POSTGRES_PASSWORD}" -eq 48
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          container="$(docker run --detach --rm --publish 127.0.0.1::5432 \
+            --env POSTGRES_PASSWORD --env POSTGRES_USER=reviewer --env POSTGRES_DB=ghayl_automation_idempotency_test \
+            "$DATABASE_IMAGE")"
+          trap 'docker stop "$container" >/dev/null' EXIT
+          for _ in {1..60}; do
+            if docker exec "$container" pg_isready -h 127.0.0.1 -U reviewer -d ghayl_automation_idempotency_test >/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec "$container" pg_isready -h 127.0.0.1 -U reviewer -d ghayl_automation_idempotency_test
+          endpoint="$(docker port "$container" 5432/tcp)"
+          [[ "$endpoint" =~ ^127\.0\.0\.1:([0-9]+)$ ]]
+          port="${BASH_REMATCH[1]}"
+          export GHAYL_AUTOMATION_IDEMPOTENCY_TEST_CONNECTION="Host=127.0.0.1;Port=$port;Database=ghayl_automation_idempotency_test;Username=reviewer;Password=$POSTGRES_PASSWORD"
+          export CHECK_DIR="$RUNNER_TEMP/results"
+          mkdir "$CHECK_DIR"
+          status=0
+          dotnet test src/Tests/Automation.Tests/Automation.Tests.csproj -c Release --no-build --no-restore \
+            --logger 'trx;LogFileName=automation.trx' --results-directory "$CHECK_DIR" \
+            > "$CHECK_DIR/runner.log" 2>&1 || status=$?
+          unset GHAYL_AUTOMATION_IDEMPOTENCY_TEST_CONNECTION
+          python3 -I -B - <<'PY'
+          import hashlib, json, os, pathlib, re
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+          raw = (pathlib.Path(os.environ['CHECK_DIR']) / 'automation.trx').read_bytes()
+          doc = ET.fromstring(raw)
+          rows = doc.findall('.//{*}UnitTestResult')
+          methods = {}
+          for test in doc.findall('.//{*}TestDefinitions/{*}UnitTest'):
+              method = test.find('{*}TestMethod')
+              name = method.attrib['className'] + '.' + method.attrib['name'].split('(')[0]
+              if not re.fullmatch(r'Automation\.Tests\.[A-Za-z0-9_.]+', name) or test.attrib['id'] in methods:
+                  raise SystemExit('Unexpected declaration')
+              methods[test.attrib['id']] = name
+          executed = {methods[r.attrib['testId']] for r in rows}
+          digest = hashlib.sha256(('\n'.join(sorted(executed)) + '\n').encode()).hexdigest()
+          counts = Counter(r.attrib['outcome'] for r in rows)
+          failed = sorted({methods[r.attrib['testId']] for r in rows if r.attrib['outcome'] != 'Passed'})
+          print('AUTOMATION_PROOF ' + json.dumps(dict(sha=os.environ['SUBJECT'], cases=len(rows),
+              outcomes=counts, methods=len(executed), methodSha256=digest, trxSha256=hashlib.sha256(raw).hexdigest())))
+          for name in failed:
+              print('AUTOMATION_UNPASSED ' + name)
+          if len(rows) != 93 or counts['Passed'] != len(rows) or len(executed) != 51:
+              raise SystemExit('Incomplete or unsuccessful Automation test set')
+          if digest != '0b47dc57687cde062c2ee9723864c4d6b86d9c6502667ad0b98358d26f629a8e':
+              raise SystemExit('Method set differs from baseline')
+          PY
+          test "$status" -eq 0
+          docker exec "$container" createdb -U reviewer ghayl_ordering_test
+          export GHAYL_ORDERING_TEST_CONNECTION="Host=127.0.0.1;Port=$port;Database=ghayl_ordering_test;Username=reviewer;Password=$POSTGRES_PASSWORD"
+          export GHAYL_INDEX_TEST_CONNECTION="$GHAYL_ORDERING_TEST_CONNECTION"
+          unset POSTGRES_PASSWORD
+          migrator=src/Host/GhaylAI.DbMigrator/bin/Release/net11.0
+          for pass in 1 2; do
+            (
+              cd "$migrator"
+              DOTNET_ENVIRONMENT=Development DatabaseOptions__ConnectionString="$GHAYL_ORDERING_TEST_CONNECTION" \
+                DatabaseOptions__MigrationsAssembly=GhaylAI.Migrations.PostgreSQL DatabaseOptions__Provider=POSTGRESQL \
+                dotnet GhaylAI.DbMigrator.dll apply
+            ) > "$CHECK_DIR/migration-$pass.log" 2>&1 || {
+              grep -oE '([A-Za-z0-9_]+Exception|[0-9]{5}:)' "$CHECK_DIR/migration-$pass.log" | sort -u | head -10
+              exit 1
+            }
+            echo "Migrator completed pass $pass"
+          done
+          tables="$(docker exec "$container" psql -XAt -U reviewer -d ghayl_ordering_test -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='knowledge'")"
+          test "$tables" -gt 0
+          echo "Migrated Knowledge tables $tables"
+          for test in Competing_postgres_switches_can_only_publish_one_generation_from_the_same_head PostgreSQL_orders_answer_finalization_and_source_changes; do
+            export EXPECTED_METHOD="$test"
+            status=0
+            dotnet test src/Tests/Knowledge.Tests/Knowledge.Tests.csproj -c Release --no-build --no-restore \
+              --filter "FullyQualifiedName~$test" --logger "trx;LogFileName=$test.trx" --results-directory "$CHECK_DIR" \
+              > "$CHECK_DIR/$test.log" 2>&1 || status=$?
+            python3 -I -B - <<'PY'
+          import hashlib, json, os, pathlib
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+          method = os.environ['EXPECTED_METHOD']
+          count = {'Competing_postgres_switches_can_only_publish_one_generation_from_the_same_head': 1,
+                   'PostgreSQL_orders_answer_finalization_and_source_changes': 8}[method]
+          raw = (pathlib.Path(os.environ['CHECK_DIR']) / (method + '.trx')).read_bytes()
+          doc = ET.fromstring(raw)
+          rows = doc.findall('.//{*}UnitTestResult')
+          tests = {n.attrib['id'] for n in doc.findall('.//{*}TestDefinitions/{*}UnitTest')
+                   if n.find('{*}TestMethod').attrib['name'].split('(')[0] == method}
+          if {r.attrib['testId'] for r in rows} != tests or len(tests) != count:
+              raise SystemExit('Unexpected Knowledge discovery')
+          outcomes = Counter(r.attrib['outcome'] for r in rows)
+          print('KNOWLEDGE_PROOF ' + json.dumps(dict(sha=os.environ['SUBJECT'], method=method,
+              cases=len(rows), outcomes=outcomes, trxSha256=hashlib.sha256(raw).hexdigest())))
+          if len(rows) != count or outcomes['Passed'] != count:
+              raise SystemExit('Unsuccessful Knowledge persistence check')
+          PY
+            test "$status" -eq 0
+          done
