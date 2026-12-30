@@ -32,6 +32,7 @@ internal sealed class AutomationFailureFixture : IDisposable
     private readonly SqliteConnection _connection = new("Data Source=:memory:");
     private readonly IHost _host;
     private readonly IServiceScope _scope;
+    private readonly LocalIdentity _operator = new();
 
     internal AutomationFailureFixture()
     {
@@ -48,11 +49,10 @@ internal sealed class AutomationFailureFixture : IDisposable
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
         services.AddSingleton(TimeProvider.System);
-        var identity = new LocalIdentity();
-        services.AddSingleton<IMultiTenantContextAccessor<AppTenantInfo>>(identity);
-        services.AddSingleton<ICurrentUser>(identity);
-        services.AddSingleton<IUserPermissionService>(identity);
-        services.AddSingleton<IUserProfileService>(identity);
+        services.AddSingleton<IMultiTenantContextAccessor<AppTenantInfo>>(_operator);
+        services.AddSingleton<ICurrentUser>(_operator);
+        services.AddSingleton<IUserPermissionService>(_operator);
+        services.AddSingleton<IUserProfileService>(_operator);
         services.AddSingleton(OptionsFor<AutomationDbContext>());
         services.AddSingleton(OptionsFor<KnowledgeDbContext>());
         services.Configure<AutomationOptions>(options =>
@@ -80,6 +80,7 @@ internal sealed class AutomationFailureFixture : IDisposable
         new DbContextOptionsBuilder<T>().UseSqlite(_connection).ReplaceService<IModelCustomizer, UtcModelCustomizer>().Options;
 
     internal IServiceScope NewScope() => _host.Services.CreateScope();
+    internal void GrantAsk() => _operator.GrantAsk();
     internal T Get<T>() where T : notnull => _scope.ServiceProvider.GetRequiredService<T>();
     internal IServiceProvider Services => _host.Services;
 
@@ -114,6 +115,7 @@ internal sealed class AutomationFailureFixture : IDisposable
         public bool IsAuthenticated() => _actor.IsAuthenticated;
         public bool IsInRole(string role) => _actor.HasClaim(ClaimTypes.Role, role);
         public IEnumerable<Claim> GetUserClaims() => _actor.Claims;
+        internal void GrantAsk() => _actor.AddClaim(new Claim("grant", KnowledgePermissions.Ask));
 
         public Task<List<string>?> GetPermissionsAsync(string userId, CancellationToken cancellationToken)
         {

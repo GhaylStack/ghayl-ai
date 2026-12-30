@@ -82,6 +82,9 @@ public sealed class AutomationFailureBoundaryTests : IDisposable
         var step = Retrieve(await CollectionAsync());
         var next = step with { Task = "summarize", UsePreviousDocument = true };
         var saved = await Workflows.SaveAsync(null, new("Draft", [step, next]), Token);
+        await Assert.ThrowsAsync<ForbiddenException>(() => Workflows.PreviewAsync(saved.Id, Token));
+        Assert.False(await Database.Runs.AnyAsync(Token));
+        _fixture.GrantAsk();
         var preview = await Workflows.PreviewAsync(saved.Id, Token);
         string key = preview.PreviewFingerprint + "." + Owner;
         var run = await Workflows.RunAsync(saved.Id, saved.Revision, key, Token);
