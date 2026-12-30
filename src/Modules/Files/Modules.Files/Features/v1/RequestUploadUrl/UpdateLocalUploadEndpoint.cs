@@ -17,7 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace GhaylAI.Modules.Files.Features.v1.RequestUploadUrl;
 
-internal static class PutLocalUploadEndpoint
+internal static class UpdateLocalUploadEndpoint
 {
     internal static RouteHandlerBuilder MapPutLocalUploadEndpoint(this IEndpointRouteBuilder endpoints)
         => endpoints.MapPut("/{id:guid}/upload-content", PutAsync)
