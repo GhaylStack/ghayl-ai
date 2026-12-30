@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      SUBJECT: 'fdc6b46aeb6a987d016850062fb7d197d0d3296e'
+      SUBJECT: '6cadde42eb6d98266f8d154cb80120cad43b96b7'
       GHAYL_OCR_NATIVE_TESTS: '0'
       GHAYL_AI_TEST_ALLOW_MUTATIONS: '0'
       TESTCONTAINERS_RYUK_CONTAINER_PRIVILEGED: 'false'
