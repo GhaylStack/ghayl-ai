@@ -42,7 +42,7 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
     {
         var settings = await RequireAvailableAsync(pdf: false, ct).ConfigureAwait(false);
         if (extension.ToUpperInvariant() is not (".PNG" or ".JPG" or ".JPEG"))
-            throw KnowledgeValidation.Invalid("The uploaded image is not a supported PNG or JPEG.");
+            throw KnowledgeFaults.ImageFormat();
         ValidateInputLength(image.Length);
         _ = OcrImageInspector.Inspect(image.Span, extension, settings);
         return await InWorkspaceAsync(async (workspace, token) =>
@@ -60,7 +60,7 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
         var settings = await RequireAvailableAsync(pdf: true, ct).ConfigureAwait(false);
         ValidateInputLength(pdf.Length);
         if (pages.Count == 0 || pages.Count > settings.MaxPages || pages.Select(p => p.Number).Distinct().Count() != pages.Count)
-            throw KnowledgeValidation.Invalid("The PDF exceeds the configured OCR page limit.");
+            throw KnowledgeFaults.OcrPageLimit();
         foreach (var page in pages) _ = RasterSize(page, settings);
         return await InWorkspaceAsync<IReadOnlyList<OcrPageText>>(async (workspace, token) =>
         {
@@ -71,7 +71,7 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
             foreach (var page in pages)
             {
                 token.ThrowIfCancellationRequested();
-                if (remaining <= 0) throw KnowledgeValidation.Invalid("Local OCR output exceeds the configured extraction limit.");
+                if (remaining <= 0) throw KnowledgeFaults.OcrTextLimit();
                 string text = await RecognizePdfPageAsync(input, workspace, page, remaining, settings, token).ConfigureAwait(false);
                 remaining -= text.Length;
                 result.Add(new(page.Number, text));
@@ -110,9 +110,9 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
     {
         var capability = await GetCapabilitiesAsync(ct).ConfigureAwait(false);
         if (!capability.Enabled)
-            throw KnowledgeValidation.Invalid("Local OCR is disabled. Enable it to upload images or scanned PDF pages.");
+            throw KnowledgeFaults.OcrDisabled();
         if (!capability.ImagesAvailable || (pdf && !capability.ScannedPdfAvailable))
-            throw KnowledgeValidation.Unavailable("Local OCR is unavailable. Check the configured tools and language data in the service status.");
+            throw KnowledgeFaults.OcrTools();
         return options.Value.Ocr;
     }
 
@@ -127,9 +127,9 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
             workspace, 4096, TimeSpan.FromSeconds(settings.PageTimeoutSeconds), image, settings.MaxRasterBytes), ct).ConfigureAwait(false);
         var file = new FileInfo(image);
         if (result.ExitCode != 0 || !file.Exists)
-            throw KnowledgeValidation.Invalid("The PDF page could not be rendered for local OCR.");
+            throw KnowledgeFaults.PdfPageRender();
         if (file.Length > settings.MaxRasterBytes)
-            throw KnowledgeValidation.Invalid("The rendered OCR page exceeds the configured file limit.");
+            throw KnowledgeFaults.OcrRenderedFileLimit();
         byte[] bytes = await File.ReadAllBytesAsync(image, ct).ConfigureAwait(false);
         _ = OcrImageInspector.Inspect(bytes, ".png", settings);
         return image;
@@ -148,7 +148,7 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("Local OCR timed out. Try fewer pages or a smaller image.");
+            throw KnowledgeFaults.OcrTimeout();
         }
         finally
         {
@@ -162,10 +162,10 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
         AddTessdata(arguments, settings);
         var result = await runner.RunAsync(new(settings.TesseractPath, arguments, workspace, maximum,
             TimeSpan.FromSeconds(settings.PageTimeoutSeconds)), ct).ConfigureAwait(false);
-        if (result.ExitCode != 0) throw KnowledgeValidation.Invalid("The image could not be read by local OCR.");
+        if (result.ExitCode != 0) throw KnowledgeFaults.OcrImageRead();
         string text = result.StandardOutput.Replace("\f", string.Empty, StringComparison.Ordinal).Trim();
-        if (string.IsNullOrWhiteSpace(text)) throw KnowledgeValidation.Invalid("Local OCR found no readable text on a scanned page or image.");
-        if (text.Length > maximum) throw KnowledgeValidation.Invalid("Local OCR output exceeds the configured extraction limit.");
+        if (string.IsNullOrWhiteSpace(text)) throw KnowledgeFaults.NoReadableText();
+        if (text.Length > maximum) throw KnowledgeFaults.OcrTextLimit();
         return text;
     }
 
@@ -186,11 +186,11 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("Local OCR timed out. Try fewer pages or a smaller image.");
+            throw KnowledgeFaults.OcrTimeout();
         }
         catch (IOException)
         {
-            throw KnowledgeValidation.Unavailable("Local OCR temporary storage is unavailable.");
+            throw KnowledgeFaults.OcrStorage();
         }
         finally
         {
@@ -208,14 +208,14 @@ internal sealed class LocalOcrService(IOptions<KnowledgeOptions> options, IOcrPr
     private void ValidateInputLength(int length)
     {
         if (length == 0 || length > options.Value.MaxUploadBytes)
-            throw KnowledgeValidation.Invalid("The document exceeds the upload size limit.");
+            throw KnowledgeFaults.DocumentSize();
     }
 
     private static int RasterSize(OcrPdfPage page, OcrOptions settings)
     {
         if (page.Number <= 0 || !double.IsFinite(page.WidthPoints) || !double.IsFinite(page.HeightPoints) ||
             page.WidthPoints is <= 0 or > 14_400 || page.HeightPoints is <= 0 or > 14_400)
-            throw KnowledgeValidation.Invalid("The PDF page dimensions are invalid or exceed the OCR limit.");
+            throw KnowledgeFaults.PdfPageDimensions();
         double width = page.WidthPoints * settings.Dpi / 72;
         double height = page.HeightPoints * settings.Dpi / 72;
         double scale = Math.Min(1, Math.Min(settings.MaxImageDimension / Math.Max(width, height),

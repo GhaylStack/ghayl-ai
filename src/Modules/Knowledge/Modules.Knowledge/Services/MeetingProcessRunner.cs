@@ -37,7 +37,7 @@ public sealed class MeetingProcessRunner : IMeetingProcessRunner
         try
         {
             started = process.Start();
-            if (!started) throw KnowledgeValidation.Unavailable("The local audio tool could not be started. Check its installation.");
+            if (!started) throw KnowledgeFaults.AudioToolStart();
             process.StandardInput.Close();
             // Kill at cancellation, before awaiting pipe readers: a native process can otherwise
             // keep a redirected pipe open on platforms where cancellation cannot interrupt that read.
@@ -48,19 +48,19 @@ public sealed class MeetingProcessRunner : IMeetingProcessRunner
             if (process.ExitCode != 0)
             {
                 if (request.FailureIsInvalidInput)
-                    throw KnowledgeValidation.Invalid("The audio file is malformed or unsupported by the local decoder.");
-                throw KnowledgeValidation.Unavailable("The local audio tool failed. Check the audio format and installed model.");
+                    throw KnowledgeFaults.AudioDecoder();
+                throw KnowledgeFaults.AudioToolFailure();
             }
             if (File.Exists(request.OutputPath) && new FileInfo(request.OutputPath).Length > request.MaxOutputBytes)
-                throw KnowledgeValidation.Invalid("The audio tool output exceeds the configured limit.");
+                throw KnowledgeFaults.AudioOutputLimit();
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("Local audio processing exceeded its time or output limit. Use a shorter recording.");
+            throw KnowledgeFaults.AudioProcessingLimit();
         }
         catch (Win32Exception)
         {
-            throw KnowledgeValidation.Unavailable("The local audio tool could not be started. Check its installation.");
+            throw KnowledgeFaults.AudioToolStart();
         }
         finally
         {
@@ -89,7 +89,7 @@ public sealed class MeetingProcessRunner : IMeetingProcessRunner
         try { await process.WaitForExitAsync(termination.Token).ConfigureAwait(false); }
         catch (OperationCanceledException) when (termination.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("The local audio process did not stop within its termination limit. Contact the administrator.");
+            throw KnowledgeFaults.AudioProcessStop();
         }
     }
 

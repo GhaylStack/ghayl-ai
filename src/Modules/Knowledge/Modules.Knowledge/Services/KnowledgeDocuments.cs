@@ -29,7 +29,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
     {
         ArgumentNullException.ThrowIfNull(request);
         if (revision < 1 || request.DocumentId is not null || request.ExpectedVersion is not null)
-            throw KnowledgeValidation.Invalid("Private imports require a collection revision and create a new document.");
+            throw KnowledgeFaults.PrivateImport();
         return AddTextCoreAsync(collectionId, request, async token =>
         {
             // PersistAsync invokes this under the same tenant lock as collection ACL changes.
@@ -37,7 +37,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
             Guid owner = access.Actor;
             if (!await access.ReadableCollections().AnyAsync(c => c.Id == collectionId && c.OwnerId == owner &&
                 c.Revision == revision && c.Visibility == "private" && !db.Members.Any(m => m.CollectionId == c.Id), token).ConfigureAwait(false))
-                throw KnowledgeValidation.Conflict("Choose an unchanged private collection with no shared members.");
+                throw KnowledgeFaults.PrivateCollectionMismatch();
         }, ct);
     }
 
@@ -99,7 +99,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
     {
         // Recheck ownership after potentially expensive parsing, before any document is saved.
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
-        if (expectedVersion is < 1) throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
+        if (expectedVersion is < 1) throw KnowledgeFaults.ExpectedVersion();
         KnowledgeDocument document;
         if (documentId is { } id)
         {
@@ -110,7 +110,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
             // token still protects a publication racing with the subsequent SaveChanges.
             if (expectedVersion is { } expected && !await access.ReadableDocuments()
                 .AnyAsync(d => d.Id == id && d.Version == expected, ct).ConfigureAwait(false))
-                throw KnowledgeValidation.Conflict("The document changed while it was being replaced. Reload it and retry.");
+                throw KnowledgeFaults.DocumentChanged();
             await KnowledgeHistory.StageDocumentPurgeAsync(db, new HashSet<Guid> { id }, ct).ConfigureAwait(false);
             db.Chunks.RemoveRange(await db.Chunks.Where(c => c.DocumentId == id).ToListAsync(ct).ConfigureAwait(false));
             document.Version++;
@@ -141,7 +141,7 @@ public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess ac
         }
         catch (DbUpdateConcurrencyException)
         {
-            throw KnowledgeValidation.Conflict("The document changed while it was being replaced. Reload it and retry.");
+            throw KnowledgeFaults.DocumentChanged();
         }
         return new(document.Id, document.CollectionId, document.Title, document.FileName, document.ContentType,
             document.Version, "ready", sections.Count, document.CreatedOnUtc);

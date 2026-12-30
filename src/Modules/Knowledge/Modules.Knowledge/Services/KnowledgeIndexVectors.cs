@@ -55,5 +55,5 @@ internal static class KnowledgeIndexVectors
         if (vector.Any(value => !float.IsFinite(value)) || vector.All(value => value == 0)) throw Unavailable();
     }
 
-    private static CustomException Unavailable() => KnowledgeValidation.Unavailable("The index contains an invalid passage vector.");
+    private static CustomException Unavailable() => KnowledgeFaults.IndexPassageVector();
 }

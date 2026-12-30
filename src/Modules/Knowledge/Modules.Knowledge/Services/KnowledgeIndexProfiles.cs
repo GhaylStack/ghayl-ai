@@ -16,13 +16,13 @@ public sealed class KnowledgeIndexProfiles(IHttpClientFactory http, IOptions<Kno
         {
             "primary" => options.Value.Embedding,
             "candidate" => options.Value.IndexCandidateEmbedding,
-            _ => throw KnowledgeValidation.Invalid("Select the primary or candidate index profile."),
+            _ => throw KnowledgeFaults.IndexProfileSelection(),
         };
         if (settings?.ModelArtifactSha256 is not { Length: 64 } sha ||
             sha.Any(c => !char.IsAsciiHexDigitLower(c)) ||
             !string.Equals(settings.Model, "ghayl-embed-" + sha, StringComparison.Ordinal) ||
             settings.Endpoint is not { IsAbsoluteUri: true, IsLoopback: true } || settings.AllowRemoteEndpoint)
-            throw KnowledgeValidation.Unavailable("An index profile needs a loopback model endpoint and a pinned artifact alias.");
+            throw KnowledgeFaults.IndexProfileSettings();
 
         var client = new LocalEmbeddingClient(http.CreateClient(HttpClientName),
             Options.Create(new KnowledgeOptions { Embedding = settings }));
@@ -32,7 +32,6 @@ public sealed class KnowledgeIndexProfiles(IHttpClientFactory http, IOptions<Kno
     internal IndexProfile ForStaging(string slot, string? expectedArtifactSha256, int? expectedDimensions)
     {
         if (expectedArtifactSha256 is null && expectedDimensions is null) return Get(slot);
-        const string changed = "The index profile changed. Refresh status before staging.";
         IndexProfile profile;
         try
         {
@@ -41,11 +40,11 @@ public sealed class KnowledgeIndexProfiles(IHttpClientFactory http, IOptions<Kno
         catch (CustomException ex) when (ex.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
         {
             // A reviewed slot that is no longer configured is also stale.
-            throw KnowledgeValidation.Conflict(changed);
+            throw KnowledgeFaults.IndexProfileChanged();
         }
         if (!string.Equals(profile.ArtifactSha256, expectedArtifactSha256, StringComparison.Ordinal) ||
             profile.Dimensions != expectedDimensions)
-            throw KnowledgeValidation.Conflict(changed);
+            throw KnowledgeFaults.IndexProfileChanged();
         return profile;
     }
 
@@ -80,7 +79,7 @@ public sealed class KnowledgeIndexProfiles(IHttpClientFactory http, IOptions<Kno
                 string.Equals(profile.Identity, generation.Identity, StringComparison.Ordinal))
                 return profile;
         }
-        throw KnowledgeValidation.Unavailable("The configured embedding profiles do not match the active index generation.");
+        throw KnowledgeFaults.ProfileGenerationMismatch();
     }
 
     internal static Task<KnowledgeIndexGeneration?> ReadActiveAsync(KnowledgeDbContext db, string tenant, CancellationToken ct)

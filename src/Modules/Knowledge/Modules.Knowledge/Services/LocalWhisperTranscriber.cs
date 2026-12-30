@@ -45,16 +45,16 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
     {
         ArgumentNullException.ThrowIfNull(audio);
         ArgumentNullException.ThrowIfNull(fileName);
-        if (!GetStatus().Available) throw KnowledgeValidation.Unavailable("Local transcription is unavailable. Check meeting status and install the configured tool and model.");
+        if (!GetStatus().Available) throw KnowledgeFaults.TranscriptionService();
         if (translateToEnglish && !Options.EnableRecordedTranslation)
-            throw KnowledgeValidation.Unavailable("Recorded translation is disabled by the administrator.");
+            throw KnowledgeFaults.TranslationDisabled();
         if (!SupportedLanguages.Contains(language, StringComparer.Ordinal))
-            throw KnowledgeValidation.Invalid("Choose Arabic, English, or automatic language detection.");
+            throw KnowledgeFaults.RecordingLanguage();
         string suppliedExtension = Path.GetExtension(KnowledgeValidation.RequiredText(fileName, 240, "File name").Replace('\\', '/'));
         string extension = AllFormats.FirstOrDefault(format => string.Equals(format, suppliedExtension, StringComparison.OrdinalIgnoreCase))
-            ?? throw KnowledgeValidation.Invalid("Choose a supported audio file format.");
+            ?? throw KnowledgeFaults.AudioFormat();
         if (!await _slot.WaitAsync(0, ct).ConfigureAwait(false))
-            throw KnowledgeValidation.Unavailable("Another recording is being transcribed. Retry when it finishes.");
+            throw KnowledgeFaults.RecordingBusy();
         try
         {
             using var temporary = new MeetingTemporaryDirectory();
@@ -66,7 +66,7 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
             double duration;
             if (ffmpeg is null)
             {
-                if (extension != ".wav") throw KnowledgeValidation.Unavailable("Install local ffmpeg to transcribe this audio format, or upload PCM 16-bit mono 16 kHz WAV.");
+                if (extension != ".wav") throw KnowledgeFaults.AudioConverter();
                 duration = MeetingAudio.ReadPcmWaveDuration(input, Options.MaxDurationSeconds);
                 wave = input;
             }
@@ -82,21 +82,21 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
                     "-fs", maxWaveBytes.ToString(CultureInfo.InvariantCulture), "-f", "wav", wave];
                 await processes.RunAsync(new(ffmpeg, arguments, temporary.Path, Options.ConversionTimeoutSeconds,
                     wave, maxWaveBytes, FailureIsInvalidInput: true), ct).ConfigureAwait(false);
-                if (!File.Exists(wave)) throw KnowledgeValidation.Unavailable("The local audio tool did not create a valid output file.");
+                if (!File.Exists(wave)) throw KnowledgeFaults.AudioOutputMissing();
                 duration = MeetingAudio.ReadPcmWaveDuration(wave, Options.MaxDurationSeconds);
             }
             string output = Path.Combine(temporary.Path, "transcript");
             string executable = ResolveExecutable(Options.WhisperCliPath)
-                ?? throw KnowledgeValidation.Unavailable("The local audio tool could not be started. Check its installation.");
+                ?? throw KnowledgeFaults.AudioToolStart();
             List<string> whisperArguments = ["-m", Options.ModelPath, "-f", wave, "-l", language,
                 "-t", Options.Threads.ToString(CultureInfo.InvariantCulture), "-p", "1", "-oj", "-of", output, "-np"];
             if (translateToEnglish) whisperArguments.Add("-tr");
             await processes.RunAsync(new(executable, whisperArguments, temporary.Path, Options.TranscriptionTimeoutSeconds,
                 output + ".json", Options.MaxOutputBytes), ct).ConfigureAwait(false);
-            if (!File.Exists(output + ".json")) throw KnowledgeValidation.Unavailable("The local audio tool did not create a valid output file.");
+            if (!File.Exists(output + ".json")) throw KnowledgeFaults.AudioOutputMissing();
             var bytes = new FileInfo(output + ".json");
             if (bytes.Length == 0 || bytes.Length > Options.MaxOutputBytes)
-                throw KnowledgeValidation.Invalid("The audio tool output exceeds the configured limit.");
+                throw KnowledgeFaults.AudioOutputLimit();
             string json = await File.ReadAllTextAsync(output + ".json", ct).ConfigureAwait(false);
             return ParseTranscript(json, language, duration, Options, ModelName(), translateToEnglish);
         }
@@ -111,10 +111,10 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
         while ((count = await input.ReadAsync(buffer.AsMemory(), ct).ConfigureAwait(false)) > 0)
         {
             copied += count;
-            if (copied > maximum) throw KnowledgeValidation.Invalid("Upload one audio file within the configured size limit.");
+            if (copied > maximum) throw KnowledgeFaults.AudioUpload();
             await output.WriteAsync(buffer.AsMemory(0, count), ct).ConfigureAwait(false);
         }
-        if (copied == 0) throw KnowledgeValidation.Invalid("Upload one audio file within the configured size limit.");
+        if (copied == 0) throw KnowledgeFaults.AudioUpload();
     }
 
     internal static LocalTranscript ParseTranscript(string json, string requestedLanguage, double duration, MeetingOptions options,
@@ -127,15 +127,15 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
             bool reportedTranslation = root.TryGetProperty("params", out var parameters) &&
                 parameters.TryGetProperty("translate", out var translate) && translate.GetBoolean();
             if (reportedTranslation != translateToEnglish)
-                throw KnowledgeValidation.Unavailable("The local audio tool returned a different processing mode.");
+                throw KnowledgeFaults.AudioModeMismatch();
             if (translateToEnglish && !root.GetProperty("model").GetProperty("multilingual").GetBoolean())
-                throw KnowledgeValidation.Unavailable("Recorded translation requires a multilingual Whisper model.");
+                throw KnowledgeFaults.TranslationModel();
             string language = root.GetProperty("result").GetProperty("language").GetString() ?? string.Empty;
             if (language is not ("ar" or "en") || (requestedLanguage != "auto" && language != requestedLanguage))
-                throw KnowledgeValidation.Invalid("The detected language is not the requested Arabic or English language.");
+                throw KnowledgeFaults.DetectedLanguage();
             var values = root.GetProperty("transcription");
             if (values.ValueKind != JsonValueKind.Array || values.GetArrayLength() > options.MaxSegments)
-                throw KnowledgeValidation.Invalid("The transcript exceeds the configured segment or text limit.");
+                throw KnowledgeFaults.TranscriptLimit();
             var segments = new List<TranscriptSegmentDto>();
             int characterCount = 0;
             double previousEnd = 0;
@@ -147,20 +147,20 @@ public sealed class LocalWhisperTranscriber(IOptions<MeetingOptions> configurati
                 string text = item.GetProperty("text").GetString()?.Trim() ?? string.Empty;
                 if (start < 0 || start > duration || end < start || start < previousEnd - 0.02 ||
                     end > duration + 0.1 || text.Contains('\0', StringComparison.Ordinal))
-                    throw KnowledgeValidation.Unavailable("The transcription tool returned invalid timestamps or text.");
+                    throw KnowledgeFaults.TranscriptionSegments();
                 previousEnd = end;
                 if (string.IsNullOrWhiteSpace(text)) continue;
                 characterCount += text.Length;
                 if (characterCount > options.MaxTranscriptCharacters)
-                    throw KnowledgeValidation.Invalid("The transcript exceeds the configured segment or text limit.");
+                    throw KnowledgeFaults.TranscriptLimit();
                 segments.Add(new(start, Math.Min(end, duration), text));
             }
-            if (segments.Count == 0) throw KnowledgeValidation.Invalid("No speech was transcribed from this recording.");
+            if (segments.Count == 0) throw KnowledgeFaults.NoSpeech();
             return new(language, duration, segments, model);
         }
         catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {
-            throw KnowledgeValidation.Unavailable("The transcription tool returned invalid JSON output.");
+            throw KnowledgeFaults.TranscriptionJson();
         }
     }
 

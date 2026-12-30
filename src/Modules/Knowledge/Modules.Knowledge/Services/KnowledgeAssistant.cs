@@ -38,10 +38,10 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
         ArgumentNullException.ThrowIfNull(request);
         _ = access.RequireTenant();
         if (request.ExpectedDocumentVersion is { } version && (request.DocumentId is null || version < 1))
-            throw KnowledgeValidation.Invalid("An expected document version requires a document and a positive version number.");
+            throw KnowledgeFaults.ExpectedDocumentVersion();
         string question = KnowledgeValidation.RequiredText(request.Question, 2000, "Question");
         if (request.Task is not ("answer" or "summarize" or "extract") || request.Language is not ("ar" or "en"))
-            throw KnowledgeValidation.Invalid("Task must be answer, summarize or extract; language must be ar or en.");
+            throw KnowledgeFaults.TaskOrLanguage();
         if (request.CollectionId is { } collectionId)
             await access.RequireCollectionAsync(collectionId, false, ct).ConfigureAwait(false);
         var conversation = await ResolveConversationAsync(request, question, ct).ConfigureAwait(false);
@@ -99,7 +99,7 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             var remaining = TimeSpan.FromSeconds(Math.Clamp(options.Value.Generation.TimeoutSeconds, 5, 600)) - clock.GetElapsedTime(started);
             ct.ThrowIfCancellationRequested();
             if (remaining <= TimeSpan.Zero)
-                throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
+                throw KnowledgeFaults.ModelTimeout();
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
             deadline.CancelAfter(remaining);
             var example = "[" + missingMarkers[0].Number.ToString(CultureInfo.InvariantCulture) + "]";
@@ -115,7 +115,7 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline.IsCancellationRequested)
             {
-                throw KnowledgeValidation.Unavailable("The local model timed out. Document search remains available.");
+                throw KnowledgeFaults.ModelTimeout();
             }
         }
         if (result is null || result.EvidenceStatus == "insufficient")
@@ -177,13 +177,13 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
     {
         if (request.DocumentId is not { } documentId)
         {
-            if (request.Task != "answer") throw KnowledgeValidation.Invalid("Choose a document for summarization or structured extraction.");
+            if (request.Task != "answer") throw KnowledgeFaults.DocumentRequired();
             return await retriever.RetrieveAsync(new(request.Question, request.CollectionId, 5, request.RetrievalMode), ct).ConfigureAwait(false);
         }
         var document = await access.ReadSourceAsync(documentId, request.ExpectedDocumentVersion, request.CollectionId, ct).ConfigureAwait(false);
         var chunks = document.Sections;
         if (chunks.Sum(c => c.Text.Length) > MaximumDocumentContextCharacters)
-            throw KnowledgeValidation.Invalid("This document exceeds the full-document context limit. Ask a focused question using collection search.");
+            throw KnowledgeFaults.DocumentContextLimit();
         return chunks.Select((c, i) => new CitationDto(i + 1, document.Id, document.Version, document.Title, document.FileName,
             c.ChunkId, c.PageNumber, c.Section, c.Text, 1,
             $"/api/v1/knowledge/documents/{document.Id}?version={document.Version.ToString(CultureInfo.InvariantCulture)}")).ToArray();
@@ -196,7 +196,7 @@ public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeA
             var conversation = await db.Conversations.SingleOrDefaultAsync(c => c.Id == id && c.OwnerId == access.Actor, ct).ConfigureAwait(false)
                 ?? throw new GhaylAI.Framework.Core.Exceptions.NotFoundException();
             if (conversation.CollectionId != request.CollectionId)
-                throw KnowledgeValidation.Invalid("A conversation keeps its original collection scope. Start a new conversation to change scope.");
+                throw KnowledgeFaults.ConversationScope();
             return conversation;
         }
         return new KnowledgeConversation
