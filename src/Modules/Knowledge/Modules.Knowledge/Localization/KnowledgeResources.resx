@@ -366,4 +366,61 @@
   <data name="Choose an unchanged private collection with no shared members." xml:space="preserve">
     <value>Choose an unchanged private collection with no shared members.</value>
   </data>
+  <data name="Select the primary or candidate index profile." xml:space="preserve">
+    <value>Select the primary or candidate index profile.</value>
+  </data>
+  <data name="The active index changed. Reload its status before switching." xml:space="preserve">
+    <value>The active index changed. Reload its status before switching.</value>
+  </data>
+  <data name="The active index cannot be removed." xml:space="preserve">
+    <value>The active index cannot be removed.</value>
+  </data>
+  <data name="The tenant corpus exceeds the supported durable index size." xml:space="preserve">
+    <value>The tenant corpus exceeds the supported durable index size.</value>
+  </data>
+  <data name="This generation does not cover the current corpus." xml:space="preserve">
+    <value>This generation does not cover the current corpus.</value>
+  </data>
+  <data name="Prune an inactive generation before starting another build." xml:space="preserve">
+    <value>Prune an inactive generation before starting another build.</value>
+  </data>
+  <data name="An index batch is already running on this application instance." xml:space="preserve">
+    <value>An index batch is already running on this application instance.</value>
+  </data>
+  <data name="The index profile changed. Refresh status before staging." xml:space="preserve">
+    <value>The index profile changed. Refresh status before staging.</value>
+  </data>
+  <data name="Finish or cancel the existing staged index first." xml:space="preserve">
+    <value>Finish or cancel the existing staged index first.</value>
+  </data>
+  <data name="Select a previously active generation." xml:space="preserve">
+    <value>Select a previously active generation.</value>
+  </data>
+  <data name="Select a staged generation." xml:space="preserve">
+    <value>Select a staged generation.</value>
+  </data>
+  <data name="The active index profile is unavailable." xml:space="preserve">
+    <value>The active index profile is unavailable.</value>
+  </data>
+  <data name="The index batch timed out. Use status to verify progress before retrying." xml:space="preserve">
+    <value>The index batch timed out. Use status to verify progress before retrying.</value>
+  </data>
+  <data name="The index contains an invalid passage vector." xml:space="preserve">
+    <value>The index contains an invalid passage vector.</value>
+  </data>
+  <data name="An index profile needs a loopback model endpoint and a pinned artifact alias." xml:space="preserve">
+    <value>An index profile needs a loopback model endpoint and a pinned artifact alias.</value>
+  </data>
+  <data name="The pinned embedding profile is unavailable." xml:space="preserve">
+    <value>The pinned embedding profile is unavailable.</value>
+  </data>
+  <data name="The configured embedding profiles do not match the active index generation." xml:space="preserve">
+    <value>The configured embedding profiles do not match the active index generation.</value>
+  </data>
+  <data name="The local embedding tokenizer does not match the Qwen3 terminal-token contract." xml:space="preserve">
+    <value>The local embedding tokenizer does not match the Qwen3 terminal-token contract.</value>
+  </data>
+  <data name="The Qwen3 embedding token window configuration is invalid." xml:space="preserve">
+    <value>The Qwen3 embedding token window configuration is invalid.</value>
+  </data>
 </root>

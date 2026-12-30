@@ -25,11 +25,11 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         if (mode == "lexical")
             return await new LexicalKnowledgeRetriever(db, access).RetrieveAsync(request, cancellationToken).ConfigureAwait(false);
         string query = KnowledgeValidation.RequiredText(request.Query, 2000, "Query");
-        if (request.Limit is < 1 or > 10) throw KnowledgeValidation.Invalid("Limit must be between 1 and 10.");
+        if (request.Limit is < 1 or > 10) throw KnowledgeFaults.ResultLimit();
         var settings = options.Value.Retrieval;
         if (settings.MaxSemanticCandidates is < 1 or > 20_000 || !double.IsFinite(settings.MinimumSemanticScore) ||
             settings.MinimumSemanticScore is < 0 or > 1 || settings.SemanticTimeoutSeconds is < 1 or > 600)
-            throw KnowledgeValidation.Unavailable("The semantic retrieval configuration is invalid.");
+            throw KnowledgeFaults.SemanticConfiguration();
 
         // One deadline covers the whole semantic/hybrid retrieval, rather than
         // restarting the timeout for every candidate and tokenizer/embedding call.
@@ -43,7 +43,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("The semantic search timed out. Select a smaller collection, use lexical search, or retry.");
+            throw KnowledgeFaults.SemanticTimeout();
         }
     }
 
@@ -61,10 +61,10 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         if (generation is not null)
         {
             var profile = indexProfiles?.Resolve(generation)
-                ?? throw KnowledgeValidation.Unavailable("The active index profile is unavailable.");
+                ?? throw KnowledgeFaults.ActiveIndexProfile();
             queryClient = profile.Client;
             if (!await queryClient.IsAvailableAsync(cancellationToken).ConfigureAwait(false))
-                throw KnowledgeValidation.Unavailable("The active index profile is unavailable.");
+                throw KnowledgeFaults.ActiveIndexProfile();
         }
         var queryVector = await queryClient.EmbedQueryAsync(query, cancellationToken).ConfigureAwait(false);
         var terms = LexicalKnowledgeRetriever.Tokens(query).ToHashSet(StringComparer.Ordinal);
@@ -124,7 +124,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
     {
         string mode = requested ?? configured;
         return mode is "lexical" or "semantic" or "hybrid" ? mode
-            : throw KnowledgeValidation.Invalid("Retrieval mode must be lexical, semantic or hybrid.");
+            : throw KnowledgeFaults.RetrievalMode();
     }
 
     private async Task<Candidate[]> ReadCandidatesAsync(SearchRequest request, int maximum, CancellationToken ct)
@@ -138,7 +138,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
                 chunk.Text, chunk.PageNumber, chunk.Section))
             .Take(maximum + 1).ToArrayAsync(ct).ConfigureAwait(false);
         if (candidates.Length > maximum)
-            throw KnowledgeValidation.Invalid("This local semantic index is too large for a single request. Choose a smaller collection.");
+            throw KnowledgeFaults.SemanticCapacity();
         return candidates;
     }
 
@@ -151,7 +151,7 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
         if (cache.TryGet(key, out var cached) && cached is not null) return cached;
         var vectors = await embeddings.EmbedPassageAsync(passage, ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        if (vectors.Count == 0) throw KnowledgeValidation.Unavailable("The embedding service returned no passage vectors.");
+        if (vectors.Count == 0) throw KnowledgeFaults.NoPassageVectors();
         cache.Set(key, vectors);
         return vectors;
     }
@@ -172,17 +172,17 @@ public sealed class HybridKnowledgeRetriever(KnowledgeDbContext db, KnowledgeAcc
     internal static double Cosine(float[] left, float[] right)
     {
         if (left.Length == 0 || left.Length != right.Length)
-            throw KnowledgeValidation.Unavailable("The embedding service returned inconsistent vector dimensions.");
+            throw KnowledgeFaults.VectorDimensions();
         double product = 0, leftNorm = 0, rightNorm = 0;
         for (int index = 0; index < left.Length; index++)
         {
             if (!float.IsFinite(left[index]) || !float.IsFinite(right[index]))
-                throw KnowledgeValidation.Unavailable("The embedding service returned invalid vector values.");
+                throw KnowledgeFaults.VectorValues();
             product += (double)left[index] * right[index];
             leftNorm += (double)left[index] * left[index];
             rightNorm += (double)right[index] * right[index];
         }
-        if (leftNorm == 0 || rightNorm == 0) throw KnowledgeValidation.Unavailable("The embedding service returned an empty vector.");
+        if (leftNorm == 0 || rightNorm == 0) throw KnowledgeFaults.EmptyVector();
         return Math.Clamp(product / Math.Sqrt(leftNorm * rightNorm), -1, 1);
     }
 

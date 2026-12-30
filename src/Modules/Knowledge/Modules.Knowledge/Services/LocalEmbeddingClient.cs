@@ -47,7 +47,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             : "query: " + query;
         var tokens = await TokenizeAsync(input, cancellationToken).ConfigureAwait(false);
         if (tokens.Length > settings.MaxInputTokens)
-            throw KnowledgeValidation.Invalid("The question exceeds the embedding token limit. Use a shorter, focused question.");
+            throw KnowledgeFaults.EmbeddingQuestionLimit();
         return await EmbedTokensAsync(tokens, cancellationToken).ConfigureAwait(false);
     }
 
@@ -109,13 +109,13 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         if (payload.RootElement.ValueKind != JsonValueKind.Object ||
             !payload.RootElement.TryGetProperty("tokens", out var tokens) || tokens.ValueKind != JsonValueKind.Array ||
             tokens.GetArrayLength() is < 2 or > 8192)
-            throw KnowledgeValidation.Unavailable("The local embedding tokenizer returned an invalid response.");
+            throw KnowledgeFaults.TokenizerResponse();
         var result = new int[tokens.GetArrayLength()];
         int index = 0;
         foreach (var token in tokens.EnumerateArray())
         {
             if (token.ValueKind != JsonValueKind.Number || !token.TryGetInt32(out int value) || value < 0)
-                throw KnowledgeValidation.Unavailable("The local embedding tokenizer returned invalid tokens.");
+                throw KnowledgeFaults.TokenizerTokens();
             result[index++] = value;
         }
         if (GetSettings().Profile == "Qwen3") ValidateQwenTerminalToken(result);
@@ -132,18 +132,18 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             !payload.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array || data.GetArrayLength() != 1 ||
             data[0].ValueKind != JsonValueKind.Object || !data[0].TryGetProperty("embedding", out var vector) ||
             vector.ValueKind != JsonValueKind.Array || vector.GetArrayLength() != settings.Dimensions)
-            throw KnowledgeValidation.Unavailable("The local embedding service returned unexpected vector dimensions.");
+            throw KnowledgeFaults.LocalVectorDimensions();
         var result = new float[settings.Dimensions];
         int index = 0;
         double norm = 0;
         foreach (var item in vector.EnumerateArray())
         {
             if (item.ValueKind != JsonValueKind.Number || !item.TryGetSingle(out float value) || !float.IsFinite(value))
-                throw KnowledgeValidation.Unavailable("The local embedding service returned invalid vector values.");
+                throw KnowledgeFaults.LocalVectorValues();
             result[index++] = value;
             norm += (double)value * value;
         }
-        if (norm == 0) throw KnowledgeValidation.Unavailable("The local embedding service returned an empty vector.");
+        if (norm == 0) throw KnowledgeFaults.LocalEmptyVector();
         if (settings.Profile == "Qwen3")
         {
             double scale = Math.Sqrt(norm);
@@ -157,7 +157,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
     {
         if (tokens.Length <= maximum) return [tokens];
         if (prefix.Length < 1 || prefix.Length + 2 >= maximum || !tokens.AsSpan(0, prefix.Length).SequenceEqual(prefix))
-            throw KnowledgeValidation.Unavailable("The local embedding tokenizer does not support the configured E5 prefix.");
+            throw KnowledgeFaults.E5Prefix();
         return SplitTokenWindows(tokens, prefix, maximum);
     }
 
@@ -166,7 +166,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         ArgumentNullException.ThrowIfNull(tokens);
         ValidateQwenTerminalToken(tokens);
         if (maximum is < 64 or > 2048)
-            throw KnowledgeValidation.Unavailable("The Qwen3 embedding token window configuration is invalid.");
+            throw KnowledgeFaults.QwenWindow();
         return tokens.Length <= maximum ? [tokens] : SplitTokenWindows(tokens, [], maximum);
     }
 
@@ -175,7 +175,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         // The pinned Qwen3 embedding tokenizer appends <|endoftext|> (151643),
         // with no BOS. LAST pooling depends on retaining this final token.
         if (tokens.Length < 2 || tokens[^1] != QwenEndOfTextToken || tokens.AsSpan(0, tokens.Length - 1).Contains(QwenEndOfTextToken))
-            throw KnowledgeValidation.Unavailable("The local embedding tokenizer does not match the Qwen3 terminal-token contract.");
+            throw KnowledgeFaults.QwenTerminalToken();
     }
 
     private static List<int[]> SplitTokenWindows(int[] tokens, int[] prefix, int maximum)
@@ -193,7 +193,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             window[^1] = tokens[^1];
             result.Add(window);
             if (result.Count > MaximumPassageWindows)
-                throw KnowledgeValidation.Invalid("A document chunk exceeds the local embedding window limit.");
+                throw KnowledgeFaults.EmbeddingChunkLimit();
             if (start + count == end) break;
         }
         return result;
@@ -210,25 +210,25 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
         {
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
-                throw KnowledgeValidation.Unavailable("The local embedding service could not complete this request. Select lexical search or restore the embedding service.");
+                throw KnowledgeFaults.EmbeddingRequest();
             return await ReadJsonAsync(response, timeout.Token).ConfigureAwait(false)
-                ?? throw KnowledgeValidation.Unavailable("The local embedding service returned an oversized response.");
+                ?? throw KnowledgeFaults.EmbeddingResponseLimit();
         }
         catch (HttpRequestException)
         {
-            throw KnowledgeValidation.Unavailable("The local embedding service is unavailable. Select lexical search or start the configured embedding service.");
+            throw KnowledgeFaults.EmbeddingService();
         }
         catch (IOException)
         {
-            throw KnowledgeValidation.Unavailable("The local embedding service is unavailable. Select lexical search or start the configured embedding service.");
+            throw KnowledgeFaults.EmbeddingService();
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw KnowledgeValidation.Unavailable("The local embedding service timed out. Select lexical search or retry.");
+            throw KnowledgeFaults.EmbeddingTimeout();
         }
         catch (JsonException)
         {
-            throw KnowledgeValidation.Unavailable("The local embedding service returned an invalid response.");
+            throw KnowledgeFaults.EmbeddingResponse();
         }
     }
 
@@ -257,7 +257,7 @@ public sealed class LocalEmbeddingClient(HttpClient http, IOptions<KnowledgeOpti
             (settings.Profile == "Qwen3" && (settings.MaxInputTokens > 2048 || settings.Dimensions != 1024 ||
                 string.IsNullOrWhiteSpace(settings.QueryInstruction) || settings.QueryInstruction.Length > 512 ||
                 settings.QueryInstruction.Contains('\n', StringComparison.Ordinal) || settings.QueryInstruction.Contains('\r', StringComparison.Ordinal))))
-            throw KnowledgeValidation.Unavailable("The local embedding configuration is invalid. Remote endpoints require explicit administrator configuration.");
+            throw KnowledgeFaults.EmbeddingConfiguration();
         return settings;
     }
 

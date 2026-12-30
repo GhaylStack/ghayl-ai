@@ -23,7 +23,7 @@ public sealed class GenerationAdmission
             cancellationToken.ThrowIfCancellationRequested();
             int active = Volatile.Read(ref _active);
             if (active >= _limit)
-                throw KnowledgeValidation.Unavailable("The local model is busy. Try again shortly; document search remains available.");
+                throw KnowledgeFaults.ModelBusy();
             if (Interlocked.CompareExchange(ref _active, active + 1, active) == active)
                 return;
         }

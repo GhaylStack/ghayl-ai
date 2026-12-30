@@ -29,7 +29,7 @@ public sealed partial class LexicalKnowledgeRetriever(KnowledgeDbContext db, Kno
     {
         ArgumentNullException.ThrowIfNull(request);
         string query = KnowledgeValidation.RequiredText(request.Query, 2000, "Query");
-        if (request.Limit is < 1 or > 10) throw KnowledgeValidation.Invalid("Limit must be between 1 and 10.");
+        if (request.Limit is < 1 or > 10) throw KnowledgeFaults.ResultLimit();
         if (request.CollectionId is { } collectionId)
             await access.RequireCollectionAsync(collectionId, false, cancellationToken).ConfigureAwait(false);
         var terms = Tokens(query).ToHashSet(StringComparer.Ordinal);
@@ -44,7 +44,7 @@ public sealed partial class LexicalKnowledgeRetriever(KnowledgeDbContext db, Kno
                 chunk.Text, chunk.PageNumber, chunk.Section))
             .Take(MaximumCandidateChunks + 1).ToArrayAsync(cancellationToken).ConfigureAwait(false);
         if (candidates.Length > MaximumCandidateChunks)
-            throw KnowledgeValidation.Invalid("This local lexical index is too large for a single request. Choose a smaller collection.");
+            throw KnowledgeFaults.LexicalCapacity();
         var ranked = candidates.Select(c => new { Candidate = c, Score = Score(terms, c.Text, c.Title) })
             .Where(r => r.Score > 0).OrderByDescending(r => r.Score).ThenBy(r => r.Candidate.Id)
             .Take(request.Limit).Select((r, i) => ToCitation(r.Candidate, i + 1, r.Score)).ToArray();

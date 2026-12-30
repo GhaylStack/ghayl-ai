@@ -38,11 +38,11 @@ internal sealed class OcrProcessRunner : IOcrProcessRunner
         using var process = new Process { StartInfo = start };
         try
         {
-            if (!process.Start()) throw KnowledgeValidation.Unavailable("The local OCR tool could not start.");
+            if (!process.Start()) throw KnowledgeFaults.OcrToolStart();
         }
         catch (Win32Exception)
         {
-            throw KnowledgeValidation.Unavailable("The local OCR tool is unavailable. Install the configured OCR dependencies.");
+            throw KnowledgeFaults.OcrDependencies();
         }
         return await CompleteAsync(command, process, ct).ConfigureAwait(false);
     }
@@ -59,7 +59,7 @@ internal sealed class OcrProcessRunner : IOcrProcessRunner
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             await StopAsync(process).ConfigureAwait(false);
-            throw KnowledgeValidation.Unavailable("Local OCR timed out. Try fewer pages or a smaller image.");
+            throw KnowledgeFaults.OcrTimeout();
         }
         catch
         {
@@ -85,7 +85,7 @@ internal sealed class OcrProcessRunner : IOcrProcessRunner
         try { await process.WaitForExitAsync(shutdown.Token).ConfigureAwait(false); }
         catch (OperationCanceledException)
         {
-            throw KnowledgeValidation.Unavailable("The local OCR process could not be stopped.");
+            throw KnowledgeFaults.OcrProcessStop();
         }
     }
 
@@ -99,7 +99,7 @@ internal sealed class OcrProcessRunner : IOcrProcessRunner
             if (text.Length + read > maximum)
             {
                 Kill(process);
-                throw KnowledgeValidation.Invalid("Local OCR output exceeds the configured extraction limit.");
+                throw KnowledgeFaults.OcrTextLimit();
             }
             text.Append(buffer, 0, read);
         }
@@ -115,7 +115,7 @@ internal sealed class OcrProcessRunner : IOcrProcessRunner
             if (file.Exists && file.Length > command.OutputFileByteLimit)
             {
                 Kill(process);
-                throw KnowledgeValidation.Invalid("The rendered OCR page exceeds the configured file limit.");
+                throw KnowledgeFaults.OcrRenderedFileLimit();
             }
             if (process.HasExited) return;
             await Task.Delay(50, ct).ConfigureAwait(false);

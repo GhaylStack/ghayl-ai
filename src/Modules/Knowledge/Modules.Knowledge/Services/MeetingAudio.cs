@@ -14,7 +14,7 @@ internal static class MeetingAudio
         Span<byte> header = stackalloc byte[12];
         if (file.Length < 44 || file.Read(header) != 12 || !header[..4].SequenceEqual("RIFF"u8) ||
             !header[8..].SequenceEqual("WAVE"u8) || BinaryPrimitives.ReadUInt32LittleEndian(header[4..8]) + 8L != file.Length)
-            throw KnowledgeValidation.Invalid("Use a valid PCM 16-bit mono 16 kHz WAV file, or enable local ffmpeg conversion.");
+            throw KnowledgeFaults.WaveFormat();
         bool validFormat = false;
         long dataBytes = -1;
         Span<byte> chunkHeader = stackalloc byte[8];
@@ -22,10 +22,10 @@ internal static class MeetingAudio
         while (file.Position < file.Length)
         {
             if (file.Length - file.Position < 8 || file.Read(chunkHeader) != 8)
-                throw KnowledgeValidation.Invalid("The audio file is malformed or truncated.");
+                throw KnowledgeFaults.AudioFile();
             uint length = BinaryPrimitives.ReadUInt32LittleEndian(chunkHeader[4..]);
             long next = file.Position + length + (length % 2);
-            if (next > file.Length) throw KnowledgeValidation.Invalid("The audio file is malformed or truncated.");
+            if (next > file.Length) throw KnowledgeFaults.AudioFile();
             if (chunkHeader[..4].SequenceEqual("fmt "u8))
             {
                 if (validFormat || length < 16 || file.Read(format) != 16 ||
@@ -35,20 +35,20 @@ internal static class MeetingAudio
                     BinaryPrimitives.ReadUInt32LittleEndian(format[8..]) != BytesPerSecond ||
                     BinaryPrimitives.ReadUInt16LittleEndian(format[12..]) != 2 ||
                     BinaryPrimitives.ReadUInt16LittleEndian(format[14..]) != 16)
-                    throw KnowledgeValidation.Invalid("Use a valid PCM 16-bit mono 16 kHz WAV file, or enable local ffmpeg conversion.");
+                    throw KnowledgeFaults.WaveFormat();
                 validFormat = true;
             }
             else if (chunkHeader[..4].SequenceEqual("data"u8))
             {
                 if (dataBytes >= 0 || length == 0 || length % 2 != 0)
-                    throw KnowledgeValidation.Invalid("The audio file is malformed or truncated.");
+                    throw KnowledgeFaults.AudioFile();
                 dataBytes = length;
             }
             file.Position = next;
         }
-        if (!validFormat || dataBytes <= 0) throw KnowledgeValidation.Invalid("The audio file is malformed or truncated.");
+        if (!validFormat || dataBytes <= 0) throw KnowledgeFaults.AudioFile();
         double duration = dataBytes / (double)BytesPerSecond;
-        if (duration > maxDurationSeconds) throw KnowledgeValidation.Invalid("The audio exceeds the configured duration limit.");
+        if (duration > maxDurationSeconds) throw KnowledgeFaults.AudioDuration();
         return duration;
     }
 }
@@ -77,7 +77,7 @@ internal sealed class MeetingTemporaryDirectory : IDisposable
     public void Dispose()
     {
         try { Directory.Delete(Path, true); }
-        catch (IOException) { throw KnowledgeValidation.Unavailable("Temporary audio cleanup failed. Contact the administrator."); }
-        catch (UnauthorizedAccessException) { throw KnowledgeValidation.Unavailable("Temporary audio cleanup failed. Contact the administrator."); }
+        catch (IOException) { throw KnowledgeFaults.AudioCleanup(); }
+        catch (UnauthorizedAccessException) { throw KnowledgeFaults.AudioCleanup(); }
     }
 }

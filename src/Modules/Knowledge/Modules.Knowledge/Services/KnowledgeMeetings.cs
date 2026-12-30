@@ -29,24 +29,24 @@ public sealed class KnowledgeMeetings(KnowledgeAccess access, KnowledgeDocuments
         ArgumentNullException.ThrowIfNull(audio);
         // Reject inaccessible collections and replacement IDs before reading or decoding audio.
         await access.RequireCollectionAsync(collectionId, true, ct).ConfigureAwait(false);
-        if (expectedVersion is < 1) throw KnowledgeValidation.Invalid("ExpectedVersion must be a positive integer.");
-        if (expectedVersion.HasValue && !documentId.HasValue) throw KnowledgeValidation.Invalid("DocumentId must be a UUID.");
+        if (expectedVersion is < 1) throw KnowledgeFaults.ExpectedVersion();
+        if (expectedVersion.HasValue && !documentId.HasValue) throw KnowledgeFaults.DocumentId();
         if (documentId is { } existingId)
         {
             var existing = await access.RequireDocumentAsync(existingId, true, ct).ConfigureAwait(false);
             if (existing.CollectionId != collectionId) throw new NotFoundException();
             if (expectedVersion is { } requested && requested != existing.Version)
-                throw KnowledgeValidation.Conflict("The document changed while it was being replaced. Reload it and retry.");
+                throw KnowledgeFaults.DocumentChanged();
             expectedVersion ??= existing.Version;
         }
         string safeTitle = KnowledgeValidation.RequiredText(title, 240, "Title");
         string selectedLanguage = (language?.Trim().ToUpperInvariant() ?? "AUTO") switch
         {
             "" or "AUTO" => "auto", "AR" => "ar", "EN" => "en",
-            _ => throw KnowledgeValidation.Invalid("Choose Arabic, English, or automatic language detection."),
+            _ => throw KnowledgeFaults.RecordingLanguage(),
         };
         if (translateToEnglish && selectedLanguage != "ar")
-            throw KnowledgeValidation.Invalid("Select Arabic as the source language for recorded translation.");
+            throw KnowledgeFaults.TranslationSource();
         var result = translateToEnglish
             ? await transcriber.TranslateArabicToEnglishAsync(audio, fileName, ct).ConfigureAwait(false)
             : await transcriber.TranscribeAsync(audio, fileName, selectedLanguage, ct).ConfigureAwait(false);

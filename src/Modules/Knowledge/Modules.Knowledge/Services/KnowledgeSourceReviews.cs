@@ -41,13 +41,13 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
                     await db.SaveChangesAsync(token).ConfigureAwait(false);
                 }
             }
-            else if (row is null) throw KnowledgeValidation.Conflict("Submit this source version before reviewing it.");
+            else if (row is null) throw KnowledgeFaults.SourceSubmissionRequired();
             else if (action is SourceReviewAction.Withdraw or SourceReviewAction.Revoke)
             {
                 if (row.Decision == "rejected")
-                    throw KnowledgeValidation.Conflict("This source version already has a final review decision.");
+                    throw KnowledgeFaults.FinalDecisionExists();
                 if (action == SourceReviewAction.Revoke && row.Decision != "approved")
-                    throw KnowledgeValidation.Conflict("Only an approved source can be revoked.");
+                    throw KnowledgeFaults.SourceNotApproved();
                 if (row.WithdrawnBy is null)
                     await records.ExecuteUpdateAsync(set => set.SetProperty(r => r.WithdrawnBy, access.Actor)
                         .SetProperty(r => r.WithdrawnAt, now), token).ConfigureAwait(false);
@@ -62,7 +62,7 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
                     _ => throw new InvalidOperationException("Unknown source review decision."),
                 };
                 if (row.WithdrawnBy.HasValue || (row.DecidedBy.HasValue && (row.DecidedBy != access.Actor || row.Decision != decision)))
-                    throw KnowledgeValidation.Conflict("This source version already has a final review decision.");
+                    throw KnowledgeFaults.FinalDecisionExists();
                 if (row.DecidedBy is null)
                     await records.ExecuteUpdateAsync(set => set.SetProperty(r => r.Decision, decision)
                         .SetProperty(r => r.DecidedBy, access.Actor).SetProperty(r => r.DecidedAt, now), token).ConfigureAwait(false);
@@ -78,7 +78,7 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
                             where doc.Id == id
                             select new CurrentSource(doc.TenantId, doc.Id, doc.Version, doc.ContentHash, collection.OwnerId))
             .SingleOrDefaultAsync(ct).ConfigureAwait(false) ?? throw new NotFoundException();
-        if (source.Version != version) throw KnowledgeValidation.Conflict("This source version has changed. Reopen the current source.");
+        if (source.Version != version) throw KnowledgeFaults.SourceVersionChanged();
         return source;
     }
 
@@ -89,7 +89,7 @@ internal sealed class KnowledgeSourceReviews(KnowledgeDbContext db, KnowledgeAcc
     {
         var row = await Rows(source).AsNoTracking().SingleOrDefaultAsync(ct).ConfigureAwait(false);
         if (row is not null && row.ContentHash != source.Hash)
-            throw KnowledgeValidation.Conflict("The reviewed content no longer matches this source.");
+            throw KnowledgeFaults.ReviewContentChanged();
         return row;
     }
 
