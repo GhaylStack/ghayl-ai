@@ -41,7 +41,7 @@ jobs:
           projects=(src/Host/GhaylAI.Api/GhaylAI.Api.csproj src/Tests/{Knowledge,Automation}.Tests/*.csproj)
           python3 validation/check_dotnet_locks.py "${projects[@]}"
           for project in "${projects[@]}"; do
-            dotnet restore "$project" --locked-mode --configfile NuGet.Config
+            dotnet restore "$project" --locked-mode --configfile NuGet.Config -p:NuGetAudit=true -p:NuGetAuditLevel=low -p:NuGetAuditMode=all -warnaserror
             dotnet build "$project" -c Release --no-restore
             if [[ "$project" == src/Tests/* ]]; then
               dotnet test "$project" -c Release --no-build
