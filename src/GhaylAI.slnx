@@ -21,6 +21,7 @@
     <Project Path="Modules/Automation/Modules.Automation/Modules.Automation.csproj" />
   </Folder>
   <Folder Name="/Modules/Knowledge/">
+    <Project Path="Modules/Knowledge/Modules.Knowledge.Contracts/Modules.Knowledge.Contracts.csproj" />
     <Project Path="Modules/Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
   </Folder>
   <Folder Name="/Modules/Auditing/">

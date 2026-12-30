@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GhaylAI.Modules.Knowledge.Contracts</AssemblyName>
+    <RootNamespace>GhaylAI.Modules.Knowledge.Contracts</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -839,9 +839,13 @@
           "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
           "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
           "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Knowledge.Contracts": "[1.0.0, )",
           "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
           "PdfPig": "[0.1.16, )"
         }
+      },
+      "GhaylAI.Modules.Knowledge.Contracts": {
+        "type": "Project"
       },
       "GhaylAI.Modules.Multitenancy": {
         "type": "Project",
