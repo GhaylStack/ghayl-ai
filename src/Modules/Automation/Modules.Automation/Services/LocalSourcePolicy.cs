@@ -21,12 +21,12 @@ public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOpti
     {
         var candidates = options.Value.LocalSources.Where(s => s.Id == sourceId && s.TenantIds.Contains(tenant, StringComparer.Ordinal)).ToArray();
         if (candidates.Length != 1 || string.IsNullOrWhiteSpace(sourceId) || sourceId.Length > 80)
-            throw AutomationErrors.Invalid("automation_source_unavailable");
+            throw AutomationFaults.SourceUnavailable();
         string path = candidates[0].Path;
-        if (!Path.IsPathFullyQualified(path)) throw AutomationErrors.Invalid("automation_source_unavailable");
+        if (!Path.IsPathFullyQualified(path)) throw AutomationFaults.SourceUnavailable();
         string full = Path.GetFullPath(path);
         bool allowed = options.Value.AllowedRoots.Any(root => Path.IsPathFullyQualified(root) && IsWithin(Path.GetFullPath(root), full));
-        if (!allowed || !Directory.Exists(full)) throw AutomationErrors.Invalid("automation_source_unavailable");
+        if (!allowed || !Directory.Exists(full)) throw AutomationFaults.SourceUnavailable();
         CheckNoLinks(full);
         return full;
     }
@@ -47,30 +47,30 @@ public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOpti
             foreach (string path in Directory.EnumerateFileSystemEntries(directory.Path))
             {
                 ct.ThrowIfCancellationRequested();
-                if (++entries > 2000) throw AutomationErrors.Invalid("automation_source_entry_limit");
+                if (++entries > 2000) throw AutomationFaults.SourceEntryLimit();
                 string name = Path.GetFileName(path);
                 if (name.StartsWith('.', StringComparison.Ordinal) || SensitiveNames.Any(s => name.StartsWith(s, StringComparison.OrdinalIgnoreCase))) continue;
-                if (!IsWithin(root, path)) throw AutomationErrors.Invalid("automation_source_path_rejected");
+                if (!IsWithin(root, path)) throw AutomationFaults.SourcePathRejected();
                 CheckNoLinks(path);
                 var attributes = File.GetAttributes(path);
                 if ((attributes & (FileAttributes.Hidden | FileAttributes.System)) != 0) continue;
                 if ((attributes & FileAttributes.Directory) != 0)
                 {
                     if (directory.Depth >= Math.Clamp(options.Value.MaxDirectoryDepth, 0, 8))
-                        throw AutomationErrors.Invalid("automation_source_depth_limit");
+                        throw AutomationFaults.SourceDepthLimit();
                     pending.Push((path, directory.Depth + 1));
                     continue;
                 }
                 if (!Extensions.Contains(Path.GetExtension(path))) continue;
                 string relative = Path.GetRelativePath(root, path).Replace(Path.DirectorySeparatorChar, '/');
-                if (relative.Length > 1024 || !seen.Add(relative)) throw AutomationErrors.Invalid("automation_source_duplicate_path");
+                if (relative.Length > 1024 || !seen.Add(relative)) throw AutomationFaults.DuplicateSourceEntry();
                 long length = new FileInfo(path).Length;
                 if (length <= 0 || length > Math.Min(knowledgeOptions.Value.MaxUploadBytes, 8 * 1024 * 1024))
-                    throw AutomationErrors.Invalid("automation_source_file_size");
+                    throw AutomationFaults.SourceFileSize();
                 total += length;
                 if (files.Count >= Math.Clamp(options.Value.MaxFilesPerSync, 1, 100) ||
                     total > Math.Clamp(options.Value.MaxTotalBytesPerSync, 1, 64 * 1024 * 1024))
-                    throw AutomationErrors.Invalid("automation_source_size_limit");
+                    throw AutomationFaults.SourceSizeLimit();
                 files.Add(new(path, relative, length));
             }
         }
@@ -81,14 +81,14 @@ public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOpti
     {
         string root = Resolve(tenant, sourceId);
         if (!IsWithin(root, file.FullPath) || Path.GetRelativePath(root, file.FullPath).Replace(Path.DirectorySeparatorChar, '/') != file.RelativePath)
-            throw AutomationErrors.Invalid("automation_source_path_rejected");
+            throw AutomationFaults.SourcePathRejected();
         CheckNoLinks(file.FullPath);
         await using var stream = new FileStream(file.FullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024, FileOptions.Asynchronous);
         CheckNoLinks(file.FullPath);
-        if (stream.Length != file.Length) throw AutomationErrors.Conflict("automation_source_changed");
+        if (stream.Length != file.Length) throw AutomationFaults.SourceChanged();
         var bytes = new byte[checked((int)file.Length)];
         await stream.ReadExactlyAsync(bytes, ct).ConfigureAwait(false);
-        if (stream.ReadByte() != -1) throw AutomationErrors.Conflict("automation_source_changed");
+        if (stream.ReadByte() != -1) throw AutomationFaults.SourceChanged();
         return bytes;
     }
 
@@ -105,7 +105,7 @@ public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOpti
         {
             current.Refresh();
             if (current.LinkTarget is not null || (current.Attributes & FileAttributes.ReparsePoint) != 0)
-                throw AutomationErrors.Invalid("automation_source_link_rejected");
+                throw AutomationFaults.SourceLinkRejected();
             current = current is DirectoryInfo directory ? directory.Parent : ((FileInfo)current).Directory;
         }
     }

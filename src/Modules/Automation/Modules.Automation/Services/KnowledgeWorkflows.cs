@@ -39,7 +39,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
             : new AutomationWorkflow { TenantId = access.RequireTenant(), OwnerId = access.Actor };
         if (id.HasValue)
         {
-            if (request.Revision != workflow.Revision) throw AutomationErrors.Conflict("automation_revision_changed");
+            if (request.Revision != workflow.Revision) throw AutomationFaults.RevisionChanged();
             workflow.Revision++;
         }
         else db.Workflows.Add(workflow);
@@ -61,7 +61,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         await foreach (var run in recent.AsAsyncEnumerable().WithCancellation(ct).ConfigureAwait(false))
         {
             if (IsActive(RunStatus(run, StoredResults(run))))
-                throw AutomationErrors.Conflict("automation_workflow_running");
+                throw AutomationFaults.WorkflowRunning();
         }
         db.Workflows.Remove(workflow);
         await SaveChangesAsync(ct).ConfigureAwait(false);
@@ -89,7 +89,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         var run = await RequireRunAsync(id, ct).ConfigureAwait(false);
         if (run.Status is Cancelling or "cancelled") return;
         if (RunStatus(run, StoredResults(run)) != "running")
-            throw AutomationErrors.Conflict("automation_run_not_running");
+            throw AutomationFaults.RunNotRunning();
 
         int updated = await RunningRun(id).ExecuteUpdateAsync(
             setters => setters.SetProperty(candidate => candidate.Status, Cancelling), ct).ConfigureAwait(false);
@@ -97,7 +97,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         {
             run = await RequireRunAsync(id, ct).ConfigureAwait(false);
             if (run.Status is not (Cancelling or "cancelled"))
-                throw AutomationErrors.Conflict("automation_run_not_running");
+                throw AutomationFaults.RunNotRunning();
         }
     }
 
@@ -152,26 +152,26 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         }
         var workflow = await ReadDefinitionAsync(id, ct).ConfigureAwait(false);
         if (expectedRevision.HasValue && workflow.Revision != expectedRevision.Value)
-            throw AutomationErrors.Conflict("automation_revision_changed");
+            throw AutomationFaults.RevisionChanged();
         var steps = Steps(workflow);
         var reviewedVersions = claimId.HasValue ? new int?[steps.Length] : null;
         var plan = await ValidateStepsAsync(steps, reviewedVersions, ct).ConfigureAwait(false);
         if (reviewedVersions is not null &&
             !string.Equals(CreatePreview(workflow, steps, plan, reviewedVersions).PreviewFingerprint, previewFingerprint, StringComparison.Ordinal))
-            throw AutomationErrors.Conflict("automation_preview_changed");
+            throw AutomationFaults.PreviewChanged();
 
         if (!await concurrency.TryRunAsync(ct).ConfigureAwait(false))
         {
             var previous = claimId.HasValue ? await FindClaimAsync(claimId.Value, id, ct).ConfigureAwait(false) : null;
             if (previous is not null)
                 return await ReplayAsync(previous, expectedRevision, ct).ConfigureAwait(false);
-            throw AutomationErrors.Conflict("automation_busy");
+            throw AutomationFaults.Busy();
         }
         try
         {
             // Validation may take time. Check again at admission, then run only the detached revision above.
             if (expectedRevision.HasValue && !await Owned().AnyAsync(w => w.Id == id && w.Revision == workflow.Revision, ct).ConfigureAwait(false))
-                throw AutomationErrors.Conflict("automation_revision_changed");
+                throw AutomationFaults.RevisionChanged();
             return await ExecuteAsync(workflow, steps, plan, claimId, reviewedVersions, ct).ConfigureAwait(false);
         }
         finally { concurrency.ReleaseRun(); }
@@ -183,11 +183,11 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         if (expectedRevision is null or < 1 || key.Length != fingerprintLength + 1 + 36 ||
             key[fingerprintLength] != '.' || !Guid.TryParseExact(key.AsSpan(fingerprintLength + 1), "D", out var nonce) ||
             nonce == Guid.Empty)
-            throw AutomationErrors.Invalid("automation_invalid_run_key");
+            throw AutomationFaults.InvalidRunKey();
 
         string fingerprint = key[..fingerprintLength];
         if (!fingerprint.All(char.IsAsciiHexDigitLower))
-            throw AutomationErrors.Invalid("automation_invalid_run_key");
+            throw AutomationFaults.InvalidRunKey();
 
         byte[] hash = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
             new { Scope = "automation-workflow-run-v1", Tenant = access.RequireTenant(), Actor = access.Actor,
@@ -219,7 +219,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     {
         await access.RequireAsync(AutomationPermissions.Read, ct).ConfigureAwait(false);
         if (run.WorkflowRevision != expectedRevision)
-            throw AutomationErrors.Conflict("automation_revision_changed");
+            throw AutomationFaults.RevisionChanged();
         return await ProjectAsync(run, ct).ConfigureAwait(false);
     }
 
@@ -293,7 +293,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 Guid? document = source?.DocumentId ?? step.DocumentId;
                 int? expectedDocumentVersion = reviewedVersions?[ordinal] ?? (plan.IsGraph ? source?.DocumentVersion : null);
                 if ((step.SourceNodeId.HasValue || step.UsePreviousDocument) && source is null)
-                    throw AutomationErrors.Invalid("automation_previous_source_missing");
+                    throw AutomationFaults.PreviousSourceMissing();
                 if (document.HasValue)
                 {
                     var current = await knowledge.ReadDocumentAsync(document.Value, expectedDocumentVersion, timeout.Token).ConfigureAwait(false);
@@ -439,11 +439,11 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         int?[]? observedVersions, CancellationToken ct)
     {
         if (steps is null || steps.Count < 1 || steps.Count > Math.Clamp(options.Value.MaxWorkflowSteps, 1, 8))
-            throw AutomationErrors.Invalid("automation_step_limit");
+            throw AutomationFaults.StepLimit();
         for (int index = 0; index < steps.Count; index++)
         {
             var step = steps[index];
-            if (step is null) throw AutomationErrors.Invalid("automation_invalid_step");
+            if (step is null) throw AutomationFaults.InvalidStep();
             _ = AutomationErrors.Text(step.Name, 80);
             _ = AutomationErrors.Text(step.Prompt, 2000);
             if (step.Task is not ("retrieve" or "answer" or "summarize" or "extract") || step.Language is not ("ar" or "en") ||
@@ -452,7 +452,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
                 (step.SourceNodeId.HasValue && (step.Task == "retrieve" || step.DocumentId.HasValue || step.UsePreviousDocument)) ||
                 (step.Task is "summarize" or "extract" && !step.DocumentId.HasValue && !step.UsePreviousDocument && !step.SourceNodeId.HasValue) ||
                 (step.Task == "retrieve" && step.DocumentId.HasValue))
-                throw AutomationErrors.Invalid("automation_invalid_step");
+                throw AutomationFaults.InvalidStep();
             await knowledge.EnsureCollectionAsync(step.CollectionId, false, ct).ConfigureAwait(false);
             if (step.DocumentId is { } id)
             {
@@ -510,7 +510,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
     private async Task SaveChangesAsync(CancellationToken ct)
     {
         try { await db.SaveChangesAsync(ct).ConfigureAwait(false); }
-        catch (DbUpdateConcurrencyException) { throw AutomationErrors.Conflict("automation_revision_changed"); }
+        catch (DbUpdateConcurrencyException) { throw AutomationFaults.RevisionChanged(); }
     }
     internal static string ErrorCode(Exception error) => error switch
     {

@@ -36,16 +36,16 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
             : new LocalConnector { TenantId = access.RequireTenant(), OwnerId = access.Actor, SourceId = request.SourceId, CollectionId = request.CollectionId };
         if (id.HasValue)
         {
-            if (request.Revision != connector.Revision) throw AutomationErrors.Conflict("automation_revision_changed");
+            if (request.Revision != connector.Revision) throw AutomationFaults.RevisionChanged();
             if (request.SourceId != connector.SourceId || request.CollectionId != connector.CollectionId)
-                throw AutomationErrors.Invalid("automation_connector_scope_immutable");
+                throw AutomationFaults.ConnectorScopeImmutable();
             await EnsureNotRunningAsync(connector.Id, ct).ConfigureAwait(false);
             connector.Revision++;
         }
         else
         {
             if (await db.Connectors.AnyAsync(c => c.SourceId == request.SourceId && c.CollectionId == request.CollectionId, ct).ConfigureAwait(false))
-                throw AutomationErrors.Conflict("automation_connector_exists");
+                throw AutomationFaults.ConnectorExists();
             db.Connectors.Add(connector);
         }
         connector.Name = name;
@@ -77,7 +77,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         var connector = await RequireAsync(id, ct).ConfigureAwait(false);
         await knowledge.EnsureCollectionAsync(connector.CollectionId, true, ct).ConfigureAwait(false);
         await EnsureNotRunningAsync(id, ct).ConfigureAwait(false);
-        if (!await concurrency.TrySyncAsync(ct).ConfigureAwait(false)) throw AutomationErrors.Conflict("automation_busy");
+        if (!await concurrency.TrySyncAsync(ct).ConfigureAwait(false)) throw AutomationFaults.Busy();
         try { return await ExecuteSyncAsync(connector, ct).ConfigureAwait(false); }
         finally { concurrency.ReleaseSync(); }
     }
@@ -104,7 +104,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
             }
             catch (ArgumentException)
             {
-                throw AutomationErrors.Conflict("automation_source_duplicate_path");
+                throw AutomationFaults.DuplicateSavedPath();
             }
             var present = files.Select(f => f.RelativePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
             sync.Missing = known.Keys.Count(path => !present.Contains(path));
@@ -194,7 +194,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
     {
         if (await db.Syncs.AnyAsync(s => s.ConnectorId == id && s.Status == "running" &&
             s.StartedOnUtc > clock.GetUtcNow().AddSeconds(-TimeoutSeconds - 30), ct).ConfigureAwait(false))
-            throw AutomationErrors.Conflict("automation_connector_running");
+            throw AutomationFaults.ConnectorRunning();
     }
     private int TimeoutSeconds => Math.Clamp(options.Value.ExecutionTimeoutSeconds, 10, 600);
     private static ConnectorDto ToDto(LocalConnector c) => new(c.Id, c.Name, c.SourceId, c.CollectionId, c.Revision, c.LastSyncedOnUtc, c.LastStatus);
@@ -204,6 +204,6 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
     private async Task SaveChangesAsync(CancellationToken ct)
     {
         try { await db.SaveChangesAsync(ct).ConfigureAwait(false); }
-        catch (DbUpdateException) { throw AutomationErrors.Conflict("automation_revision_changed"); }
+        catch (DbUpdateException) { throw AutomationFaults.RevisionChanged(); }
     }
 }

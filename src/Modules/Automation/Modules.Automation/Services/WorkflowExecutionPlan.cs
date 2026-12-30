@@ -12,7 +12,7 @@ internal sealed record WorkflowExecutionPlan(bool IsGraph, IReadOnlyList<int> Or
 
         if (steps.Any(step => !step.NodeId.HasValue || step.NodeId == Guid.Empty || step.UsePreviousDocument) ||
             steps.Select(step => step.NodeId).Distinct().Count() != steps.Count)
-            throw AutomationErrors.Invalid("automation_invalid_step");
+            throw AutomationFaults.InvalidStep();
 
         var nodes = steps.ToDictionary(step => step.NodeId.GetValueOrDefault());
 
@@ -25,7 +25,7 @@ internal sealed record WorkflowExecutionPlan(bool IsGraph, IReadOnlyList<int> Or
                 (step.When is { } condition &&
                     (!parents.Contains(condition.NodeId) || condition.Outcome is not ("completed" or "refused") ||
                      (condition.Outcome == "refused" && condition.NodeId == step.SourceNodeId))))
-                throw AutomationErrors.Invalid("automation_invalid_step");
+                throw AutomationFaults.InvalidStep();
         }
 
         // Keep input order as the tie-breaker between independent nodes.
@@ -36,7 +36,7 @@ internal sealed record WorkflowExecutionPlan(bool IsGraph, IReadOnlyList<int> Or
             int next = inputOrder.FirstOrDefault(index =>
                 !ready.Contains(steps[index].NodeId.GetValueOrDefault()) &&
                 (steps[index].DependsOn?.All(ready.Contains) ?? true), -1);
-            if (next < 0) throw AutomationErrors.Invalid("automation_invalid_step");
+            if (next < 0) throw AutomationFaults.InvalidStep();
             ready.Add(steps[next].NodeId.GetValueOrDefault());
             order.Add(next);
         }
