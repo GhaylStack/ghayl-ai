@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      SUBJECT: 'e67b4e46bc2d35cd7600dd88d5b3020e8a9ac2c6'
+      SUBJECT: 'fdc6b46aeb6a987d016850062fb7d197d0d3296e'
       DATABASE_IMAGE: postgres:18.7-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
