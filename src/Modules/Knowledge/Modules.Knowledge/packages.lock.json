@@ -691,6 +691,9 @@
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
+      "GhaylAI.Modules.Knowledge.Contracts": {
+        "type": "Project"
+      },
       "Asp.Versioning.Http": {
         "type": "CentralTransitive",
         "requested": "[10.2.3, )",
