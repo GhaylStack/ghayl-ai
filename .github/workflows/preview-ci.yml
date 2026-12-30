@@ -62,8 +62,9 @@ jobs:
             src/Tests/Knowledge.Tests/Knowledge.Tests.csproj
             src/Tests/Automation.Tests/Automation.Tests.csproj
           )
+          python3 validation/check_dotnet_locks.py "${projects[@]}"
           for project in "${projects[@]}"; do
-            dotnet restore "$project" --locked-mode --configfile NuGet.Config --disable-build-servers -m:1 -p:UseSharedCompilation=false
+            dotnet restore "$project" --locked-mode --configfile NuGet.Config --disable-build-servers -m:1 -p:UseSharedCompilation=false -p:NuGetAudit=true -p:NuGetAuditLevel=low -p:NuGetAuditMode=all -warnaserror
           done
           dotnet tool restore --configfile NuGet.Config
       - name: Build deployable .NET projects in sequence

@@ -38,8 +38,10 @@ jobs:
         run: python3 -m unittest discover -s validation -p 'test_*.py'
       - name: Build API and run Knowledge and Automation tests
         run: |
-          for project in src/Host/GhaylAI.Api/GhaylAI.Api.csproj src/Tests/{Knowledge,Automation}.Tests/*.csproj; do
-            dotnet restore "$project" --locked-mode --configfile NuGet.Config
+          projects=(src/Host/GhaylAI.Api/GhaylAI.Api.csproj src/Tests/{Knowledge,Automation}.Tests/*.csproj)
+          python3 validation/check_dotnet_locks.py "${projects[@]}"
+          for project in "${projects[@]}"; do
+            dotnet restore "$project" --locked-mode --configfile NuGet.Config -p:NuGetAudit=true -p:NuGetAuditLevel=low -p:NuGetAuditMode=all -warnaserror
             dotnet build "$project" -c Release --no-restore
             if [[ "$project" == src/Tests/* ]]; then
               dotnet test "$project" -c Release --no-build
