@@ -977,7 +977,13 @@
       "GhaylAI.Modules.Automation": {
         "type": "Project",
         "dependencies": {
-          "GhaylAI.Modules.Knowledge": "[1.0.0, )"
+          "GhaylAI.Framework.Core": "[1.0.0, )",
+          "GhaylAI.Framework.Persistence": "[1.0.0, )",
+          "GhaylAI.Framework.Shared": "[1.0.0, )",
+          "GhaylAI.Framework.Web": "[1.0.0, )",
+          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
+          "GhaylAI.Modules.Knowledge.Contracts": "[1.0.0, )"
         }
       },
       "GhaylAI.Modules.Billing": {

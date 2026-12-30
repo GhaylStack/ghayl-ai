@@ -1,8 +1,11 @@
+using System.Data.Common;
 using Finbuckle.MultiTenant.Abstractions;
 using GhaylAI.Framework.Persistence.Context;
 using GhaylAI.Framework.Shared.Multitenancy;
 using GhaylAI.Framework.Shared.Persistence;
+using GhaylAI.Modules.Knowledge.Contracts;
 using GhaylAI.Modules.Knowledge.Domain;
+using GhaylAI.Modules.Knowledge.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -13,8 +16,13 @@ public sealed class KnowledgeDbContext(
     IMultiTenantContextAccessor<AppTenantInfo> accessor,
     DbContextOptions<KnowledgeDbContext> options,
     IOptions<DatabaseOptions> settings,
-    IHostEnvironment environment) : BaseDbContext(accessor, options, settings, environment)
+    IHostEnvironment environment) : BaseDbContext(accessor, options, settings, environment), IKnowledgeWorkflowSession
 {
+    void IKnowledgeWorkflowSession.RefreshReadState() => KnowledgeWorkflowSession.Refresh(this);
+
+    ValueTask<IAsyncDisposable> IKnowledgeWorkflowSession.JoinImportAsync(DbTransaction transaction, CancellationToken ct)
+        => KnowledgeWorkflowSession.EnlistAsync(this, transaction, ct);
+
     public const string Schema = "knowledge";
     public DbSet<KnowledgeCollectionRecord> Collections => Set<KnowledgeCollectionRecord>();
     public DbSet<KnowledgeCollectionMember> Members => Set<KnowledgeCollectionMember>();

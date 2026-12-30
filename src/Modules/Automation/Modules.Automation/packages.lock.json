@@ -663,33 +663,12 @@
           "Mediator.Abstractions": "[3.0.2, )"
         }
       },
-      "GhaylAI.Modules.Files.Contracts": {
-        "type": "Project",
-        "dependencies": {
-          "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
-          "GhaylAI.Framework.Shared": "[1.0.0, )",
-          "Mediator.Abstractions": "[3.0.2, )"
-        }
-      },
       "GhaylAI.Modules.Identity.Contracts": {
         "type": "Project",
         "dependencies": {
           "GhaylAI.Framework.Eventing.Abstractions": "[1.0.0, )",
           "GhaylAI.Framework.Shared": "[1.0.0, )",
           "Mediator.Abstractions": "[3.0.2, )"
-        }
-      },
-      "GhaylAI.Modules.Knowledge": {
-        "type": "Project",
-        "dependencies": {
-          "GhaylAI.Framework.Persistence": "[1.0.0, )",
-          "GhaylAI.Framework.Web": "[1.0.0, )",
-          "GhaylAI.Modules.Auditing.Contracts": "[1.0.0, )",
-          "GhaylAI.Modules.Files.Contracts": "[1.0.0, )",
-          "GhaylAI.Modules.Identity.Contracts": "[1.0.0, )",
-          "GhaylAI.Modules.Knowledge.Contracts": "[1.0.0, )",
-          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
-          "PdfPig": "[0.1.16, )"
         }
       },
       "GhaylAI.Modules.Knowledge.Contracts": {
@@ -945,12 +924,6 @@
           "System.Security.Cryptography.Pkcs": "11.0.1"
         }
       },
-      "Microsoft.Extensions.AI.Abstractions": {
-        "type": "CentralTransitive",
-        "requested": "[11.1.0, )",
-        "resolved": "11.1.0",
-        "contentHash": "LM+MEQoOk7r+QPXSWPePg6WY9qYKLa2kDyzsV6lkpoMCSifrrO5+XlqFmOPKRnqRQKjssVznBtRc2KkAC9U23A=="
-      },
       "Microsoft.Extensions.Caching.Hybrid": {
         "type": "CentralTransitive",
         "requested": "[11.1.0, )",
@@ -1178,12 +1151,6 @@
         "dependencies": {
           "OpenTelemetry.Api": "[1.21.0, 2.0.0)"
         }
-      },
-      "PdfPig": {
-        "type": "CentralTransitive",
-        "requested": "[0.1.16, )",
-        "resolved": "0.1.16",
-        "contentHash": "qQcbsNMYVY+K5ELptax2S8thNMk0+rSQq3H/KdYj3LLcko8yTCz8y5KIvsKxIyAuTN0ZYNnfsZkM+0EvxTwHVA=="
       },
       "Polly.Core": {
         "type": "CentralTransitive",

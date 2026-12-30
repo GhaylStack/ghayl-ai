@@ -14,7 +14,7 @@ using Microsoft.Extensions.Options;
 namespace GhaylAI.Modules.Knowledge.Services;
 
 public sealed partial class KnowledgeAssistant(KnowledgeDbContext db, KnowledgeAccess access, IKnowledgeRetriever retriever,
-    IChatClient model, IOptions<KnowledgeOptions> options, TimeProvider clock)
+    IChatClient model, IOptions<KnowledgeOptions> options, TimeProvider clock) : IKnowledgeConversationOperations
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private static readonly JsonSerializerOptions ModelResponseJsonOptions = new(JsonOptions)

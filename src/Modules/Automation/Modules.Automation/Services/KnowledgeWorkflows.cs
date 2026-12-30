@@ -4,7 +4,6 @@ using System.Text.Json;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation.Contracts;
 using GhaylAI.Modules.Automation.Data;
-using GhaylAI.Modules.Knowledge;
 using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -110,7 +109,7 @@ public sealed class KnowledgeWorkflows(AutomationDbContext db, AutomationAccess 
         var versions = new int?[steps.Length];
         var plan = await ValidateStepsAsync(steps, versions, ct).ConfigureAwait(false);
         if (steps.Any(step => step.Task != "retrieve"))
-            await access.RequireAsync(KnowledgePermissions.Ask, ct).ConfigureAwait(false);
+            await access.RequireAsync(KnowledgePermissionIds.Ask, ct).ConfigureAwait(false);
 
         return CreatePreview(workflow, steps, plan, versions);
     }

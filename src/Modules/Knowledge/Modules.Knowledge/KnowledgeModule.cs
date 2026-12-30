@@ -49,6 +49,11 @@ public sealed class KnowledgeModule : IModule
         builder.Services.AddSingleton<IOcrProcessRunner, OcrProcessRunner>();
         builder.Services.AddSingleton<ILocalOcrService, LocalOcrService>();
         builder.Services.AddScoped<KnowledgeAssistant>();
+        builder.Services.AddScoped<IKnowledgeCollectionGate>(services => services.GetRequiredService<KnowledgeCollections>());
+        builder.Services.AddScoped<IKnowledgeDocumentOperations>(services => services.GetRequiredService<KnowledgeDocuments>());
+        builder.Services.AddScoped<IKnowledgeConversationOperations>(services => services.GetRequiredService<KnowledgeAssistant>());
+        builder.Services.AddScoped<IKnowledgeWorkflowSession, KnowledgeWorkflowSession>();
+        builder.Services.AddSingleton<IOptions<IKnowledgeUploadLimit>, WorkflowUploadLimit>();
         builder.Services.AddOptions<MeetingOptions>().BindConfiguration("Knowledge:Meetings");
         builder.Services.AddSingleton<IMeetingProcessRunner, MeetingProcessRunner>();
         builder.Services.AddSingleton<IMeetingTranscriber, LocalWhisperTranscriber>();
