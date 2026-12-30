@@ -218,7 +218,7 @@ public sealed class AutomationFailureBoundaryTests : IDisposable
                 break;
             case "entries":
                 for (int i = 0; i <= 2000; i++)
-                    File.WriteAllBytes(FilePath("." + i.ToString(CultureInfo.InvariantCulture)), Array.Empty<byte>());
+                    await File.WriteAllBytesAsync(FilePath("." + i.ToString(CultureInfo.InvariantCulture)), Array.Empty<byte>(), Token);
                 break;
             case "link":
                 await File.WriteAllTextAsync(FilePath("target.dat"), "a", Token);

@@ -122,7 +122,7 @@ internal sealed class AutomationFailureFixture : IDisposable
                 ? _actor.FindAll("grant").Select(claim => claim.Value).ToList() : null);
         }
 
-        public Task<bool> HasPermissionAsync(string userId, string permission, CancellationToken cancellationToken) =>
+        public Task<bool> HasPermissionAsync(string userId, string permission, CancellationToken cancellationToken = default) =>
             HasCurrentPermissionAsync(userId, permission, cancellationToken);
 
         public Task<bool> HasCurrentPermissionAsync(string userId, string permission, CancellationToken cancellationToken)
@@ -136,10 +136,10 @@ internal sealed class AutomationFailureFixture : IDisposable
         public Task<List<UserDto>> GetListAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<int> GetCountAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task UpdateAsync(string userId, string firstName, string lastName, string phoneNumber, FileUploadRequest image,
-            bool deleteCurrentImage, string? locale, IReadOnlyList<string>? expectedConcurrencyStamps, CancellationToken cancellationToken) => throw new NotSupportedException();
+            bool deleteCurrentImage, string? locale, IReadOnlyList<string>? expectedConcurrencyStamps, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task SetImageUrlAsync(string userId, string? imageUrl, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<bool> ExistsWithEmailAsync(string email, string? exceptId, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<bool> ExistsWithNameAsync(string name, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<bool> ExistsWithPhoneNumberAsync(string phoneNumber, string? exceptId, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<bool> ExistsWithEmailAsync(string email, string? exceptId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<bool> ExistsWithNameAsync(string name, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<bool> ExistsWithPhoneNumberAsync(string phoneNumber, string? exceptId = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 }
