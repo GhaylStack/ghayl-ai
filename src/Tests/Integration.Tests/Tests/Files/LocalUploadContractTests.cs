@@ -156,8 +156,16 @@ public sealed class LocalUploadContractTests(GhaylWebApplicationFactory factory,
         var upload = await ReserveAsync(local.Owner, local.Policy.OwnerType, ct);
         var body = local.Policy.RevokeDuringUpload(Payload, ct);
         body.Headers.ContentLength = Payload.Length;
-        await AssertRejectedAsync(local.Owner, Put(upload, body), upload, HttpStatusCode.Forbidden, ct);
+        var before = local.FilesOnDisk();
+        using var request = Put(upload, body);
+        using var response = await local.Owner.SendAsync(request, ct);
+        // An attachment denial uses the same public error as a missing file.
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var problem = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(ct);
+        problem.GetProperty("code").GetString().ShouldBe("Files.FileNotFound");
         local.Policy.Denied.ShouldBeTrue();
+        before.SetEquals(local.FilesOnDisk()).ShouldBeTrue();
+        await AssertPendingAsync(upload, ct);
     }
 
     private async Task SetBasicRoleAsync(Guid actorId, bool enabled, CancellationToken ct)
