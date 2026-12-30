@@ -1,6 +1,8 @@
+using GhaylAI.Modules.Knowledge.Contracts;
+
 namespace GhaylAI.Modules.Knowledge;
 
-public sealed class KnowledgeOptions
+public sealed class KnowledgeOptions : IKnowledgeUploadLimit
 {
     public long MaxUploadBytes { get; set; } = 8 * 1024 * 1024;
     public int MaxExtractedCharacters { get; set; } = 500_000;

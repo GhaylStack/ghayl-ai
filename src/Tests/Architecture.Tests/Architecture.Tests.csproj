@@ -31,8 +31,11 @@
     <ProjectReference Include="..\..\BuildingBlocks\Web\Web.csproj" />
     <ProjectReference Include="..\..\Modules\Auditing\Modules.Auditing\Modules.Auditing.csproj" />
     <ProjectReference Include="..\..\Modules\Auditing\Modules.Auditing.Contracts\Modules.Auditing.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Automation\Modules.Automation\Modules.Automation.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Modules.Identity\Modules.Identity.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Modules.Identity.Contracts\Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Modules\Knowledge\Modules.Knowledge\Modules.Knowledge.csproj" />
+    <ProjectReference Include="..\..\Modules\Knowledge\Modules.Knowledge.Contracts\Modules.Knowledge.Contracts.csproj" />
     <ProjectReference Include="..\..\Modules\Workflows\Modules.Workflows\Modules.Workflows.csproj" />
     <ProjectReference Include="..\..\Modules\Reporting\Modules.Reporting\Modules.Reporting.csproj" />
     <ProjectReference Include="..\..\Modules\Multitenancy\Modules.Multitenancy\Modules.Multitenancy.csproj" />

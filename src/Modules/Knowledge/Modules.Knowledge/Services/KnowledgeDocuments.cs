@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Knowledge.Services;
 
-public sealed class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess access, DocumentExtractor extractor, TimeProvider clock)
+public sealed partial class KnowledgeDocuments(KnowledgeDbContext db, KnowledgeAccess access, DocumentExtractor extractor, TimeProvider clock)
 {
     public async Task<IReadOnlyList<DocumentDto>> ListAsync(Guid collectionId, CancellationToken ct)
     {

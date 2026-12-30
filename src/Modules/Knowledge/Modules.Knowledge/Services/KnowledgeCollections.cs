@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GhaylAI.Modules.Knowledge.Services;
 
-public sealed class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess access, IUserProfileService profiles, TimeProvider clock)
+public sealed partial class KnowledgeCollections(KnowledgeDbContext db, KnowledgeAccess access, IUserProfileService profiles, TimeProvider clock)
 {
     public async Task<IReadOnlyList<CollectionDto>> ListAsync(CancellationToken ct)
     {

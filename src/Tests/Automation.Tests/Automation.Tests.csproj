@@ -16,5 +16,6 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
     <ProjectReference Include="../../Modules/Automation/Modules.Automation/Modules.Automation.csproj" />
+    <ProjectReference Include="../../Modules/Knowledge/Modules.Knowledge/Modules.Knowledge.csproj" />
   </ItemGroup>
 </Project>

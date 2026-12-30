@@ -1,5 +1,5 @@
 using GhaylAI.Modules.Automation.Contracts;
-using GhaylAI.Modules.Knowledge;
+using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.Extensions.Options;
 
 namespace GhaylAI.Modules.Automation.Services;
@@ -7,7 +7,7 @@ namespace GhaylAI.Modules.Automation.Services;
 internal sealed record ApprovedSourceFile(string FullPath, string RelativePath, long Length);
 
 /// <summary>Only operator-configured, tenant-bound roots are accepted; request values never become filesystem paths.</summary>
-public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOptions<KnowledgeOptions> knowledgeOptions)
+public sealed class LocalSourcePolicy(IOptions<AutomationOptions> options, IOptions<IKnowledgeUploadLimit> knowledgeOptions)
 {
     private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase) { ".txt", ".md", ".pdf", ".docx" };
     private static readonly string[] SensitiveNames = ["appsettings", "credentials", "secrets", "password", "private-key", "id_rsa", "id_ed25519", "web.config"];

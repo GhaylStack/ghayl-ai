@@ -2,14 +2,14 @@ using System.Security.Cryptography;
 using GhaylAI.Framework.Core.Exceptions;
 using GhaylAI.Modules.Automation.Contracts;
 using GhaylAI.Modules.Automation.Data;
-using GhaylAI.Modules.Knowledge.Data;
+using GhaylAI.Modules.Knowledge.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Options;
 
 namespace GhaylAI.Modules.Automation.Services;
 
-public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext knowledgeDb, AutomationAccess access,
+public sealed class LocalConnectors(AutomationDbContext db, IKnowledgeWorkflowSession knowledgeDb, AutomationAccess access,
     IAutomationKnowledge knowledge, LocalSourcePolicy sources, AutomationConcurrency concurrency,
     IOptions<AutomationOptions> options, TimeProvider clock)
 {
@@ -155,7 +155,7 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
         // Both contexts use the platform's scoped connection. Import and source mapping commit together,
         // so retrying after a crash cannot create a second document for an already imported path.
         await using var transaction = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
-        await knowledgeDb.Database.UseTransactionAsync(transaction.GetDbTransaction(), ct).ConfigureAwait(false);
+        await using var participation = await knowledgeDb.JoinImportAsync(transaction.GetDbTransaction(), ct).ConfigureAwait(false);
         ConnectorFile? tracked = mapping;
         try
         {
@@ -181,7 +181,6 @@ public sealed class LocalConnectors(AutomationDbContext db, KnowledgeDbContext k
             ConnectorRollback.PreserveProgress(db.Entry(sync));
             throw;
         }
-        finally { await knowledgeDb.Database.UseTransactionAsync(null, CancellationToken.None).ConfigureAwait(false); }
     }
 
     private IQueryable<LocalConnector> Owned()
