@@ -111,7 +111,8 @@ internal sealed class KnowledgeWorkflowSession : IKnowledgeWorkflowSession
 
     private static void RequireCompatibleTransaction(KnowledgeDbContext db, DbTransaction transaction)
     {
-        if (System.Transactions.Transaction.Current is not null || db.Database.GetEnlistedTransaction() is not null)
+        if (System.Transactions.Transaction.Current is not null ||
+            System.Transactions.TransactionsDatabaseFacadeExtensions.GetEnlistedTransaction(db.Database) is not null)
         {
             throw new InvalidOperationException("Knowledge cannot join alongside an ambient or enlisted transaction.");
         }
@@ -156,18 +157,24 @@ internal sealed class KnowledgeWorkflowSession : IKnowledgeWorkflowSession
         }
     }
 
-    private sealed class ImportLease(KnowledgeDbContext db, IDbContextTransaction joined) : IAsyncDisposable
+    private sealed class ImportLease : IAsyncDisposable
     {
-        private KnowledgeDbContext? _context = db;
+        private Func<ValueTask> _release;
 
-        public async ValueTask DisposeAsync()
+        public ImportLease(KnowledgeDbContext context, IDbContextTransaction joined)
         {
-            var context = Interlocked.Exchange(ref _context, null);
-            if (context is null)
-            {
-                return;
-            }
+            _release = () => ReleaseAsync(context, joined);
+        }
 
+        public ValueTask DisposeAsync()
+        {
+            // Only the first caller receives the closure holding the borrowed context and EF wrapper.
+            var release = Interlocked.Exchange(ref _release, static () => ValueTask.CompletedTask);
+            return release();
+        }
+
+        private static async ValueTask ReleaseAsync(KnowledgeDbContext context, IDbContextTransaction joined)
+        {
             try
             {
                 if (context.Database.CurrentTransaction is { } current && !ReferenceEquals(current, joined))
