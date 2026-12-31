@@ -1,16 +1,30 @@
+using System;
+
 namespace GhaylAI.Modules.Identity.Data;
+
+file static class PasswordPolicyDefaults
+{
+    internal const int HistoryDepth = 5;
+    internal const bool EnforceExpiry = true;
+    internal static readonly TimeSpan Lifetime = TimeSpan.FromDays(90);
+    internal static readonly TimeSpan WarningWindow = TimeSpan.FromDays(14);
+}
 
 public class PasswordPolicyOptions
 {
-    /// <summary>Number of previous passwords to keep in history (prevent reuse)</summary>
-    public int PasswordHistoryCount { get; set; } = 5;
+    public PasswordPolicyOptions()
+    {
+        PasswordHistoryCount = PasswordPolicyDefaults.HistoryDepth;
+        EnforcePasswordExpiry = PasswordPolicyDefaults.EnforceExpiry;
+        PasswordExpiryDays = PasswordPolicyDefaults.Lifetime.Days;
+        PasswordExpiryWarningDays = PasswordPolicyDefaults.WarningWindow.Days;
+    }
 
-    /// <summary>Number of days before password expires and must be changed</summary>
-    public int PasswordExpiryDays { get; set; } = 90;
+    public int PasswordHistoryCount { get; set; }
 
-    /// <summary>Number of days before expiry to show warning to user</summary>
-    public int PasswordExpiryWarningDays { get; set; } = 14;
+    public int PasswordExpiryDays { get; set; }
 
-    /// <summary>Set to false to disable password expiry enforcement</summary>
-    public bool EnforcePasswordExpiry { get; set; } = true;
+    public int PasswordExpiryWarningDays { get; set; }
+
+    public bool EnforcePasswordExpiry { get; set; }
 }
