@@ -2,28 +2,20 @@ namespace GhaylAI.Framework.Web.Security;
 
 public sealed class SecurityHeadersOptions
 {
-    /// <summary>
-    /// Enables or disables the security headers middleware entirely.
-    /// </summary>
-    public bool Enabled { get; set; } = true;
+    public SecurityHeadersOptions()
+    {
+        Enabled = true;
+        // Indexed configuration entries append to these two documentation routes.
+        ExcludedPaths = ["/scalar", "/openapi"];
 
-    /// <summary>
-    /// Paths to bypass (e.g., OpenAPI/Scalar assets).
-    /// </summary>
-    public string[] ExcludedPaths { get; set; } = ["/scalar", "/openapi"];
+        AllowInlineStyles = true;
+        ScriptSources = [];
+        StyleSources = [];
+    }
 
-    /// <summary>
-    /// Whether to allow inline styles in CSP (default true for Scalar compatibility).
-    /// </summary>
-    public bool AllowInlineStyles { get; set; } = true;
-
-    /// <summary>
-    /// Additional script sources to append to CSP.
-    /// </summary>
-    public string[] ScriptSources { get; set; } = [];
-
-    /// <summary>
-    /// Additional style sources to append to CSP.
-    /// </summary>
-    public string[] StyleSources { get; set; } = [];
+    public bool Enabled { get; set; }
+    public string[] ExcludedPaths { get; set; }
+    public bool AllowInlineStyles { get; set; }
+    public string[] ScriptSources { get; set; }
+    public string[] StyleSources { get; set; }
 }
