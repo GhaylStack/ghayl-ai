@@ -1,8 +1,8 @@
 {
   "apiBase": "",
-  "defaultTenant": "root",
   "dashboardUrl": "http://localhost:5174",
+  "defaultLanguage": "en-US",
+  "defaultTenant": "root",
   "inactivityIdleMs": 600000,
-  "inactivityWarningMs": 60000,
-  "defaultLanguage": "en-US"
+  "inactivityWarningMs": 60000
 }
